@@ -503,9 +503,7 @@ class PlannerHelper {
     if (!DateUtils.isSameDay(localStart, occurrenceDate)) {
       return HeliumDateTime.formatDateForTodos(occurrenceDate);
     }
-    return occurrence.allDay
-        ? HeliumDateTime.formatDateForTodos(localStart)
-        : HeliumDateTime.formatDateAndTimeForTodos(localStart);
+    return HeliumDateTime.formatDueForTodos(localStart, allDay: occurrence.allDay);
   }
 
   /// Whether an assignment is overdue at [now], as the Planner's Overdue filter and the API's `overdue` filter count
@@ -576,6 +574,42 @@ class PlannerHelper {
     }
 
     return (items: _inPlannerDayOrder(items, timeZone), olderOverdueCount: olderOverdueCount);
+  }
+
+  /// The start of repeating [item]'s first occurrence that isn't [isOverdue] at [now] in [timeZone], or, once every
+  /// occurrence is, the start of its last; exceptions skipped. The platform's copy is
+  /// `homeworkutils.next_due_occurrence` (a repeating note link's `linked_entity_due`).
+  static tz.TZDateTime? nextDueOccurrence(PlannerItemBaseModel item, DateTime now, tz.Location timeZone) {
+    final today = HeliumDateTime.midnightIn(now, timeZone);
+    final earliestNotOverdue = tz.TZDateTime(
+      timeZone,
+      today.year,
+      today.month,
+      today.day - 1,
+    ).subtract(item.end.difference(item.start));
+    final from = item.start.isAfter(earliestNotOverdue) ? item.start : earliestNotOverdue;
+    final to = tz.TZDateTime(timeZone, today.year + AppConstants.recurrenceHorizonYears, today.month, today.day);
+    for (final start in _agendaOccurrenceStarts(item, timeZone, from, to)) {
+      final (_, end) = HeliumDateTime.occurrenceBounds(
+        item.start,
+        item.end,
+        start,
+        allDay: item.allDay,
+        timeZone: timeZone,
+      );
+      if (!isOverdue(
+        completed: false,
+        start: start,
+        end: end,
+        allDay: item.allDay,
+        showEndTime: item.showEndTime,
+        now: now,
+        timeZone: timeZone,
+      )) {
+        return start;
+      }
+    }
+    return lastOverdueOccurrence(item, now, timeZone);
   }
 
   /// The start of [item]'s last occurrence that [isOverdue] at [now] in [timeZone], exceptions skipped, or null when

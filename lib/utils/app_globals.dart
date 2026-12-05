@@ -41,6 +41,8 @@ class AppConstants {
   static const courseScheduleIcon = Icons.school_outlined;
   static const externalCalendarIcon = Icons.hub_outlined;
 
+  static const recurrenceHorizonYears = 5;
+
   static const uiAnimationDuration = Duration(milliseconds: 300);
   static const completionToggleDebounce = Duration(milliseconds: 400);
   static const bottomSheetMaxHeightFactor = 0.5;

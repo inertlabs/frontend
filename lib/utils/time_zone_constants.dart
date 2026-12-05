@@ -469,8 +469,7 @@ class TimeZoneConstants {
     'UTC',
   ];
 
-  static String _humanize(String tz) =>
-      tz.replaceAll('_', ' ').replaceAll('/', ' / ');
+  static String _humanize(String tz) => tz.replaceAll('_', ' ').replaceAll('/', ' / ');
 
   static final List<DropDownItem<String>> items = List.generate(
     all.length,

@@ -3503,6 +3503,11 @@
   "todosNoMatchesMessage": "Ninguna tarea coincide con los filtros o la búsqueda aplicados",
   "todosNothingExportedMessage": "Nada exportado",
   "todosPriorityColumn": "Prioridad",
+  "todosRepeatsAndHasRemindersTooltip": "Se repite y tiene recordatorios",
+  "todosRepeatsTooltip": "Se repite",
+  "@todosRepeatsTooltip": {
+    "description": "Tooltip on a due date stamped with the repeat icon: the assignment repeats."
+  },
   "todosResourcesColumn": "Recursos",
   "todosTitleColumn": "Título",
   "todosUnknownClassLabel": "Desconocida",

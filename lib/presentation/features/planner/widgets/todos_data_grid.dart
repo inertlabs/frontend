@@ -16,6 +16,7 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/planner/widgets/planner_item_meta_row.dart';
 import 'package:heliumapp/presentation/ui/components/category_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
+import 'package:heliumapp/presentation/ui/components/due_date_cell.dart';
 import 'package:heliumapp/presentation/ui/components/grade_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_pager.dart';
@@ -53,7 +54,7 @@ final _log = Logger('presentation.widgets');
 enum TodosColumn {
   completed(mobileWidth: 44, fixedWidth: 48, isCheckbox: true),
   title(mobileWidth: 70, desktopWidth: 95),
-  due(mobileWidth: 154, slimMobileWidth: 124, desktopWidth: 166),
+  due(mobileWidth: 163, slimMobileWidth: 124, desktopWidth: 175),
   className(minViewportWidth: 650, fixedWidth: 120),
   category(minViewportWidth: 950, fixedWidth: 129),
   priority(minViewportWidth: 1150, fixedWidth: 116),
@@ -349,9 +350,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
       final course = coursesById[homework.course.id];
       final category = categoriesMap[homework.category.id];
       final localDate = HeliumDateTime.toLocal(homework.start, userSettings.timeZone);
-      final dateText = homework.allDay
-          ? HeliumDateTime.formatDateForTodos(localDate)
-          : HeliumDateTime.formatDateAndTimeForTodos(localDate);
+      final dateText = HeliumDateTime.formatDueForTodos(localDate, allDay: homework.allDay);
       final gradeValue = GradeHelper.parseGrade(homework.currentGrade);
 
       buffer.writeln(
@@ -980,7 +979,14 @@ class TodosDataSource extends BaseDataGridSource {
         return _buildTitleCell(homework.title, isCompleted, isSelectable);
 
       case 'due':
-        return _buildDueCell(homework, userSettings, isSelectable);
+        return DueDateCell(
+          due: homework.start,
+          allDay: homework.allDay,
+          timeZone: userSettings.timeZone,
+          repeats: PlannerHelper.isRepeatingItem(homework),
+          hasReminders: homework.reminders.isNotEmpty,
+          isSelectable: isSelectable,
+        );
 
       case 'className':
         final course = courses.firstWhere(
@@ -1082,40 +1088,6 @@ class TodosDataSource extends BaseDataGridSource {
     );
   }
 
-  Widget _buildDueCell(HomeworkModel homework, UserSettingsModel userSettings, bool isSelectable) {
-    final showWeekday = !Responsive.isSlimMobile(_context);
-    final dateText = homework.allDay
-        ? HeliumDateTime.formatDateForTodos(
-            HeliumDateTime.toLocal(homework.start, userSettings.timeZone),
-            showWeekday: showWeekday,
-          )
-        : HeliumDateTime.formatDateAndTimeForTodos(
-            HeliumDateTime.toLocal(homework.start, userSettings.timeZone),
-            showWeekday: showWeekday,
-          );
-    final dateStyle = AppStyles.smallSecondaryText(_context);
-
-    final Widget dateWidget = isSelectable
-        ? SelectableText(dateText, style: dateStyle, maxLines: 1)
-        : Text(dateText, style: dateStyle, maxLines: 1, overflow: TextOverflow.ellipsis);
-
-    final hasReminders = homework.reminders.isNotEmpty;
-    final cell = Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset),
-      alignment: Alignment.centerLeft,
-      child: hasReminders
-          ? _ReminderBellStamp(
-              text: dateText,
-              style: dateStyle,
-              ellipsize: !isSelectable,
-              color: _context.colorScheme.primary.withValues(alpha: 0.9),
-              child: dateWidget,
-            )
-          : dateWidget,
-    );
-    return hasReminders ? Tooltip(message: LocaleNotifier().localizations.todosHasRemindersTooltip, child: cell) : cell;
-  }
-
   Widget _buildClassCell(CourseModel course) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset, vertical: 6),
@@ -1190,6 +1162,7 @@ class TodosDataSource extends BaseDataGridSource {
       pulledThroughAttachmentCount: pulledThroughCount,
       resourceCount: resources.length,
       includeReminders: false,
+      includeRecurrence: false,
     )) {
       return const SizedBox.shrink();
     }
@@ -1207,6 +1180,7 @@ class TodosDataSource extends BaseDataGridSource {
         userSettings: userSettings,
         iconSize: metaIconSize,
         showReminders: false,
+        showRecurrence: false,
         pulledThroughAttachmentCount: pulledThroughCount,
         onOpenAttachments: (anchorContext) => _openAttachments(homework, anchorContext),
         resources: resources,
@@ -1278,71 +1252,6 @@ class TodosDataSource extends BaseDataGridSource {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// Stamps a bell at 45 degrees off the top-right corner of a single line of
-/// [text], measured from the laid-out glyphs so the bell sits the same way on
-/// every row regardless of where that row's text ends. Takes no layout space.
-class _ReminderBellStamp extends StatelessWidget {
-  final String text;
-  final TextStyle style;
-  final bool ellipsize;
-  final Color color;
-  final Widget child;
-
-  static const _bellSize = 10.0;
-  static const _diagonalGap = 1.0;
-  static const _poppinsCapHeightEm = 0.698;
-  static const _bellInkInsetLeft = _bellSize * 4 / 24;
-  static const _bellInkInsetBottom = _bellSize * 2 / 24;
-
-  const _ReminderBellStamp({
-    required this.text,
-    required this.style,
-    required this.ellipsize,
-    required this.color,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: _buildStamped);
-
-  Widget _buildStamped(BuildContext context, BoxConstraints constraints) {
-    final textScaler = MediaQuery.textScalerOf(context);
-    final effectiveStyle = DefaultTextStyle.of(context).style.merge(style);
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: effectiveStyle),
-      textDirection: Directionality.of(context),
-      textScaler: textScaler,
-      maxLines: 1,
-      ellipsis: ellipsize ? '\u2026' : null,
-    );
-    if (ellipsize) {
-      painter.layout(maxWidth: constraints.maxWidth);
-    } else {
-      painter.layout();
-    }
-    final baseline = painter.computeLineMetrics().first.baseline;
-    final renderedEnd = painter
-        .getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: text.length))
-        .fold(0.0, (end, box) => math.max(end, box.right));
-    painter.dispose();
-
-    final textEnd = math.min(renderedEnd, constraints.maxWidth);
-    final capTop = baseline - textScaler.scale(effectiveStyle.fontSize!) * _poppinsCapHeightEm;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        child,
-        Positioned(
-          left: textEnd + _diagonalGap - _bellInkInsetLeft,
-          top: capTop - _diagonalGap - _bellSize + _bellInkInsetBottom,
-          child: Icon(Icons.notifications_outlined, size: _bellSize, color: color),
-        ),
-      ],
     );
   }
 }

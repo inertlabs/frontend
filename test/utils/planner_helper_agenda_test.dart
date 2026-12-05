@@ -204,6 +204,57 @@ void main() {
     });
   });
 
+  group('PlannerHelper.nextDueOccurrence', () {
+    for (final (timeZone, firstDay, expected, reason) in [
+      (amsterdam, '2030-05-05T22:00:00Z', '2030-05-20 00:00:00.000+0200', 'May 13 has ended in Amsterdam'),
+      (losAngeles, '2030-05-06T07:00:00Z', '2030-05-13 00:00:00.000-0700', 'May 13 is still today in Los Angeles'),
+    ]) {
+      test('test_is_the_first_occurrence_not_yet_overdue_in_${timeZone.name}', () {
+        // GIVEN
+        final series = givenHomework(
+          1,
+          firstDay,
+          end: DateTime.parse(firstDay).add(const Duration(days: 1)).toIso8601String(),
+          allDay: true,
+          rule: 'FREQ=WEEKLY;BYDAY=MO;COUNT=4',
+        );
+
+        // WHEN
+        final next = PlannerHelper.nextDueOccurrence(series, DateTime.utc(2030, 5, 13, 23), timeZone);
+
+        // THEN
+        expect(next.toString(), expected, reason: reason);
+      });
+    }
+
+    test('test_skips_an_exception', () {
+      // GIVEN
+      final series = givenHomework(
+        1,
+        '2030-05-06T15:00:00Z',
+        rule: 'FREQ=WEEKLY;BYDAY=MO;COUNT=4',
+        exceptions: ['2030-05-13T15:00:00Z'],
+      );
+
+      // WHEN
+      final next = PlannerHelper.nextDueOccurrence(series, DateTime.utc(2030, 5, 8, 12), amsterdam);
+
+      // THEN
+      expect(next!.isAtSameMomentAs(DateTime.utc(2030, 5, 20, 15)), isTrue);
+    });
+
+    test('test_is_the_last_occurrence_once_every_occurrence_is_overdue', () {
+      // GIVEN
+      final series = givenHomework(1, '2017-05-08T16:00:00Z', rule: 'FREQ=WEEKLY;BYDAY=MO;COUNT=4');
+
+      // WHEN
+      final next = PlannerHelper.nextDueOccurrence(series, DateTime.utc(2026, 12, 5), losAngeles);
+
+      // THEN
+      expect(next!.isAtSameMomentAs(DateTime.utc(2017, 5, 29, 16)), isTrue);
+    });
+  });
+
   group('PlannerHelper.agendaItems', () {
     test('keeps assignments in the window and counts older incomplete ones', () {
       // GIVEN

@@ -1662,9 +1662,11 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
           final dateText = item.date != null
               ? () {
                   final localDate = HeliumDateTime.toLocal(item.date!, userSettings.timeZone);
-                  final formatted = item.allDay
-                      ? HeliumDateTime.formatDateForTodos(localDate, inSentence: item.repeats)
-                      : HeliumDateTime.formatDateAndTimeForTodos(localDate, inSentence: item.repeats);
+                  final formatted = HeliumDateTime.formatDueForTodos(
+                    localDate,
+                    allDay: item.allDay,
+                    inSentence: item.repeats,
+                  );
                   return item.repeats ? AppLocalizations.of(context).noteLinkRepeatsFromDate(formatted) : formatted;
                 }()
               : null;
@@ -1694,7 +1696,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
                       Icon(
                         Icons.repeat,
                         size: 14,
-                        color: context.colorScheme.outline,
+                        color: context.colorScheme.primary.withValues(alpha: 0.9),
                         semanticLabel: AppLocalizations.of(context).noteLinkRepeatsLabel,
                       ),
                     ],

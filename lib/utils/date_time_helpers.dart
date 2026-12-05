@@ -453,6 +453,15 @@ class HeliumDateTime {
     return _asLabelUnless(inSentence, HeliumTime.shortenOnTheHour(DateFormat(pattern).format(date)));
   }
 
+  static String formatDueForTodos(
+    DateTime date, {
+    required bool allDay,
+    bool showWeekday = true,
+    bool inSentence = false,
+  }) => allDay
+      ? formatDateForTodos(date, showWeekday: showWeekday, inSentence: inSentence)
+      : formatDateAndTimeForTodos(date, showWeekday: showWeekday, inSentence: inSentence);
+
   static String formatTime(DateTime date) {
     return HeliumTime.shortenOnTheHour(DateFormat(HeliumTime.timePattern).format(date));
   }

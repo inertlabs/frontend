@@ -14,6 +14,8 @@ class NoteModel extends BaseTitledModel {
   final String linkedEntityType;
   final String? linkedEntityTitle;
   final DateTime? linkedEntityDue;
+  final bool? linkedEntityRepeats;
+  final bool? linkedEntityAllDay;
   final bool? linkedEntityCompleted;
   final int? courseId;
   final Color? courseColor;
@@ -32,6 +34,8 @@ class NoteModel extends BaseTitledModel {
     this.linkedEntityType = '',
     this.linkedEntityTitle,
     this.linkedEntityDue,
+    this.linkedEntityRepeats,
+    this.linkedEntityAllDay,
     this.linkedEntityCompleted,
     this.courseId,
     this.courseColor,
@@ -58,6 +62,8 @@ class NoteModel extends BaseTitledModel {
       linkedEntityType: json['linked_entity_type'] ?? '',
       linkedEntityTitle: json['linked_entity_title'],
       linkedEntityDue: json['linked_entity_due'] != null ? DateTime.parse(json['linked_entity_due']) : null,
+      linkedEntityRepeats: json['linked_entity_repeats'] as bool?,
+      linkedEntityAllDay: json['linked_entity_all_day'] as bool?,
       linkedEntityCompleted: json['linked_entity_completed'] as bool?,
       courseId: json['course_id'] as int?,
       courseColor: json['course_color'] != null ? HeliumColors.hexToColor(json['course_color']) : null,
@@ -79,6 +85,8 @@ class NoteModel extends BaseTitledModel {
     String? linkedEntityTitle,
     DateTime? linkedEntityDue,
     bool clearLinkedEntityDue = false,
+    bool? linkedEntityRepeats,
+    bool? linkedEntityAllDay,
     bool? linkedEntityCompleted,
     int? courseId,
     Color? courseColor,
@@ -97,6 +105,8 @@ class NoteModel extends BaseTitledModel {
       linkedEntityType: linkedEntityType ?? this.linkedEntityType,
       linkedEntityTitle: linkedEntityTitle ?? this.linkedEntityTitle,
       linkedEntityDue: clearLinkedEntityDue ? null : linkedEntityDue ?? this.linkedEntityDue,
+      linkedEntityRepeats: linkedEntityRepeats ?? this.linkedEntityRepeats,
+      linkedEntityAllDay: linkedEntityAllDay ?? this.linkedEntityAllDay,
       linkedEntityCompleted: linkedEntityCompleted ?? this.linkedEntityCompleted,
       courseId: courseId ?? this.courseId,
       courseColor: courseColor ?? this.courseColor,

@@ -9,11 +9,13 @@ import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.dart';
 import 'package:heliumapp/presentation/ui/components/generic_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_pager.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
+import 'package:heliumapp/presentation/ui/components/due_date_cell.dart';
 import 'package:heliumapp/presentation/ui/components/resource_title_label.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
@@ -36,7 +38,7 @@ final _log = Logger('presentation.widgets');
 /// Column definitions with responsive visibility breakpoints
 enum NotebookColumn {
   title(),
-  due(minViewportWidth: 900, mobileWidth: 144, desktopWidth: 154),
+  due(minViewportWidth: 900),
   linkedTo(mobileWidth: 130, tabletWidth: 150, desktopWidth: 200),
   modified(minViewportWidth: 950, fixedWidth: 136);
 
@@ -346,7 +348,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
         GridColumn(
           columnName: 'due',
           label: _buildHeaderCell(NotebookColumn.due),
-          width: NotebookColumn.due.widthForLayout(isMobile: isMobile, isTablet: isTablet)!,
+          width: TodosColumn.due.widthForLayout(isMobile: isMobile)!,
         ),
       );
     }
@@ -539,6 +541,8 @@ class NotesDataSource extends BaseDataGridSource {
               DataGridCell<String>(columnName: '_originalTitle', value: note.title),
               DataGridCell<String>(columnName: '_originalLinkedTo', value: note.linkedEntityTitle ?? ''),
               DataGridCell<bool?>(columnName: '_linkedEntityCompleted', value: note.linkedEntityCompleted),
+              DataGridCell<bool?>(columnName: '_linkedEntityRepeats', value: note.linkedEntityRepeats),
+              DataGridCell<bool?>(columnName: '_linkedEntityAllDay', value: note.linkedEntityAllDay),
             ],
           ),
         );
@@ -771,19 +775,12 @@ class NotesDataSource extends BaseDataGridSource {
         );
       }
 
-      final localDate = HeliumDateTime.toLocal(due, userSettings.timeZone);
-      final isAllDay = localDate.hour == 0 && localDate.minute == 0 && localDate.second == 0;
-      final formattedDate = isAllDay
-          ? HeliumDateTime.formatDateForTodos(localDate)
-          : HeliumDateTime.formatDateAndTimeForTodos(localDate);
-      final dateStyle = AppStyles.smallSecondaryText(context);
-
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset),
-        alignment: Alignment.centerLeft,
-        child: isSelectable
-            ? SelectableText(formattedDate, style: dateStyle, maxLines: 1)
-            : Text(formattedDate, style: dateStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      return DueDateCell(
+        due: due,
+        allDay: row.getCells().firstWhere((c) => c.columnName == '_linkedEntityAllDay').value as bool,
+        timeZone: userSettings.timeZone,
+        repeats: row.getCells().firstWhere((c) => c.columnName == '_linkedEntityRepeats').value == true,
+        isSelectable: isSelectable,
       );
     }
 

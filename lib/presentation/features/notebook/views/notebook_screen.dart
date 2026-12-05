@@ -20,6 +20,7 @@ import 'package:heliumapp/core/note_draft_store.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
+import 'package:heliumapp/data/models/planner/homework_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/request/note_request_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
@@ -236,20 +237,8 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
             _removeNotesWhere((note) => note.events.isNotEmpty);
           } else if (state is HomeworkUpdated) {
             setState(() {
-              final updated = List<NoteModel>.from(_notes);
-              final index = updated.indexWhere((n) => n.homework.contains(state.homework.id));
-              if (index != -1) {
-                updated[index] = updated[index].copyWith(
-                  linkedEntityTitle: state.homework.title,
-                  linkedEntityDue: state.homework.start,
-                  clearLinkedEntityDue: PlannerHelper.isRepeatingItem(state.homework),
-                  linkedEntityCompleted: state.homework.completed,
-                  courseId: state.homework.course.id,
-                  courseColor: _courses.firstWhereOrNull((c) => c.id == state.homework.course.id)?.color,
-                  categoryColor: _categoriesById[state.homework.category.id]?.color,
-                );
-                _notes = updated;
-              }
+              _updateHomeworkNote(state.homework);
+              if (state.series case final series?) _updateHomeworkNote(series);
             });
             _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.homework.contains(state.homework.id));
           } else if (state is EventUpdated) {
@@ -257,7 +246,10 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
               final updated = List<NoteModel>.from(_notes);
               final index = updated.indexWhere((n) => n.events.contains(state.event.id));
               if (index != -1) {
-                updated[index] = updated[index].copyWith(linkedEntityTitle: state.event.title);
+                updated[index] = updated[index].copyWith(
+                  linkedEntityTitle: state.event.title,
+                  linkedEntityRepeats: PlannerHelper.isRepeatingItem(state.event),
+                );
                 _notes = updated;
               }
             });
@@ -453,6 +445,28 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
         );
       },
     );
+  }
+
+  void _updateHomeworkNote(HomeworkModel homework) {
+    final index = _notes.indexWhere((n) => n.homework.contains(homework.id));
+    if (index == -1) return;
+    final repeats = PlannerHelper.isRepeatingItem(homework);
+    final due = repeats
+        ? PlannerHelper.nextDueOccurrence(homework, DateTime.now(), userSettings.timeZone)
+        : homework.start;
+    final updated = List<NoteModel>.from(_notes);
+    updated[index] = updated[index].copyWith(
+      linkedEntityTitle: homework.title,
+      linkedEntityDue: due,
+      clearLinkedEntityDue: due == null,
+      linkedEntityRepeats: repeats,
+      linkedEntityAllDay: homework.allDay,
+      linkedEntityCompleted: homework.completed,
+      courseId: homework.course.id,
+      courseColor: _courses.firstWhereOrNull((c) => c.id == homework.course.id)?.color,
+      categoryColor: _categoriesById[homework.category.id]?.color,
+    );
+    _notes = updated;
   }
 
   void _removeNotesWhere(bool Function(NoteModel note) deleted) {

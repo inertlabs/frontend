@@ -3503,6 +3503,11 @@
   "todosNoMatchesMessage": "No assignments match the applied filters or search",
   "todosNothingExportedMessage": "Nothing exported",
   "todosPriorityColumn": "Priority",
+  "todosRepeatsAndHasRemindersTooltip": "Repeats and has reminders",
+  "todosRepeatsTooltip": "Repeats",
+  "@todosRepeatsTooltip": {
+    "description": "Tooltip on a due date stamped with the repeat icon: the assignment repeats."
+  },
   "todosResourcesColumn": "Resources",
   "todosTitleColumn": "Title",
   "todosUnknownClassLabel": "Unknown",
