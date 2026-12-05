@@ -118,6 +118,7 @@ class AgendaWidgetService {
         categories: settings.colorByCategory ? results[2] as List<CategoryModel> : const [],
         settings: settings,
         now: now,
+        olderOverdueFrom: from,
       );
       if (!await dioClient.isAuthenticated()) return;
       await _writeSnapshot(snapshot);
@@ -155,12 +156,14 @@ class AgendaWidgetService {
     required List<CategoryModel> categories,
     required UserSettingsModel settings,
     required DateTime now,
+    required DateTime olderOverdueFrom,
   }) {
     final timeZone = settings.timeZone;
     final agenda = PlannerHelper.agendaItems(
       homeworks: homeworks,
       timeZone: timeZone,
       now: now,
+      olderOverdueFrom: olderOverdueFrom,
       daysBack: _windowDays,
       daysAhead: _windowDays,
     );
@@ -170,7 +173,7 @@ class AgendaWidgetService {
     final dueToday = <HomeworkModel>[];
     final afterToday = <HomeworkModel>[];
     for (final item in agenda.items) {
-      if (PlannerHelper.isOverdue(completed: item.completed, start: item.start, now: now)) {
+      if (PlannerHelper.isOverdueByDay(completed: item.completed, start: item.start, today: today)) {
         overdue.add(item);
       } else if (item.start.isBefore(tomorrow)) {
         dueToday.add(item);
@@ -248,9 +251,12 @@ class AgendaWidgetService {
       ),
       'completed': item.completed,
       'repeating': repeating,
-      'url': '$_urlScheme://open${reminderEntityRoute(homeworkId: item.id)!}',
+      'url': _itemUrl(item.id, occurrenceStart: repeating ? item.start : null),
     };
   }
+
+  static String _itemUrl(int homeworkId, {DateTime? occurrenceStart}) =>
+      '$_urlScheme://open${reminderEntityRoute(homeworkId: homeworkId, occurrenceStart: occurrenceStart)!}';
 
   void _refreshNowIfPending() {
     if (_refreshTimer?.isActive != true) return;
@@ -272,42 +278,25 @@ final _completingOccurrences = <String>{};
 
 /// Saves a widget checkbox tap from a background engine, the way the Planner's own checkbox does: the widget has
 /// already drawn and stored the new state, so rapid taps on one assignment settle into a single save of the latest
-/// state, and a failed save puts the box back unless a newer tap followed. A repeating occurrence completes once and
-/// can't be unchecked.
+/// state, and a failed save puts the box back unless a newer tap followed. Completing a repeating occurrence makes
+/// it its own assignment, which the row then stands for.
 @pragma('vm:entry-point')
 Future<void> agendaWidgetInteraction(Uri? uri) async {
   if (uri == null || uri.host != 'complete') return;
 
   final key = uri.queryParameters['key'];
-  final completed = uri.queryParameters['completed'] == 'true';
   if (key == null) return;
 
   WidgetsFlutterBinding.ensureInitialized();
   LogService().init();
-  await SentryService().runInBackground(() => _completeFromWidget(key, completed));
+  await SentryService().runInBackground(() => _completeFromWidget(key));
 }
 
-Future<void> _completeFromWidget(String key, bool completed) async {
+Future<void> _completeFromWidget(String key) async {
   tz_data.initializeTimeZones();
   await HomeWidget.setAppGroupId(AgendaWidgetService.appGroupId);
   await PrefService().init();
   if (!await DioClient().isAuthenticated()) return;
-
-  final item = await _storedItem(key);
-  if (item == null) return;
-
-  if (item['repeating'] == true) {
-    if (!completed || !_completingOccurrences.add(key)) return;
-    try {
-      await _saveCompletion(item, true);
-    } on HeliumException catch (e, s) {
-      _log.warning('Widget completion of homework ${item['id']} occurrence failed', e, s);
-      await _setStoredCompleted(key, false);
-    } finally {
-      _completingOccurrences.remove(key);
-    }
-    return;
-  }
 
   final tap = _widgetTaps.update(key, (taps) => taps + 1, ifAbsent: () => 1);
   await Future<void>.delayed(AppConstants.completionToggleDebounce);
@@ -316,19 +305,27 @@ Future<void> _completeFromWidget(String key, bool completed) async {
   final latest = await _storedItem(key);
   if (latest == null) return;
   final latestCompleted = latest['completed'] as bool;
+  final repeating = latest['repeating'] == true;
+  if (repeating && (!latestCompleted || !_completingOccurrences.add(key))) {
+    _widgetTaps.remove(key);
+    return;
+  }
   try {
-    await _saveCompletion(latest, latestCompleted);
+    final saved = await _saveCompletion(latest, latestCompleted);
+    if (repeating) await _replaceStoredOccurrence(key, saved);
   } on HeliumException catch (e, s) {
     _log.warning('Widget completion of homework ${latest['id']} failed', e, s);
     if (_widgetTaps[key] == tap) await _setStoredCompleted(key, !latestCompleted);
   } finally {
+    if (repeating) _completingOccurrences.remove(key);
     if (_widgetTaps[key] == tap) _widgetTaps.remove(key);
   }
 }
 
-Future<void> _saveCompletion(Map<String, dynamic> item, bool completed) async {
+Future<HomeworkModel> _saveCompletion(Map<String, dynamic> item, bool completed) async {
   final occurrenceStart = item['repeating'] == true ? DateTime.parse(item['start'] as String) : null;
-  await HomeworkRepositoryImpl(remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: DioClient())).updateHomework(
+  final repository = HomeworkRepositoryImpl(remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: DioClient()));
+  final saved = await repository.updateHomework(
     groupId: item['courseGroupId'] as int,
     courseId: item['courseId'] as int,
     homeworkId: item['id'] as int,
@@ -338,6 +335,27 @@ Future<void> _saveCompletion(Map<String, dynamic> item, bool completed) async {
   );
   await HomeWidget.saveWidgetData<bool>(AgendaWidgetService._changedKey, true);
   _log.info('Homework ${item['id']} completion set to $completed from the widget');
+  return saved;
+}
+
+Future<void> _replaceStoredOccurrence(String key, HomeworkModel homework) async {
+  final snapshotJson = await HomeWidget.getWidgetData<String>(AgendaWidgetService._snapshotKey);
+  if (snapshotJson == null) return;
+  final snapshot = jsonDecode(snapshotJson) as Map<String, dynamic>;
+  replaceOccurrenceInSnapshot(snapshot, key, homework);
+  await _writeSnapshot(snapshot);
+}
+
+/// Points the row for the occurrence at [key] in [snapshot] to [homework], the assignment completing it split off.
+@visibleForTesting
+void replaceOccurrenceInSnapshot(Map<String, dynamic> snapshot, String key, HomeworkModel homework) {
+  _snapshotItem(snapshot, key)?.addAll({
+    'key': 'homework:${homework.id}',
+    'id': homework.id,
+    'completed': homework.completed,
+    'repeating': false,
+    'url': AgendaWidgetService._itemUrl(homework.id),
+  });
 }
 
 Future<Map<String, dynamic>?> _storedItem(String key) async {

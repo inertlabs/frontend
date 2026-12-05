@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/data/models/planner/grade_category_model.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
@@ -269,7 +270,8 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
       case NeededGradeState.achievable:
         return AppLocalizations.of(context).gradeCalculatorCategoryAchievableMessage(score, targetCategoryTitle, desiredGrade);
       case NeededGradeState.gpaUnreachable:
-        throw StateError('A grade result reached the GPA-only state ${result.state}');
+      case NeededGradeState.unknown:
+        throw StateError('A grade result reached state ${result.state}');
     }
   }
 
@@ -289,6 +291,7 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
         return AppLocalizations.of(context).gradeCalculatorAssignmentAchievableMessage(score, assignment.title, desiredGrade);
       case NeededGradeState.targetCategoryHasNoWeight:
       case NeededGradeState.gpaUnreachable:
+      case NeededGradeState.unknown:
         throw StateError('Assignment result reached state ${result.state}');
     }
   }
@@ -313,7 +316,8 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
       case NeededGradeState.gpaUnreachable:
         return AppLocalizations.of(context).gradeCalculatorGpaUnreachableMessage(bandText, desiredGpa);
       case NeededGradeState.targetCategoryHasNoWeight:
-        throw StateError('A GPA result reached weight error state ${result.state}');
+      case NeededGradeState.unknown:
+        throw StateError('A GPA result reached state ${result.state}');
     }
   }
 
@@ -483,6 +487,9 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
   }
 
   Widget _buildResultContainer(NeededGradeModel result) {
+    if (result.state == NeededGradeState.unknown) {
+      return ErrorContainer(text: HeliumException.unexpectedErrorMessage, icon: Icons.warning_amber);
+    }
     if (result.isAchievable) return SuccessContainer(text: _resultMessage(result));
     return result.state == NeededGradeState.unachievable || result.state == NeededGradeState.gpaUnreachable
         ? WarningContainer(text: _resultMessage(result))

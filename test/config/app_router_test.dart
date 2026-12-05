@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 
 void main() {
@@ -35,6 +36,26 @@ void main() {
     test('test_class_schedule_link_matches_platform_deeplinkutils', () {
       // THEN
       expect(courseDialogSteps, contains('schedule'));
+    });
+
+    test('test_occurrence_link_matches_platform_deeplinkutils', () {
+      // GIVEN
+      final occurrenceStart = DateTime.utc(2026, 11, 23, 15);
+
+      // WHEN
+      final route = Uri.parse(reminderEntityRoute(homeworkId: 1, occurrenceStart: occurrenceStart)!);
+
+      // THEN
+      expect(route.path, '/planner/assignment/1/details');
+      expect(DeepLinkParam.occurrenceFrom(route), occurrenceStart);
+      final platformLink = Uri.parse('/planner/assignment/1/details?occurrence=2026-11-23T15%3A00%3A00Z');
+      expect(DeepLinkParam.occurrenceFrom(platformLink), occurrenceStart, reason: 'the form platform links use');
+    });
+
+    test('test_link_without_an_occurrence_names_none', () {
+      // THEN
+      expect(reminderEntityRoute(homeworkId: 1), '/planner/assignment/1/details');
+      expect(DeepLinkParam.occurrenceFrom(Uri.parse('/planner/assignment/1/details')), isNull);
     });
   });
 }

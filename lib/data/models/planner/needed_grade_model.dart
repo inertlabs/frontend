@@ -1,4 +1,5 @@
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 
 /// Outcome of a "What Do I Need?" calculation.
 enum NeededGradeState {
@@ -6,18 +7,25 @@ enum NeededGradeState {
   aboveTarget,
   unachievable,
   targetCategoryHasNoWeight,
-  gpaUnreachable;
+  gpaUnreachable,
+  unknown;
 
   static NeededGradeState fromJson(String value) {
-    return switch (value) {
-      'achievable' => NeededGradeState.achievable,
-      'above_target' => NeededGradeState.aboveTarget,
-      'unachievable' => NeededGradeState.unachievable,
-      'target_category_has_no_weight' =>
-        NeededGradeState.targetCategoryHasNoWeight,
-      'gpa_unreachable' => NeededGradeState.gpaUnreachable,
-      _ => throw ArgumentError('Unknown needed grade state: $value'),
-    };
+    switch (value) {
+      case 'achievable':
+        return NeededGradeState.achievable;
+      case 'above_target':
+        return NeededGradeState.aboveTarget;
+      case 'unachievable':
+        return NeededGradeState.unachievable;
+      case 'target_category_has_no_weight':
+        return NeededGradeState.targetCategoryHasNoWeight;
+      case 'gpa_unreachable':
+        return NeededGradeState.gpaUnreachable;
+      default:
+        UnknownEnumValue.report('needed_grade.state', value);
+        return NeededGradeState.unknown;
+    }
   }
 }
 

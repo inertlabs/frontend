@@ -14,6 +14,7 @@ class FilterableItem {
   final bool allDay;
   final bool completed;
   final bool graded;
+  final bool overdue;
   final int? courseId;
   final int? categoryId;
   final String? ownerId;
@@ -28,6 +29,7 @@ class FilterableItem {
     required this.allDay,
     this.completed = false,
     this.graded = false,
+    this.overdue = false,
     this.courseId,
     this.categoryId,
     this.ownerId,
@@ -176,8 +178,7 @@ bool _passesFilters(FilterableItem item, FilterParams params) {
         matches = matches || !isCompleted;
       }
       if (params.filterStatuses.contains(PlannerFilterStatus.overdue.value)) {
-        final isOverdue = PlannerHelper.isOverdue(completed: isCompleted, start: item.start, now: DateTime.now());
-        matches = matches || isOverdue;
+        matches = matches || item.overdue;
       }
       if (params.filterStatuses.contains(PlannerFilterStatus.graded.value)) {
         matches = matches || item.graded;

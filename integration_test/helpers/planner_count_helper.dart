@@ -92,9 +92,10 @@ class PlannerCountHelper {
   /// Todos view ignores `windowStart`/`windowEnd` and `filterTypes` — the UI
   /// hides the type selector and only shows homework.
   ///
-  /// `filterStatuses` containing [PlannerFilterStatus.overdue] reads the real
-  /// `DateTime.now()` (matching production); add a clock injection here if a
-  /// future test needs deterministic overdue counts.
+  /// `filterStatuses` containing [PlannerFilterStatus.overdue] matches nothing:
+  /// the data source decides each item's [FilterableItem.overdue] in the user's
+  /// time zone before filtering, which this helper doesn't replay. Set it here
+  /// if a future test needs overdue counts.
   int expectedCount({
     required PlannerSnapshot snapshot,
     required PlannerView view,

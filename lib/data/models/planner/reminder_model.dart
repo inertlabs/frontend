@@ -31,6 +31,17 @@ class ReminderModel extends BaseModel {
     this.course,
   });
 
+  /// The start of the occurrence this reminder is for: its [startOfRange] with the offset added back.
+  DateTime? get occurrenceStart => startOfRange?.add(
+        switch (offsetType) {
+          0 => Duration(minutes: offset),
+          1 => Duration(hours: offset),
+          2 => Duration(days: offset),
+          3 => Duration(days: offset * 7),
+          _ => throw ArgumentError.value(offsetType, 'offsetType'),
+        },
+      );
+
   factory ReminderModel.fromJson(Map<String, dynamic> json) {
     return ReminderModel(
       id: json['id'],

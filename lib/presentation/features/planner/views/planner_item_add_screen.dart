@@ -236,6 +236,15 @@ class _PlannerItemAddScreenState
     _registeredPrefix = prefix;
   }
 
+  bool _isMissingOccurrence(PlannerItemBaseModel? item) {
+    final occurrenceStart = widget.occurrenceStart;
+    return item != null &&
+        occurrenceStart != null &&
+        item.id == widget.entityId &&
+        PlannerHelper.isRepeatingItem(item) &&
+        !PlannerHelper.isOccurrenceOf(item, occurrenceStart, userSettings.timeZone);
+  }
+
   /// URL segment for the entity type currently shown — uses the toggled
   /// state once the user picks one, falling back to the URL's seeded value
   /// until then.
@@ -453,6 +462,18 @@ class _PlannerItemAddScreenState
       BlocListener<PlannerItemBloc, PlannerItemState>(
         listener: (context, state) {
           if (state is PlannerItemScreenDataFetched) {
+            if (!_dataLoaded && _isMissingOccurrence(state.plannerItem)) {
+              showSnackBar(
+                context,
+                state.plannerItem is HomeworkModel
+                    ? AppLocalizations.of(context).plannerAssignmentNotFoundMessage
+                    : AppLocalizations.of(context).plannerEventNotFoundMessage,
+                type: SnackType.error,
+                useRootMessenger: true,
+              );
+              closeWithoutPrompt();
+              return;
+            }
             _dataLoaded = true;
             if (state.plannerItem case final item?
                 when item.id == _currentEntityId) {

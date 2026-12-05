@@ -571,10 +571,14 @@ class FcmService with WidgetsBindingObserver {
       courseId: reminder.course?.id,
       homeworkId: reminder.homework?.id,
       eventId: reminder.event?.id,
+      occurrenceStart: reminder.occurrenceStart,
     );
     if (entityRoute == null) return notificationsRoute;
 
-    return '$entityRoute?${DeepLinkParam.source}=${DeepLinkParam.reminderSource}';
+    final uri = Uri.parse(entityRoute);
+    return uri.replace(
+      queryParameters: {...uri.queryParameters, DeepLinkParam.source: DeepLinkParam.reminderSource},
+    ).toString();
   }
 
   /// Read before the router is built, so a tapped notification is the initial location rather

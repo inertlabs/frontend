@@ -658,11 +658,13 @@ const String plannerItemEventPath = 'event';
 /// (course, homework, or event), or null if the reminder has no linked entity.
 /// [shellPath] anchors homework/event dialogs to a shell branch, defaulting to
 /// the planner for entry points without an active shell (e.g. a push tap).
+/// [occurrenceStart] opens that occurrence of a repeating homework or event.
 String? reminderEntityRoute({
   int? courseId,
   int? homeworkId,
   int? eventId,
   String shellPath = AppRoute.plannerScreen,
+  DateTime? occurrenceStart,
 }) {
   if (courseId != null) {
     return '${AppRoute.coursesScreen}/$courseId/${courseDialogSteps.first}';
@@ -671,7 +673,12 @@ String? reminderEntityRoute({
     final entityPath =
         homeworkId != null ? plannerItemHomeworkPath : plannerItemEventPath;
     final entityId = homeworkId ?? eventId!;
-    return '$shellPath/$entityPath/$entityId/${plannerItemDialogSteps.first}';
+    return Uri(
+      path: '$shellPath/$entityPath/$entityId/${plannerItemDialogSteps.first}',
+      queryParameters: occurrenceStart == null
+          ? null
+          : {DeepLinkParam.occurrence: occurrenceStart.toUtc().toIso8601String()},
+    ).toString();
   }
   return null;
 }
@@ -803,7 +810,7 @@ Page<dynamic> _plannerItemDialogPage(
       openedFromReminder: DeepLinkParam.isFromReminder(state.uri),
       initialDate: dialogExtra?.initialDate,
       isFromMonthView: dialogExtra?.isFromMonthView ?? false,
-      occurrenceStart: dialogExtra?.occurrenceStart,
+      occurrenceStart: dialogExtra?.occurrenceStart ?? DeepLinkParam.occurrenceFrom(state.uri),
     ),
     width: useCompact ? double.infinity : AppConstants.centeredDialogWidth,
     insetPadding: useCompact ? EdgeInsets.zero : const EdgeInsets.all(16),

@@ -2167,7 +2167,7 @@
   "plannerAssignmentCreatedOutsideTodosMessage": "Tarea creada. Está fuera de las fechas de tus grupos, por lo que no aparecerá en Pendientes.",
   "plannerAssignmentDeletedMessage": "Tarea eliminada.",
   "plannerAssignmentMovedOutsideTodosMessage": "Tarea movida. Está fuera de las fechas de tus grupos, por lo que no aparecerá en Pendientes.",
-  "plannerAssignmentNotFoundMessage": "Tarea no encontrada.",
+  "plannerAssignmentNotFoundMessage": "No se encontró la tarea.",
   "plannerAssignmentSavedOutsideTodosMessage": "Tarea guardada. Está fuera de las fechas de tus grupos, por lo que no aparecerá en Pendientes.",
   "plannerChangeViewTooltip": "Cambiar vista",
   "plannerCloneLabel": "Clonar",
@@ -2192,6 +2192,7 @@
   "plannerEventClonedMessage": "Evento clonado.",
   "plannerEventCreatedMessage": "Evento creado.",
   "plannerEventDeletedMessage": "Evento eliminado.",
+  "plannerEventNotFoundMessage": "Evento no encontrado.",
   "plannerFilterOnlyCompleteLabel": "Solo hechas",
   "@plannerFilterOnlyCompleteLabel": {
     "description": "Spoken name of the switch that shows only completed assignments (off shows only incomplete)."

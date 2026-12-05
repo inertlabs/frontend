@@ -14,6 +14,8 @@ import 'package:heliumapp/domain/repositories/course_schedule_event_repository.d
 import 'package:heliumapp/domain/repositories/event_repository.dart';
 import 'package:heliumapp/domain/repositories/external_calendar_repository.dart';
 import 'package:heliumapp/domain/repositories/homework_repository.dart';
+import 'package:heliumapp/utils/date_time_helpers.dart';
+import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/standalone.dart' as tz;
@@ -182,6 +184,100 @@ void main() {
       });
     });
 
+    group('Overdue', () {
+      late tz.Location amsterdam;
+      late tz.TZDateTime now;
+      late tz.TZDateTime today;
+      late HomeworkModel series;
+
+      setUp(() {
+        amsterdam = tz.getLocation('Europe/Amsterdam');
+        dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
+        now = tz.TZDateTime.from(DateTime.now(), amsterdam);
+        today = HeliumDateTime.midnightIn(now, amsterdam);
+        final start = tz.TZDateTime(amsterdam, now.year, now.month, now.day - 3, now.hour, now.minute - 1);
+        series = MockModels.createHomework(
+          id: 960,
+          start: start.toUtc(),
+          end: start.add(const Duration(hours: 1)).toUtc(),
+          showEndTime: false,
+          recurrenceRule: 'FREQ=DAILY;COUNT=7',
+        );
+      });
+
+      test('is decided by the due time, the end when shown, or the end of an all-day assignment\'s day, in the Todos list', () {
+        // GIVEN
+        final aMinuteAgo = now.subtract(const Duration(minutes: 1)).toUtc();
+        final inAMinute = now.add(const Duration(minutes: 1)).toUtc();
+        final tomorrow = tz.TZDateTime(amsterdam, today.year, today.month, today.day + 1).toUtc();
+        final yesterday = tz.TZDateTime(amsterdam, today.year, today.month, today.day - 1).toUtc();
+        dataSource.addPlannerItem(_createHomeworkModel(id: 1, start: aMinuteAgo, end: aMinuteAgo));
+        dataSource.addPlannerItem(_createHomeworkModel(id: 2, start: inAMinute, end: inAMinute));
+        dataSource.addPlannerItem(_createHomeworkModel(id: 3, start: today.toUtc(), end: tomorrow, allDay: true));
+        dataSource.addPlannerItem(_createHomeworkModel(id: 4, start: yesterday, end: today.toUtc(), allDay: true));
+        dataSource.addPlannerItem(_createHomeworkModel(id: 5, start: aMinuteAgo, end: inAMinute));
+        dataSource.addPlannerItem(_createHomeworkModel(id: 6, start: aMinuteAgo, end: inAMinute, showEndTime: false));
+
+        // WHEN
+        dataSource.setFilterStatuses({'Overdue'});
+
+        // THEN
+        expect(dataSource.filteredHomeworks.map((h) => h.id).toSet(), {1, 4, 6},
+            reason: 'due a minute ago, all-day yesterday and a hidden end are overdue; one that ends in a minute, '
+                'and all-day today, are not');
+      });
+
+      test('shows only the overdue occurrences of a repeating assignment in the calendar', () {
+        // GIVEN
+        dataSource.addPlannerItem(series);
+
+        // WHEN
+        dataSource.setFilterStatuses({'Overdue'});
+
+        // THEN
+        final index = dataSource.appointments!.indexOf(series);
+        final lastOverdue = tz.TZDateTime(amsterdam, now.year, now.month, now.day, now.hour, now.minute - 1);
+        expect(dataSource.getRecurrenceRule(index),
+            'FREQ=DAILY;UNTIL=${DateFormat("yyyyMMdd'T'HHmmss").format(lastOverdue)}',
+            reason: 'the series ends at the occurrence due a minute ago instead of after its 7');
+        final nextDue = lastOverdue.add(const Duration(days: 1));
+        expect(dataSource.getItemsForDay(DateTime(lastOverdue.year, lastOverdue.month, lastOverdue.day)).map((i) => i.id),
+            [960]);
+        expect(dataSource.getItemsForDay(DateTime(nextDue.year, nextDue.month, nextDue.day)), isEmpty);
+      });
+
+      test('shows every occurrence when another status filter matches the series', () {
+        // GIVEN
+        dataSource.addPlannerItem(series);
+
+        // WHEN
+        dataSource.setFilterStatuses({'Overdue', 'Incomplete'});
+
+        // THEN
+        final index = dataSource.appointments!.indexOf(series);
+        final nextDue = tz.TZDateTime(amsterdam, now.year, now.month, now.day + 1, now.hour, now.minute - 1);
+        expect(dataSource.getRecurrenceRule(index), 'FREQ=DAILY;COUNT=7');
+        expect(dataSource.getItemsForDay(DateTime(nextDue.year, nextDue.month, nextDue.day)).map((i) => i.id), [960]);
+      });
+
+      test('leaves out a repeating assignment not yet due', () {
+        // GIVEN
+        final inAMinute = now.add(const Duration(minutes: 1));
+        dataSource.addPlannerItem(MockModels.createHomework(
+          id: 961,
+          start: inAMinute.toUtc(),
+          end: inAMinute.add(const Duration(hours: 1)).toUtc(),
+          recurrenceRule: 'FREQ=DAILY;COUNT=7',
+        ));
+
+        // WHEN
+        dataSource.setFilterStatuses({'Overdue'});
+
+        // THEN
+        expect(dataSource.appointments!.whereType<HomeworkModel>(), isEmpty);
+      });
+    });
+
     group('repeating assignments', () {
       late tz.Location amsterdam;
       late HomeworkModel series;
@@ -217,6 +313,32 @@ void main() {
         );
         expect(occurrences.map((h) => h.id).toSet(), {950});
         expect(occurrences.every((h) => h.recurrenceRule == series.recurrenceRule), isTrue);
+      });
+
+      test('ends an all-day occurrence at the midnight after its day, on the day the clocks go back', () {
+        // GIVEN
+        final allDay = MockModels.createHomework(
+          id: 951,
+          start: tz.TZDateTime(amsterdam, 2026, 10, 24).toUtc(),
+          end: tz.TZDateTime(amsterdam, 2026, 10, 25).toUtc(),
+          allDay: true,
+          recurrenceRule: 'FREQ=DAILY;COUNT=3',
+        );
+        dataSource.addPlannerItem(allDay);
+
+        // WHEN
+        final todos = dataSource.filteredHomeworks;
+        final calendarDay = dataSource.getItemsForDay(DateTime(2026, 10, 25));
+
+        // THEN
+        final midnights = [
+          tz.TZDateTime(amsterdam, 2026, 10, 25).toString(),
+          tz.TZDateTime(amsterdam, 2026, 10, 26).toString(),
+          tz.TZDateTime(amsterdam, 2026, 10, 27).toString(),
+        ];
+        expect(todos.map((h) => tz.TZDateTime.from(h.end, amsterdam).toString()), midnights,
+            reason: 'October 25 is 25 hours long');
+        expect(calendarDay.map((i) => tz.TZDateTime.from(i.end, amsterdam).toString()), [midnights[1]]);
       });
 
       test('the calendar keeps the series as one item for SfCalendar to expand', () {
@@ -462,6 +584,7 @@ HomeworkModel _createHomeworkModel({
   DateTime? start,
   DateTime? end,
   bool allDay = false,
+  bool showEndTime = true,
   int courseId = 1,
   int categoryId = 1,
   CategoryModel? categoryEntity,
@@ -472,7 +595,7 @@ HomeworkModel _createHomeworkModel({
     courseGroup: 1,
     title: title,
     allDay: allDay,
-    showEndTime: true,
+    showEndTime: showEndTime,
     start: start ?? DateTime.parse('2025-01-15T10:00:00Z'),
     end: end ?? DateTime.parse('2025-01-15T11:00:00Z'),
     priority: 50,

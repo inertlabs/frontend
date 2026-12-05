@@ -180,7 +180,6 @@ class AgendaWidget : GlanceAppWidget() {
             className = context.getString(course.title),
             color = context.getColor(course.color),
             completed = completed,
-            repeating = false,
             url = PLANNER_URL,
         )
     }
@@ -417,7 +416,6 @@ private fun Checkbox(item: AgendaItem) {
     val strings = LocalStrings.current
     val itemColor = ColorProvider(Color(item.color))
     val modifier = GlanceModifier.width(36.dp).fillMaxHeight().let {
-        if (!item.canToggle) return@let it
         val description = strings.getString(
             if (item.completed) R.string.agenda_widget_uncomplete else R.string.agenda_widget_complete,
             item.title,

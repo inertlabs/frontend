@@ -64,7 +64,10 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
           .userSettings
           .defaultReminderOffset
           .toString();
-      _formController.reminderType = widget.userSettings.defaultReminderType;
+      _formController.reminderType = ReminderConstants.newReminderType(
+        widget.userSettings.defaultReminderType,
+        (context.read<InfoBloc>().state as InfoLoaded).info.reminderTypes,
+      );
       _formController.reminderOffsetType =
           widget.userSettings.defaultReminderOffsetType;
     }
@@ -105,6 +108,7 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
     // Rendered only once InfoLoaded, so this read is safe.
     final typeItems = ReminderConstants.typeItemsFor(
       (context.read<InfoBloc>().state as InfoLoaded).info.reminderTypes,
+      current: widget.isEdit ? widget.reminder!.type : null,
     );
 
     return Column(
@@ -124,7 +128,6 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
         HeliumDropdown(
           initialValue: typeItems.firstWhere(
             (rt) => rt.id == _formController.reminderType,
-            orElse: () => typeItems.first,
           ),
           items: typeItems,
           onChanged: (value) {

@@ -131,6 +131,7 @@ class DateRangeEnforcer {
 class HeliumDateTime {
   static final _utcUntil = RegExp(r'UNTIL=(\d{8}T\d{6}Z)');
   static final _recurrenceDateTime = DateFormat("yyyyMMdd'T'HHmmss");
+  static final _countOrUntil = RegExp(r'^(COUNT|UNTIL)=', caseSensitive: false);
   static const dayNameShortPattern = 'EEE';
 
   /// The earliest date a date picker offers when nothing narrower bounds it.
@@ -222,6 +223,12 @@ class HeliumDateTime {
     return rule.replaceRange(match.start, match.end, 'UNTIL=${_recurrenceDateTime.format(until)}');
   }
 
+  /// [rule] ending with the occurrence starting at [lastStart], in place of any `COUNT` or `UNTIL` it had.
+  static String recurrenceRuleEndingAt(String rule, DateTime lastStart) {
+    final parts = rule.split(';').where((part) => !_countOrUntil.hasMatch(part));
+    return [...parts, 'UNTIL=${_recurrenceDateTime.format(lastStart.toUtc())}Z'].join(';');
+  }
+
   /// The number of calendar days from [start]'s date to [end]'s date, read
   /// from each value's own components.
   static int calendarDaysBetween(DateTime start, DateTime end) {
@@ -252,6 +259,22 @@ class HeliumDateTime {
     // The OAuth setup path shows no timezone, so a silent fallback sticks.
     _log.warning('Unmappable device timezone reported, defaulting to UTC');
     return 'UTC';
+  }
+
+  /// The zone the API calls [name], from the app's bundled time zone database.
+  ///
+  /// The platform's zone list can be newer than that database, so a missing
+  /// zone is looked up under its IANA aliases. Throws, as
+  /// [tz.getLocation] does, when none is bundled either.
+  static tz.Location locationFor(String name) {
+    final locations = tz.timeZoneDatabase.locations;
+    final location = locations[name] ??
+        TimeZoneAliases.all.entries
+            .where((alias) => alias.value == name)
+            .map((alias) => locations[alias.key])
+            .nonNulls
+            .firstOrNull;
+    return location ?? tz.getLocation(name);
   }
 
   static DateTime toLocal(DateTime utc, tz.Location timeZone) {

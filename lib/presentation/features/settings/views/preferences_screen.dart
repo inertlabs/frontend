@@ -103,6 +103,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
 
   String? _savedTimeZone;
   String? _savedDefaultView;
+  late int _savedReminderType;
   bool? _hasCourseSchedules;
 
   bool get isChanged => _isChanged;
@@ -154,6 +155,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     // Rendered only once InfoLoaded, so this read is safe.
     final reminderTypeItems = ReminderConstants.typeItemsFor(
       (context.read<InfoBloc>().state as InfoLoaded).info.reminderTypes,
+      current: _savedReminderType,
     );
 
     return MultiBlocListener(
@@ -433,7 +435,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               label: AppLocalizations.of(context).preferencesDefaultReminderLabel,
               initialValue: reminderTypeItems.firstWhere(
                 (rt) => rt.value == _selectedReminderType,
-                orElse: () => reminderTypeItems.first,
               ),
               items: reminderTypeItems,
               onChanged: (value) {
@@ -698,7 +699,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     _savedDefaultView = _selectedDefaultView;
     _selectedWeekStartsOn =
         CalendarConstants.dayNames[settings.weekStartsOn];
-    _selectedTimeZone = settings.timeZone.toString();
+    _selectedTimeZone = HeliumDateTime.resolveTimeZone(settings.timeZone.name);
     _savedTimeZone = _selectedTimeZone;
     _selectedLanguage = settings.language;
     _selectedDateFormat = settings.dateFormat;
@@ -709,6 +710,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     _selectedReminderType = ReminderConstants.itemForType(
       settings.defaultReminderType,
     ).value!;
+    _savedReminderType = settings.defaultReminderType;
     _selectedEventColor = settings.eventsColor;
     _selectedGradeColor = settings.gradeColor;
     _selectedResourceColor = settings.resourceColor;

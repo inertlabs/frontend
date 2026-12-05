@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/conversion_helpers.dart';
+import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:timezone/standalone.dart' as tz;
 
 /// An account's progress through first-time setup, mirroring the platform's
@@ -98,7 +99,7 @@ class UserSettingsModel {
     // regression further up the stack and patch with default values
     // there (if necessary)
     return UserSettingsModel(
-      timeZone: tz.getLocation(json['time_zone']),
+      timeZone: HeliumDateTime.locationFor(json['time_zone']),
       language: json['language'],
       defaultView: json['default_view'],
       colorSchemeTheme: json['color_scheme_theme'],

@@ -27,12 +27,9 @@ struct AgendaItem: Decodable, Identifiable {
   let className: String?
   let color: String
   let completed: Bool
-  let repeating: Bool
   let url: URL
 
   var id: String { key }
-
-  var canToggle: Bool { !(repeating && completed) }
 
   func dayPrefix(today: String, days: [String: AgendaDay]) -> String? {
     day < today ? days[day]!.date : nil

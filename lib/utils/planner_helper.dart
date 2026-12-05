@@ -17,6 +17,7 @@ import 'package:heliumapp/utils/error_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:logging/logging.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:timezone/standalone.dart' as tz;
@@ -267,6 +268,7 @@ class PlannerHelper {
       case 4:
         return PlannerView.agenda;
       default:
+        UnknownEnumValue.report('default_view', view);
         return PlannerView.month;
     }
   }
@@ -593,19 +595,38 @@ class PlannerHelper {
         : HeliumDateTime.formatDateAndTimeForTodos(localStart);
   }
 
-  /// Whether an assignment counts as overdue at [now]: not [completed], and due ([start]) before then. The Planner's
-  /// Overdue filter and the widgets' Overdue section all use this rule.
-  static bool isOverdue({required bool completed, required DateTime start, required DateTime now}) =>
-      !completed && start.isBefore(now);
+  /// Whether an assignment is overdue at [now], as the Planner's Overdue filter and the API's `overdue` filter count
+  /// it: not [completed], and past due. A timed one is due at its [end] when it shows one ([showEndTime]), otherwise
+  /// at its [start]; an all-day one by the end of its last day in [timeZone] ([end] is the midnight after it).
+  static bool isOverdue({
+    required bool completed,
+    required DateTime start,
+    required DateTime end,
+    required bool allDay,
+    required bool showEndTime,
+    required DateTime now,
+    required tz.Location timeZone,
+  }) {
+    if (completed) return false;
+    if (!allDay) return (showEndTime ? end : start).isBefore(now);
+    return start.isBefore(HeliumDateTime.midnightIn(now, timeZone)) && !end.isAfter(now);
+  }
+
+  /// Whether an assignment is overdue in a day view (the home screen widgets): not [completed], and due on a day
+  /// before [today], the start of today in the user's time zone. Work due earlier today stays under today until
+  /// midnight.
+  static bool isOverdueByDay({required bool completed, required DateTime start, required DateTime today}) =>
+      !completed && start.isBefore(today);
 
   /// The assignments an agenda shows at [now]: due from [daysBack] days before today through the end of the day
   /// [daysAhead] days after today, repeating ones expanded into occurrences in [timeZone]. Completed assignments
-  /// are left out once they are due. Each day's items are in the Planner's own order. [olderOverdueCount] counts
-  /// the incomplete one-time assignments due before that window.
+  /// stay through the day they are due. Each day's items are in the Planner's own order. [olderOverdueCount] counts
+  /// the incomplete assignments, and occurrences of repeating ones from [olderOverdueFrom], due before that window.
   static ({List<HomeworkModel> items, int olderOverdueCount}) agendaItems({
     required List<HomeworkModel> homeworks,
     required tz.Location timeZone,
     required DateTime now,
+    required DateTime olderOverdueFrom,
     required int daysBack,
     required int daysAhead,
   }) {
@@ -617,7 +638,7 @@ class PlannerHelper {
 
     for (final homework in homeworks) {
       if (homework.recurrenceRule == null) {
-        if (homework.completed && homework.start.isBefore(now)) continue;
+        if (homework.completed && homework.start.isBefore(today)) continue;
         if (homework.start.isBefore(from)) {
           olderOverdueCount++;
         } else if (homework.start.isBefore(to)) {
@@ -625,8 +646,11 @@ class PlannerHelper {
         }
         continue;
       }
+      if (!homework.completed && olderOverdueFrom.isBefore(from)) {
+        olderOverdueCount += _agendaOccurrenceStarts(homework, timeZone, olderOverdueFrom, from).length;
+      }
       for (final start in _agendaOccurrenceStarts(homework, timeZone, from, to)) {
-        if (homework.completed && start.isBefore(now)) continue;
+        if (homework.completed && start.isBefore(today)) continue;
         final (_, end) = HeliumDateTime.occurrenceBounds(homework.start, homework.end, start,
             allDay: homework.allDay, timeZone: timeZone);
         items.add(homework.copyWith(start: start, end: end));
@@ -634,6 +658,29 @@ class PlannerHelper {
     }
 
     return (items: _inPlannerDayOrder(items, timeZone), olderOverdueCount: olderOverdueCount);
+  }
+
+  /// The start of [item]'s last occurrence that [isOverdue] at [now] in [timeZone], exceptions skipped, or null when
+  /// none is.
+  static tz.TZDateTime? lastOverdueOccurrence(PlannerItemBaseModel item, DateTime now, tz.Location timeZone) {
+    if (!item.start.isBefore(now)) return null;
+    tz.TZDateTime? last;
+    for (final start in _agendaOccurrenceStarts(item, timeZone, item.start, now)) {
+      final (_, end) =
+          HeliumDateTime.occurrenceBounds(item.start, item.end, start, allDay: item.allDay, timeZone: timeZone);
+      if (isOverdue(
+        completed: false,
+        start: start,
+        end: end,
+        allDay: item.allDay,
+        showEndTime: item.showEndTime,
+        now: now,
+        timeZone: timeZone,
+      )) {
+        last = start;
+      }
+    }
+    return last;
   }
 
   static List<HomeworkModel> _inPlannerDayOrder(List<HomeworkModel> items, tz.Location timeZone) {
@@ -648,6 +695,34 @@ class PlannerHelper {
       ordered.addAll(dayItems);
     }
     return ordered;
+  }
+
+  /// The start and end of what [reminder] reminds of: for a repeating [item], the occurrence it is for, in
+  /// [timeZone]; otherwise [item] itself.
+  static (DateTime, DateTime) reminderItemBounds(
+    PlannerItemBaseModel item,
+    ReminderModel reminder,
+    tz.Location timeZone,
+  ) {
+    if (!isRepeatingItem(item)) return (item.start, item.end);
+    return HeliumDateTime.occurrenceBounds(
+      item.start,
+      item.end,
+      reminder.occurrenceStart!,
+      allDay: item.allDay,
+      timeZone: timeZone,
+    );
+  }
+
+  /// Whether [occurrenceStart] starts one of repeating [item]'s occurrences in [timeZone], and not a skipped one.
+  static bool isOccurrenceOf(PlannerItemBaseModel item, DateTime occurrenceStart, tz.Location timeZone) {
+    final local = tz.TZDateTime.from(occurrenceStart, timeZone);
+    return _agendaOccurrenceStarts(
+      item,
+      timeZone,
+      tz.TZDateTime(timeZone, local.year, local.month, local.day),
+      tz.TZDateTime(timeZone, local.year, local.month, local.day + 1),
+    ).any((start) => start.isAtSameMomentAs(occurrenceStart));
   }
 
   static Iterable<tz.TZDateTime> _agendaOccurrenceStarts(

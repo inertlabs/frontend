@@ -284,6 +284,34 @@ void main() {
         expect(result.assignment, isNull);
       });
 
+      test('parses a state this app version does not know as unknown', () async {
+        // GIVEN
+        when(
+          () => mockDio.get(
+            any(),
+            queryParameters: any(named: 'queryParameters'),
+          ),
+        ).thenAnswer(
+          (_) async => givenSuccessResponse({
+            'state': 'some_future_state',
+            'needed_grade': 0,
+            'weighted': true,
+            'assignment': null,
+          }),
+        );
+
+        // WHEN
+        final result = await dataSource.getNeededGrade(
+          courseId: 1,
+          targetId: 2,
+          desiredGrade: 85,
+        );
+
+        // THEN
+        expect(result.state, NeededGradeState.unknown);
+        expect(result.isAchievable, isFalse);
+      });
+
       test('throws ServerException on 500 response', () async {
         // GIVEN
         when(

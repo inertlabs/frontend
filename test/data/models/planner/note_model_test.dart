@@ -35,6 +35,22 @@ void main() {
     });
   });
 
+  group('NoteModel.copyWith', () {
+    test('test_clears_the_linked_due_date', () {
+      // GIVEN
+      final note = NoteModel.fromJson(givenNoteJson(homework: [1]))
+          .copyWith(linkedEntityDue: DateTime.utc(2026, 11, 23));
+
+      // WHEN
+      final cleared = note.copyWith(clearLinkedEntityDue: true);
+
+      // THEN
+      expect(cleared.linkedEntityDue, isNull);
+      expect(note.copyWith(title: 'Renamed').linkedEntityDue, DateTime.utc(2026, 11, 23),
+          reason: 'leaving it out keeps the due date');
+    });
+  });
+
   group('NoteModel.courseId', () {
     test('parses the linked assignment\'s class', () {
       // GIVEN

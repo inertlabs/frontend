@@ -121,6 +121,14 @@ class DeepLinkParam {
 
   static bool isFromReminder(Uri uri) => uri.queryParameters[source] == reminderSource;
 
+  // Planner item dialog: the start (UTC ISO 8601) of the repeating item's occurrence to open
+  static const String occurrence = 'occurrence';
+
+  static DateTime? occurrenceFrom(Uri uri) => switch (uri.queryParameters[occurrence]) {
+        final value? => DateTime.tryParse(value),
+        null => null,
+      };
+
   /// Parses an entity ID param that accepts either an integer or the sentinel
   /// string `'new'`.
   ///

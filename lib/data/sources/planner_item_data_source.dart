@@ -58,6 +58,8 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
   List<AttachmentModel> _attachments = const [];
 
   final Map<String, List<PlannerItemBaseModel>> _dateRangeCache = {};
+  final Map<(int, String?, DateTime, DateTime, bool, bool, int), tz.TZDateTime?> _lastOverdueOccurrenceCache = {};
+  int? _lastOverdueOccurrenceMinute;
 
   bool _hasLoadedInitialData = false;
   Map<int, bool> _selectedCourses = {};
@@ -380,9 +382,10 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
         continue;
       }
 
-      if (appointment.recurrenceRule != null) {
+      final recurrenceRule = _calendarRecurrenceRule(appointment);
+      if (recurrenceRule != null) {
         final occurrences = PlannerHelper.occurrencesIn(
-          appointment.recurrenceRule!,
+          recurrenceRule,
           appointment.start,
           userSettings.timeZone,
           from: expandFrom,
@@ -403,13 +406,14 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
             continue;
           }
 
-          final duration = appointment.end.difference(appointment.start);
-          itemsForDay.add(
-            appointment.copyWith(
-              start: occurrenceLocal,
-              end: occurrenceLocal.add(duration),
-            ),
+          final (_, end) = HeliumDateTime.occurrenceBounds(
+            appointment.start,
+            appointment.end,
+            occurrenceLocal,
+            allDay: appointment.allDay,
+            timeZone: userSettings.timeZone,
           );
+          itemsForDay.add(appointment.copyWith(start: occurrenceLocal, end: end));
         }
         continue;
       }
@@ -583,7 +587,7 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
 
   @override
   String? getRecurrenceRule(int index) {
-    final rule = _getData(index).recurrenceRule;
+    final rule = _calendarRecurrenceRule(_getData(index));
     return rule == null ? null : HeliumDateTime.recurrenceRuleWithLocalUntil(rule, userSettings.timeZone);
   }
 
@@ -791,7 +795,8 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
       allPlannerItems.whereType<ExternalCalendarEventModel>().toList();
 
   /// A repeating assignment is listed once per occurrence in the loaded days.
-  List<HomeworkModel> get filteredHomeworks => _applyHomeworkFilters(_withinTodosWindow(_homeworkOccurrences));
+  List<HomeworkModel> get filteredHomeworks =>
+      _applyHomeworkFilters(_withinTodosWindow(_homeworkOccurrences), repeatingAsSeries: false);
 
   List<HomeworkModel> _withinTodosWindow(List<HomeworkModel> homeworks) {
     final courseGroups = courseGroupsById?.values.toList();
@@ -834,21 +839,27 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
       from: from,
       to: to,
     );
-    final duration = homework.end.difference(homework.start);
     final copies = <HomeworkModel>[];
     for (final occurrence in occurrences) {
       final start = HeliumDateTime.wallClockIn(occurrence, userSettings.timeZone);
       if (!PlannerHelper.isExceptionOn(homework, start, userSettings.timeZone)) {
-        copies.add(homework.copyWith(start: start, end: start.add(duration)));
+        final (_, end) = HeliumDateTime.occurrenceBounds(
+          homework.start,
+          homework.end,
+          start,
+          allDay: homework.allDay,
+          timeZone: userSettings.timeZone,
+        );
+        copies.add(homework.copyWith(start: start, end: end));
       }
     }
     return copies;
   }
 
-  List<HomeworkModel> _applyHomeworkFilters(List<HomeworkModel> homeworks) {
+  List<HomeworkModel> _applyHomeworkFilters(List<HomeworkModel> homeworks, {required bool repeatingAsSeries}) {
     var filtered = _applyCourseFilter(homeworks);
     filtered = _applyCategoryFilter(filtered);
-    filtered = _applyStatusFilter(filtered);
+    filtered = _applyStatusFilter(filtered, repeatingAsSeries: repeatingAsSeries);
     filtered = _applySearchFilter(filtered);
 
     return filtered;
@@ -860,7 +871,7 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
 
     if (includeAllTypes ||
         _filterTypes.contains(PlannerFilterType.assignments.value)) {
-      items.addAll(_applyHomeworkFilters(allHomeworks));
+      items.addAll(_applyHomeworkFilters(allHomeworks, repeatingAsSeries: true));
     }
 
     if (includeAllTypes ||
@@ -1460,6 +1471,7 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
       String? ownerId;
       bool completed = false;
       bool graded = false;
+      bool overdue = false;
 
       if (item is HomeworkModel) {
         type = PlannerItemType.homework;
@@ -1467,6 +1479,8 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
         categoryId = item.category.id;
         completed = item.completed;
         graded = _isHomeworkGraded(item);
+        overdue = _filterStatuses.contains(PlannerFilterStatus.overdue.value) &&
+            _isOverdue(item, completed: item.completed, repeatingAsSeries: true);
       } else if (item is EventModel) {
         type = PlannerItemType.event;
       } else if (item is CourseScheduleEventModel) {
@@ -1489,6 +1503,7 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
         allDay: item.allDay,
         completed: completed,
         graded: graded,
+        overdue: overdue,
         courseId: courseId,
         categoryId: categoryId,
         ownerId: ownerId,
@@ -1557,35 +1572,89 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
     }).toList();
   }
 
-  List<HomeworkModel> _applyStatusFilter(List<HomeworkModel> homeworks) {
+  List<HomeworkModel> _applyStatusFilter(List<HomeworkModel> homeworks, {required bool repeatingAsSeries}) {
     if (_filterStatuses.isEmpty) return homeworks;
 
     return homeworks.where((homework) {
       // While the user is actively toggling completion, always keep the item visible
       if (_completedOverrides.containsKey(homework.id)) return true;
 
-      bool matches = false;
-      final isCompleted = isHomeworkCompleted(homework);
+      bool matches = _matchesStatusOtherThanOverdue(homework);
 
-      if (_filterStatuses.contains(PlannerFilterStatus.complete.value)) {
-        matches = matches || isCompleted;
-      }
-      if (_filterStatuses.contains(PlannerFilterStatus.incomplete.value)) {
-        matches = matches || !isCompleted;
-      }
       if (_filterStatuses.contains(PlannerFilterStatus.overdue.value)) {
-        final bool isOverdue =
-            PlannerHelper.isOverdue(completed: isCompleted, start: homework.start, now: DateTime.now());
-        matches = matches || isOverdue;
-      }
-      if (_filterStatuses.contains(PlannerFilterStatus.graded.value)) {
-        matches = matches || _isHomeworkGraded(homework);
-      }
-      if (_filterStatuses.contains(PlannerFilterStatus.ungraded.value)) {
-        matches = matches || !_isHomeworkGraded(homework);
+        matches = matches ||
+            _isOverdue(homework, completed: isHomeworkCompleted(homework), repeatingAsSeries: repeatingAsSeries);
       }
       return matches;
     }).toList();
+  }
+
+  bool _matchesStatusOtherThanOverdue(HomeworkModel homework) {
+    bool matches = false;
+    final isCompleted = isHomeworkCompleted(homework);
+
+    if (_filterStatuses.contains(PlannerFilterStatus.complete.value)) {
+      matches = matches || isCompleted;
+    }
+    if (_filterStatuses.contains(PlannerFilterStatus.incomplete.value)) {
+      matches = matches || !isCompleted;
+    }
+    if (_filterStatuses.contains(PlannerFilterStatus.graded.value)) {
+      matches = matches || _isHomeworkGraded(homework);
+    }
+    if (_filterStatuses.contains(PlannerFilterStatus.ungraded.value)) {
+      matches = matches || !_isHomeworkGraded(homework);
+    }
+    return matches;
+  }
+
+  bool _isOverdue(HomeworkModel homework, {required bool completed, required bool repeatingAsSeries}) {
+    if (repeatingAsSeries && homework.recurrenceRule != null) {
+      return !completed && _lastOverdueOccurrence(homework) != null;
+    }
+    return PlannerHelper.isOverdue(
+      completed: completed,
+      start: homework.start,
+      end: homework.end,
+      allDay: homework.allDay,
+      showEndTime: homework.showEndTime,
+      now: DateTime.now(),
+      timeZone: userSettings.timeZone,
+    );
+  }
+
+  tz.TZDateTime? _lastOverdueOccurrence(HomeworkModel series) {
+    final now = DateTime.now();
+    final minute = now.millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute;
+    if (minute != _lastOverdueOccurrenceMinute) {
+      _lastOverdueOccurrenceCache.clear();
+      _lastOverdueOccurrenceMinute = minute;
+    }
+    return _lastOverdueOccurrenceCache.putIfAbsent(
+      (
+        series.id,
+        series.recurrenceRule,
+        series.start,
+        series.end,
+        series.allDay,
+        series.showEndTime,
+        Object.hashAll(series.exceptionDates),
+      ),
+      () => PlannerHelper.lastOverdueOccurrence(series, now, userSettings.timeZone),
+    );
+  }
+
+  String? _calendarRecurrenceRule(PlannerItemBaseModel item) {
+    final rule = item.recurrenceRule;
+    if (rule == null ||
+        item is! HomeworkModel ||
+        !_filterStatuses.contains(PlannerFilterStatus.overdue.value) ||
+        _completedOverrides.containsKey(item.id) ||
+        _matchesStatusOtherThanOverdue(item)) {
+      return rule;
+    }
+    final lastOverdue = _lastOverdueOccurrence(item);
+    return lastOverdue == null ? rule : HeliumDateTime.recurrenceRuleEndingAt(rule, lastOverdue);
   }
 
   List<HomeworkModel> _applySearchFilter(List<HomeworkModel> homeworks) {

@@ -266,16 +266,19 @@ void main() {
           id: 1,
           completed: true,
           start: now.add(const Duration(days: 1)),
+          end: now.add(const Duration(days: 1)),
         );
         incompleteHomework = _createHomeworkModel(
           id: 2,
           completed: false,
           start: now.add(const Duration(days: 1)),
+          end: now.add(const Duration(days: 1)),
         );
         overdueHomework = _createHomeworkModel(
           id: 3,
           completed: false,
           start: now.subtract(const Duration(days: 1)),
+          end: now.subtract(const Duration(days: 1)),
         );
 
         dataSource.addPlannerItem(completedHomework);
@@ -323,6 +326,7 @@ void main() {
           id: 4,
           completed: true,
           start: now.subtract(const Duration(days: 1)),
+          end: now.subtract(const Duration(days: 1)),
         );
         dataSource.addPlannerItem(completedOverdue);
 

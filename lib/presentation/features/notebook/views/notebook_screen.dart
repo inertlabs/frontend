@@ -263,6 +263,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
                 updated[index] = updated[index].copyWith(
                   linkedEntityTitle: state.homework.title,
                   linkedEntityDue: state.homework.start,
+                  clearLinkedEntityDue: PlannerHelper.isRepeatingItem(state.homework),
                   linkedEntityCompleted: state.homework.completed,
                   courseId: state.homework.course.id,
                   courseColor: _courses

@@ -414,17 +414,14 @@ class _NotificationsScreenState
     );
   }
 
-  Duration _offsetToDuration(ReminderModel reminder) {
-    switch (reminder.offsetType) {
-      case 1:
-        return Duration(hours: reminder.offset);
-      case 2:
-        return Duration(days: reminder.offset);
-      case 3:
-        return Duration(days: reminder.offset * 7);
-      default:
-        return Duration(minutes: reminder.offset);
-    }
+  String _formatPlannerItemTime(PlannerItemBaseModel item, ReminderModel reminder) {
+    final (start, end) = PlannerHelper.reminderItemBounds(item, reminder, userSettings.timeZone);
+    return HeliumDateTime.formatDateTimeRange(
+      HeliumDateTime.toLocal(start, userSettings.timeZone),
+      HeliumDateTime.toLocal(end, userSettings.timeZone),
+      item.showEndTime,
+      item.allDay,
+    );
   }
 
   String _formatCourseScheduleTime(ReminderModel reminder) {
@@ -433,7 +430,7 @@ class _NotificationsScreenState
     // Derive the actual class start by adding the offset back to startOfRange,
     // matching the backend's class_start = start_of_range + offset logic.
     final classStartLocal = HeliumDateTime.toLocal(
-      reminder.startOfRange!.add(_offsetToDuration(reminder)),
+      reminder.occurrenceStart!,
       userSettings.timeZone,
     );
 
@@ -614,17 +611,9 @@ class _NotificationsScreenState
                       children: [
                         HeliumSelectableText(
                           plannerItem != null
-                              ? HeliumDateTime.formatDateTimeRange(
-                                  HeliumDateTime.toLocal(
-                                    plannerItem.start,
-                                    userSettings.timeZone,
-                                  ),
-                                  HeliumDateTime.toLocal(
-                                    plannerItem.end,
-                                    userSettings.timeZone,
-                                  ),
-                                  plannerItem.showEndTime,
-                                  plannerItem.allDay,
+                              ? _formatPlannerItemTime(
+                                  plannerItem,
+                                  notification.reminder,
                                 )
                               : _formatCourseScheduleTime(
                                   notification.reminder,
@@ -777,6 +766,7 @@ class _NotificationsScreenState
         homeworkId: notification.reminder.homework?.id,
         eventId: notification.reminder.event?.id,
         shellPath: widget.shellPath,
+        occurrenceStart: notification.reminder.occurrenceStart,
       );
       if (route == null) return;
 
