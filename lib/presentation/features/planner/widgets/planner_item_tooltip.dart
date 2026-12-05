@@ -50,22 +50,15 @@ class PlannerItemTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isSuppressed ||
-        !PlatformBehavior.showsHoverTooltips ||
-        !userSettings.showPlannerTooltips) {
+    if (isSuppressed || !PlatformBehavior.showsHoverTooltips || !userSettings.showPlannerTooltips) {
       return child;
     }
 
-    if (isInAgendaStyle &&
-        plannerItem is! HomeworkModel &&
-        plannerItem is! EventModel) {
+    if (isInAgendaStyle && plannerItem is! HomeworkModel && plannerItem is! EventModel) {
       return child;
     }
 
-    final tooltipMessage = _buildPlannerItemTooltipMessage(
-      context,
-      plannerItem,
-    );
+    final tooltipMessage = _buildPlannerItemTooltipMessage(context, plannerItem);
     if (tooltipMessage == null) {
       return child;
     }
@@ -85,58 +78,33 @@ class PlannerItemTooltip extends StatelessWidget {
     );
   }
 
-  InlineSpan? _buildPlannerItemTooltipMessage(
-    BuildContext context,
-    PlannerItemBaseModel plannerItem,
-  ) {
-    final titleStyle = AppStyles.formText(context).copyWith(
-      color: context.colorScheme.onSurface,
-      fontWeight: FontWeight.w600,
-    );
-    final bodyStyle = AppStyles.formText(
+  InlineSpan? _buildPlannerItemTooltipMessage(BuildContext context, PlannerItemBaseModel plannerItem) {
+    final titleStyle = AppStyles.formText(
       context,
-    ).copyWith(color: context.colorScheme.onSurface);
-    final mutedIconColor = context.colorScheme.onSurface.withValues(
-      alpha: 0.75,
-    );
-    final whenIcon = PlannerItemCalendarTile.isRecurring(plannerItem)
-        ? Icons.repeat
-        : Icons.access_time;
+    ).copyWith(color: context.colorScheme.onSurface, fontWeight: FontWeight.w600);
+    final bodyStyle = AppStyles.formText(context).copyWith(color: context.colorScheme.onSurface);
+    final mutedIconColor = context.colorScheme.onSurface.withValues(alpha: 0.75);
+    final whenIcon = PlannerItemCalendarTile.isRecurring(plannerItem) ? Icons.repeat : Icons.access_time;
     final rows = <_PlannerTooltipRow>[];
-    final isOnline =
-        plannerItemDataSource?.isOnlineForItem(plannerItem) ?? false;
+    final isOnline = plannerItemDataSource?.isOnlineForItem(plannerItem) ?? false;
     final location = plannerItemDataSource?.getLocationForItem(plannerItem);
 
     if (isOnline) {
-      rows.add(
-        _PlannerTooltipRow.text(icon: Icons.language, text: AppLocalizations.of(context).plannerOnlineLabel),
-      );
+      rows.add(_PlannerTooltipRow.text(icon: Icons.language, text: AppLocalizations.of(context).plannerOnlineLabel));
     } else if (location != null && location.isNotEmpty) {
-      rows.add(
-        _PlannerTooltipRow.text(icon: Icons.pin_drop_outlined, text: location),
-      );
+      rows.add(_PlannerTooltipRow.text(icon: Icons.pin_drop_outlined, text: location));
     }
 
-    final course = plannerItem is HomeworkModel
-        ? courses.firstWhereOrNull((c) => c.id == plannerItem.course.id)
-        : null;
+    final course = plannerItem is HomeworkModel ? courses.firstWhereOrNull((c) => c.id == plannerItem.course.id) : null;
     final calendarId = plannerItem is ExternalCalendarEventModel ? int.tryParse(plannerItem.ownerId) : null;
     final externalCalendar = calendarId != null ? externalCalendarsById[calendarId] : null;
 
     if (plannerItem is HomeworkModel) {
-      final storedCategoryTitle =
-          plannerItem.category.entity?.title ??
-          categoriesMap[plannerItem.category.id]?.title;
+      final storedCategoryTitle = plannerItem.category.entity?.title ?? categoriesMap[plannerItem.category.id]?.title;
       final categoryTitle = storedCategoryTitle == null ? null : CategoryModel.displayTitleOf(storedCategoryTitle);
 
       if (course != null) {
-        rows.add(
-          _PlannerTooltipRow.text(
-            icon: Icons.school_outlined,
-            text: course.title,
-            color: course.color,
-          ),
-        );
+        rows.add(_PlannerTooltipRow.text(icon: Icons.school_outlined, text: course.title, color: course.color));
       }
       if (categoryTitle != null && categoryTitle.isNotEmpty) {
         rows.add(
@@ -175,18 +143,10 @@ class PlannerItemTooltip extends StatelessWidget {
     )) {
       rows.add(
         _PlannerTooltipRow.widget(
-          widget: Container(
-            width: 50,
-            height: 1,
-            color: context.colorScheme.outlineVariant.withValues(alpha: 0.7),
-          ),
+          widget: Container(width: 50, height: 1, color: context.colorScheme.outlineVariant.withValues(alpha: 0.7)),
         ),
       );
-      rows.add(
-        _PlannerTooltipRow.widget(
-          widget: _buildTooltipMetaCountsRow(context, plannerItem),
-        ),
-      );
+      rows.add(_PlannerTooltipRow.widget(widget: _buildTooltipMetaCountsRow(context, plannerItem)));
     }
 
     final typeIcon = plannerItem is HomeworkModel
@@ -213,21 +173,14 @@ class PlannerItemTooltip extends StatelessWidget {
       const TextSpan(text: '\n'),
       WidgetSpan(
         alignment: PlaceholderAlignment.middle,
-        child: Container(
-          width: 50,
-          height: 1,
-          color: context.colorScheme.outlineVariant.withValues(alpha: 0.7),
-        ),
+        child: Container(width: 50, height: 1, color: context.colorScheme.outlineVariant.withValues(alpha: 0.7)),
       ),
       const TextSpan(text: '\n'),
       WidgetSpan(
         alignment: PlaceholderAlignment.middle,
         child: Icon(whenIcon, size: 14, color: mutedIconColor),
       ),
-      TextSpan(
-        text: ' ${_buildTooltipWhenLine(plannerItem)}',
-        style: bodyStyle,
-      ),
+      TextSpan(text: ' ${_buildTooltipWhenLine(plannerItem)}', style: bodyStyle),
     ];
 
     children.addAll(_buildTooltipRowSpans(rows, bodyStyle, mutedIconColor));
@@ -235,32 +188,19 @@ class PlannerItemTooltip extends StatelessWidget {
     return TextSpan(children: children);
   }
 
-  List<InlineSpan> _buildTooltipRowSpans(
-    List<_PlannerTooltipRow> rows,
-    TextStyle bodyStyle,
-    Color mutedIconColor,
-  ) {
+  List<InlineSpan> _buildTooltipRowSpans(List<_PlannerTooltipRow> rows, TextStyle bodyStyle, Color mutedIconColor) {
     if (rows.isEmpty) return [];
 
     final spans = <InlineSpan>[const TextSpan(text: '\n')];
     for (int i = 0; i < rows.length; i++) {
       final row = rows[i];
       if (row.widget != null) {
-        spans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: row.widget!,
-          ),
-        );
+        spans.add(WidgetSpan(alignment: PlaceholderAlignment.middle, child: row.widget!));
       } else {
         spans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: Icon(
-              row.icon!,
-              size: 14,
-              color: row.color ?? mutedIconColor,
-            ),
+            child: Icon(row.icon!, size: 14, color: row.color ?? mutedIconColor),
           ),
         );
         spans.add(TextSpan(text: ' ${row.text}', style: bodyStyle));
@@ -273,26 +213,14 @@ class PlannerItemTooltip extends StatelessWidget {
   }
 
   String _buildTooltipWhenLine(PlannerItemBaseModel plannerItem) {
-    final localStart = HeliumDateTime.toLocal(
-      plannerItem.start,
-      userSettings.timeZone,
-    );
-    final localEnd = HeliumDateTime.toLocal(
-      plannerItem.end,
-      userSettings.timeZone,
-    );
-    return HeliumDateTime.formatDateTimeRange(
-      localStart,
-      localEnd,
-      plannerItem.showEndTime,
-      plannerItem.allDay,
-    );
+    final localStart = HeliumDateTime.toLocal(plannerItem.start, userSettings.timeZone);
+    final localEnd = HeliumDateTime.toLocal(plannerItem.end, userSettings.timeZone);
+    return HeliumDateTime.formatDateTimeRange(localStart, localEnd, plannerItem.showEndTime, plannerItem.allDay);
   }
 
   int _pulledThroughAttachmentCount(PlannerItemBaseModel plannerItem) {
     if (plannerItem is! HomeworkModel) return 0;
-    return plannerItemDataSource?.pulledThroughAttachmentCount(plannerItem) ??
-        0;
+    return plannerItemDataSource?.pulledThroughAttachmentCount(plannerItem) ?? 0;
   }
 
   List<ResourceModel> _visibleResources(PlannerItemBaseModel plannerItem) {
@@ -300,18 +228,13 @@ class PlannerItemTooltip extends StatelessWidget {
     return plannerItemDataSource?.visibleResourcesFor(plannerItem) ?? const [];
   }
 
-  Widget _buildTooltipMetaCountsRow(
-    BuildContext context,
-    PlannerItemBaseModel plannerItem,
-  ) {
+  Widget _buildTooltipMetaCountsRow(BuildContext context, PlannerItemBaseModel plannerItem) {
     return PlannerItemMetaRow(
       plannerItem: plannerItem,
       userSettings: userSettings,
       pulledThroughAttachmentCount: _pulledThroughAttachmentCount(plannerItem),
       resources: _visibleResources(plannerItem),
-      countTextStyle: AppStyles.formText(
-        context,
-      ).copyWith(color: context.colorScheme.onSurface),
+      countTextStyle: AppStyles.formText(context).copyWith(color: context.colorScheme.onSurface),
       maxEntries: null,
       showRecurrence: false,
     );
@@ -324,14 +247,7 @@ class _PlannerTooltipRow {
   final Color? color;
   final Widget? widget;
 
-  const _PlannerTooltipRow.text({
-    required this.icon,
-    required this.text,
-    this.color,
-  }) : widget = null;
+  const _PlannerTooltipRow.text({required this.icon, required this.text, this.color}) : widget = null;
 
-  const _PlannerTooltipRow.widget({required this.widget})
-    : icon = null,
-      text = null,
-      color = null;
+  const _PlannerTooltipRow.widget({required this.widget}) : icon = null, text = null, color = null;
 }

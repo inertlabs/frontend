@@ -38,9 +38,7 @@ class CourseGroupModel extends BaseTitledModel {
       startDate: DateTime.parse(json['start_date']),
       endDate: DateTime.parse(json['end_date']),
       shownOnCalendar: json['shown_on_calendar'],
-      exceptions: CourseExceptionHelpers.parseCsvExceptions(
-        json['exceptions'] as String,
-      ),
+      exceptions: CourseExceptionHelpers.parseCsvExceptions(json['exceptions'] as String),
       overallGrade: toDouble(json['overall_grade']),
       gradeScale: GradeScaleBandModel.listFromJson(json['grade_scale']),
       gradeScaleTemplate: json['grade_scale_template'],

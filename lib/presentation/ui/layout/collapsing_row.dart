@@ -10,21 +10,13 @@ import 'package:flutter/widgets.dart';
 class CollapsingRow extends MultiChildRenderObjectWidget {
   final int steps;
 
-  const CollapsingRow({
-    super.key,
-    required this.steps,
-    required List<CollapsingRowItem> super.children,
-  });
+  const CollapsingRow({super.key, required this.steps, required List<CollapsingRowItem> super.children});
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      RenderCollapsingRow(steps: steps);
+  RenderObject createRenderObject(BuildContext context) => RenderCollapsingRow(steps: steps);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderCollapsingRow renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, RenderCollapsingRow renderObject) {
     renderObject.steps = steps;
   }
 }
@@ -35,12 +27,7 @@ class CollapsingRowItem extends ParentDataWidget<CollapsingRowParentData> {
   final int from;
   final int? through;
 
-  const CollapsingRowItem({
-    super.key,
-    this.from = 0,
-    this.through,
-    required super.child,
-  });
+  const CollapsingRowItem({super.key, this.from = 0, this.through, required super.child});
 
   @override
   void applyParentData(RenderObject renderObject) {
@@ -64,8 +51,7 @@ class CollapsingRowParentData extends ContainerBoxParentData<RenderBox> {
   bool shownAt(int step) => step >= from && (through == null || step <= through!);
 }
 
-class RenderCollapsingRow extends RenderBox
-    with ContainerRenderObjectMixin<RenderBox, CollapsingRowParentData> {
+class RenderCollapsingRow extends RenderBox with ContainerRenderObjectMixin<RenderBox, CollapsingRowParentData> {
   int _steps;
 
   RenderCollapsingRow({required int steps}) : _steps = steps;
@@ -90,16 +76,12 @@ class RenderCollapsingRow extends RenderBox
   double computeMaxIntrinsicWidth(double height) => _widthAt(0);
 
   @override
-  double computeMinIntrinsicHeight(double width) => _children.fold(
-    0,
-    (tallest, child) => math.max(tallest, child.getMinIntrinsicHeight(width)),
-  );
+  double computeMinIntrinsicHeight(double width) =>
+      _children.fold(0, (tallest, child) => math.max(tallest, child.getMinIntrinsicHeight(width)));
 
   @override
-  double computeMaxIntrinsicHeight(double width) => _children.fold(
-    0,
-    (tallest, child) => math.max(tallest, child.getMaxIntrinsicHeight(width)),
-  );
+  double computeMaxIntrinsicHeight(double width) =>
+      _children.fold(0, (tallest, child) => math.max(tallest, child.getMaxIntrinsicHeight(width)));
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
@@ -107,9 +89,7 @@ class RenderCollapsingRow extends RenderBox
     var width = 0.0;
     var height = 0.0;
     for (final child in _children.where((child) => _dataOf(child).shownAt(step))) {
-      final childSize = child.getDryLayout(
-        BoxConstraints(maxHeight: constraints.maxHeight),
-      );
+      final childSize = child.getDryLayout(BoxConstraints(maxHeight: constraints.maxHeight));
       width += childSize.width;
       height = math.max(height, childSize.height);
     }
@@ -128,10 +108,7 @@ class RenderCollapsingRow extends RenderBox
         child.layout(const BoxConstraints());
         continue;
       }
-      child.layout(
-        BoxConstraints(maxHeight: constraints.maxHeight),
-        parentUsesSize: true,
-      );
+      child.layout(BoxConstraints(maxHeight: constraints.maxHeight), parentUsesSize: true);
       width += child.size.width;
       height = math.max(height, child.size.height);
     }
@@ -161,8 +138,7 @@ class RenderCollapsingRow extends RenderBox
         final isHit = result.addWithPaintOffset(
           offset: parentData.offset,
           position: position,
-          hitTest: (result, transformed) =>
-              current.hitTest(result, position: transformed),
+          hitTest: (result, transformed) => current.hitTest(result, position: transformed),
         );
         if (isHit) return true;
       }
@@ -186,8 +162,7 @@ class RenderCollapsingRow extends RenderBox
     }
   }
 
-  CollapsingRowParentData _dataOf(RenderBox child) =>
-      child.parentData! as CollapsingRowParentData;
+  CollapsingRowParentData _dataOf(RenderBox child) => child.parentData! as CollapsingRowParentData;
 
   double _widthAt(int step) => _children
       .where((child) => _dataOf(child).shownAt(step))

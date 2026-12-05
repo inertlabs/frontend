@@ -22,11 +22,9 @@ class MockEventRepository extends Mock implements EventRepository {}
 
 class MockHomeworkRepository extends Mock implements HomeworkRepository {}
 
-class MockCourseScheduleRepository extends Mock
-    implements CourseScheduleRepository {}
+class MockCourseScheduleRepository extends Mock implements CourseScheduleRepository {}
 
-class MockExternalCalendarRepository extends Mock
-    implements ExternalCalendarRepository {}
+class MockExternalCalendarRepository extends Mock implements ExternalCalendarRepository {}
 
 void main() {
   late PlannerItemDataSource dataSource;
@@ -43,9 +41,7 @@ void main() {
   });
 
   tearDownAll(() {
-    PlannerItemDataSource.filterDebounceDuration = const Duration(
-      milliseconds: 16,
-    );
+    PlannerItemDataSource.filterDebounceDuration = const Duration(milliseconds: 16);
   });
 
   setUp(() async {
@@ -82,9 +78,7 @@ void main() {
       ),
     ).thenAnswer((_) async => []);
 
-    userSettings = _createUserSettings(
-      timeZone: tz.getLocation('America/Los_Angeles'),
-    );
+    userSettings = _createUserSettings(timeZone: tz.getLocation('America/Los_Angeles'));
 
     dataSource = PlannerItemDataSource(
       eventRepository: mockEventRepository,
@@ -95,10 +89,7 @@ void main() {
       todosItemsPerPage: 10,
     );
 
-    await dataSource.handleLoadMore(
-      DateTime(2024, 1, 1),
-      DateTime(2026, 12, 31),
-    );
+    await dataSource.handleLoadMore(DateTime(2024, 1, 1), DateTime(2026, 12, 31));
   });
 
   group('PlannerItemDataSource', () {
@@ -158,14 +149,8 @@ void main() {
       });
 
       test('filters CourseScheduleEventModels by course', () {
-        final scheduleEvent1 = _createCourseScheduleEventModel(
-          id: 10,
-          ownerId: '1',
-        );
-        final scheduleEvent2 = _createCourseScheduleEventModel(
-          id: 11,
-          ownerId: '2',
-        );
+        final scheduleEvent1 = _createCourseScheduleEventModel(id: 10, ownerId: '1');
+        final scheduleEvent2 = _createCourseScheduleEventModel(id: 11, ownerId: '2');
         dataSource.addPlannerItem(scheduleEvent1);
         dataSource.addPlannerItem(scheduleEvent2);
 
@@ -173,10 +158,7 @@ void main() {
         dataSource.setFilterTypes(['Class Schedules']);
 
         expect(dataSource.appointments, hasLength(1));
-        expect(
-          (dataSource.appointments![0] as CourseScheduleEventModel).ownerId,
-          '1',
-        );
+        expect((dataSource.appointments![0] as CourseScheduleEventModel).ownerId, '1');
       });
     });
 
@@ -228,10 +210,7 @@ void main() {
       });
 
       test('handles homework with category entity', () {
-        final homeworkWithEntity = _createHomeworkModel(
-          id: 4,
-          categoryEntity: category1,
-        );
+        final homeworkWithEntity = _createHomeworkModel(id: 4, categoryEntity: category1);
         dataSource.addPlannerItem(homeworkWithEntity);
 
         dataSource.setFilterCategories(['Assignments']);
@@ -353,21 +332,9 @@ void main() {
       late EventModel event1;
 
       setUp(() {
-        homework1 = _createHomeworkModel(
-          id: 1,
-          title: 'Math Assignment',
-          notesText: 'Complete problems 1-10',
-        );
-        homework2 = _createHomeworkModel(
-          id: 2,
-          title: 'Physics Lab Report',
-          notesText: 'Write conclusions',
-        );
-        event1 = _createEventModel(
-          id: 3,
-          title: 'Study Session',
-          notesText: 'Review math notes',
-        );
+        homework1 = _createHomeworkModel(id: 1, title: 'Math Assignment', notesText: 'Complete problems 1-10');
+        homework2 = _createHomeworkModel(id: 2, title: 'Physics Lab Report', notesText: 'Write conclusions');
+        event1 = _createEventModel(id: 3, title: 'Study Session', notesText: 'Review math notes');
 
         dataSource.addPlannerItem(homework1);
         dataSource.addPlannerItem(homework2);
@@ -402,7 +369,6 @@ void main() {
         expect(filtered, hasLength(1));
         expect(filtered[0].id, 2);
       });
-
     });
 
     group('type filtering', () {
@@ -477,16 +443,8 @@ void main() {
           completed: false,
           start: DateTime.now().add(const Duration(days: 1)),
         );
-        nonMatchingCourse = _createHomeworkModel(
-          id: 2,
-          courseId: 2,
-          categoryId: 1,
-        );
-        nonMatchingCategory = _createHomeworkModel(
-          id: 3,
-          courseId: 1,
-          categoryId: 2,
-        );
+        nonMatchingCourse = _createHomeworkModel(id: 2, courseId: 2, categoryId: 1);
+        nonMatchingCategory = _createHomeworkModel(id: 3, courseId: 1, categoryId: 2);
 
         dataSource.courses = [course1];
         dataSource.categoriesMap = {1: category1};
@@ -726,12 +684,5 @@ CategoryModel _createCategoryModel({
   String title = 'Test Category',
   Color color = const Color(0xFFF44336),
 }) {
-  return CategoryModel(
-    id: id,
-    title: title,
-    color: color,
-    course: 1,
-    courseGroup: 1,
-    weight: 100,
-  );
+  return CategoryModel(id: id, title: title, color: color, course: 1, courseGroup: 1, weight: 100);
 }

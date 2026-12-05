@@ -19,9 +19,7 @@ class DialogSnackBarScope extends StatelessWidget {
               context: context,
               removeTop: true,
               removeBottom: true,
-              child: const _SnackBarHitsOnly(
-                child: Scaffold(backgroundColor: Colors.transparent),
-              ),
+              child: const _SnackBarHitsOnly(child: Scaffold(backgroundColor: Colors.transparent)),
             ),
           ),
         ],

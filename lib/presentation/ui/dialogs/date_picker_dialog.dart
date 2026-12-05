@@ -28,15 +28,11 @@ Widget _fitLandscapeHelpText(BuildContext context, Widget? child) {
   }
 
   final datePickerTheme = DatePickerTheme.of(context);
-  final helpStyle =
-      datePickerTheme.headerHelpStyle ??
-      DatePickerTheme.defaults(context).headerHelpStyle!;
+  final helpStyle = datePickerTheme.headerHelpStyle ?? DatePickerTheme.defaults(context).headerHelpStyle!;
   final (:fontSize, fits: _) = HeliumText.fit(
     text: MaterialLocalizations.of(context).datePickerHelpText,
     style: Theme.of(context).textTheme.bodyMedium!.merge(helpStyle),
-    textScaler: MediaQuery.textScalerOf(
-      context,
-    ).clamp(maxScaleFactor: _landscapeHelpMaxTextScale),
+    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _landscapeHelpMaxTextScale),
     maxWidth: _landscapeHelpTextWidth,
     textDirection: Directionality.of(context),
   );
@@ -45,9 +41,7 @@ Widget _fitLandscapeHelpText(BuildContext context, Widget? child) {
   }
 
   return DatePickerTheme(
-    data: datePickerTheme.copyWith(
-      headerHelpStyle: helpStyle.copyWith(fontSize: fontSize),
-    ),
+    data: datePickerTheme.copyWith(headerHelpStyle: helpStyle.copyWith(fontSize: fontSize)),
     child: child!,
   );
 }

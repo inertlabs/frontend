@@ -16,8 +16,11 @@ void main() {
       final items = ReminderConstants.typeItemsFor([1], current: 3);
 
       // THEN
-      expect(items.map((item) => item.value), ['Email', 'Push'],
-          reason: 'a push reminder still reads as Push while push is disabled, never as Email');
+      expect(
+        items.map((item) => item.value),
+        ['Email', 'Push'],
+        reason: 'a push reminder still reads as Push while push is disabled, never as Email',
+      );
     });
 
     test('offers only delivered types for a type the platform delivers', () {

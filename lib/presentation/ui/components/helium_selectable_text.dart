@@ -6,27 +6,14 @@ class HeliumSelectableText extends StatelessWidget {
   final TextStyle? style;
   final int? maxLines;
 
-  const HeliumSelectableText(
-    this.data, {
-    super.key,
-    this.style,
-    this.maxLines,
-  });
+  const HeliumSelectableText(this.data, {super.key, this.style, this.maxLines});
 
   @override
   Widget build(BuildContext context) {
     if (!PlatformBehavior.usesTouchInteractions) {
-      return SelectableText(
-        data,
-        style: style,
-        maxLines: maxLines,
-      );
+      return SelectableText(data, style: style, maxLines: maxLines);
     }
 
-    return Text(
-      data,
-      style: style,
-      maxLines: maxLines,
-    );
+    return Text(data, style: style, maxLines: maxLines);
   }
 }

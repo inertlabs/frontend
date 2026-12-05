@@ -29,11 +29,7 @@ class HeliumDropdown<T> extends StatelessWidget {
     this.helperText,
   });
 
-  Widget _buildItemRow(
-    BuildContext context,
-    DropDownItem<T> item,
-    Color iconColor,
-  ) {
+  Widget _buildItemRow(BuildContext context, DropDownItem<T> item, Color iconColor) {
     final isDisabled = onChanged == null;
     final ownIconColor = item.iconColor;
     final itemIconColor = ownIconColor == null
@@ -51,9 +47,7 @@ class HeliumDropdown<T> extends StatelessWidget {
           child: Text(
             item.label,
             style: isDisabled
-                ? AppStyles.formText(context).copyWith(
-                    color: context.colorScheme.onSurface.withValues(alpha: 0.38),
-                  )
+                ? AppStyles.formText(context).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38))
                 : AppStyles.formText(context),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -66,9 +60,7 @@ class HeliumDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDisabled = onChanged == null;
-    final iconColor = isDisabled
-        ? context.colorScheme.primary.withValues(alpha: 0.4)
-        : context.colorScheme.primary;
+    final iconColor = isDisabled ? context.colorScheme.primary.withValues(alpha: 0.4) : context.colorScheme.primary;
 
     final field = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,62 +72,52 @@ class HeliumDropdown<T> extends StatelessWidget {
           button: true,
           child: Container(
             decoration: BoxDecoration(
-              color: isDisabled
-                  ? context.theme.scaffoldBackgroundColor
-                  : context.colorScheme.surface,
+              color: isDisabled ? context.theme.scaffoldBackgroundColor : context.colorScheme.surface,
               borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius),
             ),
             child: DropdownButtonFormField<DropDownItem<T>>(
-            initialValue: initialValue,
-            decoration: AppStyles.formFieldDecoration(context).copyWith(
-              enabled: !isDisabled,
-              prefixIcon: prefixIcon != null
-                  ? Icon(prefixIcon, color: iconColor)
-                  : null,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppStyles.formFieldContentPadding,
-                vertical: prefixIcon != null ? AppStyles.formFieldContentPadding : 0,
+              initialValue: initialValue,
+              decoration: AppStyles.formFieldDecoration(context).copyWith(
+                enabled: !isDisabled,
+                prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: iconColor) : null,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppStyles.formFieldContentPadding,
+                  vertical: prefixIcon != null ? AppStyles.formFieldContentPadding : 0,
+                ),
               ),
-            ),
-            style: AppStyles.formText(context),
-            dropdownColor: context.colorScheme.surface,
-            icon: Icon(Icons.keyboard_arrow_down, color: iconColor),
-            isExpanded: true,
-            validator: validator,
-            items: items.map((item) {
-              if (item.isDivider) {
+              style: AppStyles.formText(context),
+              dropdownColor: context.colorScheme.surface,
+              icon: Icon(Icons.keyboard_arrow_down, color: iconColor),
+              isExpanded: true,
+              validator: validator,
+              items: items.map((item) {
+                if (item.isDivider) {
+                  return DropdownMenuItem<DropDownItem<T>>(enabled: false, value: item, child: const Divider());
+                }
+                final suffix = item.suffix;
                 return DropdownMenuItem<DropDownItem<T>>(
-                  enabled: false,
                   value: item,
-                  child: const Divider()
-                );
-              }
-              final suffix = item.suffix;
-              return DropdownMenuItem<DropDownItem<T>>(
-                value: item,
-                child: suffix == null
-                    ? _buildItemRow(context, item, iconColor)
-                    : Row(
-                        children: [
-                          Expanded(child: _buildItemRow(context, item, iconColor)),
-                          const SizedBox(width: _iconTextSpacing),
-                          Text(
-                            suffix,
-                            style: AppStyles.formText(context).copyWith(
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: isDisabled
-                                    ? 0.38
-                                    : AppStyles.increasedContrastAlpha(AppStyles.mutedTextAlpha),
+                  child: suffix == null
+                      ? _buildItemRow(context, item, iconColor)
+                      : Row(
+                          children: [
+                            Expanded(child: _buildItemRow(context, item, iconColor)),
+                            const SizedBox(width: _iconTextSpacing),
+                            Text(
+                              suffix,
+                              style: AppStyles.formText(context).copyWith(
+                                color: context.colorScheme.onSurface.withValues(
+                                  alpha: isDisabled ? 0.38 : AppStyles.increasedContrastAlpha(AppStyles.mutedTextAlpha),
+                                ),
                               ),
+                              maxLines: 1,
                             ),
-                            maxLines: 1,
-                          ),
-                        ],
-                      ),
-              );
-            }).toList(),
-            onChanged: onChanged,
-          ),
+                          ],
+                        ),
+                );
+              }).toList(),
+              onChanged: onChanged,
+            ),
           ),
         ),
         if (helperText != null) ...[
@@ -144,11 +126,9 @@ class HeliumDropdown<T> extends StatelessWidget {
             padding: const EdgeInsets.only(left: AppStyles.formFieldContentPadding),
             child: Text(
               helperText!,
-              style: AppStyles.smallSecondaryText(context).copyWith(
-                color: context.colorScheme.onSurface.withValues(
-                  alpha: AppStyles.mutedTextAlpha,
-                ),
-              ),
+              style: AppStyles.smallSecondaryText(
+                context,
+              ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
             ),
           ),
         ],
@@ -163,14 +143,8 @@ class HeliumDropdown<T> extends StatelessWidget {
         Expanded(child: field),
         const SizedBox(width: 8),
         Padding(
-          padding: EdgeInsets.only(
-            top: label != null ? _trailingButtonLabelOffset : 0,
-          ),
-          child: SizedBox(
-            width: _trailingButtonSize,
-            height: _trailingButtonSize,
-            child: trailingIconButton,
-          ),
+          padding: EdgeInsets.only(top: label != null ? _trailingButtonLabelOffset : 0),
+          child: SizedBox(width: _trailingButtonSize, height: _trailingButtonSize, child: trailingIconButton),
         ),
       ],
     );

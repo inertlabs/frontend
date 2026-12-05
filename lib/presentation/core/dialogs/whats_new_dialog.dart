@@ -37,8 +37,7 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
   void _dismissIfOverlayActive() {
     if (!mounted) return;
     final path = router.routerDelegate.currentConfiguration.uri.path;
-    final onShellTab =
-        NavigationPage.values.any((page) => page.route == path);
+    final onShellTab = NavigationPage.values.any((page) => page.route == path);
     if (!onShellTab && Navigator.canPop(context)) {
       router.routerDelegate.removeListener(_dismissIfOverlayActive);
       Navigator.of(context).pop();
@@ -51,25 +50,13 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
 
     return AlertDialog(
       insetPadding: isMobile
-          ? const EdgeInsets.only(
-              left: 40.0,
-              right: 40.0,
-              top: 15,
-              bottom: 15,
-            )
+          ? const EdgeInsets.only(left: 40.0, right: 40.0, top: 15, bottom: 15)
           : const EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0),
       title: Row(
         children: [
-          Icon(
-            Icons.auto_awesome_outlined,
-            color: context.colorScheme.primary,
-            size: 28.0,
-          ),
+          Icon(Icons.auto_awesome_outlined, color: context.colorScheme.primary, size: 28.0),
           const SizedBox(width: 12),
-          SelectableText(
-            AppLocalizations.of(context).whatsNewTitle,
-            style: AppStyles.pageTitle(context),
-          ),
+          SelectableText(AppLocalizations.of(context).whatsNewTitle, style: AppStyles.pageTitle(context)),
         ],
       ),
       content: SizedBox(
@@ -78,10 +65,7 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SelectableText(
-              AppLocalizations.of(context).whatsNewIntro,
-              style: AppStyles.standardBodyText(context),
-            ),
+            SelectableText(AppLocalizations.of(context).whatsNewIntro, style: AppStyles.standardBodyText(context)),
             const SizedBox(height: 16),
             Flexible(
               child: SingleChildScrollView(
@@ -159,15 +143,15 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
             children: [
               SelectableText(
                 title,
-                style: AppStyles.headingText(context).copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: 0.9),
-                ),
+                style: AppStyles.headingText(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.9)),
               ),
               SelectableText(
                 description,
-                style: AppStyles.smallSecondaryText(context).copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
+                style: AppStyles.smallSecondaryText(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ],
           ),

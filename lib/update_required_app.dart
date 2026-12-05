@@ -26,10 +26,7 @@ class UpdateRequiredApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: const Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(12),
-            child: UpdateRequiredCard(expanded: false),
-          ),
+          child: Padding(padding: EdgeInsets.all(12), child: UpdateRequiredCard(expanded: false)),
         ),
       ),
     );

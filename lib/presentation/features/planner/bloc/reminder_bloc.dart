@@ -8,22 +8,16 @@ import 'package:heliumapp/presentation/features/planner/bloc/reminder_state.dart
 class ReminderBloc extends Bloc<ReminderEvent, ReminderState> {
   final ReminderRepository reminderRepository;
 
-  ReminderBloc({required this.reminderRepository})
-    : super(ReminderInitial(origin: EventOrigin.bloc)) {
+  ReminderBloc({required this.reminderRepository}) : super(ReminderInitial(origin: EventOrigin.bloc)) {
     on<FetchRemindersEvent>(_onFetchReminders);
     on<CreateReminderEvent>(_onCreateReminders);
     on<UpdateReminderEvent>(_onUpdateReminders);
     on<DeleteReminderEvent>(_onDeleteReminders);
     on<DismissAllRemindersEvent>(_onDismissAllReminders);
-    on<ResetRemindersEvent>(
-      (event, emit) => emit(ReminderInitial(origin: EventOrigin.bloc)),
-    );
+    on<ResetRemindersEvent>((event, emit) => emit(ReminderInitial(origin: EventOrigin.bloc)));
   }
 
-  Future<void> _onFetchReminders(
-    FetchRemindersEvent event,
-    Emitter<ReminderState> emit,
-  ) async {
+  Future<void> _onFetchReminders(FetchRemindersEvent event, Emitter<ReminderState> emit) async {
     emit(RemindersLoading(origin: event.origin));
     try {
       final reminders = await reminderRepository.getReminders(
@@ -40,19 +34,11 @@ class ReminderBloc extends Bloc<ReminderEvent, ReminderState> {
     } on HeliumException catch (e) {
       emit(RemindersError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        RemindersError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(RemindersError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onCreateReminders(
-    CreateReminderEvent event,
-    Emitter<ReminderState> emit,
-  ) async {
+  Future<void> _onCreateReminders(CreateReminderEvent event, Emitter<ReminderState> emit) async {
     emit(RemindersLoading(origin: event.origin));
 
     try {
@@ -61,43 +47,24 @@ class ReminderBloc extends Bloc<ReminderEvent, ReminderState> {
     } on HeliumException catch (e) {
       emit(RemindersError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        RemindersError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(RemindersError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateReminders(
-    UpdateReminderEvent event,
-    Emitter<ReminderState> emit,
-  ) async {
+  Future<void> _onUpdateReminders(UpdateReminderEvent event, Emitter<ReminderState> emit) async {
     emit(RemindersLoading(origin: event.origin));
 
     try {
-      final reminder = await reminderRepository.updateReminder(
-        event.id,
-        event.request,
-      );
+      final reminder = await reminderRepository.updateReminder(event.id, event.request);
       emit(ReminderUpdated(origin: event.origin, reminder: reminder));
     } on HeliumException catch (e) {
       emit(RemindersError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        RemindersError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(RemindersError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onDeleteReminders(
-    DeleteReminderEvent event,
-    Emitter<ReminderState> emit,
-  ) async {
+  Future<void> _onDeleteReminders(DeleteReminderEvent event, Emitter<ReminderState> emit) async {
     emit(RemindersLoading(origin: event.origin));
 
     try {
@@ -106,19 +73,11 @@ class ReminderBloc extends Bloc<ReminderEvent, ReminderState> {
     } on HeliumException catch (e) {
       emit(RemindersError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        RemindersError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(RemindersError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onDismissAllReminders(
-    DismissAllRemindersEvent event,
-    Emitter<ReminderState> emit,
-  ) async {
+  Future<void> _onDismissAllReminders(DismissAllRemindersEvent event, Emitter<ReminderState> emit) async {
     emit(RemindersLoading(origin: event.origin));
 
     try {
@@ -131,12 +90,7 @@ class ReminderBloc extends Bloc<ReminderEvent, ReminderState> {
     } on HeliumException catch (e) {
       emit(RemindersError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        RemindersError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(RemindersError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 }

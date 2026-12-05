@@ -15,8 +15,7 @@ class BasicFormController {
 
   /// Map of field names to their GlobalKeys for scroll-to-error functionality.
   /// Fields are registered in order, so iteration preserves form field order.
-  final Map<String, GlobalKey<FormFieldState<String>>> _fieldKeys =
-      <String, GlobalKey<FormFieldState<String>>>{};
+  final Map<String, GlobalKey<FormFieldState<String>>> _fieldKeys = <String, GlobalKey<FormFieldState<String>>>{};
 
   void markChanged({bool userInitiated = true}) {
     isChanged = true;
@@ -26,10 +25,7 @@ class BasicFormController {
   /// Register and return a GlobalKey for a form field.
   /// Call this for each field that has a validator to enable scroll-to-error.
   GlobalKey<FormFieldState<String>> getFieldKey(String fieldName) {
-    _fieldKeys.putIfAbsent(
-      fieldName,
-      () => GlobalKey<FormFieldState<String>>(),
-    );
+    _fieldKeys.putIfAbsent(fieldName, () => GlobalKey<FormFieldState<String>>());
     return _fieldKeys[fieldName]!;
   }
 
@@ -83,9 +79,7 @@ class BasicFormController {
     if (value == null || value.isEmpty) {
       return null;
     }
-    final emailRegExp = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    );
+    final emailRegExp = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
     if (!emailRegExp.hasMatch(value)) {
       return LocaleNotifier().localizations.formInvalidEmailError;
     }
@@ -118,9 +112,7 @@ class BasicFormController {
       return null;
     }
 
-    final urlPattern = RegExp(
-      r'(http|https)://[\w-]+(\.[\w-]+)*\.[\w-]{2,}([\w.,@?^=%&:/~+#-]*[\w@?^=%&;/~+#-])?',
-    );
+    final urlPattern = RegExp(r'(http|https)://[\w-]+(\.[\w-]+)*\.[\w-]{2,}([\w.,@?^=%&:/~+#-]*[\w@?^=%&;/~+#-])?');
 
     if (!urlPattern.hasMatch(value)) {
       return LocaleNotifier().localizations.formInvalidUrlError;

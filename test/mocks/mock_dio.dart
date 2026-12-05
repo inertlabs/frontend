@@ -65,8 +65,6 @@ DioException givenServerException({String? message}) {
 }
 
 /// Creates a Network/Timeout [DioException].
-DioException givenNetworkException({
-  DioExceptionType type = DioExceptionType.connectionTimeout,
-}) {
+DioException givenNetworkException({DioExceptionType type = DioExceptionType.connectionTimeout}) {
   return givenDioException(type: type, message: 'Network error');
 }

@@ -51,9 +51,7 @@ class _LandingScreenState extends State<LandingScreen> {
           _log.info('Access token is valid, navigating to home');
           _navigateToTarget();
         } else {
-          _log.info(
-            'Access and refresh tokens missing or invalid, navigating to login',
-          );
+          _log.info('Access and refresh tokens missing or invalid, navigating to login');
           _navigateToSignin();
         }
       },

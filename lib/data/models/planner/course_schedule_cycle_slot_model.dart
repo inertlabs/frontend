@@ -8,17 +8,11 @@ class CourseScheduleCycleSlotModel {
   final TimeOfDay startTime;
   final TimeOfDay endTime;
 
-  CourseScheduleCycleSlotModel({
-    required this.indices,
-    required this.startTime,
-    required this.endTime,
-  });
+  CourseScheduleCycleSlotModel({required this.indices, required this.startTime, required this.endTime});
 
   factory CourseScheduleCycleSlotModel.fromJson(Map<String, dynamic> json) {
     return CourseScheduleCycleSlotModel(
-      indices: (json['indices'] as List<dynamic>)
-          .map((index) => index as int)
-          .toList(),
+      indices: (json['indices'] as List<dynamic>).map((index) => index as int).toList(),
       startTime: HeliumTime.parse(json['start_time'] as String)!,
       endTime: HeliumTime.parse(json['end_time'] as String)!,
     );

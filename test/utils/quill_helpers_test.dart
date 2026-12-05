@@ -13,8 +13,8 @@ void main() {
     test('parses already-terminated content unchanged', () {
       final doc = tryParseNotesDocument({
         'ops': [
-          {'insert': 'Hello\n'}
-        ]
+          {'insert': 'Hello\n'},
+        ],
       });
 
       expect(doc, isNotNull);
@@ -26,8 +26,8 @@ void main() {
       // flutter_quill on tap; the repair appends the required trailing newline.
       final doc = tryParseNotesDocument({
         'ops': [
-          {'insert': 'Hello'}
-        ]
+          {'insert': 'Hello'},
+        ],
       });
 
       expect(doc, isNotNull);
@@ -51,7 +51,10 @@ void main() {
       final content = {
         'ops': [
           {'insert': 'Lecture 4\n'},
-          {'retain': 3, 'attributes': {'bold': true}},
+          {
+            'retain': 3,
+            'attributes': {'bold': true},
+          },
         ],
       };
 
@@ -116,11 +119,17 @@ void main() {
     test('matches the editor when storage reorders attribute keys', () {
       // GIVEN
       final editorDelta = Document.fromJson([
-        {'insert': 'Exam', 'attributes': {'italic': true, 'bold': true}},
+        {
+          'insert': 'Exam',
+          'attributes': {'italic': true, 'bold': true},
+        },
         {'insert': '\n'},
       ]).toDelta();
       final storedByMySql = [
-        {'insert': 'Exam', 'attributes': {'bold': true, 'italic': true}},
+        {
+          'insert': 'Exam',
+          'attributes': {'bold': true, 'italic': true},
+        },
         {'insert': '\n'},
       ];
 
@@ -143,7 +152,10 @@ void main() {
     test('differs from the editor when the content was edited', () {
       // GIVEN
       final editorDelta = Document.fromJson([
-        {'insert': 'Exam', 'attributes': {'bold': true}},
+        {
+          'insert': 'Exam',
+          'attributes': {'bold': true},
+        },
         {'insert': '\n'},
       ]).toDelta();
 
@@ -163,17 +175,21 @@ void main() {
     QuillController bulletList({required int caret}) => QuillController(
       document: Document.fromJson([
         {'insert': 'First'},
-        {'insert': '\n', 'attributes': {'list': 'bullet'}},
+        {
+          'insert': '\n',
+          'attributes': {'list': 'bullet'},
+        },
         {'insert': 'Second'},
-        {'insert': '\n', 'attributes': {'list': 'bullet'}},
+        {
+          'insert': '\n',
+          'attributes': {'list': 'bullet'},
+        },
       ]),
       selection: TextSelection.collapsed(offset: caret),
     );
 
-    bool isIndented(QuillController controller) => controller.document
-        .toDelta()
-        .toList()
-        .any((op) => op.attributes?['indent'] == 1);
+    bool isIndented(QuillController controller) =>
+        controller.document.toDelta().toList().any((op) => op.attributes?['indent'] == 1);
 
     test('a tab typed at the start of a list item indents it instead', () async {
       // GIVEN
@@ -269,10 +285,7 @@ void main() {
       final leaf = QuillText('Helium');
 
       // WHEN
-      final recognizer = clickToOpenNoteLink(
-        const LinkAttribute('https://www.heliumedu.com'),
-        leaf,
-      );
+      final recognizer = clickToOpenNoteLink(const LinkAttribute('https://www.heliumedu.com'), leaf);
 
       // THEN
       expect(recognizer, isA<TapGestureRecognizer>());

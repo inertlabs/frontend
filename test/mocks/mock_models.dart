@@ -50,7 +50,7 @@ class MockModels {
     String? emailChanging,
     UserSettingsModel? settings,
     bool hasUsablePassword = true,
-    bool hasOAuthProviders = false
+    bool hasOAuthProviders = false,
   }) {
     _ensureTzInitialized();
     return UserModel(
@@ -138,9 +138,7 @@ class MockModels {
   }
 
   /// Creates a mock [NoContentResponseModel].
-  static NoContentResponseModel createNoContentResponse({
-    String message = 'Success',
-  }) {
+  static NoContentResponseModel createNoContentResponse({String message = 'Success'}) {
     return NoContentResponseModel(message: message);
   }
 
@@ -148,8 +146,7 @@ class MockModels {
   static PrivateFeedModel createPrivateFeed({
     String eventsPrivateUrl = 'https://example.com/feeds/events/abc123',
     String homeworkPrivateUrl = 'https://example.com/feeds/homework/abc123',
-    String courseSchedulesPrivateUrl =
-        'https://example.com/feeds/schedules/abc123',
+    String courseSchedulesPrivateUrl = 'https://example.com/feeds/schedules/abc123',
     String allPrivateUrl = 'https://example.com/feeds/all/abc123',
   }) {
     return PrivateFeedModel(
@@ -233,9 +230,7 @@ class MockModels {
   }
 
   /// Creates a mock [CourseScheduleRequestModel] with default or custom values.
-  static CourseScheduleRequestModel createCourseScheduleRequest({
-    String daysOfWeek = '0101010',
-  }) {
+  static CourseScheduleRequestModel createCourseScheduleRequest({String daysOfWeek = '0101010'}) {
     const off = TimeOfDay(hour: 0, minute: 0);
     const start = TimeOfDay(hour: 9, minute: 0);
     const end = TimeOfDay(hour: 10, minute: 0);
@@ -325,11 +320,7 @@ class MockModels {
 
   /// Creates a list of mock [CourseGroupModel] instances.
   static List<CourseGroupModel> createCourseGroups({int count = 2}) {
-    return List.generate(
-      count,
-      (index) =>
-          createCourseGroup(id: index + 1, title: 'Semester ${index + 1}'),
-    );
+    return List.generate(count, (index) => createCourseGroup(id: index + 1, title: 'Semester ${index + 1}'));
   }
 
   /// Creates a list of mock [CourseModel] instances.
@@ -343,11 +334,7 @@ class MockModels {
     ];
     return List.generate(
       count,
-      (index) => createCourse(
-        id: index + 1,
-        title: titles[index % titles.length],
-        courseGroup: courseGroup,
-      ),
+      (index) => createCourse(id: index + 1, title: titles[index % titles.length], courseGroup: courseGroup),
     );
   }
 
@@ -436,25 +423,14 @@ class MockModels {
   static List<GradeCourseGroupModel> createGradeCourseGroups({int count = 2}) {
     return List.generate(
       count,
-      (index) => createGradeCourseGroup(
-        id: index + 1,
-        title: 'Semester ${index + 1}',
-        overallGrade: 85.0 + (index * 5),
-      ),
+      (index) =>
+          createGradeCourseGroup(id: index + 1, title: 'Semester ${index + 1}', overallGrade: 85.0 + (index * 5)),
     );
   }
 
   /// Creates a mock [ResourceGroupModel] with default or custom values.
-  static ResourceGroupModel createResourceGroup({
-    int id = 1,
-    String title = 'Textbooks',
-    bool shownOnCalendar = true,
-  }) {
-    return ResourceGroupModel(
-      id: id,
-      title: title,
-      shownOnCalendar: shownOnCalendar,
-    );
+  static ResourceGroupModel createResourceGroup({int id = 1, String title = 'Textbooks', bool shownOnCalendar = true}) {
+    return ResourceGroupModel(id: id, title: title, shownOnCalendar: shownOnCalendar);
   }
 
   /// Creates a mock [ResourceModel] with default or custom values.
@@ -486,32 +462,15 @@ class MockModels {
   /// Creates a list of mock [ResourceGroupModel] instances.
   static List<ResourceGroupModel> createResourceGroups({int count = 2}) {
     final titles = ['Textbooks', 'Course Materials', 'Lab Equipment'];
-    return List.generate(
-      count,
-      (index) => createResourceGroup(
-        id: index + 1,
-        title: titles[index % titles.length],
-      ),
-    );
+    return List.generate(count, (index) => createResourceGroup(id: index + 1, title: titles[index % titles.length]));
   }
 
   /// Creates a list of mock [ResourceModel] instances.
-  static List<ResourceModel> createResources({
-    int count = 3,
-    int resourceGroup = 1,
-  }) {
-    final titles = [
-      'Introduction to Algorithms',
-      'Data Structures Handbook',
-      'Lab Safety Manual',
-    ];
+  static List<ResourceModel> createResources({int count = 3, int resourceGroup = 1}) {
+    final titles = ['Introduction to Algorithms', 'Data Structures Handbook', 'Lab Safety Manual'];
     return List.generate(
       count,
-      (index) => createResource(
-        id: index + 1,
-        title: titles[index % titles.length],
-        resourceGroup: resourceGroup,
-      ),
+      (index) => createResource(id: index + 1, title: titles[index % titles.length], resourceGroup: resourceGroup),
     );
   }
 
@@ -544,11 +503,7 @@ class MockModels {
   static List<ReminderModel> createReminders({int count = 3}) {
     return List.generate(
       count,
-      (index) => createReminder(
-        id: index + 1,
-        message: 'Reminder ${index + 1}',
-        offset: (index + 1) * 15,
-      ),
+      (index) => createReminder(id: index + 1, message: 'Reminder ${index + 1}', offset: (index + 1) * 15),
     );
   }
 
@@ -578,12 +533,7 @@ class MockModels {
   }
 
   /// Creates a list of mock [AttachmentModel] instances.
-  static List<AttachmentModel> createAttachments({
-    int count = 3,
-    int? homeworkId,
-    int? eventId,
-    int? courseId,
-  }) {
+  static List<AttachmentModel> createAttachments({int count = 3, int? homeworkId, int? eventId, int? courseId}) {
     final titles = ['document.pdf', 'image.png', 'notes.txt'];
     return List.generate(
       count,
@@ -598,23 +548,14 @@ class MockModels {
   }
 
   /// Creates a mock [AttachmentFile] for upload testing.
-  static AttachmentFile createAttachmentFile({
-    String title = 'upload_test.pdf',
-    Uint8List? bytes,
-  }) {
-    return AttachmentFile(
-      title: title,
-      bytes: bytes ?? Uint8List.fromList([0x48, 0x65, 0x6c, 0x6c, 0x6f]),
-    );
+  static AttachmentFile createAttachmentFile({String title = 'upload_test.pdf', Uint8List? bytes}) {
+    return AttachmentFile(title: title, bytes: bytes ?? Uint8List.fromList([0x48, 0x65, 0x6c, 0x6c, 0x6f]));
   }
 
   /// Creates a list of mock [AttachmentFile] instances for upload testing.
   static List<AttachmentFile> createAttachmentFiles({int count = 2}) {
     final titles = ['file1.pdf', 'file2.png', 'file3.doc'];
-    return List.generate(
-      count,
-      (index) => createAttachmentFile(title: titles[index % titles.length]),
-    );
+    return List.generate(count, (index) => createAttachmentFile(title: titles[index % titles.length]));
   }
 
   /// Creates a mock [EventModel] with default or custom values.
@@ -649,11 +590,7 @@ class MockModels {
   /// Creates a list of mock [EventModel] instances.
   static List<EventModel> createEvents({int count = 3}) {
     final titles = ['Meeting', 'Appointment', 'Deadline'];
-    return List.generate(
-      count,
-      (index) =>
-          createEvent(id: index + 1, title: titles[index % titles.length]),
-    );
+    return List.generate(count, (index) => createEvent(id: index + 1, title: titles[index % titles.length]));
   }
 
   /// Creates a mock [HomeworkModel] with default or custom values.
@@ -691,9 +628,7 @@ class MockModels {
       currentGrade: currentGrade,
       course: IdOrEntity<CourseModel>(id: courseId),
       category: IdOrEntity<CategoryModel>(id: categoryId),
-      resources: [
-        for (final id in resourceIds) IdOrEntity<ResourceModel>(id: id),
-      ],
+      resources: [for (final id in resourceIds) IdOrEntity<ResourceModel>(id: id)],
       recurrenceRule: recurrenceRule,
       exceptionDates: exceptionDates,
     );
@@ -702,11 +637,7 @@ class MockModels {
   /// Creates a list of mock [HomeworkModel] instances.
   static List<HomeworkModel> createHomeworks({int count = 3}) {
     final titles = ['Assignment 1', 'Lab Report', 'Essay'];
-    return List.generate(
-      count,
-      (index) =>
-          createHomework(id: index + 1, title: titles[index % titles.length]),
-    );
+    return List.generate(count, (index) => createHomework(id: index + 1, title: titles[index % titles.length]));
   }
 
   /// Creates a mock [ExternalCalendarModel] with default or custom values.
@@ -729,13 +660,7 @@ class MockModels {
   /// Creates a list of mock [ExternalCalendarModel] instances.
   static List<ExternalCalendarModel> createExternalCalendars({int count = 2}) {
     final titles = ['Work Calendar', 'Personal Calendar', 'Family Calendar'];
-    return List.generate(
-      count,
-      (index) => createExternalCalendar(
-        id: index + 1,
-        title: titles[index % titles.length],
-      ),
-    );
+    return List.generate(count, (index) => createExternalCalendar(id: index + 1, title: titles[index % titles.length]));
   }
 
   /// Creates a mock [ExternalCalendarEventModel] with default or custom values.
@@ -770,32 +695,20 @@ class MockModels {
   }
 
   /// Creates a list of mock [ExternalCalendarEventModel] instances.
-  static List<ExternalCalendarEventModel> createExternalCalendarEvents({
-    int count = 3,
-  }) {
+  static List<ExternalCalendarEventModel> createExternalCalendarEvents({int count = 3}) {
     final titles = ['Work Meeting', 'Doctor Appointment', 'Birthday Party'];
     return List.generate(
       count,
-      (index) => createExternalCalendarEvent(
-        id: index + 1,
-        title: titles[index % titles.length],
-      ),
+      (index) => createExternalCalendarEvent(id: index + 1, title: titles[index % titles.length]),
     );
   }
 
   /// Creates a list of mock [CategoryModel] instances.
-  static List<CategoryModel> createCategories({
-    int count = 3,
-    int courseId = 1,
-  }) {
+  static List<CategoryModel> createCategories({int count = 3, int courseId = 1}) {
     final titles = ['Homework', 'Exams', 'Projects'];
     return List.generate(
       count,
-      (index) => createCategory(
-        id: index + 1,
-        title: titles[index % titles.length],
-        course: courseId,
-      ),
+      (index) => createCategory(id: index + 1, title: titles[index % titles.length], course: courseId),
     );
   }
 }

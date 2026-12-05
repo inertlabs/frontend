@@ -20,13 +20,17 @@ class AppConstants {
   static const privacyUrl = '$_heliumBaseUrl/privacy';
   static const supportPortalUrl = '$_heliumBaseUrl/support';
   static const supportWhereToStartUrl = '$_heliumBaseUrl/support/getting-started/where-to-start-with-helium';
-  static const supportExternalCalendarsUrl = '$_heliumBaseUrl/support/sync-and-integration/how-to-sync-google-apple-or-other-calendars-into-helium-using-external-calendars';
+  static const supportExternalCalendarsUrl =
+      '$_heliumBaseUrl/support/sync-and-integration/how-to-sync-google-apple-or-other-calendars-into-helium-using-external-calendars';
   static const supportApiUrl = '$_heliumBaseUrl/support/sync-and-integration/using-the-helium-api';
   static const supportConnectedAppsUrl = '$supportWhereToStartUrl/#connect-your-ai-assistant';
-  static const supportFeedsUrl = '$_heliumBaseUrl/support/sync-and-integration/how-to-sync-helium-out-to-google-apple-or-other-calendars-using-feeds';
-  static const supportImportExportUrl = '$_heliumBaseUrl/support/import-export-and-backup/importing-and-exporting-your-data';
+  static const supportFeedsUrl =
+      '$_heliumBaseUrl/support/sync-and-integration/how-to-sync-helium-out-to-google-apple-or-other-calendars-using-feeds';
+  static const supportImportExportUrl =
+      '$_heliumBaseUrl/support/import-export-and-backup/importing-and-exporting-your-data';
   static const supportSharingUrl = '$_heliumBaseUrl/support/classes/sharing-classes';
-  static const supportGradesDashboardUrl = '$_heliumBaseUrl/support/grades-and-progress/understanding-the-grades-dashboard/';
+  static const supportGradesDashboardUrl =
+      '$_heliumBaseUrl/support/grades-and-progress/understanding-the-grades-dashboard/';
   static const supportSchedulesUrl = '$_heliumBaseUrl/support/classes/class-meeting-schedules';
 
   static String shareUrl(String shareToken) =>
@@ -53,18 +57,24 @@ class AppConstants {
 
   /// Screen edge to bordered containers.
   static const pageEdgeInset = 8.0;
+
   /// Border to content, inside bordered containers and cards.
   static const containerContentInset = 12.0;
+
   /// Screen edge to content that isn't in a bordered container, where content
   /// inside a container at [pageEdgeInset] also starts.
   static const unboxedContentInset = pageEdgeInset + containerContentInset;
+
   /// Screen edge to content on the centered sign-in screens.
   static const centerCardContentInset = 16.0;
+
   /// Border to content where space is tight, like the Planner's header.
   static const denseContainerContentInset = 6.0;
+
   /// Cell edge to content in every table column, so the first and last
   /// columns' content also sits this far from the table's border.
   static const tableCellInset = 8.0;
+
   /// Pointer-host scrollbar, slimmer than Flutter's default so it covers less
   /// of the content it floats over while scrolling.
   static const scrollbarThickness = 6.0;
@@ -126,13 +136,7 @@ class PlannerTypeColors {
   static const classSchedules = Color(0xff5658d7);
   static const externalCalendars = Color(0xff049f71);
   static const _rainbowGradient = LinearGradient(
-    colors: [
-      Color(0xffec6f92),
-      Color(0xffdc7d50),
-      Color(0xff049f71),
-      Color(0xff5658d7),
-      Color(0xffc964b5),
-    ],
+    colors: [Color(0xffec6f92), Color(0xffdc7d50), Color(0xff049f71), Color(0xff5658d7), Color(0xffc964b5)],
   );
   static Widget rainbowIcon(IconData icon, {double size = 18}) {
     return ShaderMask(
@@ -144,33 +148,16 @@ class PlannerTypeColors {
 }
 
 class CalendarConstants {
-  static const List<String> dayNames = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-  ];
-  static const List<String> defaultViews = [
-    'Month',
-    'Week',
-    'Day',
-    'Todos',
-    'Agenda',
-    '3-Day',
-  ];
+  static const List<String> dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  static const List<String> defaultViews = ['Month', 'Week', 'Day', 'Todos', 'Agenda', '3-Day'];
 
   static List<DropDownItem<String>> get dayNamesItems => [
     for (final (index, dayName) in dayNames.indexed)
       DropDownItem(id: index, value: dayName, label: HeliumDateTime.weekdayNames[index]),
   ];
 
-  static List<DropDownItem<String>> get defaultViewItems => PlannerView.values
-      .map((view) {
-        final apiIndex = PlannerHelper.mapHeliumViewToApiView(view);
-        return DropDownItem(id: apiIndex, value: defaultViews[apiIndex], label: view.label);
-      })
-      .toList();
+  static List<DropDownItem<String>> get defaultViewItems => PlannerView.values.map((view) {
+    final apiIndex = PlannerHelper.mapHeliumViewToApiView(view);
+    return DropDownItem(id: apiIndex, value: defaultViews[apiIndex], label: view.label);
+  }).toList();
 }

@@ -47,8 +47,7 @@ class _PlannerItemAttachmentsContent extends BaseAttachmentsContent {
 }
 
 class _PlannerItemAttachmentsWidgetState extends BaseAttachmentsState {
-  _PlannerItemAttachmentsContent get _typedWidget =>
-      widget as _PlannerItemAttachmentsContent;
+  _PlannerItemAttachmentsContent get _typedWidget => widget as _PlannerItemAttachmentsContent;
 
   @override
   FetchAttachmentsEvent createFetchAttachmentsEvent({bool forceRefresh = false}) {
@@ -62,15 +61,9 @@ class _PlannerItemAttachmentsWidgetState extends BaseAttachmentsState {
   @override
   CreateAttachmentEvent createCreateAttachmentsEvent() {
     if (_typedWidget.isEvent) {
-      return CreateAttachmentEvent(
-        files: filesToUpload,
-        eventId: widget.entityId,
-      );
+      return CreateAttachmentEvent(files: filesToUpload, eventId: widget.entityId);
     } else {
-      return CreateAttachmentEvent(
-        files: filesToUpload,
-        homeworkId: widget.entityId,
-      );
+      return CreateAttachmentEvent(files: filesToUpload, homeworkId: widget.entityId);
     }
   }
 }

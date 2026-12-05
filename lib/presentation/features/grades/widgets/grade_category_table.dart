@@ -25,11 +25,7 @@ class GradeCategoryTable extends StatelessWidget {
   final GradeCourseModel course;
   final UserSettingsModel userSettings;
 
-  const GradeCategoryTable({
-    super.key,
-    required this.course,
-    required this.userSettings,
-  });
+  const GradeCategoryTable({super.key, required this.course, required this.userSettings});
 
   @override
   Widget build(BuildContext context) {
@@ -39,28 +35,18 @@ class GradeCategoryTable extends StatelessWidget {
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: course.color.withValues(alpha: 0.2)),
-        ),
+        border: Border(top: BorderSide(color: course.color.withValues(alpha: 0.2))),
       ),
       child: _buildCategoryTable(context, course, hasWeightedGrading),
     );
   }
 
-  Widget _buildCategoryTable(
-    BuildContext context,
-    GradeCourseModel course,
-    bool hasWeightedGrading,
-  ) {
+  Widget _buildCategoryTable(BuildContext context, GradeCourseModel course, bool hasWeightedGrading) {
     final sortedCategories = [...course.categories];
     Sort.byGradeCategoryTitle(sortedCategories);
     final totalBreakdown = course.categories.fold<double>(
       0,
-      (sum, cat) =>
-          sum +
-          (cat.gradeByWeight != null && cat.gradeByWeight! > 0
-              ? cat.gradeByWeight!
-              : 0),
+      (sum, cat) => sum + (cat.gradeByWeight != null && cat.gradeByWeight! > 0 ? cat.gradeByWeight! : 0),
     );
     final roundedPercentages = totalBreakdown > 0
         ? GradeHelper.largestRemainderPercents(course.categories, totalBreakdown)
@@ -102,9 +88,7 @@ class GradeCategoryTable extends StatelessWidget {
                 ),
               if (!hasWeightedGrading || !Responsive.isMobile(context))
                 SizedBox(
-                  width: Responsive.isTablet(context)
-                      ? _gradedColTablet
-                      : _gradedColDesktop,
+                  width: Responsive.isTablet(context) ? _gradedColTablet : _gradedColDesktop,
                   child: Text(
                     AppLocalizations.of(context).gradesGradedColumn,
                     textAlign: TextAlign.center,
@@ -112,9 +96,7 @@ class GradeCategoryTable extends StatelessWidget {
                   ),
                 ),
               SizedBox(
-                width: Responsive.isMobile(context)
-                    ? _averageColMobile
-                    : _averageColDesktop,
+                width: Responsive.isMobile(context) ? _averageColMobile : _averageColDesktop,
                 child: Text(
                   AppLocalizations.of(context).gradesAverageColumn,
                   textAlign: TextAlign.right,
@@ -133,13 +115,7 @@ class GradeCategoryTable extends StatelessWidget {
           itemCount: sortedCategories.length,
           itemBuilder: (context, catIndex) {
             final category = sortedCategories[catIndex];
-            return _buildCategoryRow(
-              context,
-              category,
-              hasWeightedGrading,
-              totalBreakdown,
-              roundedPercentages,
-            );
+            return _buildCategoryRow(context, category, hasWeightedGrading, totalBreakdown, roundedPercentages);
           },
           separatorBuilder: (context, catIndex) {
             return const Divider(height: 1);
@@ -187,10 +163,7 @@ class GradeCategoryTable extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child:
-                    (category.gradeByWeight != null &&
-                        category.gradeByWeight! > 0 &&
-                        totalBreakdown > 0)
+                child: (category.gradeByWeight != null && category.gradeByWeight! > 0 && totalBreakdown > 0)
                     ? PercentBar(
                         fraction: category.gradeByWeight! / totalBreakdown,
                         fillColor: category.color,
@@ -201,21 +174,17 @@ class GradeCategoryTable extends StatelessWidget {
             ),
           if (!hasWeightedGrading || !Responsive.isMobile(context))
             SizedBox(
-              width: Responsive.isTablet(context)
-                  ? _gradedColTablet
-                  : _gradedColDesktop,
+              width: Responsive.isTablet(context) ? _gradedColTablet : _gradedColDesktop,
               child: SelectableText(
                 AppLocalizations.of(context).gradesGradedOfTotal(category.numHomeworkGraded, category.numHomework),
                 textAlign: TextAlign.center,
-                style: AppStyles.standardBodyText(context).copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
+                style: AppStyles.standardBodyText(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
           SizedBox(
-            width: Responsive.isMobile(context)
-                ? _averageColMobile
-                : _averageColDesktop,
+            width: Responsive.isMobile(context) ? _averageColMobile : _averageColDesktop,
             child: Align(
               alignment: Alignment.centerRight,
               child: GradeLabel(

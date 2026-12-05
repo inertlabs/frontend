@@ -14,10 +14,7 @@ final _log = Logger('redirect_test');
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final config = TestConfig();
-  initializeTestLogging(
-    environment: config.environment,
-    apiHost: config.projectApiHost,
-  );
+  initializeTestLogging(environment: config.environment, apiHost: config.projectApiHost);
 
   group('Redirect Preservation Tests', () {
     final apiHelper = ApiHelper();
@@ -43,81 +40,58 @@ void main() {
 
     for (var i = 0; i < protectedPaths.length; i++) {
       final path = protectedPaths[i];
-      namedTestWidgets(
-        '${i + 1}. Unauthenticated $path redirects to /signin with next=$path',
-        (tester) async {
-          await initializeTestApp(tester);
-          await PrefService().clear();
-          _log.info('Cleared session, navigating to $path ...');
-
-          router.go(path);
-          await tester.pumpAndSettle();
-
-          final reachedSignin = await waitForRoute(
-            tester,
-            AppRoute.signinScreen,
-            browserTitle: 'Sign In',
-            timeout: config.apiTimeout,
-          );
-          expect(
-            reachedSignin,
-            isTrue,
-            reason: '$path should redirect unauthenticated user to /signin',
-          );
-
-          final uri = router.routeInformationProvider.value.uri;
-          expect(
-            uri.path,
-            equals(AppRoute.signinScreen),
-            reason: 'Should be on /signin after redirect',
-          );
-          expect(
-            NextRoute.read(uri.queryParameters),
-            equals(path),
-            reason: '/signin should carry next=$path to preserve intended route',
-          );
-
-          // Strip leftover ?next= so subsequent suites don't honor it on
-          // their first signin. tearDownAll has no tester to pump, so the
-          // navigation must happen inside the test body.
-          router.go(AppRoute.signinScreen);
-          await tester.pumpAndSettle();
-        },
-      );
-    }
-
-    namedTestWidgets(
-      '${protectedPaths.length + 1}. Authenticated /signin redirects to /planner',
-      (tester) async {
-        if (!canProceed) {
-          _log.warning('Skipping: user does not exist');
-          skipTest('user does not exist (run signup_user_test first)');
-          return;
-        }
-
+      namedTestWidgets('${i + 1}. Unauthenticated $path redirects to /signin with next=$path', (tester) async {
         await initializeTestApp(tester);
-        final loggedIn = await loginAndNavigateToPlanner(
-          tester,
-          config.testEmail,
-          config.testPassword,
-        );
-        expect(loggedIn, isTrue, reason: 'Should be logged in');
+        await PrefService().clear();
+        _log.info('Cleared session, navigating to $path ...');
 
-        _log.info('Navigating to /signin while authenticated ...');
-        router.go(AppRoute.signinScreen);
-        final reachedPlanner = await waitForRoute(
+        router.go(path);
+        await tester.pumpAndSettle();
+
+        final reachedSignin = await waitForRoute(
           tester,
-          AppRoute.plannerScreen,
-          browserTitle: 'Planner',
+          AppRoute.signinScreen,
+          browserTitle: 'Sign In',
           timeout: config.apiTimeout,
         );
+        expect(reachedSignin, isTrue, reason: '$path should redirect unauthenticated user to /signin');
+
+        final uri = router.routeInformationProvider.value.uri;
+        expect(uri.path, equals(AppRoute.signinScreen), reason: 'Should be on /signin after redirect');
         expect(
-          reachedPlanner,
-          isTrue,
-          reason:
-              '/signin should bounce an authenticated user to /planner',
+          NextRoute.read(uri.queryParameters),
+          equals(path),
+          reason: '/signin should carry next=$path to preserve intended route',
         );
-      },
-    );
+
+        // Strip leftover ?next= so subsequent suites don't honor it on
+        // their first signin. tearDownAll has no tester to pump, so the
+        // navigation must happen inside the test body.
+        router.go(AppRoute.signinScreen);
+        await tester.pumpAndSettle();
+      });
+    }
+
+    namedTestWidgets('${protectedPaths.length + 1}. Authenticated /signin redirects to /planner', (tester) async {
+      if (!canProceed) {
+        _log.warning('Skipping: user does not exist');
+        skipTest('user does not exist (run signup_user_test first)');
+        return;
+      }
+
+      await initializeTestApp(tester);
+      final loggedIn = await loginAndNavigateToPlanner(tester, config.testEmail, config.testPassword);
+      expect(loggedIn, isTrue, reason: 'Should be logged in');
+
+      _log.info('Navigating to /signin while authenticated ...');
+      router.go(AppRoute.signinScreen);
+      final reachedPlanner = await waitForRoute(
+        tester,
+        AppRoute.plannerScreen,
+        browserTitle: 'Planner',
+        timeout: config.apiTimeout,
+      );
+      expect(reachedPlanner, isTrue, reason: '/signin should bounce an authenticated user to /planner');
+    });
   });
 }

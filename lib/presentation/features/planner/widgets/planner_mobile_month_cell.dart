@@ -14,31 +14,21 @@ class PlannerMobileMonthCell extends StatelessWidget {
   final MonthCellDetails details;
   final UserSettingsModel userSettings;
 
-  const PlannerMobileMonthCell({
-    super.key,
-    required this.details,
-    required this.userSettings,
-  });
+  const PlannerMobileMonthCell({super.key, required this.details, required this.userSettings});
 
   @override
   Widget build(BuildContext context) {
     // Device clock: SfCalendar anchors its own today on a bare DateTime.now(),
     // so zoning this would paint a second, disagreeing marker.
     final isToday = DateUtils.isSameDay(details.date, DateTime.now());
-    final isCurrentMonth =
-        details.visibleDates.isNotEmpty &&
-        details.date.month == details.visibleDates[15].month;
+    final isCurrentMonth = details.visibleDates.isNotEmpty && details.date.month == details.visibleDates[15].month;
 
     // Determine which types are present for this date
     final items = details.appointments.cast<PlannerItemBaseModel>();
     final hasEvents = items.any((item) => item is EventModel);
     final hasHomework = items.any((item) => item is HomeworkModel);
-    final hasClassSchedules = items.any(
-      (item) => item is CourseScheduleEventModel,
-    );
-    final hasExternalCalendars = items.any(
-      (item) => item is ExternalCalendarEventModel,
-    );
+    final hasClassSchedules = items.any((item) => item is CourseScheduleEventModel);
+    final hasExternalCalendars = items.any((item) => item is ExternalCalendarEventModel);
 
     // Build indicator dots for present types
     final indicatorColors = <Color>[
@@ -53,10 +43,7 @@ class PlannerMobileMonthCell extends StatelessWidget {
     final isLastRow = dateIndex >= details.visibleDates.length - 7;
 
     return CustomPaint(
-      foregroundPainter: _MobileCellBorderPainter(
-        color: borderColor,
-        drawBottom: isLastRow,
-      ),
+      foregroundPainter: _MobileCellBorderPainter(color: borderColor, drawBottom: isLastRow),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -64,12 +51,7 @@ class PlannerMobileMonthCell extends StatelessWidget {
           Container(
             width: 26,
             height: 26,
-            decoration: isToday
-                ? BoxDecoration(
-                    color: context.colorScheme.primary,
-                    shape: BoxShape.circle,
-                  )
-                : null,
+            decoration: isToday ? BoxDecoration(color: context.colorScheme.primary, shape: BoxShape.circle) : null,
             alignment: Alignment.center,
             child: Text(
               details.date.day.toString(),
@@ -78,9 +60,7 @@ class PlannerMobileMonthCell extends StatelessWidget {
                     ? context.colorScheme.onPrimary
                     : isCurrentMonth
                     ? context.colorScheme.onSurface
-                    : context.colorScheme.onSurface.withValues(
-                        alpha: AppStyles.mutedTextAlpha,
-                      ),
+                    : context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
                 fontWeight: isToday ? FontWeight.w600 : null,
               ),
             ),
@@ -97,10 +77,7 @@ class PlannerMobileMonthCell extends StatelessWidget {
                         width: 6,
                         height: 6,
                         margin: const EdgeInsets.symmetric(horizontal: 1),
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                       ),
                     )
                     .toList(),
@@ -113,10 +90,7 @@ class PlannerMobileMonthCell extends StatelessWidget {
 }
 
 class _MobileCellBorderPainter extends CustomPainter {
-  const _MobileCellBorderPainter({
-    required this.color,
-    required this.drawBottom,
-  });
+  const _MobileCellBorderPainter({required this.color, required this.drawBottom});
 
   final Color color;
   final bool drawBottom;
@@ -139,23 +113,15 @@ class _MobileCellBorderPainter extends CustomPainter {
     // visible bright dot at every cell intersection.
     canvas.drawLine(
       Offset(size.width - _half, _stroke),
-      Offset(
-        size.width - _half,
-        drawBottom ? size.height - _stroke : size.height,
-      ),
+      Offset(size.width - _half, drawBottom ? size.height - _stroke : size.height),
       paint,
     );
 
     if (drawBottom) {
-      canvas.drawLine(
-        Offset(0, size.height - _half),
-        Offset(size.width, size.height - _half),
-        paint,
-      );
+      canvas.drawLine(Offset(0, size.height - _half), Offset(size.width, size.height - _half), paint);
     }
   }
 
   @override
-  bool shouldRepaint(_MobileCellBorderPainter old) =>
-      old.color != color || old.drawBottom != drawBottom;
+  bool shouldRepaint(_MobileCellBorderPainter old) => old.color != color || old.drawBottom != drawBottom;
 }

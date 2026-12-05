@@ -18,9 +18,7 @@ void main() {
       });
 
       test('parses single field error with string value', () {
-        final responseData = {
-          'password': 'This password is too common.',
-        };
+        final responseData = {'password': 'This password is too common.'};
 
         final result = ApiErrorParser.parse(responseData);
 
@@ -71,10 +69,7 @@ void main() {
 
     group('parse with List response data', () {
       test('parses list of plain error strings', () {
-        final responseData = [
-          'An error occurred.',
-          'Please try again later.',
-        ];
+        final responseData = ['An error occurred.', 'Please try again later.'];
 
         final result = ApiErrorParser.parse(responseData);
 
@@ -85,10 +80,7 @@ void main() {
       });
 
       test('parses list with prefixed field errors', () {
-        final responseData = [
-          'email: Invalid email address.',
-          'password: Password too short.',
-        ];
+        final responseData = ['email: Invalid email address.', 'password: Password too short.'];
 
         final result = ApiErrorParser.parse(responseData);
 
@@ -133,10 +125,11 @@ void main() {
       });
     });
 
-
     group('ParsedApiError', () {
       test('getFieldError returns null for non-existent field', () {
-        final result = ApiErrorParser.parse({'email': ['Error']});
+        final result = ApiErrorParser.parse({
+          'email': ['Error'],
+        });
 
         expect(result.getFieldError('password'), isNull);
       });
@@ -148,8 +141,6 @@ void main() {
 
         expect(result.getFieldError('password'), equals('Error 1'));
       });
-
-
     });
 
     group('edge cases', () {
@@ -177,9 +168,6 @@ void main() {
         expect(result.getFieldError('old_password'), equals('Incorrect password.'));
         expect(result.getFieldError('confirm_password'), equals('Passwords do not match.'));
       });
-
-
-
     });
 
     group('real-world API error formats', () {
@@ -197,7 +185,10 @@ void main() {
       test('parses Django REST Framework multiple field validation', () {
         final responseData = {
           'email': ['Enter a valid email address.'],
-          'password': ['This password is too short. It must contain at least 8 characters.', 'This password is too common.'],
+          'password': [
+            'This password is too short. It must contain at least 8 characters.',
+            'This password is too common.',
+          ],
         };
 
         final result = ApiErrorParser.parse(responseData);

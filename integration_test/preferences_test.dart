@@ -17,10 +17,7 @@ final _log = Logger('preferences_test');
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final config = TestConfig();
-  initializeTestLogging(
-    environment: config.environment,
-    apiHost: config.projectApiHost,
-  );
+  initializeTestLogging(environment: config.environment, apiHost: config.projectApiHost);
 
   group('Preferences Tests', () {
     final testEmail = config.testEmail;

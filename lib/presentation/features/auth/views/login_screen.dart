@@ -140,10 +140,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
 
           if (!mounted) return null;
 
-          return showGoogleAccountConfirmation(
-            parentContext: context,
-            account: account,
-          );
+          return showGoogleAccountConfirmation(parentContext: context, account: account);
         },
         onRelinkProvider: onRelinkProvider,
       ),
@@ -180,16 +177,11 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
             // Check if account setup is complete. Default to false for OAuth
             // (new users won't have the pref yet, and the setup screen handles
             // the already-complete case by redirecting immediately).
-            final setupStateCode =
-                PrefService().getInt(SettingsPrefKey.setupState.key);
-            final isSetupComplete = setupStateCode == null
-                ? !wasOAuthFlow
-                : setupStateCode == SetupState.complete.code;
+            final setupStateCode = PrefService().getInt(SettingsPrefKey.setupState.key);
+            final isSetupComplete = setupStateCode == null ? !wasOAuthFlow : setupStateCode == SetupState.complete.code;
 
             if (!isSetupComplete) {
-              context.replace(
-                NextRoute.carry(AppRoute.setupAccountScreen, _nextRoute),
-              );
+              context.replace(NextRoute.carry(AppRoute.setupAccountScreen, _nextRoute));
             } else {
               // Redirect to intended destination or default to planner
               context.replace(_nextRoute ?? AppRoute.plannerScreen);
@@ -197,24 +189,15 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
           } else if (state is AuthAccountInactive) {
             _showInactiveAccountSnackBar(context, state.email, state.message!);
           } else if (state is AuthVerificationResent) {
-            showSnackBar(
-              context,
-              AppLocalizations.of(context).authVerificationEmailSentMessage,
-              seconds: 4,
-            );
+            showSnackBar(context, AppLocalizations.of(context).authVerificationEmailSentMessage, seconds: 4);
           } else if (state is AuthError) {
             // Only suppress 401/403 if NOT from active login attempt (force logout already showed snackbar)
             final isForceLogoutError =
-                !isSubmitting &&
-                !_isOAuthLoading &&
-                (state.httpStatusCode == 401 || state.httpStatusCode == 403);
+                !isSubmitting && !_isOAuthLoading && (state.httpStatusCode == 401 || state.httpStatusCode == 403);
             if (isForceLogoutError) {
-              _log.info(
-                'Suppressing force logout ${state.httpStatusCode} error on login screen',
-              );
+              _log.info('Suppressing force logout ${state.httpStatusCode} error on login screen');
             } else {
-              final isLinkRequired =
-                  state.code == OAuthSignInService.linkRequiredCode;
+              final isLinkRequired = state.code == OAuthSignInService.linkRequiredCode;
               showSnackBar(
                 context,
                 state.message!,
@@ -237,9 +220,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(child: buildMainArea(context));
   }
 
   @override
@@ -291,9 +272,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
                     },
                     child: Text(
                       AppLocalizations.of(context).signInForgotPasswordLink,
-                      style: AppStyles.standardBodyText(
-                        context,
-                      ).copyWith(color: context.colorScheme.primary),
+                      style: AppStyles.standardBodyText(context).copyWith(color: context.colorScheme.primary),
                     ),
                   ),
                 ),
@@ -338,11 +317,9 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
                             AppLocalizations.of(context).authOrDivider,
-                            style: AppStyles.standardBodyText(context).copyWith(
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.6,
-                              ),
-                            ),
+                            style: AppStyles.standardBodyText(
+                              context,
+                            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
                           ),
                         ),
                         const Expanded(child: Divider()),
@@ -373,19 +350,12 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
                   children: [
                     Text(
                       AppLocalizations.of(context).signInNeedAccountLink,
-                      style: AppStyles.buttonText(
-                        context,
-                      ).copyWith(color: context.colorScheme.primary),
+                      style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
                     ),
                     const SizedBox(width: 8),
                     Icon(
                       Icons.arrow_forward,
-                      size: Responsive.getIconSize(
-                        context,
-                        mobile: 18,
-                        tablet: 20,
-                        desktop: 22,
-                      ),
+                      size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                       color: context.colorScheme.primary,
                     ),
                   ],
@@ -398,11 +368,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
     );
   }
 
-  void _showInactiveAccountSnackBar(
-    BuildContext context,
-    String email,
-    String message,
-  ) {
+  void _showInactiveAccountSnackBar(BuildContext context, String email, String message) {
     showSnackBar(
       context,
       message,

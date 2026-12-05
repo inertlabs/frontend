@@ -17,12 +17,10 @@ class UpdateGateActivityReporter extends StatefulWidget {
   const UpdateGateActivityReporter({super.key, required this.child});
 
   @override
-  State<UpdateGateActivityReporter> createState() =>
-      _UpdateGateActivityReporterState();
+  State<UpdateGateActivityReporter> createState() => _UpdateGateActivityReporterState();
 }
 
-class _UpdateGateActivityReporterState
-    extends State<UpdateGateActivityReporter> {
+class _UpdateGateActivityReporterState extends State<UpdateGateActivityReporter> {
   static const _checkEvery = Duration(seconds: 2);
 
   /// Pointer moves arrive many times a second; the gate only needs to know the
@@ -109,8 +107,7 @@ class _UpdateGateActivityReporterState
 
   void _reportActivity() {
     if (!mounted) return;
-    if (_sinceActivityReported.isRunning &&
-        _sinceActivityReported.elapsed < _reportActivityEvery) {
+    if (_sinceActivityReported.isRunning && _sinceActivityReported.elapsed < _reportActivityEvery) {
       return;
     }
     _sinceActivityReported
@@ -122,9 +119,7 @@ class _UpdateGateActivityReporterState
   static bool _currentPageHasNothingToSave() {
     final path = router.routerDelegate.currentConfiguration.uri.path;
     final somethingOnTop = rootNavigatorKey.currentState?.canPop() ?? true;
-    return _pagesWithNothingToSave.contains(path) &&
-        !somethingOnTop &&
-        !_isEditingText();
+    return _pagesWithNothingToSave.contains(path) && !somethingOnTop && !_isEditingText();
   }
 
   /// On-screen keyboards type without key events, so a focused text field is

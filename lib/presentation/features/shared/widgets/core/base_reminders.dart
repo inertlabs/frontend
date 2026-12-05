@@ -87,8 +87,7 @@ abstract class BaseRemindersContent extends StatefulWidget {
   BaseReminderWidgetState createState();
 }
 
-abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
-    extends State<T> {
+abstract class BaseReminderWidgetState<T extends BaseRemindersContent> extends State<T> {
   List<ReminderModel> reminders = [];
   bool isLoading = true;
   String? _error;
@@ -97,12 +96,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
   FetchRemindersEvent createFetchRemindersEvent({bool forceRefresh = false});
 
   @mustBeOverridden
-  ReminderRequestModel createReminderRequest(
-    String message,
-    int offset,
-    int offsetType,
-    int type,
-  );
+  ReminderRequestModel createReminderRequest(String message, int offset, int offsetType, int type);
 
   @override
   void initState() {
@@ -121,8 +115,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
   Widget build(BuildContext context) {
     return BlocListener<ReminderBloc, ReminderState>(
       listener: (context, state) {
-        if (state is RemindersFetched &&
-            state.origin != EventOrigin.screen) {
+        if (state is RemindersFetched && state.origin != EventOrigin.screen) {
           setState(() {
             reminders = state.reminders;
             Sort.byMessage(reminders);
@@ -140,8 +133,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
           SnackBarHelper.show(context, AppLocalizations.of(context).reminderSavedMessage);
 
           setState(() {
-            reminders[reminders.indexWhere((c) => c.id == state.reminder.id)] =
-                state.reminder;
+            reminders[reminders.indexWhere((c) => c.id == state.reminder.id)] = state.reminder;
             Sort.byMessage(reminders);
           });
         } else if (state is ReminderDeleted) {
@@ -172,9 +164,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
       isLoading = true;
       _error = null;
     });
-    context.read<ReminderBloc>().add(
-      createFetchRemindersEvent(forceRefresh: true),
-    );
+    context.read<ReminderBloc>().add(createFetchRemindersEvent(forceRefresh: true));
   }
 
   Widget _buildContent(BuildContext context) {
@@ -239,9 +229,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
 
   Widget _buildRemindersList() {
     return ListView.builder(
-      padding: EdgeInsets.only(
-        bottom: HeliumFullScreenScrollView.insetOf(context),
-      ),
+      padding: EdgeInsets.only(bottom: HeliumFullScreenScrollView.insetOf(context)),
       itemCount: reminders.length,
       itemBuilder: (context, index) {
         final reminder = reminders[index];
@@ -261,12 +249,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
               Icon(
                 ReminderConstants.itemForType(reminder.type).iconData!,
                 color: context.colorScheme.primary,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 20,
-                  tablet: 22,
-                  desktop: 24,
-                ),
+                size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -279,20 +262,16 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
                         'Push' => AppLocalizations.of(context).reminderPushSummary(reminderOffset(reminder)),
                         final value => throw ArgumentError.value(value, 'type'),
                       },
-                      style: AppStyles.standardBodyTextLight(context).copyWith(
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.9,
-                        ),
-                      ),
+                      style: AppStyles.standardBodyTextLight(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.9)),
                     ),
                     const SizedBox(width: 40, child: Divider()),
                     Text(
                       reminder.message,
-                      style: AppStyles.standardBodyTextLight(context).copyWith(
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.7,
-                        ),
-                      ),
+                      style: AppStyles.standardBodyTextLight(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ],
                 ),
@@ -314,12 +293,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent>
                     item: reminder,
                     label: reminder.message,
                     onDelete: (r) async {
-                      context.read<ReminderBloc>().add(
-                        DeleteReminderEvent(
-                          origin: EventOrigin.subScreen,
-                          id: r.id,
-                        ),
-                      );
+                      context.read<ReminderBloc>().add(DeleteReminderEvent(origin: EventOrigin.subScreen, id: r.id));
                     },
                   );
                 },

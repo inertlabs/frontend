@@ -47,8 +47,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // THEN
-    expect(controller.offset, controller.position.maxScrollExtent,
-        reason: 'the error at the bottom should be scrolled into view');
+    expect(
+      controller.offset,
+      controller.position.maxScrollExtent,
+      reason: 'the error at the bottom should be scrolled into view',
+    );
   });
 
   testWidgets('jumps without animating under reduce motion', (tester) async {
@@ -61,27 +64,32 @@ void main() {
     await tester.pump();
 
     // THEN
-    expect(controller.offset, controller.position.maxScrollExtent,
-        reason: 'reduce motion should reach the error on the first frame after mount');
+    expect(
+      controller.offset,
+      controller.position.maxScrollExtent,
+      reason: 'reduce motion should reach the error on the first frame after mount',
+    );
     expect(tester.hasRunningAnimations, isFalse);
   });
 
   testWidgets('leaves the scroll alone when the content is already visible', (tester) async {
     // GIVEN
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          controller: controller,
-          child: const Column(
-            children: [
-              SizedBox(height: 100),
-              RevealOnMount(child: SizedBox(height: 50, child: Text('Error'))),
-              SizedBox(height: 2000),
-            ],
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: controller,
+            child: const Column(
+              children: [
+                SizedBox(height: 100),
+                RevealOnMount(child: SizedBox(height: 50, child: Text('Error'))),
+                SizedBox(height: 2000),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
 
     // WHEN
     await tester.pumpAndSettle();

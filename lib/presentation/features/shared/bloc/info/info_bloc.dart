@@ -36,10 +36,7 @@ class InfoBloc extends Bloc<InfoEvent, InfoState> {
     return super.close();
   }
 
-  Future<void> _onLoadInfo(
-    LoadInfoEvent event,
-    Emitter<InfoState> emit,
-  ) async {
+  Future<void> _onLoadInfo(LoadInfoEvent event, Emitter<InfoState> emit) async {
     _retryTimer?.cancel();
     _retryAttempt = 0;
 
@@ -66,10 +63,7 @@ class InfoBloc extends Bloc<InfoEvent, InfoState> {
     }
   }
 
-  Future<void> _onRetryInfo(
-    RetryInfoEvent event,
-    Emitter<InfoState> emit,
-  ) async {
+  Future<void> _onRetryInfo(RetryInfoEvent event, Emitter<InfoState> emit) async {
     if (state is! InfoLoadFailed) return;
     if (event.restartBackoff) {
       _retryTimer?.cancel();

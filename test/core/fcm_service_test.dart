@@ -72,16 +72,13 @@ void main() {
 
   group('FcmService', () {
     group('notificationsRoute', () {
-      test(
-        'resolves to the path-based notifications overlay under planner',
-        () {
-          // GIVEN/WHEN — the static route consumed by every FCM tap handler
-          final route = FcmService.notificationsRoute;
+      test('resolves to the path-based notifications overlay under planner', () {
+        // GIVEN/WHEN — the static route consumed by every FCM tap handler
+        final route = FcmService.notificationsRoute;
 
-          // THEN
-          expect(route, '/planner/notifications');
-        },
-      );
+        // THEN
+        expect(route, '/planner/notifications');
+      });
     });
 
     group('showLocalNotification', () {
@@ -141,21 +138,14 @@ void main() {
           reminderRepository: MockReminderRepository(),
           fcmService: fcmService,
         );
-        notificationCountBloc.add(
-          SetActiveRemindersEvent(
-            origin: EventOrigin.screen,
-            reminders: _activeReminders(3),
-          ),
-        );
+        notificationCountBloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: _activeReminders(3)));
       });
 
       tearDown(() => notificationCountBloc.close());
 
       test('drops the dismissed reminder from the active set', () async {
         // GIVEN
-        const message = RemoteMessage(
-          data: {'action': 'dismiss', 'reminder_id': '2'},
-        );
+        const message = RemoteMessage(data: {'action': 'dismiss', 'reminder_id': '2'});
 
         // WHEN
         await fcmService.handleDismissMessageForTesting(message);
@@ -163,17 +153,12 @@ void main() {
 
         // THEN
         expect(notificationCountBloc.state.count, 2);
-        expect(
-          notificationCountBloc.state.active.map((r) => r.id),
-          [1, 3],
-        );
+        expect(notificationCountBloc.state.active.map((r) => r.id), [1, 3]);
       });
 
       test('an echo of the user own dismiss does not double-count', () async {
         // GIVEN
-        const message = RemoteMessage(
-          data: {'action': 'dismiss', 'reminder_id': '2'},
-        );
+        const message = RemoteMessage(data: {'action': 'dismiss', 'reminder_id': '2'});
 
         // WHEN
         await fcmService.handleDismissMessageForTesting(message);
@@ -201,14 +186,9 @@ void main() {
         await notificationCountBloc.close();
         when(() => mockDioClient.isAuthenticated()).thenAnswer((_) async => false);
         final reminderRepository = MockReminderRepository();
-        final signedOutBloc = NotificationCountBloc(
-          reminderRepository: reminderRepository,
-          fcmService: fcmService,
-        );
+        final signedOutBloc = NotificationCountBloc(reminderRepository: reminderRepository, fcmService: fcmService);
         addTearDown(signedOutBloc.close);
-        const message = RemoteMessage(
-          data: {'action': 'dismiss', 'reminder_id': '2'},
-        );
+        const message = RemoteMessage(data: {'action': 'dismiss', 'reminder_id': '2'});
 
         // WHEN
         await fcmService.handleDismissMessageForTesting(message);
@@ -228,20 +208,14 @@ void main() {
       test('a closed bloc stops listening for dismisses', () async {
         // GIVEN
         await notificationCountBloc.close();
-        const message = RemoteMessage(
-          data: {'action': 'dismiss', 'reminder_id': '2'},
-        );
+        const message = RemoteMessage(data: {'action': 'dismiss', 'reminder_id': '2'});
 
         // WHEN
         await fcmService.handleDismissMessageForTesting(message);
         await pumpEventQueue();
 
         // THEN
-        expect(
-          notificationCountBloc.isClosed,
-          isTrue,
-          reason: 'A dismiss after close must not add to a closed bloc',
-        );
+        expect(notificationCountBloc.isClosed, isTrue, reason: 'A dismiss after close must not add to a closed bloc');
       });
     });
 
@@ -249,9 +223,7 @@ void main() {
       void givenLastRegisteredAgo(Duration age) {
         when(
           () => mockPrefService.getSecure('last_pushtoken_registered_at'),
-        ).thenAnswer(
-          (_) async => DateTime.now().toUtc().subtract(age).toIso8601String(),
-        );
+        ).thenAnswer((_) async => DateTime.now().toUtc().subtract(age).toIso8601String());
       }
 
       setUp(() {
@@ -291,9 +263,7 @@ void main() {
 
         // THEN
         verify(() => mockFirebaseMessaging.getToken()).called(1);
-        verifyNever(
-          () => mockPrefService.getSecure('last_pushtoken_registered_at'),
-        );
+        verifyNever(() => mockPrefService.getSecure('last_pushtoken_registered_at'));
       });
 
       test('a state other than resumed does not register', () async {
@@ -308,7 +278,6 @@ void main() {
       });
     });
   });
-
 }
 
 class MockDioClient extends Mock implements DioClient {}

@@ -63,13 +63,11 @@ class _ResourcesProvidedScreen extends StatefulWidget {
   State<_ResourcesProvidedScreen> createState() => _ResourcesScreenState();
 }
 
-class _ResourcesScreenState
-    extends BasePageScreenState<_ResourcesProvidedScreen> {
+class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen> {
   static const int _showAllGroupId = -1;
 
   @override
   bool get enablePrint => true;
-
 
   @override
   VoidCallback get actionButtonCallback => () {
@@ -79,9 +77,7 @@ class _ResourcesScreenState
     }
     showResourceAdd(
       context,
-      resourceGroupId: _selectedGroupId == _showAllGroupId
-          ? null
-          : _selectedGroupId,
+      resourceGroupId: _selectedGroupId == _showAllGroupId ? null : _selectedGroupId,
       isEdit: false,
     );
   };
@@ -103,11 +99,7 @@ class _ResourcesScreenState
   );
 
   @override
-  void loadScreenData({
-    required bool forceRefresh,
-    bool keepPlace = false,
-    bool background = false,
-  }) {
+  void loadScreenData({required bool forceRefresh, bool keepPlace = false, bool background = false}) {
     if (forceRefresh &&
         !keepPlace &&
         !(settingsLoaded && userSettings.rememberFilterState) &&
@@ -191,18 +183,18 @@ class _ResourcesScreenState
             });
           } else if (state is AttachmentDeleted && state.resourceId != null) {
             setState(() {
-              _attachmentsByResource[state.resourceId]
-                  ?.removeWhere((attachment) => attachment.id == state.id);
+              _attachmentsByResource[state.resourceId]?.removeWhere((attachment) => attachment.id == state.id);
             });
           }
         },
       ),
       BlocListener<ResourceBloc, ResourceState>(
         listener: (context, state) {
-          if (state is ResourcesError &&
-              state.origin == EventOrigin.screen &&
-              !state.background) {
-            setState(() { isLoading = false; screenError = state.message; });
+          if (state is ResourcesError && state.origin == EventOrigin.screen && !state.background) {
+            setState(() {
+              isLoading = false;
+              screenError = state.message;
+            });
           } else if (state is ResourcesScreenDataFetched) {
             _populateScreenData(state);
           } else if (state is ResourceGroupCreated) {
@@ -228,8 +220,7 @@ class _ResourcesScreenState
               _resourcesMap.remove(state.id);
               if (_resourceGroups.isEmpty) {
                 _selectedGroupId = null;
-              } else if (_selectedGroupId != _showAllGroupId &&
-                  !_resourceGroups.any((g) => g.id == _selectedGroupId)) {
+              } else if (_selectedGroupId != _showAllGroupId && !_resourceGroups.any((g) => g.id == _selectedGroupId)) {
                 // Reset if selected group was deleted
                 _selectedGroupId = _resourceGroups.first.id;
               }
@@ -237,9 +228,7 @@ class _ResourcesScreenState
             _saveSelectedGroup();
           } else if (state is ResourceCreated) {
             setState(() {
-              _resourcesMap
-                  .putIfAbsent(state.resource.resourceGroup, () => [])
-                  .add(state.resource);
+              _resourcesMap.putIfAbsent(state.resource.resourceGroup, () => []).add(state.resource);
               Sort.byTitle(_resourcesMap[state.resource.resourceGroup]!);
             });
             _applyLinkedNoteSave(state.resource.id, state.linkedNoteSave);
@@ -249,14 +238,9 @@ class _ResourcesScreenState
           } else if (state is ResourceConflict) {
             _replaceResource(state.latest);
             _applyLinkedNoteSave(state.latest.id, state.linkedNoteSave);
-          } else if (state is ResourceScreenDataFetched &&
-              state.resource != null) {
+          } else if (state is ResourceScreenDataFetched && state.resource != null) {
             context.read<ResourceBloc>().add(
-              FetchResourcesScreenDataEvent(
-                origin: EventOrigin.subScreen,
-                forceRefresh: true,
-                passive: true,
-              ),
+              FetchResourcesScreenDataEvent(origin: EventOrigin.subScreen, forceRefresh: true, passive: true),
             );
           } else if (state is ResourceDeleted) {
             showSnackBar(context, AppLocalizations.of(context).resourceDeletedMessage);
@@ -280,14 +264,10 @@ class _ResourcesScreenState
       builder: (context, isCapturing, _) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: GroupDropdown(
-          groups: _resourceGroups.isEmpty
-              ? _resourceGroups
-              : [_showAllGroup, ..._resourceGroups],
+          groups: _resourceGroups.isEmpty ? _resourceGroups : [_showAllGroup, ..._resourceGroups],
           initialSelection: _selectedGroupId == _showAllGroupId
               ? _showAllGroup
-              : _resourceGroups.firstWhereOrNull(
-                  (g) => g.id == _selectedGroupId,
-                ),
+              : _resourceGroups.firstWhereOrNull((g) => g.id == _selectedGroupId),
           isReadOnly: isCapturing,
           isEditable: (g) => g.id != _showAllGroupId,
           onChanged: (value) {
@@ -304,17 +284,12 @@ class _ResourcesScreenState
             showResourceGroupDialog(parentContext: context, isEdit: false);
           },
           onEdit: (group) {
-            showResourceGroupDialog(
-              parentContext: context,
-              isEdit: true,
-              group: group,
-            );
+            showResourceGroupDialog(parentContext: context, isEdit: true, group: group);
           },
         ),
       ),
     );
   }
-
 
   @override
   Widget buildMainArea(BuildContext context) {
@@ -325,11 +300,7 @@ class _ResourcesScreenState
         }
 
         if (screenError != null) {
-          return ErrorCard(
-            message: screenError!,
-            source: 'resources_screen',
-            onReload: reloadPage,
-          );
+          return ErrorCard(message: screenError!, source: 'resources_screen', onReload: reloadPage);
         }
 
         if (_resourceGroups.isEmpty) {
@@ -342,9 +313,7 @@ class _ResourcesScreenState
         }
 
         if (_selectedGroupId == _showAllGroupId) {
-          final hasAnyResources = _resourceGroups.any(
-            (g) => _resourcesMap[g.id]?.isNotEmpty ?? false,
-          );
+          final hasAnyResources = _resourceGroups.any((g) => _resourcesMap[g.id]?.isNotEmpty ?? false);
           if (!hasAnyResources) {
             return EmptyCard(
               icon: Icons.book,
@@ -356,11 +325,8 @@ class _ResourcesScreenState
           return _buildGroupedResourcesList();
         }
 
-        if (_selectedGroupId == null ||
-            (_resourcesMap[_selectedGroupId]?.isEmpty ?? true)) {
-          final hasResourcesElsewhere = _resourcesMap.values.any(
-            (resources) => resources.isNotEmpty,
-          );
+        if (_selectedGroupId == null || (_resourcesMap[_selectedGroupId]?.isEmpty ?? true)) {
+          final hasResourcesElsewhere = _resourcesMap.values.any((resources) => resources.isNotEmpty);
           return EmptyCard(
             icon: Icons.book,
             title: hasResourcesElsewhere
@@ -409,8 +375,7 @@ class _ResourcesScreenState
         shrinkWrap: isCapturing,
         printPageBreakAfterRow: true,
         items: _resourcesMap[_selectedGroupId]!,
-        itemBuilder: (context, resource) =>
-            _safeBuildResourceCard(context, resource),
+        itemBuilder: (context, resource) => _safeBuildResourceCard(context, resource),
       ),
     );
   }
@@ -419,9 +384,7 @@ class _ResourcesScreenState
   /// section, in place of the single-group flat list, for the "Show All"
   /// filter option.
   Widget _buildGroupedResourcesList() {
-    final groupsWithResources = _resourceGroups
-        .where((g) => _resourcesMap[g.id]?.isNotEmpty ?? false)
-        .toList();
+    final groupsWithResources = _resourceGroups.where((g) => _resourcesMap[g.id]?.isNotEmpty ?? false).toList();
 
     return ValueListenableBuilder<bool>(
       valueListenable: PrintableArea.capturing,
@@ -432,21 +395,15 @@ class _ResourcesScreenState
         itemBuilder: (context, index) {
           final group = groupsWithResources[index];
           return Padding(
-            padding: EdgeInsets.only(
-              bottom: index == groupsWithResources.length - 1 ? 0 : 16,
-            ),
+            padding: EdgeInsets.only(bottom: index == groupsWithResources.length - 1 ? 0 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   group.title,
-                  style: AppStyles.featureText(context).copyWith(
-                    fontSize: Responsive.getFontSize(
-                      context,
-                      mobile: 16,
-                      desktop: 17,
-                    ),
-                  ),
+                  style: AppStyles.featureText(
+                    context,
+                  ).copyWith(fontSize: Responsive.getFontSize(context, mobile: 16, desktop: 17)),
                 ),
                 const SizedBox(height: 8),
                 ResponsiveCardGrid<ResourceModel>(
@@ -454,8 +411,7 @@ class _ResourcesScreenState
                   shrinkWrap: true,
                   printPageBreakAfterRow: true,
                   items: _resourcesMap[group.id]!,
-                  itemBuilder: (context, resource) =>
-                      _safeBuildResourceCard(context, resource),
+                  itemBuilder: (context, resource) => _safeBuildResourceCard(context, resource),
                 ),
               ],
             ),
@@ -469,11 +425,7 @@ class _ResourcesScreenState
     try {
       return _buildResourceCard(context, resource);
     } catch (e, st) {
-      ErrorHelpers.logAndReport(
-        'Failed to render resource card ${resource.id}',
-        e,
-        st,
-      );
+      ErrorHelpers.logAndReport('Failed to render resource card ${resource.id}', e, st);
       return const SizedBox.shrink();
     }
   }
@@ -485,9 +437,7 @@ class _ResourcesScreenState
 
       _resourcesMap.clear();
       for (var group in _resourceGroups) {
-        _resourcesMap[group.id] = state.resources
-            .where((m) => m.resourceGroup == group.id)
-            .toList();
+        _resourcesMap[group.id] = state.resources.where((m) => m.resourceGroup == group.id).toList();
         Sort.byTitle(_resourcesMap[group.id]!);
       }
 
@@ -512,7 +462,6 @@ class _ResourcesScreenState
       isLoading = false;
       screenError = null;
     });
-
   }
 
   Widget _buildResourceCard(BuildContext context, ResourceModel resource) {
@@ -535,10 +484,7 @@ class _ResourcesScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: ResourceTitleLabel(
-                      title: resource.title,
-                      userSettings: userSettings,
-                    ),
+                    child: ResourceTitleLabel(title: resource.title, userSettings: userSettings),
                   ),
                   if (resource.website != null) ...[
                     const SizedBox(width: 8),
@@ -580,9 +526,7 @@ class _ResourcesScreenState
                     const SizedBox(width: 8),
                     if (resource.status != ResourceConstants.statusDigital ||
                         resource.condition != ResourceConstants.conditionDigital)
-                      PillBadge(
-                        text: ResourceConstants.conditionLabels[resource.condition],
-                      ),
+                      PillBadge(text: ResourceConstants.conditionLabels[resource.condition]),
                     const SizedBox(width: 8),
                   ],
                   const Spacer(),
@@ -592,18 +536,14 @@ class _ResourcesScreenState
                       crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (hasPrice)
-                          Text(price, style: AppStyles.headingText(context)),
+                        if (hasPrice) Text(price, style: AppStyles.headingText(context)),
                         if (attachmentCount > 0)
                           AttachmentCountButton(
                             count: attachmentCount,
                             onPressed: (anchorContext) => showAttachmentsMenu(
                               context,
                               anchorContext: anchorContext,
-                              groups: AttachmentGroups.forResource(
-                                resource.id,
-                                attachments,
-                              ),
+                              groups: AttachmentGroups.forResource(resource.id, attachments),
                             ),
                           ),
                       ],
@@ -623,17 +563,12 @@ class _ResourcesScreenState
                       return const SizedBox.shrink();
                     }
 
-                    return CourseTitleLabel(
-                      title: course.title,
-                      color: course.color,
-                      compact: true,
-                    );
+                    return CourseTitleLabel(title: course.title, color: course.color, compact: true);
                   }).toList(),
                 ),
               ],
 
-              if (_notesMap[resource.id] case final note?
-                  when !isNotesEmpty(note.content)) ...[
+              if (_notesMap[resource.id] case final note? when !isNotesEmpty(note.content)) ...[
                 const SizedBox(height: 12),
                 const Divider(),
                 const SizedBox(height: 12),
@@ -647,42 +582,27 @@ class _ResourcesScreenState
   }
 
   void _onEdit(ResourceModel resource) {
-    showResourceAdd(
-      context,
-      resourceGroupId: resource.resourceGroup,
-      resourceId: resource.id,
-      isEdit: true,
-    );
+    showResourceAdd(context, resourceGroupId: resource.resourceGroup, resourceId: resource.id, isEdit: true);
   }
 
   void _saveSelectedGroup() {
     if (_selectedGroupId == null || !settingsLoaded) return;
 
-    ScreenDropdownFilterHelpers.save(
-      ScreensDropdownFilterPrefKey.resourcesGroupId,
-      _selectedGroupId!,
-      userSettings,
-    );
+    ScreenDropdownFilterHelpers.save(ScreensDropdownFilterPrefKey.resourcesGroupId, _selectedGroupId!, userSettings);
   }
 
   int? _selectableGroupId(int? candidate) {
     if (_resourceGroups.isEmpty) return null;
-    final isSelectable = candidate == _showAllGroupId ||
-        _resourceGroups.any((g) => g.id == candidate);
+    final isSelectable = candidate == _showAllGroupId || _resourceGroups.any((g) => g.id == candidate);
     return isSelectable ? candidate : _resourceGroups.first.id;
   }
 
   void _restoreSelectedGroup(UserSettingsModel settings) {
-    final savedGroupId = ScreenDropdownFilterHelpers.restore(
-      ScreensDropdownFilterPrefKey.resourcesGroupId,
-      settings,
-    );
+    final savedGroupId = ScreenDropdownFilterHelpers.restore(ScreensDropdownFilterPrefKey.resourcesGroupId, settings);
     if (savedGroupId == null) return;
 
     setState(() {
-      _selectedGroupId = _resourceGroups.isEmpty
-          ? savedGroupId
-          : _selectableGroupId(savedGroupId);
+      _selectedGroupId = _resourceGroups.isEmpty ? savedGroupId : _selectableGroupId(savedGroupId);
     });
   }
 }

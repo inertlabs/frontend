@@ -7,8 +7,7 @@ class SignupFormController extends CredentialsFormController {
   // Field name constants - must match backend API field names
   static const String confirmPasswordField = 'confirm_password';
 
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
   String timeZone = 'UTC';
   String language = HeliumLocale.fallback.languageCode;
 
@@ -35,9 +34,6 @@ class SignupFormController extends CredentialsFormController {
   }
 
   String? validateConfirmPassword(String? value) {
-    return BasicFormController.validateConfirmPassword(
-      passwordController.text,
-      value,
-    );
+    return BasicFormController.validateConfirmPassword(passwordController.text, value);
   }
 }

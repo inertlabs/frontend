@@ -22,9 +22,7 @@ void main() {
 
   setUp(() {
     mockExternalCalendarRepository = MockExternalCalendarRepository();
-    externalCalendarBloc = ExternalCalendarBloc(
-      externalCalendarRepository: mockExternalCalendarRepository,
-    );
+    externalCalendarBloc = ExternalCalendarBloc(externalCalendarRepository: mockExternalCalendarRepository);
   });
 
   tearDown(() {
@@ -45,9 +43,7 @@ void main() {
           ).thenAnswer((_) async => MockModels.createExternalCalendars());
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchExternalCalendarsEvent(origin: EventOrigin.dialog, passive: true),
-        ),
+        act: (bloc) => bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.dialog, passive: true)),
         expect: () => [isA<ExternalCalendarsFetched>()],
       );
 
@@ -59,20 +55,13 @@ void main() {
           ).thenAnswer((_) async => MockModels.createExternalCalendars());
           return externalCalendarBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ExternalCalendarsLoading>(),
-          isA<ExternalCalendarsFetched>().having(
-            (s) => s.externalCalendars.length,
-            'calendars length',
-            2,
-          ),
+          isA<ExternalCalendarsFetched>().having((s) => s.externalCalendars.length, 'calendars length', 2),
         ],
         verify: (_) {
-          verify(
-            () => mockExternalCalendarRepository.getExternalCalendars(),
-          ).called(1);
+          verify(() => mockExternalCalendarRepository.getExternalCalendars()).called(1);
         },
       );
 
@@ -84,35 +73,23 @@ void main() {
           ).thenThrow(ServerException(message: 'Server error'));
           return externalCalendarBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ExternalCalendarsLoading>(),
-          isA<ExternalCalendarsError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
+          isA<ExternalCalendarsError>().having((e) => e.message, 'message', 'Server error'),
         ],
       );
 
       blocTest<ExternalCalendarBloc, ExternalCalendarState>(
         'emits [ExternalCalendarsLoading, ExternalCalendarsError] for unexpected errors',
         build: () {
-          when(
-            () => mockExternalCalendarRepository.getExternalCalendars(),
-          ).thenThrow(Exception('Unknown error'));
+          when(() => mockExternalCalendarRepository.getExternalCalendars()).thenThrow(Exception('Unknown error'));
           return externalCalendarBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchExternalCalendarsEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ExternalCalendarsLoading>(),
-          isA<ExternalCalendarsError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<ExternalCalendarsError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -129,23 +106,11 @@ void main() {
         'emits [ExternalCalendarsLoading, ExternalCalendarCreated] when creation succeeds',
         build: () {
           when(
-            () => mockExternalCalendarRepository.createExternalCalendar(
-              payload: any(named: 'payload'),
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createExternalCalendar(
-              id: 10,
-              title: 'New Calendar',
-            ),
-          );
+            () => mockExternalCalendarRepository.createExternalCalendar(payload: any(named: 'payload')),
+          ).thenAnswer((_) async => MockModels.createExternalCalendar(id: 10, title: 'New Calendar'));
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            request: request,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateExternalCalendarEvent(origin: EventOrigin.dialog, request: request)),
         expect: () => [
           isA<ExternalCalendarsLoading>(),
           isA<ExternalCalendarCreated>()
@@ -158,25 +123,14 @@ void main() {
         'emits [ExternalCalendarsLoading, ExternalCalendarsError] when creation fails',
         build: () {
           when(
-            () => mockExternalCalendarRepository.createExternalCalendar(
-              payload: any(named: 'payload'),
-            ),
+            () => mockExternalCalendarRepository.createExternalCalendar(payload: any(named: 'payload')),
           ).thenThrow(ValidationException(message: 'Invalid calendar URL'));
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            request: request,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateExternalCalendarEvent(origin: EventOrigin.dialog, request: request)),
         expect: () => [
           isA<ExternalCalendarsLoading>(),
-          isA<ExternalCalendarsError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid calendar URL',
-          ),
+          isA<ExternalCalendarsError>().having((e) => e.message, 'message', 'Invalid calendar URL'),
         ],
       );
     });
@@ -198,29 +152,15 @@ void main() {
               calendarId: calendarId,
               payload: any(named: 'payload'),
             ),
-          ).thenAnswer(
-            (_) async => MockModels.createExternalCalendar(
-              id: calendarId,
-              title: 'Updated Calendar',
-            ),
-          );
+          ).thenAnswer((_) async => MockModels.createExternalCalendar(id: calendarId, title: 'Updated Calendar'));
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          UpdateExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            id: calendarId,
-            request: request,
-          ),
-        ),
+        act: (bloc) =>
+            bloc.add(UpdateExternalCalendarEvent(origin: EventOrigin.dialog, id: calendarId, request: request)),
         expect: () => [
           isA<ExternalCalendarUpdated>()
               .having((s) => s.externalCalendar.id, 'calendar id', calendarId)
-              .having(
-                (s) => s.externalCalendar.title,
-                'title',
-                'Updated Calendar',
-              ),
+              .having((s) => s.externalCalendar.title, 'title', 'Updated Calendar'),
         ],
       );
 
@@ -235,20 +175,9 @@ void main() {
           ).thenThrow(NotFoundException(message: 'Calendar not found'));
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          UpdateExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            id: calendarId,
-            request: request,
-          ),
-        ),
-        expect: () => [
-          isA<ExternalCalendarsError>().having(
-            (e) => e.message,
-            'message',
-            'Calendar not found',
-          ),
-        ],
+        act: (bloc) =>
+            bloc.add(UpdateExternalCalendarEvent(origin: EventOrigin.dialog, id: calendarId, request: request)),
+        expect: () => [isA<ExternalCalendarsError>().having((e) => e.message, 'message', 'Calendar not found')],
       );
     });
 
@@ -259,27 +188,14 @@ void main() {
         'emits [ExternalCalendarDeleted] when deletion succeeds',
         build: () {
           when(
-            () => mockExternalCalendarRepository.deleteExternalCalendar(
-              calendarId: calendarId,
-            ),
+            () => mockExternalCalendarRepository.deleteExternalCalendar(calendarId: calendarId),
           ).thenAnswer((_) async {});
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            id: calendarId,
-          ),
-        ),
-        expect: () => [
-          isA<ExternalCalendarDeleted>().having((s) => s.id, 'id', calendarId),
-        ],
+        act: (bloc) => bloc.add(DeleteExternalCalendarEvent(origin: EventOrigin.dialog, id: calendarId)),
+        expect: () => [isA<ExternalCalendarDeleted>().having((s) => s.id, 'id', calendarId)],
         verify: (_) {
-          verify(
-            () => mockExternalCalendarRepository.deleteExternalCalendar(
-              calendarId: calendarId,
-            ),
-          ).called(1);
+          verify(() => mockExternalCalendarRepository.deleteExternalCalendar(calendarId: calendarId)).called(1);
         },
       );
 
@@ -287,25 +203,12 @@ void main() {
         'emits [ExternalCalendarsError] when deletion fails',
         build: () {
           when(
-            () => mockExternalCalendarRepository.deleteExternalCalendar(
-              calendarId: calendarId,
-            ),
+            () => mockExternalCalendarRepository.deleteExternalCalendar(calendarId: calendarId),
           ).thenThrow(ServerException(message: 'Cannot delete calendar'));
           return externalCalendarBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            id: calendarId,
-          ),
-        ),
-        expect: () => [
-          isA<ExternalCalendarsError>().having(
-            (e) => e.message,
-            'message',
-            'Cannot delete calendar',
-          ),
-        ],
+        act: (bloc) => bloc.add(DeleteExternalCalendarEvent(origin: EventOrigin.dialog, id: calendarId)),
+        expect: () => [isA<ExternalCalendarsError>().having((e) => e.message, 'message', 'Cannot delete calendar')],
       );
     });
   });

@@ -33,9 +33,15 @@ void main() {
       test('emits frequency alone, adding INTERVAL only when it is above 1', () {
         // WHEN
         final daily = HeliumRecurrence.compose(
-            const RecurrenceDraft(frequency: RecurrenceFrequency.daily), mondayStart, amsterdam);
+          const RecurrenceDraft(frequency: RecurrenceFrequency.daily),
+          mondayStart,
+          amsterdam,
+        );
         final everyOtherDay = HeliumRecurrence.compose(
-            const RecurrenceDraft(frequency: RecurrenceFrequency.daily, interval: 2), mondayStart, amsterdam);
+          const RecurrenceDraft(frequency: RecurrenceFrequency.daily, interval: 2),
+          mondayStart,
+          amsterdam,
+        );
 
         // THEN
         expect(daily, 'FREQ=DAILY');
@@ -57,7 +63,10 @@ void main() {
       test('weekly with no weekdays repeats on the start weekday', () {
         // WHEN
         final rule = HeliumRecurrence.compose(
-            const RecurrenceDraft(frequency: RecurrenceFrequency.weekly), mondayStart, amsterdam);
+          const RecurrenceDraft(frequency: RecurrenceFrequency.weekly),
+          mondayStart,
+          amsterdam,
+        );
 
         // THEN
         expect(rule, 'FREQ=WEEKLY;BYDAY=MO');
@@ -81,9 +90,15 @@ void main() {
 
         // WHEN
         final lastDay = HeliumRecurrence.compose(
-            const RecurrenceDraft(frequency: RecurrenceFrequency.monthly, lastDayOfMonth: true), start, amsterdam);
+          const RecurrenceDraft(frequency: RecurrenceFrequency.monthly, lastDayOfMonth: true),
+          start,
+          amsterdam,
+        );
         final thirtyFirst = HeliumRecurrence.compose(
-            const RecurrenceDraft(frequency: RecurrenceFrequency.monthly), start, amsterdam);
+          const RecurrenceDraft(frequency: RecurrenceFrequency.monthly),
+          start,
+          amsterdam,
+        );
 
         // THEN
         expect(lastDay, 'FREQ=MONTHLY;BYMONTHDAY=-1');
@@ -93,7 +108,10 @@ void main() {
       test('yearly anchors on the start month and day', () {
         // WHEN
         final rule = HeliumRecurrence.compose(
-            const RecurrenceDraft(frequency: RecurrenceFrequency.yearly), mondayStart, amsterdam);
+          const RecurrenceDraft(frequency: RecurrenceFrequency.yearly),
+          mondayStart,
+          amsterdam,
+        );
 
         // THEN
         expect(rule, 'FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=7');
@@ -102,7 +120,12 @@ void main() {
       test('ending after a count emits COUNT', () {
         // WHEN
         final rule = HeliumRecurrence.compose(
-          const RecurrenceDraft(frequency: RecurrenceFrequency.weekly, weekdays: {1}, end: RecurrenceEnd.afterCount, count: 10),
+          const RecurrenceDraft(
+            frequency: RecurrenceFrequency.weekly,
+            weekdays: {1},
+            end: RecurrenceEnd.afterCount,
+            count: 10,
+          ),
           mondayStart,
           amsterdam,
         );
@@ -121,8 +144,7 @@ void main() {
 
         // WHEN
         final inAmsterdam = HeliumRecurrence.compose(draft, mondayStart, amsterdam);
-        final inLosAngeles = HeliumRecurrence.compose(
-            draft, tz.TZDateTime(losAngeles, 2026, 9, 7, 9), losAngeles);
+        final inLosAngeles = HeliumRecurrence.compose(draft, tz.TZDateTime(losAngeles, 2026, 9, 7, 9), losAngeles);
 
         // THEN
         expect(inAmsterdam, 'FREQ=DAILY;UNTIL=20261218T225959Z');
@@ -141,12 +163,17 @@ void main() {
           const RecurrenceDraft(frequency: RecurrenceFrequency.monthly),
           const RecurrenceDraft(frequency: RecurrenceFrequency.yearly),
           const RecurrenceDraft(
-              frequency: RecurrenceFrequency.weekly, weekdays: {1}, end: RecurrenceEnd.afterCount, count: 12),
+            frequency: RecurrenceFrequency.weekly,
+            weekdays: {1},
+            end: RecurrenceEnd.afterCount,
+            count: 12,
+          ),
           RecurrenceDraft(
-              frequency: RecurrenceFrequency.weekly,
-              weekdays: const {1},
-              end: RecurrenceEnd.onDate,
-              until: DateTime(2026, 12, 18)),
+            frequency: RecurrenceFrequency.weekly,
+            weekdays: const {1},
+            end: RecurrenceEnd.onDate,
+            until: DateTime(2026, 12, 18),
+          ),
         ];
 
         for (final location in [amsterdam, losAngeles]) {
@@ -192,8 +219,11 @@ void main() {
         final lowercase = HeliumRecurrence.parse('freq=yearly;bymonth=9;bymonthday=7', mondayStart, amsterdam);
 
         // THEN
-        expect(weekly, const RecurrenceDraft(frequency: RecurrenceFrequency.weekly, weekdays: {1}),
-            reason: 'a weekly rule without BYDAY repeats on the start weekday');
+        expect(
+          weekly,
+          const RecurrenceDraft(frequency: RecurrenceFrequency.weekly, weekdays: {1}),
+          reason: 'a weekly rule without BYDAY repeats on the start weekday',
+        );
         expect(prefixed, const RecurrenceDraft(frequency: RecurrenceFrequency.monthly));
         expect(monthlyBare, const RecurrenceDraft(frequency: RecurrenceFrequency.monthly));
         expect(lowercase, const RecurrenceDraft(frequency: RecurrenceFrequency.yearly));
@@ -318,13 +348,13 @@ void main() {
 
     group('describe', () {
       Future<void> useOrder(int dateFormat) => LocaleNotifier().update(
-            weekStartsOn: 0,
-            dateFormat: dateFormat,
-            timeFormat: 0,
-            numberFormat: 0,
-            language: 'en',
-            timeZone: 'UTC',
-          );
+        weekStartsOn: 0,
+        dateFormat: dateFormat,
+        timeFormat: 0,
+        numberFormat: 0,
+        language: 'en',
+        timeZone: 'UTC',
+      );
 
       tearDown(() => useOrder(RegionalFormatConstants.dateFormatMonthDayYear));
 
@@ -360,9 +390,15 @@ void main() {
       test('reads a UTC end date on the user\'s calendar day', () {
         // WHEN
         final amsterdamEnd = HeliumRecurrence.describe(
-            'FREQ=MONTHLY;BYDAY=2TU;UNTIL=20270101T030000Z', mondayStart, amsterdam);
+          'FREQ=MONTHLY;BYDAY=2TU;UNTIL=20270101T030000Z',
+          mondayStart,
+          amsterdam,
+        );
         final losAngelesEnd = HeliumRecurrence.describe(
-            'FREQ=MONTHLY;BYDAY=2TU;UNTIL=20270101T030000Z', mondayStart, losAngeles);
+          'FREQ=MONTHLY;BYDAY=2TU;UNTIL=20270101T030000Z',
+          mondayStart,
+          losAngeles,
+        );
 
         // THEN
         expect(amsterdamEnd, 'Repeats monthly on the 2nd Tuesday, until Jan 1, 2027');
@@ -388,17 +424,27 @@ void main() {
       test('describes a monthly day other than the start\'s, and the last day', () {
         // WHEN/THEN
         expect(describe('FREQ=MONTHLY;BYMONTHDAY=15'), 'Repeats monthly on day 15');
-        expect(describe('FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3;UNTIL=20261231T225959Z'),
-            'Repeats monthly on the last day, up to 3 times until Dec 31, 2026');
+        expect(
+          describe('FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3;UNTIL=20261231T225959Z'),
+          'Repeats monthly on the last day, up to 3 times until Dec 31, 2026',
+        );
       });
 
       test('describes a weekday list from the user\'s week start, without repeats', () {
         // WHEN
         final sundayFirst = describe('FREQ=WEEKLY;INTERVAL=2;BYDAY=SA,SU,SA;COUNT=1');
         final mondayFirst = HeliumRecurrence.describe(
-            'FREQ=WEEKLY;INTERVAL=2;BYDAY=SA,SU,SA;COUNT=1', mondayStart, amsterdam, weekStartsOn: 1);
+          'FREQ=WEEKLY;INTERVAL=2;BYDAY=SA,SU,SA;COUNT=1',
+          mondayStart,
+          amsterdam,
+          weekStartsOn: 1,
+        );
         final saturdayFirst = HeliumRecurrence.describe(
-            'FREQ=DAILY;BYDAY=FR,MO,WE,SA', mondayStart, amsterdam, weekStartsOn: 6);
+          'FREQ=DAILY;BYDAY=FR,MO,WE,SA',
+          mondayStart,
+          amsterdam,
+          weekStartsOn: 6,
+        );
 
         // THEN
         expect(sundayFirst, 'Repeats every 2 weeks on Sun, Sat, once');

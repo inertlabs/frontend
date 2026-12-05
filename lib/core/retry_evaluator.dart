@@ -21,26 +21,18 @@ class HeliumRetryEvaluator {
     HttpStatus.gatewayTimeout,
   };
 
-  final DefaultRetryEvaluator _delegate = DefaultRetryEvaluator(
-    retryableStatuses,
-  );
+  final DefaultRetryEvaluator _delegate = DefaultRetryEvaluator(retryableStatuses);
   final DateTime? Function() _lastBackgroundedAt;
 
-  HeliumRetryEvaluator({DateTime? Function()? lastBackgroundedAt})
-    : _lastBackgroundedAt = lastBackgroundedAt ?? _never;
+  HeliumRetryEvaluator({DateTime? Function()? lastBackgroundedAt}) : _lastBackgroundedAt = lastBackgroundedAt ?? _never;
 
   static DateTime deadlineFor(RequestOptions options) =>
-      options.extra.putIfAbsent(
-            deadlineKey,
-            () => DateTime.now().add(maxTotalWait),
-          )
-          as DateTime;
+      options.extra.putIfAbsent(deadlineKey, () => DateTime.now().add(maxTotalWait)) as DateTime;
 
   FutureOr<bool> evaluate(DioException error, int attempt) {
     final options = error.requestOptions;
 
-    if (!_retryableMethods.contains(options.method.toUpperCase()) &&
-        !_isRetryableTokenRefresh(error)) {
+    if (!_retryableMethods.contains(options.method.toUpperCase()) && !_isRetryableTokenRefresh(error)) {
       return false;
     }
 
@@ -49,9 +41,7 @@ class HeliumRetryEvaluator {
     // No route to the host, so another attempt only delays the failure. Token
     // refresh keeps its retries: one that never reached the server is worth
     // repeating, as is one whose connection the OS dropped while suspended.
-    if (error.type == DioExceptionType.connectionError &&
-        !_isRetryableTokenRefresh(error) &&
-        !suspended) {
+    if (error.type == DioExceptionType.connectionError && !_isRetryableTokenRefresh(error) && !suspended) {
       return false;
     }
 
@@ -68,8 +58,7 @@ class HeliumRetryEvaluator {
   }
 
   static bool _isRetryableTokenRefresh(DioException error) =>
-      error.response == null &&
-      error.requestOptions.path.contains(ApiUrl.authTokenRefreshUrl);
+      error.response == null && error.requestOptions.path.contains(ApiUrl.authTokenRefreshUrl);
 
   bool _restartAfterSuspension(RequestOptions options) {
     if (options.extra[suspensionRestartKey] == true) return false;

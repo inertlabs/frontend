@@ -40,9 +40,7 @@ void main() {
           givenCourseGroupJson(id: 1, title: 'Fall 2025'),
           givenCourseGroupJson(id: 2, title: 'Spring 2026'),
         ];
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(courseGroupsJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(courseGroupsJson));
 
         // WHEN
         final result = await dataSource.getCourseGroups();
@@ -57,9 +55,7 @@ void main() {
 
       test('returns empty list when API returns empty array', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         final result = await dataSource.getCourseGroups();
@@ -70,15 +66,10 @@ void main() {
 
       test('throws HeliumException on invalid response format', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseGroups(),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.getCourseGroups(), throwsA(isA<HeliumException>()));
       });
 
       test('throws NetworkException on connection timeout', () async {
@@ -86,10 +77,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseGroups(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getCourseGroups(), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
@@ -97,10 +85,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseGroups(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getCourseGroups(), throwsA(isA<UnauthorizedException>()));
       });
     });
 
@@ -108,9 +93,7 @@ void main() {
       test('returns CourseGroupModel on successful response', () async {
         // GIVEN
         final json = givenCourseGroupJson(id: 1, title: 'Fall 2025');
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getCourseGroup(1);
@@ -121,15 +104,10 @@ void main() {
 
       test('throws HeliumException on non-200 response', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse({}, statusCode: 404));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse({}, statusCode: 404));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseGroup(999),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.getCourseGroup(999), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -172,10 +150,7 @@ void main() {
         );
 
         // WHEN/THEN
-        expect(
-          () => dataSource.createCourseGroup(request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.createCourseGroup(request), throwsA(isA<ValidationException>()));
       });
     });
 
@@ -183,9 +158,7 @@ void main() {
       test('returns updated CourseGroupModel on 200 response', () async {
         // GIVEN
         final json = givenCourseGroupJson(id: 1, title: 'Updated Semester');
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = CourseGroupRequestModel(
           title: 'Updated Semester',
@@ -205,9 +178,7 @@ void main() {
     group('deleteCourseGroup', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteCourseGroup(1), completes);
@@ -215,30 +186,19 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deleteCourseGroup(1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deleteCourseGroup(1), throwsA(isA<HeliumException>()));
       });
     });
 
     group('getCourses', () {
       test('returns list of CourseModel on successful response', () async {
         // GIVEN
-        final coursesJson = [
-          givenCourseJson(id: 1, title: 'Intro to CS'),
-          givenCourseJson(id: 2, title: 'Calculus I'),
-        ];
+        final coursesJson = [givenCourseJson(id: 1, title: 'Intro to CS'), givenCourseJson(id: 2, title: 'Calculus I')];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(coursesJson));
 
         // WHEN
@@ -257,9 +217,7 @@ void main() {
           givenCourseJson(id: 2, title: 'Course B', courseGroup: 3),
           givenCourseJson(id: 3, title: 'Course C', courseGroup: 5),
         ];
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(coursesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(coursesJson));
 
         // WHEN - filter by groupId 5
         final result = await dataSource.getCourses(groupId: 5);
@@ -273,28 +231,20 @@ void main() {
       test('filters by shownOnCalendar when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN - shownOnCalendar requires server-side filtering (hierarchical)
         await dataSource.getCourses(shownOnCalendar: true);
 
         // THEN - query param is passed to server
-        verify(
-          () => mockDio.get(any(), queryParameters: {'shown_on_calendar': true}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'shown_on_calendar': true})).called(1);
       });
 
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
@@ -309,9 +259,7 @@ void main() {
       test('returns CourseModel on successful response', () async {
         // GIVEN
         final json = givenCourseJson(id: 1, title: 'Intro to CS');
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getCourse(1, 1);
@@ -330,9 +278,7 @@ void main() {
           monEndTime: '10:30:00',
         );
         final json = givenCourseJson(id: 1, schedules: [scheduleJson]);
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getCourse(1, 1);
@@ -378,9 +324,7 @@ void main() {
       test('returns updated CourseModel on 200 response', () async {
         // GIVEN
         final json = givenCourseJson(id: 1, title: 'Updated Course');
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = CourseRequestModel(
           title: 'Updated Course',
@@ -407,9 +351,7 @@ void main() {
     group('deleteCourse', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteCourse(1, 1), completes);
@@ -422,26 +364,17 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenServerException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseGroups(),
-          throwsA(isA<ServerException>()),
-        );
+        expect(() => dataSource.getCourseGroups(), throwsA(isA<ServerException>()));
       });
 
       test('throws NetworkException on no internet connection', () async {
         // GIVEN
-        when(() => mockDio.get(any())).thenThrow(
-          givenDioException(
-            type: DioExceptionType.unknown,
-            message: 'SocketException: Connection refused',
-          ),
-        );
+        when(
+          () => mockDio.get(any()),
+        ).thenThrow(givenDioException(type: DioExceptionType.unknown, message: 'SocketException: Connection refused'));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseGroups(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getCourseGroups(), throwsA(isA<NetworkException>()));
       });
     });
   });

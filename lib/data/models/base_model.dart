@@ -9,10 +9,7 @@ abstract class BaseModel {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is BaseModel &&
-          runtimeType == other.runtimeType &&
-          id == other.id;
+      identical(this, other) || other is BaseModel && runtimeType == other.runtimeType && id == other.id;
 
   @override
   int get hashCode => Object.hash(runtimeType, id);
@@ -22,12 +19,7 @@ abstract class BaseTitledModel extends BaseModel {
   final String title;
   final bool? shownOnCalendar;
 
-  BaseTitledModel({
-    required super.id,
-    required this.title,
-    super.version,
-    this.shownOnCalendar,
-  });
+  BaseTitledModel({required super.id, required this.title, super.version, this.shownOnCalendar});
 
   @override
   String toString() {

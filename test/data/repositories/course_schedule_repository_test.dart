@@ -9,11 +9,9 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/planner_helper.dart';
 
-class MockCourseScheduleRemoteDataSource extends Mock
-    implements CourseScheduleRemoteDataSource {}
+class MockCourseScheduleRemoteDataSource extends Mock implements CourseScheduleRemoteDataSource {}
 
-class MockCourseScheduleBuilderSource extends Mock
-    implements CourseScheduleBuilderSource {}
+class MockCourseScheduleBuilderSource extends Mock implements CourseScheduleBuilderSource {}
 
 void main() {
   late CourseScheduleRepositoryImpl repository;
@@ -23,10 +21,7 @@ void main() {
   setUp(() {
     mockRemoteDataSource = MockCourseScheduleRemoteDataSource();
     mockBuilderSource = MockCourseScheduleBuilderSource();
-    repository = CourseScheduleRepositoryImpl(
-      remoteDataSource: mockRemoteDataSource,
-      builderSource: mockBuilderSource,
-    );
+    repository = CourseScheduleRepositoryImpl(remoteDataSource: mockRemoteDataSource, builderSource: mockBuilderSource);
   });
 
   setUpAll(() {
@@ -38,18 +33,12 @@ void main() {
     group('getCourseScheduleEvents', () {
       test('delegates to builderSource and returns events', () async {
         // GIVEN
-        final courses = [
-          CourseModel.fromJson(givenCourseJson(id: 1, title: 'CS 101')),
-        ];
+        final courses = [CourseModel.fromJson(givenCourseJson(id: 1, title: 'CS 101'))];
         final from = DateTime(2025, 8, 1);
         final to = DateTime(2025, 12, 31);
         final expectedEvents = [
-          CourseScheduleEventModel.fromJson(
-            givenCourseScheduleEventJson(id: 1, title: 'CS 101'),
-          ),
-          CourseScheduleEventModel.fromJson(
-            givenCourseScheduleEventJson(id: 2, title: 'CS 101'),
-          ),
+          CourseScheduleEventModel.fromJson(givenCourseScheduleEventJson(id: 1, title: 'CS 101')),
+          CourseScheduleEventModel.fromJson(givenCourseScheduleEventJson(id: 2, title: 'CS 101')),
         ];
 
         when(
@@ -61,22 +50,12 @@ void main() {
         ).thenReturn(expectedEvents);
 
         // WHEN
-        final result = await repository.getCourseScheduleEvents(
-          courses: courses,
-          from: from,
-          to: to,
-        );
+        final result = await repository.getCourseScheduleEvents(courses: courses, from: from, to: to);
 
         // THEN
         expect(result.length, equals(2));
         expect(result[0].title, equals('CS 101'));
-        verify(
-          () => mockBuilderSource.buildCourseScheduleEvents(
-            courses: courses,
-            from: from,
-            to: to,
-          ),
-        ).called(1);
+        verify(() => mockBuilderSource.buildCourseScheduleEvents(courses: courses, from: from, to: to)).called(1);
       });
 
       test('passes shownOnCalendar parameter to builderSource', () async {
@@ -94,20 +73,10 @@ void main() {
         ).thenReturn([]);
 
         // WHEN
-        await repository.getCourseScheduleEvents(
-          courses: courses,
-          from: from,
-          to: to,
-        );
+        await repository.getCourseScheduleEvents(courses: courses, from: from, to: to);
 
         // THEN
-        verify(
-          () => mockBuilderSource.buildCourseScheduleEvents(
-            courses: courses,
-            from: from,
-            to: to,
-          ),
-        ).called(1);
+        verify(() => mockBuilderSource.buildCourseScheduleEvents(courses: courses, from: from, to: to)).called(1);
       });
 
       test('returns empty list when builderSource returns empty', () async {
@@ -135,16 +104,9 @@ void main() {
     group('getCourseSchedules', () {
       test('delegates to remoteDataSource', () async {
         // GIVEN
-        final expectedSchedules = [
-          CourseScheduleModel.fromJson(
-            givenCourseScheduleJson(id: 1, daysOfWeek: '0101010'),
-          ),
-        ];
+        final expectedSchedules = [CourseScheduleModel.fromJson(givenCourseScheduleJson(id: 1, daysOfWeek: '0101010'))];
 
-        when(
-          () => mockRemoteDataSource.getCourseSchedules(
-          ),
-        ).thenAnswer((_) async => expectedSchedules);
+        when(() => mockRemoteDataSource.getCourseSchedules()).thenAnswer((_) async => expectedSchedules);
 
         // WHEN
         final result = await repository.getCourseSchedules();
@@ -158,9 +120,7 @@ void main() {
     group('getCourseScheduleForCourse', () {
       test('delegates to remoteDataSource', () async {
         // GIVEN
-        final expectedSchedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(id: 1, daysOfWeek: '1111100'),
-        );
+        final expectedSchedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(id: 1, daysOfWeek: '1111100'));
 
         when(
           () => mockRemoteDataSource.getCourseScheduleForCourse(any(), any()),
@@ -171,9 +131,7 @@ void main() {
 
         // THEN
         expect(result.daysOfWeek, equals('1111100'));
-        verify(
-          () => mockRemoteDataSource.getCourseScheduleForCourse(1, 2),
-        ).called(1);
+        verify(() => mockRemoteDataSource.getCourseScheduleForCourse(1, 2)).called(1);
       });
     });
 
@@ -181,9 +139,7 @@ void main() {
       test('delegates to remoteDataSource', () async {
         // GIVEN
         final request = givenCourseScheduleRequestModel(daysOfWeek: '0101010');
-        final expectedSchedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(id: 1, daysOfWeek: '0101010'),
-        );
+        final expectedSchedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(id: 1, daysOfWeek: '0101010'));
 
         when(
           () => mockRemoteDataSource.createCourseSchedule(any(), any(), any()),
@@ -194,9 +150,7 @@ void main() {
 
         // THEN
         expect(result.daysOfWeek, equals('0101010'));
-        verify(
-          () => mockRemoteDataSource.createCourseSchedule(1, 2, request),
-        ).called(1);
+        verify(() => mockRemoteDataSource.createCourseSchedule(1, 2, request)).called(1);
       });
     });
 
@@ -204,17 +158,10 @@ void main() {
       test('delegates to remoteDataSource', () async {
         // GIVEN
         final request = givenCourseScheduleRequestModel(daysOfWeek: '1111111');
-        final expectedSchedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(id: 1, daysOfWeek: '1111111'),
-        );
+        final expectedSchedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(id: 1, daysOfWeek: '1111111'));
 
         when(
-          () => mockRemoteDataSource.updateCourseSchedule(
-            any(),
-            any(),
-            any(),
-            any(),
-          ),
+          () => mockRemoteDataSource.updateCourseSchedule(any(), any(), any(), any()),
         ).thenAnswer((_) async => expectedSchedule);
 
         // WHEN
@@ -222,9 +169,7 @@ void main() {
 
         // THEN
         expect(result.daysOfWeek, equals('1111111'));
-        verify(
-          () => mockRemoteDataSource.updateCourseSchedule(1, 2, 3, request),
-        ).called(1);
+        verify(() => mockRemoteDataSource.updateCourseSchedule(1, 2, 3, request)).called(1);
       });
     });
   });

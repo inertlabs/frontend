@@ -14,11 +14,7 @@ class ScheduleWeekResolver {
 
   /// The 0-based week-of-rotation index [date] falls in, counted from the Monday
   /// of [anchor]'s week, mod [interval] (0 = Week A, 1 = Week B, …).
-  static int weekIndex({
-    required DateTime anchor,
-    required int interval,
-    required DateTime date,
-  }) {
+  static int weekIndex({required DateTime anchor, required int interval, required DateTime date}) {
     final anchorMonday = _mondayOf(anchor);
     final target = DateTime.utc(date.year, date.month, date.day);
     final weeksSince = target.difference(anchorMonday).inDays ~/ 7;
@@ -37,8 +33,7 @@ class ScheduleWeekResolver {
   }) {
     final start = from.isBefore(anchor) ? anchor : from;
     var monday = _mondayOf(start);
-    while (weekIndex(anchor: anchor, interval: interval, date: monday) !=
-        offset) {
+    while (weekIndex(anchor: anchor, interval: interval, date: monday) != offset) {
       monday = monday.add(const Duration(days: 7));
     }
 

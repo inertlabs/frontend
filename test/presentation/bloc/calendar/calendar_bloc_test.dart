@@ -52,7 +52,7 @@ void main() {
         'emits [CalendarLoading, CalendarScreenDataFetched] when data fetch succeeds',
         build: () {
           when(
-                () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
+            () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourseGroups());
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
@@ -63,9 +63,7 @@ void main() {
               MockModels.createCategory(id: 2, title: 'Exam'),
             ],
           );
-          when(
-            () => mockResourceRepository.getResources(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
+          when(() => mockResourceRepository.getResources(shownOnCalendar: true)).thenAnswer((_) async => []);
           when(
             () => mockAttachmentRepository.getAttachments(),
           ).thenAnswer((_) async => [MockModels.createAttachment(course: 1)]);
@@ -80,9 +78,7 @@ void main() {
               .having((s) => s.attachments.length, 'attachments length', 1),
         ],
         verify: (_) {
-          verify(
-            () => mockCourseRepository.getCourses(shownOnCalendar: true),
-          ).called(1);
+          verify(() => mockCourseRepository.getCourses(shownOnCalendar: true)).called(1);
           verify(() => mockCategoryRepository.getCategories(shownOnCalendar: true)).called(1);
         },
       );
@@ -91,7 +87,7 @@ void main() {
         'emits [CalendarLoading, CalendarError] when getCourses fails',
         build: () {
           when(
-                () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
+            () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourseGroups());
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
@@ -99,21 +95,14 @@ void main() {
           return calendarBloc;
         },
         act: (bloc) => bloc.add(FetchPlannerScreenDataEvent(origin: EventOrigin.screen)),
-        expect: () => [
-          isA<PlannerLoading>(),
-          isA<PlannerError>().having(
-            (e) => e.message,
-            'message',
-            'Network error',
-          ),
-        ],
+        expect: () => [isA<PlannerLoading>(), isA<PlannerError>().having((e) => e.message, 'message', 'Network error')],
       );
 
       blocTest<PlannerBloc, PlannerState>(
         'emits [CalendarLoading, CalendarError] when getCategories fails',
         build: () {
           when(
-                () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
+            () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourseGroups());
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
@@ -126,11 +115,7 @@ void main() {
         act: (bloc) => bloc.add(FetchPlannerScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<PlannerLoading>(),
-          isA<PlannerError>().having(
-            (e) => e.message,
-            'message',
-            'Server unavailable',
-          ),
+          isA<PlannerError>().having((e) => e.message, 'message', 'Server unavailable'),
         ],
       );
 
@@ -145,29 +130,17 @@ void main() {
         act: (bloc) => bloc.add(FetchPlannerScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<PlannerLoading>(),
-          isA<PlannerError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<PlannerError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
 
       blocTest<PlannerBloc, PlannerState>(
         'handles empty courses and categories',
         build: () {
-          when(
-                () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockCourseRepository.getCourses(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockCategoryRepository.getCategories(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockResourceRepository.getResources(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
+          when(() => mockCourseRepository.getCourseGroups(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockCourseRepository.getCourses(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockCategoryRepository.getCategories(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockResourceRepository.getResources(shownOnCalendar: true)).thenAnswer((_) async => []);
           when(
             () => mockAttachmentRepository.getAttachments(),
           ).thenAnswer((_) async => [MockModels.createAttachment(course: 1)]);
@@ -192,21 +165,13 @@ void main() {
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourses(count: 2));
-          when(
-            () => mockCategoryRepository.getCategories(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockResourceRepository.getResources(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
+          when(() => mockCategoryRepository.getCategories(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockResourceRepository.getResources(shownOnCalendar: true)).thenAnswer((_) async => []);
           when(() => mockAttachmentRepository.getAttachments()).thenAnswer((_) async => []);
           return calendarBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchPlannerScreenDataEvent(origin: EventOrigin.screen, background: true),
-        ),
-        expect: () => [
-          isA<PlannerScreenDataFetched>().having((s) => s.background, 'background', isTrue),
-        ],
+        act: (bloc) => bloc.add(FetchPlannerScreenDataEvent(origin: EventOrigin.screen, background: true)),
+        expect: () => [isA<PlannerScreenDataFetched>().having((s) => s.background, 'background', isTrue)],
       );
 
       blocTest<PlannerBloc, PlannerState>(
@@ -215,24 +180,14 @@ void main() {
           when(
             () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
           ).thenThrow(NetworkException(message: 'Offline'));
-          when(
-            () => mockCourseRepository.getCourses(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockCategoryRepository.getCategories(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockResourceRepository.getResources(shownOnCalendar: true),
-          ).thenAnswer((_) async => []);
+          when(() => mockCourseRepository.getCourses(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockCategoryRepository.getCategories(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockResourceRepository.getResources(shownOnCalendar: true)).thenAnswer((_) async => []);
           when(() => mockAttachmentRepository.getAttachments()).thenAnswer((_) async => []);
           return calendarBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchPlannerScreenDataEvent(origin: EventOrigin.screen, background: true),
-        ),
-        expect: () => [
-          isA<PlannerError>().having((s) => s.background, 'background', isTrue),
-        ],
+        act: (bloc) => bloc.add(FetchPlannerScreenDataEvent(origin: EventOrigin.screen, background: true)),
+        expect: () => [isA<PlannerError>().having((s) => s.background, 'background', isTrue)],
       );
     });
 
@@ -241,18 +196,9 @@ void main() {
         'cancels only that schedule\'s meeting and returns the class with it',
         build: () {
           when(
-            () => mockCourseScheduleRepository.updateCourseScheduleExceptions(
-              1,
-              2,
-              20,
-              [DateTime(2026, 3, 4)],
-            ),
+            () => mockCourseScheduleRepository.updateCourseScheduleExceptions(1, 2, 20, [DateTime(2026, 3, 4)]),
           ).thenAnswer(
-            (_) async => MockModels.createCourseSchedule(
-              id: 20,
-              course: 2,
-              exceptions: [DateTime(2026, 3, 4)],
-            ),
+            (_) async => MockModels.createCourseSchedule(id: 20, course: 2, exceptions: [DateTime(2026, 3, 4)]),
           );
           return calendarBloc;
         },
@@ -271,28 +217,23 @@ void main() {
           ),
         ),
         expect: () => [
-          isA<CourseScheduleOccurrenceSkipped>()
-              .having(
-                (s) => s.updatedCourse.schedules.map((schedule) => schedule.exceptions),
-                'schedule exceptions',
-                [<DateTime>[], [DateTime(2026, 3, 4)]],
-              ),
+          isA<CourseScheduleOccurrenceSkipped>().having(
+            (s) => s.updatedCourse.schedules.map((schedule) => schedule.exceptions),
+            'schedule exceptions',
+            [
+              <DateTime>[],
+              [DateTime(2026, 3, 4)],
+            ],
+          ),
         ],
-        verify: (_) => verifyNever(
-          () => mockCourseRepository.updateCourseExceptions(any(), any(), any()),
-        ),
+        verify: (_) => verifyNever(() => mockCourseRepository.updateCourseExceptions(any(), any(), any())),
       );
 
       blocTest<PlannerBloc, PlannerState>(
         'emits PlannerError when saving fails',
         build: () {
           when(
-            () => mockCourseScheduleRepository.updateCourseScheduleExceptions(
-              any(),
-              any(),
-              any(),
-              any(),
-            ),
+            () => mockCourseScheduleRepository.updateCourseScheduleExceptions(any(), any(), any(), any()),
           ).thenThrow(ServerException(message: 'Server error'));
           return calendarBloc;
         },
@@ -304,9 +245,7 @@ void main() {
             date: DateTime(2026, 3, 4),
           ),
         ),
-        expect: () => [
-          isA<PlannerError>().having((s) => s.origin, 'origin', EventOrigin.dialog),
-        ],
+        expect: () => [isA<PlannerError>().having((s) => s.origin, 'origin', EventOrigin.dialog)],
       );
     });
   });

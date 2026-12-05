@@ -77,12 +77,7 @@ List<int> computeFilteredItems(FilterComputeInput input) {
   final List<FilterableItem> filtered = [];
 
   for (final item in items) {
-    if (!_shouldIncludeByType(
-      item,
-      params.filterTypes,
-      includeAllTypes,
-      params.selectedExternalCalendarIds,
-    )) {
+    if (!_shouldIncludeByType(item, params.filterTypes, includeAllTypes, params.selectedExternalCalendarIds)) {
       continue;
     }
 
@@ -108,23 +103,18 @@ bool _shouldIncludeByType(
 ) {
   switch (item.type) {
     case PlannerItemType.homework:
-      return includeAllTypes ||
-          filterTypes.contains(PlannerFilterType.assignments.value);
+      return includeAllTypes || filterTypes.contains(PlannerFilterType.assignments.value);
     case PlannerItemType.event:
-      return includeAllTypes ||
-          filterTypes.contains(PlannerFilterType.events.value);
+      return includeAllTypes || filterTypes.contains(PlannerFilterType.events.value);
     case PlannerItemType.courseSchedule:
-      return includeAllTypes ||
-          filterTypes.contains(PlannerFilterType.classSchedules.value);
+      return includeAllTypes || filterTypes.contains(PlannerFilterType.classSchedules.value);
     case PlannerItemType.external:
-      if (!includeAllTypes &&
-          !filterTypes.contains(PlannerFilterType.externalCalendars.value)) {
+      if (!includeAllTypes && !filterTypes.contains(PlannerFilterType.externalCalendars.value)) {
         return false;
       }
       if (selectedExternalCalendarIds.isEmpty) return true;
       final calendarId = int.tryParse(item.ownerId ?? '');
-      return calendarId == null ||
-          selectedExternalCalendarIds.contains(calendarId);
+      return calendarId == null || selectedExternalCalendarIds.contains(calendarId);
   }
 }
 
@@ -135,8 +125,7 @@ bool _passesFilters(FilterableItem item, FilterParams params) {
       if (!params.selectedCourseIds.contains(item.courseId)) {
         return false;
       }
-    } else if (item.type == PlannerItemType.courseSchedule &&
-        item.ownerId != null) {
+    } else if (item.type == PlannerItemType.courseSchedule && item.ownerId != null) {
       // ownerId is now just the course ID (e.g., "42")
       final courseId = int.tryParse(item.ownerId!);
       if (courseId != null && !params.selectedCourseIds.contains(courseId)) {
@@ -146,8 +135,7 @@ bool _passesFilters(FilterableItem item, FilterParams params) {
   }
 
   // Category filter (applies to homework only)
-  if (params.filterCategories.isNotEmpty &&
-      item.type == PlannerItemType.homework) {
+  if (params.filterCategories.isNotEmpty && item.type == PlannerItemType.homework) {
     final categoryTitle = params.categoryIdToTitle[item.categoryId];
     if (categoryTitle == null || categoryTitle.trim().isEmpty) {
       return false;
@@ -158,8 +146,7 @@ bool _passesFilters(FilterableItem item, FilterParams params) {
   }
 
   // Status filter (applies to homework only)
-  if (params.filterStatuses.isNotEmpty &&
-      item.type == PlannerItemType.homework) {
+  if (params.filterStatuses.isNotEmpty && item.type == PlannerItemType.homework) {
     // Check for completed override first
     final isCompleted = params.completedOverrides[item.id] ?? item.completed;
 
@@ -172,9 +159,7 @@ bool _passesFilters(FilterableItem item, FilterParams params) {
       if (params.filterStatuses.contains(PlannerFilterStatus.complete.value)) {
         matches = matches || isCompleted;
       }
-      if (params.filterStatuses.contains(
-        PlannerFilterStatus.incomplete.value,
-      )) {
+      if (params.filterStatuses.contains(PlannerFilterStatus.incomplete.value)) {
         matches = matches || !isCompleted;
       }
       if (params.filterStatuses.contains(PlannerFilterStatus.overdue.value)) {

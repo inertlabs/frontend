@@ -28,12 +28,9 @@ void main() {
     exit(1);
   }
 
-  final sourceMap =
-      jsonDecode(mapFile.readAsStringSync()) as Map<String, dynamic>;
+  final sourceMap = jsonDecode(mapFile.readAsStringSync()) as Map<String, dynamic>;
   final sources = (sourceMap['sources'] as List).cast<String>();
-  final anchor = Directory.current.uri.resolveUri(
-    Uri(pathSegments: [..._anchor, '']),
-  );
+  final anchor = Directory.current.uri.resolveUri(Uri(pathSegments: [..._anchor, '']));
 
   var resolved = 0;
   var skippedSdk = 0;

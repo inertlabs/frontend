@@ -7,20 +7,13 @@ import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 class ScreenDropdownFilterHelpers {
   ScreenDropdownFilterHelpers._();
 
-  static void save(
-    ScreensDropdownFilterPrefKey key,
-    int groupId,
-    UserSettingsModel settings,
-  ) {
+  static void save(ScreensDropdownFilterPrefKey key, int groupId, UserSettingsModel settings) {
     if (!settings.rememberFilterState) return;
 
     PrefService().setInt(key.key, groupId);
   }
 
-  static int? restore(
-    ScreensDropdownFilterPrefKey key,
-    UserSettingsModel settings,
-  ) {
+  static int? restore(ScreensDropdownFilterPrefKey key, UserSettingsModel settings) {
     if (!settings.rememberFilterState) return null;
 
     return PrefService().getInt(key.key);

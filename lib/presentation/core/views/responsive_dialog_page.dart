@@ -40,8 +40,7 @@ Page<T> responsiveDialogPage<T>(
     height: height,
     alignment: alignment,
     insetPadding: insetPadding,
-    barrierDismissible:
-        barrierDismissible ?? PlatformBehavior.dismissesDialogOnBarrierTap,
+    barrierDismissible: barrierDismissible ?? PlatformBehavior.dismissesDialogOnBarrierTap,
     fullScreen: fullScreen,
   );
 }
@@ -102,11 +101,7 @@ class _FullScreenPageContentState extends State<_FullScreenPageContent> {
       // let the bar bleed through during the slide-in.
       child: Scaffold(
         backgroundColor: context.colorScheme.surface,
-        body: DialogModeProvider(
-          isFullScreen: true,
-          scaffoldMessengerKey: _scaffoldMessengerKey,
-          child: widget.child,
-        ),
+        body: DialogModeProvider(isFullScreen: true, scaffoldMessengerKey: _scaffoldMessengerKey, child: widget.child),
       ),
     );
   }

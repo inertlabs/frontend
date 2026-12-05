@@ -44,11 +44,7 @@ class UpdateReminderEvent extends ReminderEvent {
   final int id;
   final ReminderRequestModel request;
 
-  UpdateReminderEvent({
-    required super.origin,
-    required this.id,
-    required this.request,
-  });
+  UpdateReminderEvent({required super.origin, required this.id, required this.request});
 }
 
 class DeleteReminderEvent extends ReminderEvent {
@@ -62,10 +58,5 @@ class DismissAllRemindersEvent extends ReminderEvent {
   final int? type;
   final DateTime? startOfRange;
 
-  DismissAllRemindersEvent({
-    required super.origin,
-    this.sent,
-    this.type,
-    this.startOfRange,
-  });
+  DismissAllRemindersEvent({required super.origin, this.sent, this.type, this.startOfRange});
 }

@@ -30,8 +30,7 @@ class ScheduleTemplate {
     tenDayCycle: 10,
   };
 
-  static bool isDayCyclePreset(int template) =>
-      presetCycleLength.containsKey(template);
+  static bool isDayCyclePreset(int template) => presetCycleLength.containsKey(template);
 
   /// A short label for a rotating schedule ("6-Day Cycle", "Week A"), or null
   /// for a plain weekly one.
@@ -64,29 +63,36 @@ class ScheduleTemplate {
   /// dropdown only when editing a schedule that already carries a raw custom
   /// rotation (created via the API or an import).
   static List<DropDownItem<int>> get items => [
-        DropDownItem(id: abDay, value: abDay, label: LocaleNotifier().localizations.scheduleTemplateAbDay),
-        DropDownItem(id: sixDayCycle, value: sixDayCycle, label: LocaleNotifier().localizations.scheduleTemplateSixDayCycle),
-        DropDownItem(
-          id: sevenDayCycle,
-          value: sevenDayCycle,
-          label: LocaleNotifier().localizations.scheduleTemplateSevenDayCycle,
-        ),
-        DropDownItem(
-          id: eightDayCycle,
-          value: eightDayCycle,
-          label: LocaleNotifier().localizations.scheduleTemplateEightDayCycle,
-        ),
-        DropDownItem(
-          id: tenDayCycle,
-          value: tenDayCycle,
-          label: LocaleNotifier().localizations.scheduleTemplateTenDayCycle,
-        ),
-        DropDownItem(id: weekAb, value: weekAb, label: LocaleNotifier().localizations.scheduleTemplateWeekAb),
-      ];
+    DropDownItem(id: abDay, value: abDay, label: LocaleNotifier().localizations.scheduleTemplateAbDay),
+    DropDownItem(
+      id: sixDayCycle,
+      value: sixDayCycle,
+      label: LocaleNotifier().localizations.scheduleTemplateSixDayCycle,
+    ),
+    DropDownItem(
+      id: sevenDayCycle,
+      value: sevenDayCycle,
+      label: LocaleNotifier().localizations.scheduleTemplateSevenDayCycle,
+    ),
+    DropDownItem(
+      id: eightDayCycle,
+      value: eightDayCycle,
+      label: LocaleNotifier().localizations.scheduleTemplateEightDayCycle,
+    ),
+    DropDownItem(
+      id: tenDayCycle,
+      value: tenDayCycle,
+      label: LocaleNotifier().localizations.scheduleTemplateTenDayCycle,
+    ),
+    DropDownItem(id: weekAb, value: weekAb, label: LocaleNotifier().localizations.scheduleTemplateWeekAb),
+  ];
 
   /// Dropdown item for a cycle whose length isn't one of the presets, shown by
   /// its length (e.g. "3-Day Cycle"). Injected only when editing such a schedule
   /// (created via the API or an import); never offered when creating a new one.
-  static DropDownItem<int> customCycleItem(int cycleLength) =>
-      DropDownItem(id: custom, value: custom, label: LocaleNotifier().localizations.scheduleTemplateCustomCycle(cycleLength));
+  static DropDownItem<int> customCycleItem(int cycleLength) => DropDownItem(
+    id: custom,
+    value: custom,
+    label: LocaleNotifier().localizations.scheduleTemplateCustomCycle(cycleLength),
+  );
 }

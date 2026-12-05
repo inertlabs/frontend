@@ -77,13 +77,9 @@ class CourseModel extends BaseTitledModel {
       teacherName: json['teacher_name'],
       teacherEmail: json['teacher_email'],
       schedules:
-          (json['schedules'] as List<dynamic>?)
-              ?.map((schedule) => CourseScheduleModel.fromJson(schedule))
-              .toList() ??
+          (json['schedules'] as List<dynamic>?)?.map((schedule) => CourseScheduleModel.fromJson(schedule)).toList() ??
           [],
-      exceptions: CourseExceptionHelpers.parseCsvExceptions(
-        json['exceptions'] as String,
-      ),
+      exceptions: CourseExceptionHelpers.parseCsvExceptions(json['exceptions'] as String),
       currentGrade: toDouble(json['current_grade']),
       trend: toDouble(json['trend']),
       hasWeightedGrading: json['has_weighted_grading'],

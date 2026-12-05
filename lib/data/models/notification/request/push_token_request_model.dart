@@ -9,9 +9,6 @@ class PushTokenRequestModel {
   }
 
   factory PushTokenRequestModel.fromJson(Map<String, dynamic> json) {
-    return PushTokenRequestModel(
-      deviceId: json['device_id'],
-      token: json['token'],
-    );
+    return PushTokenRequestModel(deviceId: json['device_id'], token: json['token']);
   }
 }

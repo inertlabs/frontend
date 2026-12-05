@@ -13,12 +13,8 @@ class CalculateNeededGradeEvent extends GradeEvent {
   final double? desiredGrade;
   final double? desiredGpa;
 
-  CalculateNeededGradeEvent({
-    required this.courseId,
-    required this.targetId,
-    this.desiredGrade,
-    this.desiredGpa,
-  }) : assert((desiredGrade == null) != (desiredGpa == null));
+  CalculateNeededGradeEvent({required this.courseId, required this.targetId, this.desiredGrade, this.desiredGpa})
+    : assert((desiredGrade == null) != (desiredGpa == null));
 }
 
 /// Clears all grade state. Dispatched on logout so per-user data does not

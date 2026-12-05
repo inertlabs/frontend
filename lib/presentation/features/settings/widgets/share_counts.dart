@@ -10,12 +10,7 @@ class ShareCounts extends StatelessWidget {
   final int assignmentCount;
   final WrapAlignment alignment;
 
-  const ShareCounts({
-    super.key,
-    this.classCount,
-    required this.assignmentCount,
-    this.alignment = WrapAlignment.start,
-  });
+  const ShareCounts({super.key, this.classCount, required this.assignmentCount, this.alignment = WrapAlignment.start});
 
   @override
   Widget build(BuildContext context) {

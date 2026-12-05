@@ -4,12 +4,7 @@ class ExternalCalendarRequestModel {
   final String? color;
   final bool? shownOnCalendar;
 
-  const ExternalCalendarRequestModel({
-    this.title,
-    this.url,
-    this.color,
-    this.shownOnCalendar,
-  });
+  const ExternalCalendarRequestModel({this.title, this.url, this.color, this.shownOnCalendar});
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};

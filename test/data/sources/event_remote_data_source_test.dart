@@ -33,15 +33,9 @@ void main() {
     group('getEvents', () {
       test('returns list of EventModel on successful response', () async {
         // GIVEN
-        final eventsJson = [
-          givenEventJson(id: 1, title: 'Study Group'),
-          givenEventJson(id: 2, title: 'Office Hours'),
-        ];
+        final eventsJson = [givenEventJson(id: 1, title: 'Study Group'), givenEventJson(id: 2, title: 'Office Hours')];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(eventsJson));
 
         // WHEN
@@ -56,10 +50,7 @@ void main() {
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
@@ -71,14 +62,9 @@ void main() {
 
       test('parses all day events correctly', () async {
         // GIVEN
-        final eventsJson = [
-          givenEventJson(id: 1, allDay: true, showEndTime: false),
-        ];
+        final eventsJson = [givenEventJson(id: 1, allDay: true, showEndTime: false)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(eventsJson));
 
         // WHEN
@@ -92,10 +78,7 @@ void main() {
       test('throws HeliumException on invalid response format', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
 
         // WHEN/THEN
@@ -107,9 +90,7 @@ void main() {
       test('returns EventModel on successful response', () async {
         // GIVEN
         final json = givenEventJson(id: 1, title: 'Study Group');
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getEvent(id: 1);
@@ -122,9 +103,7 @@ void main() {
         // GIVEN
         final attachmentJson = givenAttachmentJson(id: 1, event: 1);
         final json = givenEventJson(id: 1, attachments: [attachmentJson]);
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getEvent(id: 1);
@@ -137,9 +116,7 @@ void main() {
         // GIVEN
         final reminderJson = givenReminderJson(id: 1, event: 1);
         final json = givenEventJson(id: 1, reminders: [reminderJson]);
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getEvent(id: 1);
@@ -191,10 +168,7 @@ void main() {
         );
 
         // WHEN/THEN
-        expect(
-          () => dataSource.createEvent(request: request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.createEvent(request: request), throwsA(isA<ValidationException>()));
       });
     });
 
@@ -202,9 +176,7 @@ void main() {
       test('returns updated EventModel on 200 response', () async {
         // GIVEN
         final json = givenEventJson(id: 1, title: 'Updated Event');
-        when(
-          () => mockDio.patch(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.patch(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = EventRequestModel(
           title: 'Updated Event',
@@ -216,10 +188,7 @@ void main() {
         );
 
         // WHEN
-        final result = await dataSource.updateEvent(
-          eventId: 1,
-          request: request,
-        );
+        final result = await dataSource.updateEvent(eventId: 1, request: request);
 
         // THEN
         expect(result.title, equals('Updated Event'));
@@ -229,9 +198,7 @@ void main() {
     group('deleteEvent', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteEvent(eventId: 1), completes);
@@ -239,15 +206,10 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deleteEvent(eventId: 1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deleteEvent(eventId: 1), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -400,10 +362,7 @@ void main() {
       test('throws NetworkException on connection timeout', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenNetworkException());
 
         // WHEN/THEN
@@ -415,10 +374,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getEvent(id: 1),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getEvent(id: 1), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

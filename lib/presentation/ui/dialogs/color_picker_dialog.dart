@@ -12,11 +12,7 @@ class _ColorPickerWidget extends StatefulWidget {
   final Function(Color) onSelect;
   final VoidCallback onCancel;
 
-  const _ColorPickerWidget({
-    required this.initialColor,
-    required this.onSelect,
-    required this.onCancel,
-  });
+  const _ColorPickerWidget({required this.initialColor, required this.onSelect, required this.onCancel});
 
   @override
   State<_ColorPickerWidget> createState() => _ColorPickerWidgetState();
@@ -27,9 +23,7 @@ class _ColorPickerWidgetState extends State<_ColorPickerWidget> {
   late bool _isExpanded;
 
   bool _isPresetColor(Color color) {
-    return HeliumColors.preferredColors.any(
-      (preset) => preset.toARGB32() == color.toARGB32(),
-    );
+    return HeliumColors.preferredColors.any((preset) => preset.toARGB32() == color.toARGB32());
   }
 
   @override
@@ -58,9 +52,7 @@ class _ColorPickerWidgetState extends State<_ColorPickerWidget> {
             ),
           ],
         ),
-        child: _isExpanded
-            ? _buildFullPicker(context)
-            : _buildPresetPicker(context),
+        child: _isExpanded ? _buildFullPicker(context) : _buildPresetPicker(context),
       ),
     );
   }
@@ -93,24 +85,16 @@ class _ColorPickerWidgetState extends State<_ColorPickerWidget> {
                   onTap: changeColor,
                   borderRadius: BorderRadius.circular(4),
                   child: Container(
-                      margin: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(4.0),
-                        border: Border.all(
-                          color: context.colorScheme.outline.withValues(
-                            alpha: 0.2,
-                          ),
-                        ),
-                      ),
-                      child: isCurrentColor
-                          ? Icon(
-                              Icons.check,
-                              color: HeliumColors.contrastingTextColor(color),
-                              size: 15.0,
-                            )
-                          : null,
+                    margin: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(4.0),
+                      border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
                     ),
+                    child: isCurrentColor
+                        ? Icon(Icons.check, color: HeliumColors.contrastingTextColor(color), size: 15.0)
+                        : null,
+                  ),
                 ),
               );
             },
@@ -138,11 +122,7 @@ class _ColorPickerWidgetState extends State<_ColorPickerWidget> {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.color_lens_outlined,
-                  size: 18,
-                  color: context.colorScheme.primary,
-                ),
+                Icon(Icons.color_lens_outlined, size: 18, color: context.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context).colorPickerCustomButton,

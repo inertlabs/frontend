@@ -93,27 +93,18 @@ Future<void> startSuite(String name) async {
 /// or can be called explicitly in tearDownAll().
 Future<void> endSuite() async {
   if (_currentSuiteName.isEmpty) return;
-  await _sendLog(<String, dynamic>{
-    'type': 'suiteEnd',
-    'suite': _currentSuiteName,
-  });
+  await _sendLog(<String, dynamic>{'type': 'suiteEnd', 'suite': _currentSuiteName});
   _currentSuiteName = '';
 }
 
 /// Initialize logging for integration tests.
 /// Safe to call multiple times - only sets up the listener once.
-void initializeTestLogging({
-  required String environment,
-  required String apiHost,
-}) {
+void initializeTestLogging({required String environment, required String apiHost}) {
   if (_loggingInitialized) return;
   _loggingInitialized = true;
 
   // Parse log level from environment
-  const logLevelStr = String.fromEnvironment(
-    'INTEGRATION_LOG_LEVEL',
-    defaultValue: 'info',
-  );
+  const logLevelStr = String.fromEnvironment('INTEGRATION_LOG_LEVEL', defaultValue: 'info');
   _testLogLevel = switch (logLevelStr) {
     'finer' => TestLogLevel.finer,
     'fine' => TestLogLevel.fine,
@@ -131,17 +122,14 @@ void initializeTestLogging({
     'environment': environment,
     'apiHost': apiHost,
     'logLevel': _testLogLevel.name,
-    if (_testLogLevel == TestLogLevel.finer)
-      'appLogLevel': Logger.root.level.name.toLowerCase(),
+    if (_testLogLevel == TestLogLevel.finer) 'appLogLevel': Logger.root.level.name.toLowerCase(),
   });
 
   // Hook into the test framework's exception reporter to capture test failures
   final originalReporter = reportTestException;
   reportTestException = (FlutterErrorDetails details, String testDescription) {
     // Use our tracked display name which includes the group prefix
-    final displayName = _currentTestDisplayName.isNotEmpty
-        ? _currentTestDisplayName
-        : testDescription;
+    final displayName = _currentTestDisplayName.isNotEmpty ? _currentTestDisplayName : testDescription;
 
     // Send failure log to driver
     _sendLog(<String, dynamic>{
@@ -160,15 +148,11 @@ void initializeTestLogging({
   Logger.root.onRecord.listen((record) {
     // Only show TEST/APP prefix when app logs are enabled (finer level)
     final includePrefix = _testLogLevel == TestLogLevel.finer;
-    final formatted = LogFormatter.format(
-      record,
-      includeSourcePrefix: includePrefix,
-    );
+    final formatted = LogFormatter.format(record, includeSourcePrefix: includePrefix);
     final loggerName = record.loggerName;
 
     // Determine if this is a test logger (integration test files and helpers)
-    final isTestLogger =
-        loggerName.endsWith('_test') || loggerName.endsWith('_helper');
+    final isTestLogger = loggerName.endsWith('_test') || loggerName.endsWith('_helper');
 
     // Send to driver for terminal output based on log level:
     // - info: no logs sent
@@ -205,10 +189,7 @@ void skipTest(String reason) {
 ///
 /// Note: Test failures are reported via reportTestException hook in initializeTestLogging.
 @isTest
-void namedTestWidgets(
-  String description,
-  Future<void> Function(WidgetTester) callback,
-) {
+void namedTestWidgets(String description, Future<void> Function(WidgetTester) callback) {
   testWidgets(description, (tester) async {
     // Reset skip state for this test
     _currentTestSkipped = false;
@@ -225,17 +206,10 @@ void namedTestWidgets(
 
     // Check if the test was skipped
     if (_currentTestSkipped) {
-      await _sendLog(<String, dynamic>{
-        'type': 'testSkip',
-        'test': description,
-        'reason': _currentTestSkipReason,
-      });
+      await _sendLog(<String, dynamic>{'type': 'testSkip', 'test': description, 'reason': _currentTestSkipReason});
     } else {
       // If we get here and not skipped, the test passed
-      await _sendLog(<String, dynamic>{
-        'type': 'testPass',
-        'test': description,
-      });
+      await _sendLog(<String, dynamic>{'type': 'testPass', 'test': description});
     }
   });
 }
@@ -263,11 +237,7 @@ Future<void> initializeTestApp(WidgetTester tester) async {
 /// Helper to enter text into a field.
 /// On web, we need to directly update the EditableText state since
 /// enterText doesn't work reliably with web-server driver.
-Future<void> enterTextInField(
-  WidgetTester tester,
-  Finder fieldFinder,
-  String text,
-) async {
+Future<void> enterTextInField(WidgetTester tester, Finder fieldFinder, String text) async {
   // Wait for any pending animations/rebuilds
   await tester.pumpAndSettle();
 
@@ -276,15 +246,10 @@ Future<void> enterTextInField(
   await tester.pumpAndSettle();
 
   // Find the EditableText within the TextField and update its value directly
-  final editableTextFinder = find.descendant(
-    of: fieldFinder,
-    matching: find.byType(EditableText),
-  );
+  final editableTextFinder = find.descendant(of: fieldFinder, matching: find.byType(EditableText));
 
   if (editableTextFinder.evaluate().isNotEmpty) {
-    final editableTextState = tester.state<EditableTextState>(
-      editableTextFinder,
-    );
+    final editableTextState = tester.state<EditableTextState>(editableTextFinder);
     editableTextState.updateEditingValue(
       TextEditingValue(
         text: text,
@@ -301,11 +266,7 @@ Future<void> enterTextInField(
 
 /// Helper to enter text into a field by hint text.
 /// On web, fields must be tapped to focus before enterText works.
-Future<void> enterTextByHint(
-  WidgetTester tester,
-  String hintText,
-  String text,
-) async {
+Future<void> enterTextByHint(WidgetTester tester, String hintText, String text) async {
   final field = find.widgetWithText(TextField, hintText);
   await enterTextInField(tester, field, text);
 }
@@ -367,19 +328,13 @@ extension _StringSanitization on String {
 /// Use this for calendar items which render as RichText with inline icons.
 Finder findRichTextContaining(String text) {
   return find.byWidgetPredicate(
-    (widget) =>
-        widget is RichText &&
-        widget.text.toPlainText().stripZeroWidthChars().contains(text),
+    (widget) => widget is RichText && widget.text.toPlainText().stripZeroWidthChars().contains(text),
     description: 'RichText containing "$text"',
   );
 }
 
 /// Helper to wait for a widget to appear with timeout
-Future<bool> waitForWidget(
-  WidgetTester tester,
-  Finder finder, {
-  Duration timeout = const Duration(seconds: 10),
-}) async {
+Future<bool> waitForWidget(WidgetTester tester, Finder finder, {Duration timeout = const Duration(seconds: 10)}) async {
   final startTime = DateTime.now();
   final endTime = startTime.add(timeout);
   while (DateTime.now().isBefore(endTime)) {
@@ -417,12 +372,7 @@ Future<void> scrollUntilVisible(
 
   final scrollable = scrollableFinder ?? find.byType(Scrollable).last;
 
-  await tester.scrollUntilVisible(
-    finder,
-    delta,
-    scrollable: scrollable,
-    maxScrolls: maxScrolls,
-  );
+  await tester.scrollUntilVisible(finder, delta, scrollable: scrollable, maxScrolls: maxScrolls);
   // Ensure widget is fully visible, not just partially
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -465,18 +415,13 @@ Future<void> ensureOnLoginScreen(WidgetTester tester) async {
   // Check if we're already on login screen using field keys
   final emailFieldFinder = find.byKey(const Key(CredentialsFormController.emailField));
   final signInButton = find.byKey(const Key(LoginScreen.signInButtonKey));
-  if (signInButton.evaluate().isNotEmpty &&
-      emailFieldFinder.evaluate().isNotEmpty) {
+  if (signInButton.evaluate().isNotEmpty && emailFieldFinder.evaluate().isNotEmpty) {
     return;
   }
 
   // Wait for redirect to login (authenticated routes should redirect after storage cleared)
   _log.info('Waiting for redirect to login screen ...');
-  final found = await waitForWidget(
-    tester,
-    signInButton,
-    timeout: const Duration(seconds: 10),
-  );
+  final found = await waitForWidget(tester, signInButton, timeout: const Duration(seconds: 10));
 
   if (!found) {
     _log.warning('Login screen not found within timeout');
@@ -503,11 +448,7 @@ Future<bool> _dismissOverlay(
   await tester.tap(dismissControl);
   await tester.pumpAndSettle();
 
-  final closed = await waitForWidgetToDisappear(
-    tester,
-    marker,
-    timeout: const Duration(seconds: 5),
-  );
+  final closed = await waitForWidgetToDisappear(tester, marker, timeout: const Duration(seconds: 5));
   if (!closed) {
     _log.warning('$name did not close within timeout');
   }
@@ -518,43 +459,32 @@ Future<bool> _dismissOverlay(
 /// Dismisses the "Getting Started" dialog if present.
 /// This dialog appears on first login and after browser hard refresh.
 /// Returns true if the dialog was found and dismissed, false otherwise.
-Future<bool> dismissGettingStartedDialog(
-  WidgetTester tester, {
-  Duration timeout = const Duration(seconds: 5),
-}) => _dismissOverlay(
-  tester,
-  name: 'Getting Started dialog',
-  marker: find.text('Welcome to Helium!'),
-  dismissControl: find.byKey(const Key(gettingStartedDismissButtonKey)),
-  timeout: timeout,
-);
+Future<bool> dismissGettingStartedDialog(WidgetTester tester, {Duration timeout = const Duration(seconds: 5)}) =>
+    _dismissOverlay(
+      tester,
+      name: 'Getting Started dialog',
+      marker: find.text('Welcome to Helium!'),
+      dismissControl: find.byKey(const Key(gettingStartedDismissButtonKey)),
+      timeout: timeout,
+    );
 
 /// Dismisses the "What's New" dialog if present.
 /// This dialog appears once after the Getting Started dialog (stored in prefs).
 /// Returns true if the dialog was found and dismissed, false otherwise.
-Future<bool> dismissWhatsNewDialog(
-  WidgetTester tester, {
-  Duration timeout = const Duration(seconds: 5),
-}) => _dismissOverlay(
-  tester,
-  name: "What's New dialog",
-  marker: find.text("What's New?"),
-  dismissControl: find.byKey(const Key(whatsNewDismissButtonKey)),
-  timeout: timeout,
-);
+Future<bool> dismissWhatsNewDialog(WidgetTester tester, {Duration timeout = const Duration(seconds: 5)}) =>
+    _dismissOverlay(
+      tester,
+      name: "What's New dialog",
+      marker: find.text("What's New?"),
+      dismissControl: find.byKey(const Key(whatsNewDismissButtonKey)),
+      timeout: timeout,
+    );
 
 /// Closes the open page dialog via its header X and waits until the app is
 /// back on [shellPath] with [shellTitle] in the browser title. The close is
 /// scoped to [PageHeader] so an entity badge's own X is never matched.
-Future<void> closePageDialog(
-  WidgetTester tester, {
-  required String shellPath,
-  required String shellTitle,
-}) async {
-  final headerClose = find.descendant(
-    of: find.byType(PageHeader),
-    matching: find.byIcon(Icons.close),
-  );
+Future<void> closePageDialog(WidgetTester tester, {required String shellPath, required String shellTitle}) async {
+  final headerClose = find.descendant(of: find.byType(PageHeader), matching: find.byIcon(Icons.close));
   final wasOpen = await _dismissOverlay(
     tester,
     name: 'page dialog',
@@ -562,23 +492,10 @@ Future<void> closePageDialog(
     dismissControl: headerClose,
     timeout: TestConfig().apiTimeout,
   );
-  expect(
-    wasOpen,
-    isTrue,
-    reason: 'A page dialog should be open before closing it',
-  );
+  expect(wasOpen, isTrue, reason: 'A page dialog should be open before closing it');
 
-  final backOnShell = await waitForRoute(
-    tester,
-    shellPath,
-    browserTitle: shellTitle,
-    timeout: TestConfig().apiTimeout,
-  );
-  expect(
-    backOnShell,
-    isTrue,
-    reason: 'Closing the dialog should return to $shellPath',
-  );
+  final backOnShell = await waitForRoute(tester, shellPath, browserTitle: shellTitle, timeout: TestConfig().apiTimeout);
+  expect(backOnShell, isTrue, reason: 'Closing the dialog should return to $shellPath');
 }
 
 /// Helper to log in and navigate to planner, handling dialogs.
@@ -595,16 +512,8 @@ Future<bool> loginAndNavigateToPlanner(
   await ensureOnLoginScreen(tester);
 
   // Enter credentials using field keys
-  await enterTextInField(
-    tester,
-    find.byKey(const Key(CredentialsFormController.emailField)),
-    email,
-  );
-  await enterTextInField(
-    tester,
-    find.byKey(const Key(CredentialsFormController.passwordField)),
-    password,
-  );
+  await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.emailField)), email);
+  await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.passwordField)), password);
 
   // Retry once: post-signup /auth/token/ throttling can swallow the first
   // submit on CI; the form retains the entered credentials across the error.
@@ -640,13 +549,9 @@ Future<bool> loginAndNavigateToPlanner(
   // Handle What's New dialog based on expectation
   final whatsNewAppeared = await dismissWhatsNewDialog(tester);
   if (expectWhatsNew && !whatsNewAppeared) {
-    throw Exception(
-      "What's New dialog should appear on first login after signup",
-    );
+    throw Exception("What's New dialog should appear on first login after signup");
   } else if (!expectWhatsNew && whatsNewAppeared) {
-    throw Exception(
-      "What's New dialog should not appear - it only appears once after signup",
-    );
+    throw Exception("What's New dialog should not appear - it only appears once after signup");
   }
 
   // Extra settle to ensure navigation shell is fully rendered
@@ -662,11 +567,7 @@ Future<void> clearPlannerFilters(WidgetTester tester) async {
   final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
   final clearAllButton = find.text('Clear All');
   await tester.tap(filterButton);
-  final filterOpened = await waitForWidget(
-    tester,
-    clearAllButton,
-    timeout: const Duration(seconds: 5),
-  );
+  final filterOpened = await waitForWidget(tester, clearAllButton, timeout: const Duration(seconds: 5));
   if (!filterOpened) return;
   await tester.tap(clearAllButton);
   await tester.pumpAndSettle();
@@ -679,21 +580,16 @@ Future<void> clearPlannerFilters(WidgetTester tester) async {
 Future<void> navigateCalendarToMonth(WidgetTester tester, DateTime target) async {
   final deviceNow = DateTime.now();
 
-  final monthDiff = (target.year * 12 + target.month) -
-      (deviceNow.year * 12 + deviceNow.month);
+  final monthDiff = (target.year * 12 + target.month) - (deviceNow.year * 12 + deviceNow.month);
 
   if (monthDiff < 0) {
     for (var i = 0; i < -monthDiff; i++) {
-      await tester.tap(
-        find.byKey(const Key(PlannerDateNavigator.calendarPrevButtonKey)),
-      );
+      await tester.tap(find.byKey(const Key(PlannerDateNavigator.calendarPrevButtonKey)));
       await tester.pumpAndSettle();
     }
   } else if (monthDiff > 0) {
     for (var i = 0; i < monthDiff; i++) {
-      await tester.tap(
-        find.byKey(const Key(PlannerDateNavigator.calendarNextButtonKey)),
-      );
+      await tester.tap(find.byKey(const Key(PlannerDateNavigator.calendarNextButtonKey)));
       await tester.pumpAndSettle();
     }
   }
@@ -739,19 +635,14 @@ void expectBrowserTitle(String expectedPageName) {
   expect(
     title.contains(expectedPageName),
     isTrue,
-    reason:
-        'Browser title should contain "$expectedPageName", but was "$title"',
+    reason: 'Browser title should contain "$expectedPageName", but was "$title"',
   );
 }
 
 /// Verify the browser title matches exactly.
 void expectBrowserTitleExact(String expectedTitle) {
   final title = getBrowserTitle();
-  expect(
-    title,
-    equals(expectedTitle),
-    reason: 'Browser title should be "$expectedTitle", but was "$title"',
-  );
+  expect(title, equals(expectedTitle), reason: 'Browser title should be "$expectedTitle", but was "$title"');
 }
 
 /// Assert we're on the Planner screen.
@@ -766,60 +657,28 @@ void expectOnPlannerScreen({bool isMobile = false}) {
   );
   if (isMobile) {
     // On mobile, today button is icon-only (no text label)
-    expect(
-      find.text('Today'),
-      findsNothing,
-      reason: 'Planner: Today button should not show text label on mobile',
-    );
+    expect(find.text('Today'), findsNothing, reason: 'Planner: Today button should not show text label on mobile');
   } else {
     // On desktop, today button shows text label and filter/search are visible
-    expect(
-      find.text('Today'),
-      findsOneWidget,
-      reason: 'Planner: Today button should show text label on desktop',
-    );
+    expect(find.text('Today'), findsOneWidget, reason: 'Planner: Today button should show text label on desktop');
     expect(
       find.byIcon(Icons.filter_alt_outlined),
       findsOneWidget,
       reason: 'Planner: Filter icon should be shown on desktop',
     );
-    expect(
-      find.byIcon(Icons.search),
-      findsWidgets,
-      reason: 'Planner: Search icon should be shown on desktop',
-    );
+    expect(find.byIcon(Icons.search), findsWidgets, reason: 'Planner: Search icon should be shown on desktop');
   }
-  expect(
-    find.byType(FloatingActionButton),
-    findsOneWidget,
-    reason: 'Planner: FAB should be shown',
-  );
-  expect(
-    find.text('Planner'),
-    findsNWidgets(2),
-    reason: 'Planner: Title or menu button not found',
-  );
+  expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'Planner: FAB should be shown');
+  expect(find.text('Planner'), findsNWidgets(2), reason: 'Planner: Title or menu button not found');
   expectBrowserTitle('Planner');
 }
 
 /// Assert we're on the Classes screen and verify the group dropdown lists
 /// the expected number of course groups.
 Future<void> expectOnClassesScreen(WidgetTester tester) async {
-  expect(
-    find.byType(FloatingActionButton),
-    findsOneWidget,
-    reason: 'Classes: FAB should be shown',
-  );
-  expect(
-    find.byType(Card),
-    findsNWidgets(3),
-    reason: 'Classes: Should show 3 course cards',
-  );
-  expect(
-    find.text('Fall Semester'),
-    findsOneWidget,
-    reason: 'Classes: Fall Semester group should be shown',
-  );
+  expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'Classes: FAB should be shown');
+  expect(find.byType(Card), findsNWidgets(3), reason: 'Classes: Should show 3 course cards');
+  expect(find.text('Fall Semester'), findsOneWidget, reason: 'Classes: Fall Semester group should be shown');
   expect(
     find.text('Creative Writing ✍️'),
     findsOneWidget,
@@ -835,11 +694,7 @@ Future<void> expectOnClassesScreen(WidgetTester tester) async {
     findsOneWidget,
     reason: 'Classes: Intro to Psychology 🧠 course should be shown',
   );
-  expect(
-    find.text('Classes'),
-    findsNWidgets(2),
-    reason: 'Classes: Title or menu button not found',
-  );
+  expect(find.text('Classes'), findsNWidgets(2), reason: 'Classes: Title or menu button not found');
   expectBrowserTitle('Classes');
 
   await expectGroupDropdownGroups(
@@ -855,16 +710,8 @@ Future<void> expectOnClassesScreen(WidgetTester tester) async {
 /// structure. Resources are organized by [GroupDropdown]; only one group's
 /// resources are visible at a time, so this helper cycles through groups.
 Future<void> expectOnResourcesScreen(WidgetTester tester) async {
-  expect(
-    find.byType(FloatingActionButton),
-    findsOneWidget,
-    reason: 'Resources: FAB should be shown',
-  );
-  expect(
-    find.byType(Card),
-    findsOneWidget,
-    reason: 'Resources: initially-selected group should show 1 resource card',
-  );
+  expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'Resources: FAB should be shown');
+  expect(find.byType(Card), findsOneWidget, reason: 'Resources: initially-selected group should show 1 resource card');
   expect(
     find.text('Digital Tools'),
     findsOneWidget,
@@ -875,114 +722,61 @@ Future<void> expectOnResourcesScreen(WidgetTester tester) async {
     findsOneWidget,
     reason: 'Resources: Google Workspace (Docs, Drive) resource should be shown',
   );
-  expect(
-    find.text('Resources'),
-    findsNWidgets(2),
-    reason: 'Resources: Title or menu button not found',
-  );
+  expect(find.text('Resources'), findsNWidgets(2), reason: 'Resources: Title or menu button not found');
   expectBrowserTitle('Resources');
 
   final dropdown = find.byType(DropdownButton<ResourceGroupModel>);
-  expect(
-    dropdown,
-    findsOneWidget,
-    reason: 'Resources: group dropdown should be present',
-  );
+  expect(dropdown, findsOneWidget, reason: 'Resources: group dropdown should be present');
   await tester.tap(dropdown);
   await tester.pumpAndSettle();
   // Open dropdown shows each group twice (selectedItemBuilder behind the
   // overlay + the overlay item itself), so guard with findsWidgets.
   for (final groupTitle in ['Digital Tools', 'Supplies', 'Textbooks']) {
-    expect(
-      find.text(groupTitle),
-      findsWidgets,
-      reason: 'Resources: dropdown should list "$groupTitle" group',
-    );
+    expect(find.text(groupTitle), findsWidgets, reason: 'Resources: dropdown should list "$groupTitle" group');
   }
 
   await tester.tap(find.text('Supplies').last);
   await tester.pumpAndSettle();
-  expect(
-    find.byType(Card),
-    findsOneWidget,
-    reason: 'Resources: Supplies group should show 1 resource card',
-  );
+  expect(find.byType(Card), findsOneWidget, reason: 'Resources: Supplies group should show 1 resource card');
 
   await tester.tap(dropdown);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Textbooks').last);
   await tester.pumpAndSettle();
-  expect(
-    find.byType(Card),
-    findsNWidgets(3),
-    reason: 'Resources: Textbooks group should show 3 resource cards',
-  );
+  expect(find.byType(Card), findsNWidgets(3), reason: 'Resources: Textbooks group should show 3 resource cards');
 }
 
 /// Assert we're on the Grades screen.
 /// Verifies: "Grade Trend" text shown, FAB NOT shown, 4 summary widgets at top,
 /// "28" below "Pending Impact", 3 course grade cards.
 Future<void> expectOnGradesScreen(WidgetTester tester) async {
-  expect(
-    find.byType(FloatingActionButton),
-    findsNothing,
-    reason: 'Grades: FAB should NOT be shown',
-  );
+  expect(find.byType(FloatingActionButton), findsNothing, reason: 'Grades: FAB should NOT be shown');
   expect(
     find.text('Overall Grade'),
     findsNWidgets(2),
     reason: 'Grades: Overall Grade should be shown in summary, and as series in trend graph',
   );
-  expect(
-    find.text('All classes passing!'),
-    findsOneWidget,
-    reason: 'Grades: At-Risk text did not match expectation',
-  );
-  expect(
-    find.text('Pending Impact'),
-    findsOneWidget,
-    reason: 'Grades: Pending Impact summary should be shown',
-  );
+  expect(find.text('All classes passing!'), findsOneWidget, reason: 'Grades: At-Risk text did not match expectation');
+  expect(find.text('Pending Impact'), findsOneWidget, reason: 'Grades: Pending Impact summary should be shown');
   // Find the Pending Impact value (should be > 0)
-  final pendingImpactCard = find.ancestor(
-    of: find.text('Pending Impact'),
-    matching: find.byType(Card),
-  );
+  final pendingImpactCard = find.ancestor(of: find.text('Pending Impact'), matching: find.byType(Card));
   final pendingValue = find.descendant(
     of: pendingImpactCard.first,
-    matching: find.byWidgetPredicate(
-      (w) => w is Text && int.tryParse(w.data ?? '') != null,
-    ),
+    matching: find.byWidgetPredicate((w) => w is Text && int.tryParse(w.data ?? '') != null),
   );
-  expect(
-    pendingValue,
-    findsOneWidget,
-    reason: 'Grades: Pending Impact should show a numeric value',
-  );
+  expect(pendingValue, findsOneWidget, reason: 'Grades: Pending Impact should show a numeric value');
   final valueWidget = pendingValue.evaluate().first.widget as Text;
   final value = int.tryParse(valueWidget.data ?? '0') ?? 0;
-  expect(
-    value > 0,
-    isTrue,
-    reason: 'Grades: Pending Impact should be greater than 0',
-  );
-  expect(
-    find.text('Grade Trend'),
-    findsOneWidget,
-    reason: 'Grades: Grade Trend text should be shown',
-  );
+  expect(value > 0, isTrue, reason: 'Grades: Pending Impact should be greater than 0');
+  expect(find.text('Grade Trend'), findsOneWidget, reason: 'Grades: Grade Trend text should be shown');
   // Check for 4 summary cards (no GlobalKey) and 3 course grade cards (with GlobalKey)
   expect(
-    find.byWidgetPredicate(
-      (widget) => widget is Card && widget.key is! GlobalKey,
-    ),
+    find.byWidgetPredicate((widget) => widget is Card && widget.key is! GlobalKey),
     findsNWidgets(4),
     reason: 'Grades: Should show 4 summary cards',
   );
   expect(
-    find.byWidgetPredicate(
-      (widget) => widget is Card && widget.key is GlobalKey,
-    ),
+    find.byWidgetPredicate((widget) => widget is Card && widget.key is GlobalKey),
     findsNWidgets(3),
     reason: 'Grades: Should show 3 course grade cards',
   );
@@ -1001,11 +795,7 @@ Future<void> expectOnGradesScreen(WidgetTester tester) async {
     findsNWidgets(2),
     reason: 'Grades: Intro to Psychology 🧠 grade card should be shown, and time series filter',
   );
-  expect(
-    find.text('Grades'),
-    findsNWidgets(2),
-    reason: 'Grades: Title or menu button not found',
-  );
+  expect(find.text('Grades'), findsNWidgets(2), reason: 'Grades: Title or menu button not found');
   expectBrowserTitle('Grades');
 
   await expectGroupDropdownGroups(
@@ -1028,11 +818,7 @@ Future<void> expectGroupDropdownGroups(
   required String screen,
 }) async {
   final dropdown = find.byType(DropdownButton<CourseGroupModel>);
-  expect(
-    dropdown,
-    findsOneWidget,
-    reason: '$screen: course group dropdown should be present',
-  );
+  expect(dropdown, findsOneWidget, reason: '$screen: course group dropdown should be present');
   await tester.tap(dropdown);
   await tester.pumpAndSettle();
 
@@ -1044,11 +830,7 @@ Future<void> expectGroupDropdownGroups(
         'group(s)${extraItems > 0 ? ' plus a create row' : ''}',
   );
   for (final title in expectedGroupTitles) {
-    expect(
-      find.text(title),
-      findsWidgets,
-      reason: '$screen: dropdown should list "$title" group',
-    );
+    expect(find.text(title), findsWidgets, reason: '$screen: dropdown should list "$title" group');
   }
 
   // Close the menu so subsequent assertions aren't run against the overlay.
@@ -1061,30 +843,14 @@ Future<void> expectGroupDropdownGroups(
 /// [isDialog] should be true for both desktop (overlay dialog) and mobile (full-screen dialog).
 /// Dialog mode shows close (X) button; non-dialog mode shows back arrow.
 void expectOnSettingsScreen({required bool isDialog}) {
-  expect(
-    find.byIcon(Icons.volunteer_activism),
-    findsWidgets,
-    reason: 'Settings: giving icon should be shown',
-  );
-  expect(
-    find.text('Keep Helium Free'),
-    findsOneWidget,
-    reason: 'Settings: "Keep Helium Free" text should be shown',
-  );
-  expect(
-    find.text('Security & API'),
-    findsOneWidget,
-    reason: 'Settings: "Security & API" row should be shown',
-  );
+  expect(find.byIcon(Icons.volunteer_activism), findsWidgets, reason: 'Settings: giving icon should be shown');
+  expect(find.text('Keep Helium Free'), findsOneWidget, reason: 'Settings: "Keep Helium Free" text should be shown');
+  expect(find.text('Security & API'), findsOneWidget, reason: 'Settings: "Security & API" row should be shown');
   // Browser title updates to Settings in both dialog and screen mode
   expectBrowserTitle('Settings');
   if (isDialog) {
     // Dialog mode: close (X) button in dialog header, no back button
-    expect(
-      find.byIcon(Icons.close),
-      findsOneWidget,
-      reason: 'Settings dialog: close button should be shown',
-    );
+    expect(find.byIcon(Icons.close), findsOneWidget, reason: 'Settings dialog: close button should be shown');
     expect(
       find.byIcon(Icons.keyboard_arrow_left),
       findsNothing,
@@ -1102,22 +868,14 @@ void expectOnSettingsScreen({required bool isDialog}) {
       findsOneWidget,
       reason: 'Settings screen: back button should be shown',
     );
-    expect(
-      find.byIcon(Icons.close),
-      findsNothing,
-      reason: 'Settings screen: dialog close button should not be shown',
-    );
+    expect(find.byIcon(Icons.close), findsNothing, reason: 'Settings screen: dialog close button should not be shown');
   }
 }
 
 /// Assert we're on the Login screen.
 /// Verifies: browser title is "Login".
 void expectOnLoginScreen() {
-  expect(
-    find.text('Sign In'),
-    findsOneWidget,
-    reason: 'Login: Sign In button should be shown',
-  );
+  expect(find.text('Sign In'), findsOneWidget, reason: 'Login: Sign In button should be shown');
   expect(
     find.byKey(const Key(CredentialsFormController.emailField)),
     findsOneWidget,

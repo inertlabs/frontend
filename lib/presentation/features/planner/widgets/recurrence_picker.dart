@@ -58,8 +58,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
   @override
   void didUpdateWidget(RecurrencePicker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.draft?.interval != widget.draft?.interval ||
-        oldWidget.draft?.count != widget.draft?.count) {
+    if (oldWidget.draft?.interval != widget.draft?.interval || oldWidget.draft?.count != widget.draft?.count) {
       _syncControllers();
     }
   }
@@ -121,10 +120,10 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
   }
 
   List<DropDownItem<RecurrenceFrequency>> get _frequencyItems => [
-        if (widget.draft == null) DropDownItem(id: _customId, label: AppLocalizations.of(context).recurrenceCustomOption),
-        for (final frequency in RecurrenceFrequency.values)
-          DropDownItem(id: frequency.index, value: frequency, label: _frequencyLabel(frequency)),
-      ];
+    if (widget.draft == null) DropDownItem(id: _customId, label: AppLocalizations.of(context).recurrenceCustomOption),
+    for (final frequency in RecurrenceFrequency.values)
+      DropDownItem(id: frequency.index, value: frequency, label: _frequencyLabel(frequency)),
+  ];
 
   String _frequencyLabel(RecurrenceFrequency frequency) {
     final l10n = AppLocalizations.of(context);
@@ -149,14 +148,24 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
   }
 
   List<DropDownItem<RecurrenceEnd>> get _endItems => [
-        DropDownItem(
-          id: RecurrenceEnd.defaultEnd.index,
-          value: RecurrenceEnd.defaultEnd,
-          label: widget.isEvent ? AppLocalizations.of(context).recurrenceEndNeverOption : AppLocalizations.of(context).recurrenceEndOfClassOption,
-        ),
-        DropDownItem(id: RecurrenceEnd.onDate.index, value: RecurrenceEnd.onDate, label: AppLocalizations.of(context).recurrenceEndOnDateOption),
-        DropDownItem(id: RecurrenceEnd.afterCount.index, value: RecurrenceEnd.afterCount, label: AppLocalizations.of(context).recurrenceEndAfterOption),
-      ];
+    DropDownItem(
+      id: RecurrenceEnd.defaultEnd.index,
+      value: RecurrenceEnd.defaultEnd,
+      label: widget.isEvent
+          ? AppLocalizations.of(context).recurrenceEndNeverOption
+          : AppLocalizations.of(context).recurrenceEndOfClassOption,
+    ),
+    DropDownItem(
+      id: RecurrenceEnd.onDate.index,
+      value: RecurrenceEnd.onDate,
+      label: AppLocalizations.of(context).recurrenceEndOnDateOption,
+    ),
+    DropDownItem(
+      id: RecurrenceEnd.afterCount.index,
+      value: RecurrenceEnd.afterCount,
+      label: AppLocalizations.of(context).recurrenceEndAfterOption,
+    ),
+  ];
 
   bool _intervalFitsBesideRepeat(BuildContext context, double width) {
     final widestUnit = HeliumRecurrence.repeatingFrequencies
@@ -215,10 +224,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
 
   List<Widget> _buildRepeatOptions(BuildContext context, RecurrenceDraft draft, bool intervalBesideRepeat) {
     return [
-      if (!intervalBesideRepeat) ...[
-        const SizedBox(height: 14),
-        _buildIntervalField(context, draft),
-      ],
+      if (!intervalBesideRepeat) ...[const SizedBox(height: 14), _buildIntervalField(context, draft)],
       if (draft.frequency == RecurrenceFrequency.weekly)
         Stack(
           alignment: Alignment.center,
@@ -230,15 +236,10 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
               maintainState: true,
               child: _buildLastDayOfMonthTile(context, draft),
             ),
-            WeekdaySelector(
-              selected: draft.weekdays,
-              weekStartsOn: widget.weekStartsOn,
-              onChanged: _onWeekdaysChanged,
-            ),
+            WeekdaySelector(selected: draft.weekdays, weekStartsOn: widget.weekStartsOn, onChanged: _onWeekdaysChanged),
           ],
         ),
-      if (draft.frequency == RecurrenceFrequency.monthly &&
-          HeliumRecurrence.offersLastDayOfMonth(widget.localStart))
+      if (draft.frequency == RecurrenceFrequency.monthly && HeliumRecurrence.offersLastDayOfMonth(widget.localStart))
         _buildLastDayOfMonthTile(context, draft),
       const SizedBox(height: 14),
       _buildEndRow(context, draft),
@@ -311,10 +312,12 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
     if (frequency == null) return;
     final current = widget.draft;
     if (current != null && current.repeats && frequency != RecurrenceFrequency.none) {
-      widget.onChanged(current.copyWith(
-        frequency: frequency,
-        weekdays: current.weekdays.isEmpty ? {HeliumDateTime.getDayIndex(widget.localStart)} : null,
-      ));
+      widget.onChanged(
+        current.copyWith(
+          frequency: frequency,
+          weekdays: current.weekdays.isEmpty ? {HeliumDateTime.getDayIndex(widget.localStart)} : null,
+        ),
+      );
     } else {
       widget.onChanged(HeliumRecurrence.defaultFor(frequency, widget.localStart));
     }
@@ -337,11 +340,13 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
   void _onEndChanged(DropDownItem<RecurrenceEnd>? item) {
     final end = item?.value;
     if (end == null) return;
-    widget.onChanged(_current.copyWith(
-      end: end,
-      until: end == RecurrenceEnd.onDate ? (_current.until ?? _defaultUntil) : null,
-      count: end == RecurrenceEnd.afterCount ? (_current.count ?? 10) : null,
-    ));
+    widget.onChanged(
+      _current.copyWith(
+        end: end,
+        until: end == RecurrenceEnd.onDate ? (_current.until ?? _defaultUntil) : null,
+        count: end == RecurrenceEnd.afterCount ? (_current.count ?? 10) : null,
+      ),
+    );
   }
 
   DateTime get _defaultUntil {

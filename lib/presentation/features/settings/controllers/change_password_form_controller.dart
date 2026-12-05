@@ -4,8 +4,7 @@ import 'package:heliumapp/presentation/features/shared/controllers/basic_form_co
 class ChangePasswordFormController extends BasicFormController {
   final TextEditingController oldPasswordController = TextEditingController();
   final TextEditingController newPasswordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
 
   void dispose() {
     oldPasswordController.dispose();
@@ -20,9 +19,6 @@ class ChangePasswordFormController extends BasicFormController {
   }
 
   String? validateConfirmPassword(String? value) {
-    return BasicFormController.validateConfirmPassword(
-      newPasswordController.text,
-      value,
-    );
+    return BasicFormController.validateConfirmPassword(newPasswordController.text, value);
   }
 }

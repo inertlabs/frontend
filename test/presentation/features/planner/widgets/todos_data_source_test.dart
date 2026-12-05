@@ -12,8 +12,7 @@ class _MockBuildContext extends Mock implements BuildContext {}
 
 class _MockPlannerItemDataSource extends Mock implements PlannerItemDataSource {
   @override
-  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) =>
-      'MockPlannerItemDataSource';
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) => 'MockPlannerItemDataSource';
 }
 
 void main() {
@@ -42,16 +41,8 @@ void main() {
   }
 
   group('TodosDataSource.homeworksInSortOrder', () {
-    final early = MockModels.createHomework(
-      id: 1,
-      title: 'Zebra essay',
-      start: DateTime.utc(2026, 11, 2, 17),
-    );
-    final later = MockModels.createHomework(
-      id: 2,
-      title: 'Algebra quiz',
-      start: DateTime.utc(2026, 11, 20, 17),
-    );
+    final early = MockModels.createHomework(id: 1, title: 'Zebra essay', start: DateTime.utc(2026, 11, 2, 17));
+    final later = MockModels.createHomework(id: 2, title: 'Algebra quiz', start: DateTime.utc(2026, 11, 20, 17));
 
     test('lists every todo in the default due-date order', () {
       // GIVEN
@@ -69,12 +60,7 @@ void main() {
       final todos = givenTodos([early, later]);
       todos.sortedColumns
         ..clear()
-        ..add(
-          const SortColumnDetails(
-            name: 'title',
-            sortDirection: DataGridSortDirection.ascending,
-          ),
-        );
+        ..add(const SortColumnDetails(name: 'title', sortDirection: DataGridSortDirection.ascending));
       await todos.performSorting(todos.rows);
 
       // WHEN

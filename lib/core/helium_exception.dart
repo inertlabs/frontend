@@ -13,14 +13,7 @@ class HeliumException implements Exception {
   /// The original exception this one wraps, if any.
   final Object? cause;
 
-  HeliumException({
-    required this.message,
-    this.code,
-    this.httpStatusCode,
-    this.details,
-    this.parsedError,
-    this.cause,
-  });
+  HeliumException({required this.message, this.code, this.httpStatusCode, this.details, this.parsedError, this.cause});
 
   @override
   String toString() => message;
@@ -94,10 +87,6 @@ class UnauthorizedException extends HeliumException {
 class ConflictException extends HeliumException {
   final Map<String, dynamic> latest;
 
-  ConflictException({
-    required this.latest,
-    super.code = '412',
-    super.httpStatusCode = 412,
-    super.cause,
-  }) : super(message: LocaleNotifier().localizations.conflictChangedElsewhereMessage);
+  ConflictException({required this.latest, super.code = '412', super.httpStatusCode = 412, super.cause})
+    : super(message: LocaleNotifier().localizations.conflictChangedElsewhereMessage);
 }

@@ -41,12 +41,8 @@ class CourseScheduleEventModel extends PlannerItemBaseModel {
       priority: json['priority'],
       url: toUri(json['url']),
       comments: json['comments'],
-      attachments: json['attachments'] != null
-          ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson)
-          : [],
-      reminders: json['reminders'] != null
-          ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson)
-          : [],
+      attachments: json['attachments'] != null ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson) : [],
+      reminders: json['reminders'] != null ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson) : [],
       ownerId: json['owner_id'],
       color: HeliumColors.hexToColor(json['color']),
       recurrenceRule: json['recurrence_rule'],

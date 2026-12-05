@@ -11,34 +11,20 @@ class WeekdaySelector extends StatelessWidget {
   final ValueChanged<Set<int>> onChanged;
   final int weekStartsOn;
 
-  const WeekdaySelector({
-    super.key,
-    required this.selected,
-    required this.onChanged,
-    this.weekStartsOn = 0,
-  });
+  const WeekdaySelector({super.key, required this.selected, required this.onChanged, this.weekStartsOn = 0});
 
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<int>(
       segments: List.generate(7, _segmentAt),
       style: ButtonStyle(
-        padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: Responsive.isSlimMobile(context) ? 6 : 8),
-        ),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Responsive.isSlimMobile(context) ? 6 : 8)),
         textStyle: WidgetStateProperty.all(
-          AppStyles.buttonText(context).copyWith(
-            fontSize: Responsive.getFontSize(
-              context,
-              slimMobile: 12,
-              mobile: 13,
-              desktop: 14,
-            ),
-          ),
+          AppStyles.buttonText(
+            context,
+          ).copyWith(fontSize: Responsive.getFontSize(context, slimMobile: 12, mobile: 13, desktop: 14)),
         ),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => _backgroundColor(context, states),
-        ),
+        backgroundColor: WidgetStateProperty.resolveWith((states) => _backgroundColor(context, states)),
       ),
       selected: selected,
       onSelectionChanged: onChanged,
@@ -50,10 +36,7 @@ class WeekdaySelector extends StatelessWidget {
 
   ButtonSegment<int> _segmentAt(int position) {
     final dayIndex = (weekStartsOn + position) % 7;
-    return ButtonSegment<int>(
-      value: dayIndex,
-      label: Text(HeliumDateTime.weekdayNamesShort[dayIndex]),
-    );
+    return ButtonSegment<int>(value: dayIndex, label: Text(HeliumDateTime.weekdayNamesShort[dayIndex]));
   }
 
   Color _backgroundColor(BuildContext context, Set<WidgetState> states) {

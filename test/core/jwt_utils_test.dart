@@ -42,9 +42,7 @@ void main() {
       test('handles payload with non-standard base64 padding', () {
         // Create a token with payload that needs padding
         final payload = {'test': 'value'};
-        final encodedPayload = base64Url
-            .encode(utf8.encode(jsonEncode(payload)))
-            .replaceAll('=', '');
+        final encodedPayload = base64Url.encode(utf8.encode(jsonEncode(payload))).replaceAll('=', '');
         final token = 'header.$encodedPayload.signature';
 
         final decoded = JwtUtils.decodePayload(token);
@@ -66,9 +64,7 @@ void main() {
       test('extracts user_id as integer directly', () {
         // Create token with user_id as int
         final payload = {'user_id': 42, 'exp': 9999999999};
-        final encodedPayload = base64Url.encode(
-          utf8.encode(jsonEncode(payload)),
-        );
+        final encodedPayload = base64Url.encode(utf8.encode(jsonEncode(payload)));
         final token = 'header.$encodedPayload.signature';
 
         final userId = JwtUtils.getUserId(token);
@@ -77,9 +73,7 @@ void main() {
 
       test('returns null for token without user_id', () {
         final payload = {'exp': 9999999999};
-        final encodedPayload = base64Url.encode(
-          utf8.encode(jsonEncode(payload)),
-        );
+        final encodedPayload = base64Url.encode(utf8.encode(jsonEncode(payload)));
         final token = 'header.$encodedPayload.signature';
 
         expect(JwtUtils.getUserId(token), isNull);
@@ -91,14 +85,11 @@ void main() {
 
       test('returns null for non-numeric string user_id', () {
         final payload = {'user_id': 'not-a-number', 'exp': 9999999999};
-        final encodedPayload = base64Url.encode(
-          utf8.encode(jsonEncode(payload)),
-        );
+        final encodedPayload = base64Url.encode(utf8.encode(jsonEncode(payload)));
         final token = 'header.$encodedPayload.signature';
 
         expect(JwtUtils.getUserId(token), isNull);
       });
     });
-
   });
 }

@@ -11,8 +11,7 @@ class TimeZoneDatabaseService {
   bool _isLoaded = false;
   Future<bool>? _pending;
 
-  static final TimeZoneDatabaseService _instance =
-      TimeZoneDatabaseService._internal();
+  static final TimeZoneDatabaseService _instance = TimeZoneDatabaseService._internal();
 
   factory TimeZoneDatabaseService() => _instance;
 

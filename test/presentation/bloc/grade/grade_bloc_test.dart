@@ -24,10 +24,7 @@ void main() {
   setUp(() {
     mockGradeRepository = MockGradeRepository();
     mockCourseRepository = MockCourseRepository();
-    gradeBloc = GradeBloc(
-      gradeRepository: mockGradeRepository,
-      courseRepository: mockCourseRepository,
-    );
+    gradeBloc = GradeBloc(gradeRepository: mockGradeRepository, courseRepository: mockCourseRepository);
   });
 
   tearDown(() {
@@ -43,16 +40,9 @@ void main() {
       blocTest<GradeBloc, GradeState>(
         'emits [GradesLoading, GradeScreenDataFetched] when data fetch succeeds',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenAnswer((_) async => MockModels.createCourseGroups());
-          when(
-            () => mockGradeRepository.getGrades(),
-          ).thenAnswer(
-            (_) async => GradesModel(
-              courseGroups: MockModels.createGradeCourseGroups(),
-              cumulativeGpa: 3.5,
-            ),
+          when(() => mockCourseRepository.getCourseGroups()).thenAnswer((_) async => MockModels.createCourseGroups());
+          when(() => mockGradeRepository.getGrades()).thenAnswer(
+            (_) async => GradesModel(courseGroups: MockModels.createGradeCourseGroups(), cumulativeGpa: 3.5),
           );
           return gradeBloc;
         },
@@ -73,72 +63,45 @@ void main() {
       blocTest<GradeBloc, GradeState>(
         'emits [GradesLoading, GradesError] when getCourseGroups fails',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockCourseRepository.getCourseGroups()).thenThrow(ServerException(message: 'Server error'));
           return gradeBloc;
         },
         act: (bloc) => bloc.add(FetchGradeScreenDataEvent()),
-        expect: () => [
-          isA<GradesLoading>(),
-          isA<GradesError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
-        ],
+        expect: () => [isA<GradesLoading>(), isA<GradesError>().having((e) => e.message, 'message', 'Server error')],
       );
 
       blocTest<GradeBloc, GradeState>(
         'emits [GradesLoading, GradesError] when getGrades fails',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenAnswer((_) async => MockModels.createCourseGroups());
-          when(
-            () => mockGradeRepository.getGrades(),
-          ).thenThrow(NetworkException(message: 'Connection timeout'));
+          when(() => mockCourseRepository.getCourseGroups()).thenAnswer((_) async => MockModels.createCourseGroups());
+          when(() => mockGradeRepository.getGrades()).thenThrow(NetworkException(message: 'Connection timeout'));
           return gradeBloc;
         },
         act: (bloc) => bloc.add(FetchGradeScreenDataEvent()),
         expect: () => [
           isA<GradesLoading>(),
-          isA<GradesError>().having(
-            (e) => e.message,
-            'message',
-            'Connection timeout',
-          ),
+          isA<GradesError>().having((e) => e.message, 'message', 'Connection timeout'),
         ],
       );
 
       blocTest<GradeBloc, GradeState>(
         'emits [GradesLoading, GradesError] with generic message for unexpected errors',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenThrow(Exception('Unknown error'));
+          when(() => mockCourseRepository.getCourseGroups()).thenThrow(Exception('Unknown error'));
           return gradeBloc;
         },
         act: (bloc) => bloc.add(FetchGradeScreenDataEvent()),
         expect: () => [
           isA<GradesLoading>(),
-          isA<GradesError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<GradesError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
 
       blocTest<GradeBloc, GradeState>(
         'handles empty grades data',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenAnswer((_) async => []);
-          when(
-            () => mockGradeRepository.getGrades(),
-          ).thenAnswer((_) async => GradesModel(courseGroups: []));
+          when(() => mockCourseRepository.getCourseGroups()).thenAnswer((_) async => []);
+          when(() => mockGradeRepository.getGrades()).thenAnswer((_) async => GradesModel(courseGroups: []));
           return gradeBloc;
         },
         act: (bloc) => bloc.add(FetchGradeScreenDataEvent()),
@@ -153,14 +116,9 @@ void main() {
       blocTest<GradeBloc, GradeState>(
         'a background fetch shows no loading state',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenAnswer((_) async => MockModels.createCourseGroups());
+          when(() => mockCourseRepository.getCourseGroups()).thenAnswer((_) async => MockModels.createCourseGroups());
           when(() => mockGradeRepository.getGrades()).thenAnswer(
-            (_) async => GradesModel(
-              courseGroups: MockModels.createGradeCourseGroups(),
-              cumulativeGpa: 3.5,
-            ),
+            (_) async => GradesModel(courseGroups: MockModels.createGradeCourseGroups(), cumulativeGpa: 3.5),
           );
           return gradeBloc;
         },
@@ -171,18 +129,14 @@ void main() {
       blocTest<GradeBloc, GradeState>(
         'a failed background fetch is flagged so the screen keeps what it shows',
         build: () {
+          when(() => mockCourseRepository.getCourseGroups()).thenThrow(NetworkException(message: 'Offline'));
           when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenThrow(NetworkException(message: 'Offline'));
-          when(() => mockGradeRepository.getGrades()).thenAnswer(
-            (_) async => GradesModel(courseGroups: [], cumulativeGpa: null),
-          );
+            () => mockGradeRepository.getGrades(),
+          ).thenAnswer((_) async => GradesModel(courseGroups: [], cumulativeGpa: null));
           return gradeBloc;
         },
         act: (bloc) => bloc.add(FetchGradeScreenDataEvent(background: true)),
-        expect: () => [
-          isA<GradesError>().having((s) => s.background, 'background', isTrue),
-        ],
+        expect: () => [isA<GradesError>().having((s) => s.background, 'background', isTrue)],
       );
     });
 
@@ -190,32 +144,16 @@ void main() {
       blocTest<GradeBloc, GradeState>(
         'emits [NeededGradeCalculating, NeededGradeCalculated] with the inputs it answers',
         build: () {
-          when(
-            () => mockGradeRepository.getNeededGrade(
-              courseId: 1,
-              targetId: 2,
-              desiredGrade: 85,
-            ),
-          ).thenAnswer(
-            (_) async => NeededGradeModel(
-              state: NeededGradeState.achievable,
-              neededGrade: 77.5,
-              weighted: true,
-            ),
+          when(() => mockGradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85)).thenAnswer(
+            (_) async => NeededGradeModel(state: NeededGradeState.achievable, neededGrade: 77.5, weighted: true),
           );
           return gradeBloc;
         },
-        act: (bloc) => bloc.add(
-          CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGrade: 85),
-        ),
+        act: (bloc) => bloc.add(CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGrade: 85)),
         expect: () => [
           isA<NeededGradeCalculating>(),
           isA<NeededGradeCalculated>()
-              .having(
-                (s) => (s.courseId, s.targetId, s.desiredGrade),
-                'inputs',
-                (1, 2, 85.0),
-              )
+              .having((s) => (s.courseId, s.targetId, s.desiredGrade), 'inputs', (1, 2, 85.0))
               .having((s) => s.result.neededGrade, 'neededGrade', 77.5),
         ],
       );
@@ -223,28 +161,15 @@ void main() {
       blocTest<GradeBloc, GradeState>(
         'passes a desired GPA through and answers with it',
         build: () {
-          when(
-            () => mockGradeRepository.getNeededGrade(
-              courseId: 1,
-              targetId: 2,
-              desiredGpa: 3.5,
-            ),
-          ).thenAnswer(
-            (_) async => NeededGradeModel(
-              state: NeededGradeState.achievable,
-              neededGrade: 90,
-              weighted: false,
-            ),
+          when(() => mockGradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 3.5)).thenAnswer(
+            (_) async => NeededGradeModel(state: NeededGradeState.achievable, neededGrade: 90, weighted: false),
           );
           return gradeBloc;
         },
-        act: (bloc) => bloc.add(
-          CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGpa: 3.5),
-        ),
+        act: (bloc) => bloc.add(CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGpa: 3.5)),
         expect: () => [
           isA<NeededGradeCalculating>(),
-          isA<NeededGradeCalculated>()
-              .having((s) => (s.desiredGrade, s.desiredGpa), 'desired', (null, 3.5)),
+          isA<NeededGradeCalculated>().having((s) => (s.desiredGrade, s.desiredGpa), 'desired', (null, 3.5)),
         ],
       );
 
@@ -252,28 +177,14 @@ void main() {
         'emits [NeededGradeCalculating, NeededGradeError] when the calculation fails',
         build: () {
           when(
-            () => mockGradeRepository.getNeededGrade(
-              courseId: 1,
-              targetId: 2,
-              desiredGrade: 85,
-            ),
-          ).thenThrow(
-            ValidationException(
-              message: 'Select an ungraded assignment in this class.',
-            ),
-          );
+            () => mockGradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85),
+          ).thenThrow(ValidationException(message: 'Select an ungraded assignment in this class.'));
           return gradeBloc;
         },
-        act: (bloc) => bloc.add(
-          CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGrade: 85),
-        ),
+        act: (bloc) => bloc.add(CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGrade: 85)),
         expect: () => [
           isA<NeededGradeCalculating>(),
-          isA<NeededGradeError>().having(
-            (e) => e.message,
-            'message',
-            'Select an ungraded assignment in this class.',
-          ),
+          isA<NeededGradeError>().having((e) => e.message, 'message', 'Select an ungraded assignment in this class.'),
         ],
       );
     });

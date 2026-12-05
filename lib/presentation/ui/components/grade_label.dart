@@ -20,20 +20,11 @@ class GradeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradeTextStyle =
-        (compact
-                ? AppStyles.smallSecondaryText(context)
-                : AppStyles.standardBodyText(context))
-            .copyWith(color: BadgeColors.foreground(context, userSettings.gradeColor));
+    final gradeTextStyle = (compact ? AppStyles.smallSecondaryText(context) : AppStyles.standardBodyText(context))
+        .copyWith(color: BadgeColors.foreground(context, userSettings.gradeColor));
     final Widget gradeTextWidget = selectable
         ? SelectableText(grade, style: gradeTextStyle, maxLines: 1)
-        : Text(
-            grade,
-            style: gradeTextStyle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            softWrap: false,
-          );
+        : Text(grade, style: gradeTextStyle, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false);
 
     return IntrinsicHeight(
       child: Row(
@@ -44,21 +35,13 @@ class GradeLabel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               color: userSettings.gradeColor,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(6),
-                bottomLeft: Radius.circular(6),
-              ),
+              borderRadius: const BorderRadius.only(topLeft: Radius.circular(6), bottomLeft: Radius.circular(6)),
             ),
             child: Center(
               child: Icon(
                 Icons.assignment_turned_in_outlined,
                 color: HeliumColors.contrastingTextColor(userSettings.gradeColor),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 14,
-                  tablet: 16,
-                  desktop: 16,
-                ),
+                size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 16),
               ),
             ),
           ),
@@ -70,13 +53,8 @@ class GradeLabel extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 6, vertical: compact ? 2 : 4),
               decoration: BoxDecoration(
                 color: BadgeColors.background(context, userSettings.gradeColor),
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(6),
-                  bottomRight: Radius.circular(6),
-                ),
-                border: Border.all(
-                  color: BadgeColors.border(context, userSettings.gradeColor),
-                ),
+                borderRadius: const BorderRadius.only(topRight: Radius.circular(6), bottomRight: Radius.circular(6)),
+                border: Border.all(color: BadgeColors.border(context, userSettings.gradeColor)),
               ),
               child: ClipRect(child: Center(child: gradeTextWidget)),
             ),

@@ -5,24 +5,20 @@ import 'package:heliumapp/utils/forwarding_localizations.dart';
 import 'package:syncfusion_flutter_core/localizations.dart';
 import 'package:syncfusion_localizations/syncfusion_localizations.dart';
 
-class HeliumSfLocalizationsDelegate
-    extends LocalizationsDelegate<SfLocalizations> {
+class HeliumSfLocalizationsDelegate extends LocalizationsDelegate<SfLocalizations> {
   const HeliumSfLocalizationsDelegate();
 
   @override
   bool isSupported(Locale locale) =>
-      AppLocalizations.delegate.isSupported(locale) &&
-      SfGlobalLocalizations.delegate.isSupported(locale);
+      AppLocalizations.delegate.isSupported(locale) && SfGlobalLocalizations.delegate.isSupported(locale);
 
   @override
-  Future<SfLocalizations> load(Locale locale) =>
-      SfGlobalLocalizations.delegate.load(locale).then(
-            (base) => _HeliumSfLocalizations(base, lookupAppLocalizations(locale)),
-          );
+  Future<SfLocalizations> load(Locale locale) => SfGlobalLocalizations.delegate
+      .load(locale)
+      .then((base) => _HeliumSfLocalizations(base, lookupAppLocalizations(locale)));
 
   @override
-  bool shouldReload(covariant LocalizationsDelegate<SfLocalizations> old) =>
-      false;
+  bool shouldReload(covariant LocalizationsDelegate<SfLocalizations> old) => false;
 }
 
 class _HeliumSfLocalizations extends ForwardingSfLocalizations {
@@ -38,26 +34,20 @@ class _HeliumSfLocalizations extends ForwardingSfLocalizations {
 }
 
 /// Loads synchronously, so the subtree it overrides never builds without it.
-class WeekNumberLabelSfLocalizationsDelegate
-    extends LocalizationsDelegate<SfLocalizations> {
+class WeekNumberLabelSfLocalizationsDelegate extends LocalizationsDelegate<SfLocalizations> {
   final SfLocalizations base;
   final String label;
 
-  const WeekNumberLabelSfLocalizationsDelegate({
-    required this.base,
-    required this.label,
-  });
+  const WeekNumberLabelSfLocalizationsDelegate({required this.base, required this.label});
 
   @override
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<SfLocalizations> load(Locale locale) =>
-      SynchronousFuture(_WeekNumberLabelSfLocalizations(base, label));
+  Future<SfLocalizations> load(Locale locale) => SynchronousFuture(_WeekNumberLabelSfLocalizations(base, label));
 
   @override
-  bool shouldReload(covariant WeekNumberLabelSfLocalizationsDelegate old) =>
-      old.base != base || old.label != label;
+  bool shouldReload(covariant WeekNumberLabelSfLocalizationsDelegate old) => old.base != base || old.label != label;
 }
 
 class _WeekNumberLabelSfLocalizations extends ForwardingSfLocalizations {

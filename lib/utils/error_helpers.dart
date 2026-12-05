@@ -10,11 +10,7 @@ class ErrorHelpers {
   /// Use at top-level rendering loops so a single bad item doesn't crash the
   /// entire screen. The caller should catch the exception, call this, then
   /// skip the failing item.
-  static void logAndReport(
-    String message,
-    Object exception,
-    StackTrace stackTrace,
-  ) {
+  static void logAndReport(String message, Object exception, StackTrace stackTrace) {
     SessionHealth.markTroubled();
 
     _log.severe(message, exception, stackTrace);

@@ -36,10 +36,7 @@ class NoteRepositoryImpl implements NoteRepository {
   }
 
   @override
-  Future<NoteModel> getNote({
-    required int id,
-    bool forceRefresh = false,
-  }) async {
+  Future<NoteModel> getNote({required int id, bool forceRefresh = false}) async {
     return remoteDataSource.getNote(id: id, forceRefresh: forceRefresh);
   }
 
@@ -49,16 +46,8 @@ class NoteRepositoryImpl implements NoteRepository {
   }
 
   @override
-  Future<NoteModel?> updateNote({
-    required int noteId,
-    required NoteRequestModel request,
-    String? version,
-  }) async {
-    return remoteDataSource.updateNote(
-      noteId: noteId,
-      request: request,
-      version: version,
-    );
+  Future<NoteModel?> updateNote({required int noteId, required NoteRequestModel request, String? version}) async {
+    return remoteDataSource.updateNote(noteId: noteId, request: request, version: version);
   }
 
   @override

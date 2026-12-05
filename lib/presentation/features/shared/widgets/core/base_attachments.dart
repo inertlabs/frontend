@@ -25,8 +25,7 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/utils/storage_helpers.dart';
 import 'package:meta/meta.dart';
-import 'package:heliumapp/utils/snack_bar_helpers.dart'
-    show SnackBarHelper, SnackType;
+import 'package:heliumapp/utils/snack_bar_helpers.dart' show SnackBarHelper, SnackType;
 
 abstract class BaseAttachments extends StatelessWidget {
   final int entityId;
@@ -41,8 +40,7 @@ abstract class BaseAttachments extends StatelessWidget {
 
   /// Groups the attachments the item pulls through from elsewhere, listed
   /// read-only below its own. Null when it pulls none through.
-  final List<AttachmentGroup> Function(List<AttachmentModel> attachments)?
-      pulledThroughGroupsFrom;
+  final List<AttachmentGroup> Function(List<AttachmentModel> attachments)? pulledThroughGroupsFrom;
 
   const BaseAttachments({
     super.key,
@@ -65,8 +63,7 @@ abstract class BaseAttachmentsContent extends StatefulWidget {
   final bool isEdit;
   final UserSettingsModel userSettings;
   final VoidCallback? onUploadsSettled;
-  final List<AttachmentGroup> Function(List<AttachmentModel> attachments)?
-      pulledThroughGroupsFrom;
+  final List<AttachmentGroup> Function(List<AttachmentModel> attachments)? pulledThroughGroupsFrom;
 
   const BaseAttachmentsContent({
     super.key,
@@ -95,9 +92,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
   List<AttachmentGroup> _pulledThroughGroups = const [];
 
   @mustBeOverridden
-  FetchAttachmentsEvent createFetchAttachmentsEvent({
-    bool forceRefresh = false,
-  });
+  FetchAttachmentsEvent createFetchAttachmentsEvent({bool forceRefresh = false});
 
   @mustBeOverridden
   CreateAttachmentEvent createCreateAttachmentsEvent();
@@ -123,9 +118,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
   @override
   void didUpdateWidget(covariant BaseAttachmentsContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isEdit &&
-        oldWidget.pulledThroughGroupsFrom == null &&
-        widget.pulledThroughGroupsFrom != null) {
+    if (widget.isEdit && oldWidget.pulledThroughGroupsFrom == null && widget.pulledThroughGroupsFrom != null) {
       _fetchScreenData();
     }
   }
@@ -140,18 +133,17 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
       isLoading = true;
       _error = null;
     });
-    final fetch = createFetchAttachmentsEvent(forceRefresh: true)
-      ..includeAll = widget.pulledThroughGroupsFrom != null;
+    final fetch = createFetchAttachmentsEvent(forceRefresh: true)..includeAll = widget.pulledThroughGroupsFrom != null;
     _pendingFetch = fetch;
     context.read<AttachmentBloc>().add(fetch);
   }
 
   bool _isOwnFetch(AttachmentsFetchIdentity state) => state.matches(
-        eventId: _pendingFetch?.eventId,
-        homeworkId: _pendingFetch?.homeworkId,
-        courseId: _pendingFetch?.courseId,
-        resourceId: _pendingFetch?.resourceId,
-      );
+    eventId: _pendingFetch?.eventId,
+    homeworkId: _pendingFetch?.homeworkId,
+    courseId: _pendingFetch?.courseId,
+    resourceId: _pendingFetch?.resourceId,
+  );
 
   Widget _buildContent(BuildContext context) {
     return BlocListener<AttachmentBloc, AttachmentState>(
@@ -184,10 +176,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
             _error = null;
           });
         } else if (state is AttachmentsCreated) {
-          SnackBarHelper.show(
-            context,
-            AppLocalizations.of(context).attachmentsUploadedCount(state.attachments.length),
-          );
+          SnackBarHelper.show(context, AppLocalizations.of(context).attachmentsUploadedCount(state.attachments.length));
 
           final uploadedTitles = state.attachments.map((a) => a.title).toSet();
           setState(() {
@@ -217,92 +206,79 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
       child: isLoading
           ? const Center(child: LoadingIndicator(expanded: false))
           : Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewPadding.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: HeliumIconButton.defaultIconSize(context) +
-                        HeliumIconButton.padding.vertical,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      AppLocalizations.of(context).attachmentsTitle,
-                      style: AppStyles.featureText(context),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: BlocBuilder<AttachmentBloc, AttachmentState>(
-                    builder: (context, state) {
-                      if (_error != null) {
-                        return ErrorCard(
-                          message: _error!,
-                          source: 'base_attachments',
-                          onReload: _fetchScreenData,
-                          expanded: false,
-                        );
-                      }
-
-                      if (state is AttachmentsLoading) {
-                        return const Center(
-                          child: LoadingIndicator(expanded: false),
-                        );
-                      }
-
-                      if (attachments.isEmpty && _pulledThroughGroups.isEmpty) {
-                        return EmptyCard(
-                          title: AppLocalizations.of(context).emptyCardTitle,
-                          icon: Icons.attachment_outlined,
-                          message: AppLocalizations.of(context).attachmentsEmptyMessage,
-                          expanded: false,
-                        );
-                      }
-
-                      return _buildAttachmentsList();
-                    },
-                  ),
-                ),
-                HeliumElevatedButton(
-                  onPressed: _openFileChooserDialog,
-                  icon: Icons.cloud_upload_outlined,
-                  buttonText: AppLocalizations.of(context).attachmentsChooseFilesButton,
-                ),
-                const SizedBox(height: 12),
-                if (filesToUpload.isNotEmpty) ...[
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewPadding.bottom),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxHeight: MediaQuery.of(context).size.height * 0.4,
+                      minHeight: HeliumIconButton.defaultIconSize(context) + HeliumIconButton.padding.vertical,
                     ),
-                    child: _buildFilesToUploadList(),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(AppLocalizations.of(context).attachmentsTitle, style: AppStyles.featureText(context)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: BlocBuilder<AttachmentBloc, AttachmentState>(
+                      builder: (context, state) {
+                        if (_error != null) {
+                          return ErrorCard(
+                            message: _error!,
+                            source: 'base_attachments',
+                            onReload: _fetchScreenData,
+                            expanded: false,
+                          );
+                        }
+
+                        if (state is AttachmentsLoading) {
+                          return const Center(child: LoadingIndicator(expanded: false));
+                        }
+
+                        if (attachments.isEmpty && _pulledThroughGroups.isEmpty) {
+                          return EmptyCard(
+                            title: AppLocalizations.of(context).emptyCardTitle,
+                            icon: Icons.attachment_outlined,
+                            message: AppLocalizations.of(context).attachmentsEmptyMessage,
+                            expanded: false,
+                          );
+                        }
+
+                        return _buildAttachmentsList();
+                      },
+                    ),
+                  ),
+                  HeliumElevatedButton(
+                    onPressed: _openFileChooserDialog,
+                    icon: Icons.cloud_upload_outlined,
+                    buttonText: AppLocalizations.of(context).attachmentsChooseFilesButton,
+                  ),
+                  const SizedBox(height: 12),
+                  if (filesToUpload.isNotEmpty) ...[
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
+                      child: _buildFilesToUploadList(),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  HeliumElevatedButton(
+                    buttonText: AppLocalizations.of(context).attachmentsUploadButton,
+                    isLoading: isSubmitting,
+                    enabled: filesToUpload.isNotEmpty && !isSubmitting,
+                    onPressed: _saveAttachments,
                   ),
                   const SizedBox(height: 12),
                 ],
-                HeliumElevatedButton(
-                  buttonText: AppLocalizations.of(context).attachmentsUploadButton,
-                  isLoading: isSubmitting,
-                  enabled: filesToUpload.isNotEmpty && !isSubmitting,
-                  onPressed: _saveAttachments,
-                ),
-                const SizedBox(height: 12),
-              ],
+              ),
             ),
-          ),
     );
   }
 
   Future<void> _openFileChooserDialog() async {
     // BasePageScreenState gates render on InfoLoaded, so this read is safe.
     final info = (context.read<InfoBloc>().state as InfoLoaded).info;
-    final result = await HeliumStorage.pickFiles(
-      maxUploadSize: info.maxUploadSize,
-      allowMultiple: true,
-    );
+    final result = await HeliumStorage.pickFiles(maxUploadSize: info.maxUploadSize, allowMultiple: true);
 
     if (!mounted) return;
 
@@ -333,9 +309,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
     }
 
     setState(() {
-      filesToUpload = result.files
-          .map((f) => AttachmentFile(bytes: f.bytes, title: f.name))
-          .toList();
+      filesToUpload = result.files.map((f) => AttachmentFile(bytes: f.bytes, title: f.name)).toList();
       _failedFileTitles = {};
     });
   }
@@ -346,7 +320,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
         context,
         AppLocalizations.of(context).attachmentsTooManyFilesMessage(maxConcurrentUploads),
         type: SnackType.error,
-        seconds: 4
+        seconds: 4,
       );
       return;
     }
@@ -372,11 +346,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
     );
   }
 
-  Widget _buildFileToUploadCard(
-    BuildContext context,
-    AttachmentFile file,
-    int index,
-  ) {
+  Widget _buildFileToUploadCard(BuildContext context, AttachmentFile file, int index) {
     final hasFailed = _failedFileTitles.contains(file.title);
     return Card(
       key: ValueKey('file_upload_$index'),
@@ -387,37 +357,24 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
             Icon(
               hasFailed ? Icons.error_outline : Icons.insert_drive_file_outlined,
               color: hasFailed ? context.colorScheme.error : context.colorScheme.primary,
-              size: Responsive.getIconSize(
-                context,
-                mobile: 20,
-                tablet: 22,
-                desktop: 24,
-              ),
+              size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SelectableText(
-                    file.title,
-                    style: AppStyles.standardBodyText(context),
-                    maxLines: 1,
-                  ),
-                ],
+                children: [SelectableText(file.title, style: AppStyles.standardBodyText(context), maxLines: 1)],
               ),
             ),
             IconButton(
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               onPressed: () {
                 if (index < filesToUpload.length) {
                   // Defer setState so any in-progress frame caused by the tap
                   // gesture completes before the list is mutated and rebuilt
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (!mounted) return;
-  
+
                     setState(() {
                       filesToUpload.removeAt(index);
                     });
@@ -427,12 +384,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
               icon: Icon(
                 Icons.close,
                 color: context.colorScheme.secondary.withValues(alpha: 0.7),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 20,
-                  tablet: 22,
-                  desktop: 24,
-                ),
+                size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
                 semanticLabel: AppLocalizations.of(context).attachmentsRemoveFromUploadLabel,
               ),
             ),
@@ -445,29 +397,20 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
   Widget _buildAttachmentsList() {
     return ListView(
       children: [
-        for (final attachment in attachments)
-          _buildAttachmentCard(context, attachment),
+        for (final attachment in attachments) _buildAttachmentCard(context, attachment),
         for (final (index, group) in _pulledThroughGroups.indexed) ...[
           if (group.title case final title?)
             Padding(
-              padding: EdgeInsets.only(
-                top: attachments.isEmpty && index == 0 ? 0 : 12,
-                bottom: 12,
-              ),
+              padding: EdgeInsets.only(top: attachments.isEmpty && index == 0 ? 0 : 12, bottom: 12),
               child: Text(title, style: AppStyles.headingText(context)),
             ),
-          for (final attachment in group.attachments)
-            _buildAttachmentCard(context, attachment, canDelete: false),
+          for (final attachment in group.attachments) _buildAttachmentCard(context, attachment, canDelete: false),
         ],
       ],
     );
   }
 
-  Widget _buildAttachmentCard(
-    BuildContext context,
-    AttachmentModel attachment, {
-    bool canDelete = true,
-  }) {
+  Widget _buildAttachmentCard(BuildContext context, AttachmentModel attachment, {bool canDelete = true}) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -476,21 +419,10 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
             Icon(
               Icons.insert_drive_file_outlined,
               color: context.colorScheme.primary,
-              size: Responsive.getIconSize(
-                context,
-                mobile: 20,
-                tablet: 22,
-                desktop: 24,
-              ),
+              size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: SelectableText(
-                attachment.title,
-                style: AppStyles.standardBodyText(context),
-                maxLines: 1,
-              ),
-            ),
+            Expanded(child: SelectableText(attachment.title, style: AppStyles.standardBodyText(context), maxLines: 1)),
             const SizedBox(width: 8),
             HeliumIconButton(
               onPressed: () => _downloadAttachment(attachment),

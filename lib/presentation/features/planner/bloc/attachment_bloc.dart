@@ -9,18 +9,14 @@ import 'package:heliumapp/presentation/features/planner/bloc/attachment_state.da
 class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
   final AttachmentRepository attachmentRepository;
 
-  AttachmentBloc({required this.attachmentRepository})
-    : super(AttachmentInitial()) {
+  AttachmentBloc({required this.attachmentRepository}) : super(AttachmentInitial()) {
     on<FetchAttachmentsEvent>(_onFetchAttachments);
     on<CreateAttachmentEvent>(_onCreateAttachments);
     on<DeleteAttachmentEvent>(_onDeleteAttachments);
     on<ResetAttachmentsEvent>((event, emit) => emit(AttachmentInitial()));
   }
 
-  Future<void> _onFetchAttachments(
-    FetchAttachmentsEvent event,
-    Emitter<AttachmentState> emit,
-  ) async {
+  Future<void> _onFetchAttachments(FetchAttachmentsEvent event, Emitter<AttachmentState> emit) async {
     emit(AttachmentsLoading());
     try {
       final results = await Future.wait([
@@ -31,8 +27,7 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
           resourceId: event.resourceId,
           forceRefresh: event.forceRefresh,
         ),
-        if (event.includeAll)
-          attachmentRepository.getAttachments(forceRefresh: event.forceRefresh),
+        if (event.includeAll) attachmentRepository.getAttachments(forceRefresh: event.forceRefresh),
       ]);
       emit(
         AttachmentsFetched(
@@ -67,10 +62,7 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  Future<void> _onCreateAttachments(
-    CreateAttachmentEvent event,
-    Emitter<AttachmentState> emit,
-  ) async {
+  Future<void> _onCreateAttachments(CreateAttachmentEvent event, Emitter<AttachmentState> emit) async {
     emit(AttachmentsLoading());
 
     final successes = <AttachmentModel>[];
@@ -122,10 +114,7 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  Future<void> _onDeleteAttachments(
-    DeleteAttachmentEvent event,
-    Emitter<AttachmentState> emit,
-  ) async {
+  Future<void> _onDeleteAttachments(DeleteAttachmentEvent event, Emitter<AttachmentState> emit) async {
     emit(AttachmentsLoading());
 
     try {

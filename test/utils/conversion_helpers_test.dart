@@ -9,11 +9,7 @@ class TestModel extends BaseTitledModel {
   TestModel({required super.id, required super.title, this.description = ''});
 
   factory TestModel.fromJson(Map<String, dynamic> json) {
-    return TestModel(
-      id: json['id'],
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-    );
+    return TestModel(id: json['id'], title: json['title'] ?? '', description: json['description'] ?? '');
   }
 }
 
@@ -107,10 +103,7 @@ void main() {
 
       test('throws ArgumentError for a shape that is neither id nor object', () {
         // WHEN/THEN
-        expect(
-          () => idOrEntityFrom<TestModel>(['invalid'], TestModel.fromJson),
-          throwsArgumentError,
-        );
+        expect(() => idOrEntityFrom<TestModel>(['invalid'], TestModel.fromJson), throwsArgumentError);
       });
     });
 

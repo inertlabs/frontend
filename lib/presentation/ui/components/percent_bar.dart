@@ -11,12 +11,7 @@ class PercentBar extends StatelessWidget {
   final Color fillColor;
   final String label;
 
-  const PercentBar({
-    super.key,
-    required this.fraction,
-    required this.fillColor,
-    required this.label,
-  });
+  const PercentBar({super.key, required this.fraction, required this.fillColor, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -33,18 +28,10 @@ class PercentBar extends StatelessWidget {
           FractionallySizedBox(
             widthFactor: fraction,
             child: Container(
-              decoration: BoxDecoration(
-                color: fillColor,
-                borderRadius: BorderRadius.circular(12.0),
-              ),
+              decoration: BoxDecoration(color: fillColor, borderRadius: BorderRadius.circular(12.0)),
             ),
           ),
-          _buildClippedLabel(
-            context,
-            AlignmentDirectional.centerEnd,
-            1 - fraction,
-            context.colorScheme.onSurface,
-          ),
+          _buildClippedLabel(context, AlignmentDirectional.centerEnd, 1 - fraction, context.colorScheme.onSurface),
           ExcludeSemantics(
             child: _buildClippedLabel(
               context,

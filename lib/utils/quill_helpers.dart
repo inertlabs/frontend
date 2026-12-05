@@ -36,8 +36,7 @@ class HeliumQuillLocalizations extends ForwardingQuillLocalizations {
   String get pleaseEnterTextForYourLink => _app.noteLinkTextLabel;
 }
 
-class HeliumQuillLocalizationsDelegate
-    extends LocalizationsDelegate<FlutterQuillLocalizations> {
+class HeliumQuillLocalizationsDelegate extends LocalizationsDelegate<FlutterQuillLocalizations> {
   const HeliumQuillLocalizationsDelegate();
 
   @override
@@ -47,13 +46,11 @@ class HeliumQuillLocalizationsDelegate
       GlobalMaterialLocalizations.delegate.isSupported(locale);
 
   @override
-  Future<FlutterQuillLocalizations> load(Locale locale) =>
-      GlobalMaterialLocalizations.delegate.load(locale).then(
-        (material) => HeliumQuillLocalizations(
-          lookupFlutterQuillLocalizations(locale),
-          lookupAppLocalizations(locale),
-          material,
-        ),
+  Future<FlutterQuillLocalizations> load(Locale locale) => GlobalMaterialLocalizations.delegate
+      .load(locale)
+      .then(
+        (material) =>
+            HeliumQuillLocalizations(lookupFlutterQuillLocalizations(locale), lookupAppLocalizations(locale), material),
       );
 
   @override
@@ -96,13 +93,14 @@ List<dynamic> _ensureTrailingNewline(List<dynamic> ops) {
   final last = ops.last;
   final insert = last is Map ? last['insert'] : null;
   if (insert is String && insert.endsWith('\n')) return ops;
-  return [...ops, {'insert': '\n'}];
+  return [
+    ...ops,
+    {'insert': '\n'},
+  ];
 }
 
 /// An unrenderable note comes back as a placeholder the editor must never save.
-({Document document, bool isRenderable}) notesDocumentFor(
-  Map<String, dynamic>? notes,
-) {
+({Document document, bool isRenderable}) notesDocumentFor(Map<String, dynamic>? notes) {
   if (isNotesEmpty(notes)) return (document: Document(), isRenderable: true);
   final document = tryParseNotesDocument(notes);
   if (document == null) {
@@ -112,8 +110,7 @@ List<dynamic> _ensureTrailingNewline(List<dynamic> ops) {
 }
 
 /// The content of [notes] as the editor holds it once loaded.
-Delta editorDeltaFor(Map<String, dynamic>? notes) =>
-    notesDocumentFor(notes).document.toDelta();
+Delta editorDeltaFor(Map<String, dynamic>? notes) => notesDocumentFor(notes).document.toDelta();
 
 Document _unrenderableNotePlaceholder() {
   return Document.fromJson([
@@ -138,22 +135,15 @@ QuillController heliumQuillController({Document? document}) {
     // ignore: experimental_member_use
     enableExternalRichPaste: !kIsWeb,
     // ignore: experimental_member_use
-    onClipboardPaste: kIsWeb
-        ? () async => true
-        : () => QuillClipboard.pasteCopiedFromClipboard(controller),
+    onClipboardPaste: kIsWeb ? () async => true : () => QuillClipboard.pasteCopiedFromClipboard(controller),
   );
   // ignore: experimental_member_use
   final config = QuillControllerConfig(clipboardConfig: clipboardConfig);
   controller = document != null
-      ? QuillController(
-          document: document,
-          selection: const TextSelection.collapsed(offset: 0),
-          config: config,
-        )
+      ? QuillController(document: document, selection: const TextSelection.collapsed(offset: 0), config: config)
       : QuillController.basic(config: config);
   if (PlatformBehavior.typesTabAsText) {
-    controller.onReplaceText = (index, len, data) =>
-        allowsTypedText(controller, index, len, data);
+    controller.onReplaceText = (index, len, data) => allowsTypedText(controller, index, len, data);
   }
   return controller;
 }
@@ -168,7 +158,8 @@ bool allowsTypedText(QuillController controller, int index, int len, Object? dat
   if (data != '\t') return true;
   final node = controller.document.queryChild(index).node;
   final parent = node?.parent;
-  final isListLine = node is Line &&
+  final isListLine =
+      node is Line &&
       parent is Block &&
       (parent.style.containsKey(Attribute.ol.key) ||
           parent.style.containsKey(Attribute.ul.key) ||
@@ -177,9 +168,7 @@ bool allowsTypedText(QuillController controller, int index, int len, Object? dat
     if (!isListLine) return true;
     final first = node.isEmpty ? null : node.first;
     if (first != null && first is! QuillText) return true;
-    if (first is QuillText &&
-        first.value.isNotEmpty &&
-        index > node.documentOffset) {
+    if (first is QuillText && first.value.isNotEmpty && index > node.documentOffset) {
       return true;
     }
   }
@@ -195,38 +184,30 @@ bool allowsTypedText(QuillController controller, int index, int len, Object? dat
 /// [PlatformBehavior.usesCommandForNoteShortcuts], where Quill binds them to
 /// Ctrl. Search (Cmd+F) is left to the editor's own configuration.
 final Map<ShortcutActivator, Intent> heliumCommandNoteShortcuts = {
-  const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-      const UndoTextIntent(SelectionChangedCause.keyboard),
-  const SingleActivator(LogicalKeyboardKey.keyY, meta: true):
-      const RedoTextIntent(SelectionChangedCause.keyboard),
-  const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
-      const RedoTextIntent(SelectionChangedCause.keyboard),
-  const SingleActivator(LogicalKeyboardKey.keyB, meta: true):
-      const ToggleTextStyleIntent(Attribute.bold),
-  const SingleActivator(LogicalKeyboardKey.keyU, meta: true):
-      const ToggleTextStyleIntent(Attribute.underline),
-  const SingleActivator(LogicalKeyboardKey.keyI, meta: true):
-      const ToggleTextStyleIntent(Attribute.italic),
-  const SingleActivator(LogicalKeyboardKey.keyS, meta: true, shift: true):
-      const ToggleTextStyleIntent(Attribute.strikeThrough),
-  const SingleActivator(LogicalKeyboardKey.backquote, meta: true):
-      const ToggleTextStyleIntent(Attribute.inlineCode),
-  const SingleActivator(LogicalKeyboardKey.tilde, meta: true, shift: true):
-      const ToggleTextStyleIntent(Attribute.codeBlock),
-  const SingleActivator(LogicalKeyboardKey.keyB, meta: true, shift: true):
-      const ToggleTextStyleIntent(Attribute.blockQuote),
-  const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
-      const QuillEditorApplyLinkIntent(),
-  const SingleActivator(LogicalKeyboardKey.keyL, meta: true, shift: true):
-      const ToggleTextStyleIntent(Attribute.ul),
-  const SingleActivator(LogicalKeyboardKey.keyO, meta: true, shift: true):
-      const ToggleTextStyleIntent(Attribute.ol),
-  const SingleActivator(LogicalKeyboardKey.keyC, meta: true, shift: true):
-      const QuillEditorApplyCheckListIntent(),
-  const SingleActivator(LogicalKeyboardKey.keyM, meta: true):
-      const IndentSelectionIntent(true),
-  const SingleActivator(LogicalKeyboardKey.keyM, meta: true, shift: true):
-      const IndentSelectionIntent(false),
+  const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): const UndoTextIntent(SelectionChangedCause.keyboard),
+  const SingleActivator(LogicalKeyboardKey.keyY, meta: true): const RedoTextIntent(SelectionChangedCause.keyboard),
+  const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): const RedoTextIntent(
+    SelectionChangedCause.keyboard,
+  ),
+  const SingleActivator(LogicalKeyboardKey.keyB, meta: true): const ToggleTextStyleIntent(Attribute.bold),
+  const SingleActivator(LogicalKeyboardKey.keyU, meta: true): const ToggleTextStyleIntent(Attribute.underline),
+  const SingleActivator(LogicalKeyboardKey.keyI, meta: true): const ToggleTextStyleIntent(Attribute.italic),
+  const SingleActivator(LogicalKeyboardKey.keyS, meta: true, shift: true): const ToggleTextStyleIntent(
+    Attribute.strikeThrough,
+  ),
+  const SingleActivator(LogicalKeyboardKey.backquote, meta: true): const ToggleTextStyleIntent(Attribute.inlineCode),
+  const SingleActivator(LogicalKeyboardKey.tilde, meta: true, shift: true): const ToggleTextStyleIntent(
+    Attribute.codeBlock,
+  ),
+  const SingleActivator(LogicalKeyboardKey.keyB, meta: true, shift: true): const ToggleTextStyleIntent(
+    Attribute.blockQuote,
+  ),
+  const SingleActivator(LogicalKeyboardKey.keyK, meta: true): const QuillEditorApplyLinkIntent(),
+  const SingleActivator(LogicalKeyboardKey.keyL, meta: true, shift: true): const ToggleTextStyleIntent(Attribute.ul),
+  const SingleActivator(LogicalKeyboardKey.keyO, meta: true, shift: true): const ToggleTextStyleIntent(Attribute.ol),
+  const SingleActivator(LogicalKeyboardKey.keyC, meta: true, shift: true): const QuillEditorApplyCheckListIntent(),
+  const SingleActivator(LogicalKeyboardKey.keyM, meta: true): const IndentSelectionIntent(true),
+  const SingleActivator(LogicalKeyboardKey.keyM, meta: true, shift: true): const IndentSelectionIntent(false),
   for (final (key, header) in [
     (LogicalKeyboardKey.digit1, Attribute.h1),
     (LogicalKeyboardKey.digit2, Attribute.h2),

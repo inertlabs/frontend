@@ -21,10 +21,7 @@ void main() {
       expect(HeliumDateTime.resolveTimeZone('Asia/Saigon'), 'Asia/Ho_Chi_Minh');
       expect(HeliumDateTime.resolveTimeZone('Asia/Rangoon'), 'Asia/Yangon');
       expect(HeliumDateTime.resolveTimeZone('Europe/Kiev'), 'Europe/Kyiv');
-      expect(
-        HeliumDateTime.resolveTimeZone('America/Buenos_Aires'),
-        'America/Argentina/Buenos_Aires',
-      );
+      expect(HeliumDateTime.resolveTimeZone('America/Buenos_Aires'), 'America/Argentina/Buenos_Aires');
     });
 
     test('an unmappable identifier still falls back to UTC', () {

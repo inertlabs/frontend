@@ -36,14 +36,8 @@ Future<Uint8List?> readPickedFileBytes(PlatformFile platFile) async {
 
 /// Saves [bytes] to a location the user chooses, via the system document
 /// creator, which needs no storage permission on any API level.
-Future<DownloadStatus> _saveBytesToChosenLocation(
-  Uint8List bytes,
-  String filename,
-) async {
-  final savedPath = await FilePicker.platform.saveFile(
-    fileName: filename,
-    bytes: bytes,
-  );
+Future<DownloadStatus> _saveBytesToChosenLocation(Uint8List bytes, String filename) async {
+  final savedPath = await FilePicker.platform.saveFile(fileName: filename, bytes: bytes);
 
   if (savedPath == null) {
     _log.info('Save location not chosen');
@@ -80,9 +74,7 @@ Future<DownloadStatus> _downloadFileAndroid(String url, String filename) async {
       options: Options(responseType: ResponseType.bytes),
       onReceiveProgress: (received, total) {
         if (total != -1) {
-          _log.info(
-            'Download progress: ${(received / total * 100).toStringAsFixed(0)}%',
-          );
+          _log.info('Download progress: ${(received / total * 100).toStringAsFixed(0)}%');
         }
       },
     );
@@ -116,9 +108,7 @@ Future<DownloadStatus> _downloadFileIOS(String url, String filename) async {
       filePath,
       onReceiveProgress: (received, total) {
         if (total != -1) {
-          _log.info(
-            'Download progress: ${(received / total * 100).toStringAsFixed(0)}%',
-          );
+          _log.info('Download progress: ${(received / total * 100).toStringAsFixed(0)}%');
         }
       },
     );
@@ -139,9 +129,7 @@ Future<DownloadStatus> _downloadFileIOS(String url, String filename) async {
     );
 
     _log.info('iOS share sheet result: ${result.status}');
-    return result.status == ShareResultStatus.dismissed
-        ? DownloadStatus.cancelled
-        : DownloadStatus.saved;
+    return result.status == ShareResultStatus.dismissed ? DownloadStatus.cancelled : DownloadStatus.saved;
   } on DioException {
     rethrow;
   } catch (e) {
@@ -197,9 +185,7 @@ Future<DownloadStatus> _downloadBytesIOS(Uint8List bytes, String filename) async
     );
 
     _log.info('iOS share sheet result: ${result.status}');
-    return result.status == ShareResultStatus.dismissed
-        ? DownloadStatus.cancelled
-        : DownloadStatus.saved;
+    return result.status == ShareResultStatus.dismissed ? DownloadStatus.cancelled : DownloadStatus.saved;
   } catch (e) {
     _log.severe('iOS bytes download failed', e);
     return DownloadStatus.failed;

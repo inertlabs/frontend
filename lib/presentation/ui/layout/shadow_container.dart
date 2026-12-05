@@ -12,19 +12,12 @@ class ShadowContainer extends StatelessWidget {
   final Color? color;
   final Color? borderColor;
 
-  const ShadowContainer({
-    super.key,
-    required this.child,
-    this.padding,
-    this.color,
-    this.borderColor,
-  });
+  const ShadowContainer({super.key, required this.child, this.padding, this.color, this.borderColor});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          padding ?? const EdgeInsets.all(AppConstants.containerContentInset),
+      padding: padding ?? const EdgeInsets.all(AppConstants.containerContentInset),
       decoration: BoxDecoration(
         color: color ?? context.colorScheme.surface,
         borderRadius: BorderRadius.circular(_containerBorderRadius),

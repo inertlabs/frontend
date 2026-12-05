@@ -36,10 +36,7 @@ class AttachmentDownloads {
 
   /// Downloads [attachment] from a freshly fetched link, since the link it was
   /// listed with may have expired.
-  static Future<void> download(
-    BuildContext context,
-    AttachmentModel attachment,
-  ) async {
+  static Future<void> download(BuildContext context, AttachmentModel attachment) async {
     final repository = context.read<AttachmentBloc>().attachmentRepository;
     final AttachmentModel? latest;
     try {
@@ -66,20 +63,13 @@ class AttachmentDownloads {
       return;
     }
 
-    final result = await HeliumStorage.downloadFile(
-      latest.attachment,
-      latest.title,
-    );
+    final result = await HeliumStorage.downloadFile(latest.attachment, latest.title);
     if (!context.mounted || result.cancelled) return;
 
     if (result.saved) {
       SnackBarHelper.show(context, AppLocalizations.of(context).attachmentDownloadedMessage(latest.title));
     } else {
-      SnackBarHelper.show(
-        context,
-        result.errorMessage!,
-        type: SnackType.error,
-      );
+      SnackBarHelper.show(context, result.errorMessage!, type: SnackType.error);
     }
   }
 }
@@ -125,8 +115,7 @@ class _AttachmentsMenuContentState extends State<AttachmentsMenuContent> {
               HeliumMenuSectionHeader(title: title.toUpperCase())
             else
               const SizedBox(height: 8),
-            for (final attachment in group.attachments)
-              _buildAttachmentRow(context, attachment),
+            for (final attachment in group.attachments) _buildAttachmentRow(context, attachment),
           ],
         ],
       ),
@@ -158,11 +147,7 @@ class AttachmentCountButton extends StatelessWidget {
   final int count;
   final void Function(BuildContext anchorContext) onPressed;
 
-  const AttachmentCountButton({
-    super.key,
-    required this.count,
-    required this.onPressed,
-  });
+  const AttachmentCountButton({super.key, required this.count, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -177,19 +162,11 @@ class AttachmentCountButton extends StatelessWidget {
         children: [
           Icon(
             Icons.attachment,
-            size: Responsive.getIconSize(
-              context,
-              mobile: 14,
-              tablet: 16,
-              desktop: 16,
-            ),
+            size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 16),
             color: color,
           ),
           const SizedBox(width: 4),
-          Text(
-            '$count',
-            style: AppStyles.smallSecondaryText(context).copyWith(color: color),
-          ),
+          Text('$count', style: AppStyles.smallSecondaryText(context).copyWith(color: color)),
         ],
       ),
     );

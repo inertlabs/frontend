@@ -16,9 +16,7 @@ class SettingsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       key: const Key(buttonKey),
-      style: compact
-          ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap)
-          : null,
+      style: compact ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
       onPressed: () {
         if (!context.mounted) return;
         // Push relative to the current shell tab so settings overlays it
@@ -26,10 +24,7 @@ class SettingsButton extends StatelessWidget {
         final shellPath = BranchPathScope.of(context);
         context.push('$shellPath${AppRoute.settingScreen}');
       },
-      icon: Icon(
-        Icons.settings,
-        color: context.colorScheme.primary,
-      ),
+      icon: Icon(Icons.settings, color: context.colorScheme.primary),
       tooltip: AppLocalizations.of(context).settingsTooltip,
     );
   }

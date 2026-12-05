@@ -64,12 +64,7 @@ class UpdateCourseGroupEvent extends CourseEvent {
   final CourseGroupRequestModel request;
   final String? version;
 
-  UpdateCourseGroupEvent({
-    required super.origin,
-    required this.courseGroupId,
-    required this.request,
-    this.version,
-  });
+  UpdateCourseGroupEvent({required super.origin, required this.courseGroupId, required this.request, this.version});
 }
 
 class DeleteCourseGroupEvent extends CourseEvent {
@@ -120,11 +115,7 @@ class DeleteCourseEvent extends CourseEvent {
   final int courseGroupId;
   final int courseId;
 
-  DeleteCourseEvent({
-    required super.origin,
-    required this.courseGroupId,
-    required this.courseId,
-  });
+  DeleteCourseEvent({required super.origin, required this.courseGroupId, required this.courseId});
 }
 
 class UpdateCourseScheduleEvent extends CourseEvent {
@@ -149,10 +140,7 @@ class UpdateCourseScheduleEvent extends CourseEvent {
 class FetchHasCourseSchedulesEvent extends CourseEvent {
   final bool forceRefresh;
 
-  FetchHasCourseSchedulesEvent({
-    required super.origin,
-    this.forceRefresh = false,
-  });
+  FetchHasCourseSchedulesEvent({required super.origin, this.forceRefresh = false});
 }
 
 class FetchCourseSchedulesEvent extends CourseEvent {

@@ -26,21 +26,15 @@ class _ExternalCalendarProvidedWidget extends StatefulWidget {
   final bool isEdit;
   final ExternalCalendarModel? externalCalendar;
 
-  const _ExternalCalendarProvidedWidget({
-    required this.isEdit,
-    this.externalCalendar,
-  });
+  const _ExternalCalendarProvidedWidget({required this.isEdit, this.externalCalendar});
 
   @override
-  State<_ExternalCalendarProvidedWidget> createState() =>
-      _ExternalCalendarWidgetState();
+  State<_ExternalCalendarProvidedWidget> createState() => _ExternalCalendarWidgetState();
 }
 
-class _ExternalCalendarWidgetState
-    extends BaseDialogState<_ExternalCalendarProvidedWidget>
+class _ExternalCalendarWidgetState extends BaseDialogState<_ExternalCalendarProvidedWidget>
     with ConflictResolvingDialog<_ExternalCalendarProvidedWidget, ExternalCalendarModel> {
-  final ExternalCalendarFormController _formController =
-      ExternalCalendarFormController();
+  final ExternalCalendarFormController _formController = ExternalCalendarFormController();
 
   @override
   String get dialogTitle => AppLocalizations.of(context).externalCalendarDialogTitle;
@@ -56,11 +50,7 @@ class _ExternalCalendarWidgetState
       _populateScreenData(widget.externalCalendar!);
       isLoading = true;
       context.read<ExternalCalendarBloc>().add(
-        FetchExternalCalendarsEvent(
-          origin: EventOrigin.dialog,
-          forceRefresh: true,
-          passive: true,
-        ),
+        FetchExternalCalendarsEvent(origin: EventOrigin.dialog, forceRefresh: true, passive: true),
       );
     } else {
       _formController.markChanged(userInitiated: false);
@@ -101,9 +91,7 @@ class _ExternalCalendarWidgetState
               errorMessage = state.message;
               isLoading = false;
             });
-          } else if (state is ExternalCalendarsFetched &&
-              state.origin == EventOrigin.dialog &&
-              isLoading) {
+          } else if (state is ExternalCalendarsFetched && state.origin == EventOrigin.dialog && isLoading) {
             final externalCalendar = state.externalCalendars.firstWhereOrNull(
               (c) => c.id == widget.externalCalendar!.id,
             );
@@ -111,15 +99,12 @@ class _ExternalCalendarWidgetState
               if (externalCalendar == null) {
                 errorMessage = AppLocalizations.of(context).externalCalendarNotFoundMessage;
               }
-              _populateScreenData(
-                externalCalendar ?? widget.externalCalendar!,
-              );
+              _populateScreenData(externalCalendar ?? widget.externalCalendar!);
               isLoading = false;
             });
           } else if (state is ExternalCalendarConflict) {
             resolveDialogConflict(state.latest);
-          } else if (state is ExternalCalendarCreated ||
-              state is ExternalCalendarUpdated) {
+          } else if (state is ExternalCalendarCreated || state is ExternalCalendarUpdated) {
             Navigator.pop(context);
           }
 
@@ -213,9 +198,7 @@ class _ExternalCalendarWidgetState
     super.handleSubmit();
 
     // Clean URL field before validation
-    _formController.urlController.text = BasicFormController.cleanUrl(
-      _formController.urlController.text.trim(),
-    );
+    _formController.urlController.text = BasicFormController.cleanUrl(_formController.urlController.text.trim());
 
     if (_formController.formKey.currentState!.validate()) {
       final request = ExternalCalendarRequestModel(
@@ -236,10 +219,7 @@ class _ExternalCalendarWidgetState
         );
       } else {
         context.read<ExternalCalendarBloc>().add(
-          CreateExternalCalendarEvent(
-            origin: EventOrigin.dialog,
-            request: request,
-          ),
+          CreateExternalCalendarEvent(origin: EventOrigin.dialog, request: request),
         );
       }
     }
@@ -255,10 +235,7 @@ Future<void> showExternalCalendarDialog<T extends BaseModel>({
     context: parentContext,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) {
-      return _ExternalCalendarProvidedWidget(
-        isEdit: isEdit,
-        externalCalendar: externalCalendar,
-      );
+      return _ExternalCalendarProvidedWidget(isEdit: isEdit, externalCalendar: externalCalendar);
     },
   );
 }

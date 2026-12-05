@@ -10,22 +10,14 @@ class FetchPlannerScreenDataEvent extends PlannerEvent {
   final bool forceRefresh;
   final bool background;
 
-  FetchPlannerScreenDataEvent({
-    required super.origin,
-    this.forceRefresh = false,
-    this.background = false,
-  });
+  FetchPlannerScreenDataEvent({required super.origin, this.forceRefresh = false, this.background = false});
 }
 
 class SkipCourseOccurrenceEvent extends PlannerEvent {
   final CourseModel course;
   final DateTime date;
 
-  SkipCourseOccurrenceEvent({
-    required super.origin,
-    required this.course,
-    required this.date,
-  });
+  SkipCourseOccurrenceEvent({required super.origin, required this.course, required this.date});
 }
 
 class SkipCourseScheduleOccurrenceEvent extends PlannerEvent {

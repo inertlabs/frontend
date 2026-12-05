@@ -30,18 +30,11 @@ void main() {
   setUp(() {
     mockAuthRepository = MockAuthRepository();
     mockDioClient = MockDioClient();
-    authBloc = AuthBloc(
-      authRepository: mockAuthRepository,
-      dioClient: mockDioClient,
-    );
+    authBloc = AuthBloc(authRepository: mockAuthRepository, dioClient: mockDioClient);
 
     final mockLastOAuthPrefs = MockSharedPreferencesAsync();
-    when(
-      () => mockLastOAuthPrefs.remove(any()),
-    ).thenAnswer((_) async {});
-    LastOAuthProviderStore.setInstanceForTesting(
-      LastOAuthProviderStore.forTesting(prefs: mockLastOAuthPrefs),
-    );
+    when(() => mockLastOAuthPrefs.remove(any())).thenAnswer((_) async {});
+    LastOAuthProviderStore.setInstanceForTesting(LastOAuthProviderStore.forTesting(prefs: mockLastOAuthPrefs));
   });
 
   tearDown(() {
@@ -62,17 +55,12 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthRegistered] when registration succeeds',
         build: () {
-          when(() => mockAuthRepository.register(any())).thenAnswer(
-            (_) async => NoContentResponseModel(
-              message: 'Success',
-              email: 'test@example.com',
-            ),
-          );
+          when(
+            () => mockAuthRepository.register(any()),
+          ).thenAnswer((_) async => NoContentResponseModel(message: 'Success', email: 'test@example.com'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RegisterEvent(email: email, password: password, timezone: timezone, language: 'en'),
-        ),
+        act: (bloc) => bloc.add(RegisterEvent(email: email, password: password, timezone: timezone, language: 'en')),
         expect: () => [isA<AuthLoading>(), isA<AuthRegistered>()],
         verify: (_) {
           verify(() => mockAuthRepository.register(any())).called(1);
@@ -87,37 +75,23 @@ void main() {
           ).thenThrow(ValidationException(message: 'Email already exists'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RegisterEvent(email: email, password: password, timezone: timezone, language: 'en'),
-        ),
+        act: (bloc) => bloc.add(RegisterEvent(email: email, password: password, timezone: timezone, language: 'en')),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Email already exists',
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', 'Email already exists'),
         ],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when registration fails with unexpected error',
         build: () {
-          when(
-            () => mockAuthRepository.register(any()),
-          ).thenThrow(Exception('Network error'));
+          when(() => mockAuthRepository.register(any())).thenThrow(Exception('Network error'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RegisterEvent(email: email, password: password, timezone: timezone, language: 'en'),
-        ),
+        act: (bloc) => bloc.add(RegisterEvent(email: email, password: password, timezone: timezone, language: 'en')),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected error'),
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', contains('unexpected error')),
         ],
       );
     });
@@ -129,12 +103,9 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthLoggedIn] when login succeeds',
         build: () {
-          when(() => mockAuthRepository.login(any())).thenAnswer(
-            (_) async => TokenResponseModel(
-              access: 'access_token',
-              refresh: 'refresh_token',
-            ),
-          );
+          when(
+            () => mockAuthRepository.login(any()),
+          ).thenAnswer((_) async => TokenResponseModel(access: 'access_token', refresh: 'refresh_token'));
           return authBloc;
         },
         act: (bloc) => bloc.add(LoginEvent(email: email, password: password)),
@@ -147,39 +118,21 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when login fails with invalid credentials',
         build: () {
-          when(
-            () => mockAuthRepository.login(any()),
-          ).thenThrow(UnauthorizedException(message: 'Invalid credentials'));
+          when(() => mockAuthRepository.login(any())).thenThrow(UnauthorizedException(message: 'Invalid credentials'));
           return authBloc;
         },
         act: (bloc) => bloc.add(LoginEvent(email: email, password: password)),
-        expect: () => [
-          isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid credentials',
-          ),
-        ],
+        expect: () => [isA<AuthLoading>(), isA<AuthError>().having((e) => e.message, 'message', 'Invalid credentials')],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when login fails with network error',
         build: () {
-          when(
-            () => mockAuthRepository.login(any()),
-          ).thenThrow(NetworkException(message: 'Connection timeout'));
+          when(() => mockAuthRepository.login(any())).thenThrow(NetworkException(message: 'Connection timeout'));
           return authBloc;
         },
         act: (bloc) => bloc.add(LoginEvent(email: email, password: password)),
-        expect: () => [
-          isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Connection timeout',
-          ),
-        ],
+        expect: () => [isA<AuthLoading>(), isA<AuthError>().having((e) => e.message, 'message', 'Connection timeout')],
       );
     });
 
@@ -188,9 +141,8 @@ void main() {
         'emits [AuthLoggedOut] when DioClient signals a forced logout',
         build: () => authBloc,
         act: (bloc) {
-          final signal = verify(
-            () => mockDioClient.addForcedLogoutListener(captureAny()),
-          ).captured.single as VoidCallback;
+          final signal =
+              verify(() => mockDioClient.addForcedLogoutListener(captureAny())).captured.single as VoidCallback;
           signal();
         },
         expect: () => [isA<AuthLoggedOut>()],
@@ -201,9 +153,8 @@ void main() {
 
       test('close unregisters the forced logout listener', () async {
         // GIVEN
-        final signal = verify(
-          () => mockDioClient.addForcedLogoutListener(captureAny()),
-        ).captured.single as VoidCallback;
+        final signal =
+            verify(() => mockDioClient.addForcedLogoutListener(captureAny())).captured.single as VoidCallback;
 
         // WHEN
         await authBloc.close();
@@ -230,16 +181,11 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when logout fails',
         build: () {
-          when(
-            () => mockAuthRepository.logout(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockAuthRepository.logout()).thenThrow(ServerException(message: 'Server error'));
           return authBloc;
         },
         act: (bloc) => bloc.add(LogoutEvent()),
-        expect: () => [
-          isA<AuthLoading>(),
-          isA<AuthError>().having((e) => e.message, 'message', 'Server error'),
-        ],
+        expect: () => [isA<AuthLoading>(), isA<AuthError>().having((e) => e.message, 'message', 'Server error')],
       );
     });
 
@@ -247,12 +193,8 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthAuthenticated] when valid tokens exist and user fetch succeeds',
         build: () {
-          when(
-            () => mockDioClient.getAccessToken(),
-          ).thenAnswer((_) async => 'valid_access_token');
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => 'valid_refresh_token');
+          when(() => mockDioClient.getAccessToken()).thenAnswer((_) async => 'valid_access_token');
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => 'valid_refresh_token');
           when(
             () => mockDioClient.getSettings(forceRefresh: true),
           ).thenAnswer((_) async => MockModels.createUser().settings);
@@ -265,29 +207,19 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthUnauthenticated] when no access token exists',
         build: () {
-          when(
-            () => mockDioClient.getAccessToken(),
-          ).thenAnswer((_) async => null);
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => null);
+          when(() => mockDioClient.getAccessToken()).thenAnswer((_) async => null);
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => null);
           return authBloc;
         },
         act: (bloc) => bloc.add(CheckAuthEvent()),
-        expect: () => [
-          isA<AuthUnauthenticated>(),
-        ],
+        expect: () => [isA<AuthUnauthenticated>()],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthUnauthenticated] when access token is empty',
         build: () {
-          when(
-            () => mockDioClient.getAccessToken(),
-          ).thenAnswer((_) async => '');
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => '');
+          when(() => mockDioClient.getAccessToken()).thenAnswer((_) async => '');
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => '');
           return authBloc;
         },
         act: (bloc) => bloc.add(CheckAuthEvent()),
@@ -299,15 +231,10 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthTokenRefreshed] when token refresh succeeds',
         build: () {
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => 'valid_refresh_token');
           when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => 'valid_refresh_token');
-          when(() => mockAuthRepository.refreshToken(any())).thenAnswer(
-            (_) async => TokenResponseModel(
-              access: 'new_access_token',
-              refresh: 'new_refresh_token',
-            ),
-          );
+            () => mockAuthRepository.refreshToken(any()),
+          ).thenAnswer((_) async => TokenResponseModel(access: 'new_access_token', refresh: 'new_refresh_token'));
           return authBloc;
         },
         act: (bloc) => bloc.add(RefreshTokenEvent()),
@@ -317,24 +244,17 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthUnauthenticated] when no refresh token exists',
         build: () {
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => null);
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => null);
           return authBloc;
         },
         act: (bloc) => bloc.add(RefreshTokenEvent()),
-        expect: () => [
-          isA<AuthLoading>(),
-          isA<AuthUnauthenticated>(),
-        ],
+        expect: () => [isA<AuthLoading>(), isA<AuthUnauthenticated>()],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthUnauthenticated] and clears storage when refresh fails with UnauthorizedException',
         build: () {
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => 'expired_refresh_token');
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => 'expired_refresh_token');
           when(
             () => mockAuthRepository.refreshToken(any()),
           ).thenThrow(UnauthorizedException(message: 'Refresh token expired'));
@@ -344,10 +264,7 @@ void main() {
           return authBloc;
         },
         act: (bloc) => bloc.add(RefreshTokenEvent()),
-        expect: () => [
-          isA<AuthLoading>(),
-          isA<AuthUnauthenticated>(),
-        ],
+        expect: () => [isA<AuthLoading>(), isA<AuthUnauthenticated>()],
         verify: (_) {
           verify(() => mockDioClient.clearStorage()).called(1);
         },
@@ -356,12 +273,8 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'keeps the session when refresh fails because the network is down',
         build: () {
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => 'valid_refresh_token');
-          when(
-            () => mockAuthRepository.refreshToken(any()),
-          ).thenThrow(NetworkException(message: 'No connection'));
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => 'valid_refresh_token');
+          when(() => mockAuthRepository.refreshToken(any())).thenThrow(NetworkException(message: 'No connection'));
           return authBloc;
         },
         act: (bloc) => bloc.add(RefreshTokenEvent()),
@@ -374,12 +287,8 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'keeps the session when refresh fails because the server errored',
         build: () {
-          when(
-            () => mockDioClient.getRefreshToken(),
-          ).thenAnswer((_) async => 'valid_refresh_token');
-          when(
-            () => mockAuthRepository.refreshToken(any()),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => 'valid_refresh_token');
+          when(() => mockAuthRepository.refreshToken(any())).thenThrow(ServerException(message: 'Server error'));
           return authBloc;
         },
         act: (bloc) => bloc.add(RefreshTokenEvent()),
@@ -394,51 +303,31 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthProfileFetched] when profile fetch succeeds',
         build: () {
-          final mockUser = MockModels.createUser(
-            id: 1,
-            email: 'test@example.com',
-          );
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => mockUser);
+          final mockUser = MockModels.createUser(id: 1, email: 'test@example.com');
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => mockUser);
           return authBloc;
         },
         act: (bloc) => bloc.add(FetchProfileEvent()),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthProfileFetched>().having(
-            (s) => s.user.email,
-            'email',
-            'test@example.com',
-          ),
+          isA<AuthProfileFetched>().having((s) => s.user.email, 'email', 'test@example.com'),
         ],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when profile fetch fails',
         build: () {
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenThrow(UnauthorizedException(message: 'Session expired'));
+          when(() => mockAuthRepository.getUser()).thenThrow(UnauthorizedException(message: 'Session expired'));
           return authBloc;
         },
         act: (bloc) => bloc.add(FetchProfileEvent()),
-        expect: () => [
-          isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Session expired',
-          ),
-        ],
+        expect: () => [isA<AuthLoading>(), isA<AuthError>().having((e) => e.message, 'message', 'Session expired')],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthProfileFetched] when a background profile fetch succeeds',
         build: () {
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
         act: (bloc) => bloc.add(FetchProfileEvent(background: true)),
@@ -448,9 +337,7 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [] when a background profile fetch fails',
         build: () {
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenThrow(NetworkException(message: 'Offline'));
+          when(() => mockAuthRepository.getUser()).thenThrow(NetworkException(message: 'Offline'));
           return authBloc;
         },
         act: (bloc) => bloc.add(FetchProfileEvent(background: true)),
@@ -465,41 +352,25 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthPasswordChanged] when password change succeeds',
         build: () {
-          when(
-            () => mockAuthRepository.changePassword(any()),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockAuthRepository.changePassword(any())).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          ChangePasswordEvent(
-            oldPassword: oldPassword,
-            newPassword: newPassword,
-          ),
-        ),
+        act: (bloc) => bloc.add(ChangePasswordEvent(oldPassword: oldPassword, newPassword: newPassword)),
         expect: () => [isA<AuthLoading>(), isA<AuthPasswordChanged>()],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when old password is incorrect',
         build: () {
-          when(() => mockAuthRepository.changePassword(any())).thenThrow(
-            ValidationException(message: 'Current password is incorrect'),
-          );
+          when(
+            () => mockAuthRepository.changePassword(any()),
+          ).thenThrow(ValidationException(message: 'Current password is incorrect'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          ChangePasswordEvent(
-            oldPassword: oldPassword,
-            newPassword: newPassword,
-          ),
-        ),
+        act: (bloc) => bloc.add(ChangePasswordEvent(oldPassword: oldPassword, newPassword: newPassword)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Current password is incorrect',
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', 'Current password is incorrect'),
         ],
       );
     });
@@ -510,9 +381,9 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthPasswordReset] when forgot password succeeds',
         build: () {
-          when(() => mockAuthRepository.forgotPassword(any())).thenAnswer(
-            (_) async => NoContentResponseModel(message: 'Email sent'),
-          );
+          when(
+            () => mockAuthRepository.forgotPassword(any()),
+          ).thenAnswer((_) async => NoContentResponseModel(message: 'Email sent'));
           return authBloc;
         },
         act: (bloc) => bloc.add(ForgotPasswordEvent(email: email)),
@@ -530,11 +401,7 @@ void main() {
         act: (bloc) => bloc.add(ForgotPasswordEvent(email: email)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Email not registered',
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', 'Email not registered'),
         ],
       );
     });
@@ -549,22 +416,13 @@ void main() {
         build: () {
           when(
             () => mockAuthRepository.confirmPasswordReset(any()),
-          ).thenAnswer(
-            (_) async => TokenResponseModel(
-              access: 'reset_access_token',
-              refresh: 'reset_refresh_token',
-            ),
-          );
+          ).thenAnswer((_) async => TokenResponseModel(access: 'reset_access_token', refresh: 'reset_refresh_token'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          ResetPasswordEvent(uid: uid, token: token, password: password),
-        ),
+        act: (bloc) => bloc.add(ResetPasswordEvent(uid: uid, token: token, password: password)),
         expect: () => [isA<AuthLoading>(), isA<AuthLoggedIn>()],
         verify: (_) {
-          verify(
-            () => mockAuthRepository.confirmPasswordReset(any()),
-          ).called(1);
+          verify(() => mockAuthRepository.confirmPasswordReset(any())).called(1);
         },
       );
 
@@ -573,46 +431,26 @@ void main() {
         build: () {
           when(
             () => mockAuthRepository.confirmPasswordReset(any()),
-          ).thenThrow(
-            ValidationException(message: 'Invalid or expired token'),
-          );
+          ).thenThrow(ValidationException(message: 'Invalid or expired token'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          ResetPasswordEvent(
-            uid: uid,
-            token: 'expired-token',
-            password: password,
-          ),
-        ),
+        act: (bloc) => bloc.add(ResetPasswordEvent(uid: uid, token: 'expired-token', password: password)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid or expired token',
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', 'Invalid or expired token'),
         ],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when unexpected error occurs',
         build: () {
-          when(
-            () => mockAuthRepository.confirmPasswordReset(any()),
-          ).thenThrow(Exception('Network error'));
+          when(() => mockAuthRepository.confirmPasswordReset(any())).thenThrow(Exception('Network error'));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          ResetPasswordEvent(uid: uid, token: token, password: password),
-        ),
+        act: (bloc) => bloc.add(ResetPasswordEvent(uid: uid, token: token, password: password)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected error'),
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', contains('unexpected error')),
         ],
       );
     });
@@ -623,9 +461,9 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthAccountDeleted] when account deletion succeeds',
         build: () {
-          when(() => mockAuthRepository.deleteAccount(any())).thenAnswer(
-            (_) async => NoContentResponseModel(message: 'Account deleted'),
-          );
+          when(
+            () => mockAuthRepository.deleteAccount(any()),
+          ).thenAnswer((_) async => NoContentResponseModel(message: 'Account deleted'));
           return authBloc;
         },
         act: (bloc) => bloc.add(DeleteAccountEvent(password: password)),
@@ -635,17 +473,15 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] with code when ValidationException is thrown',
         build: () {
-          when(() => mockAuthRepository.deleteAccount(any())).thenThrow(
-            ValidationException(message: 'Invalid password', code: '400'),
-          );
+          when(
+            () => mockAuthRepository.deleteAccount(any()),
+          ).thenThrow(ValidationException(message: 'Invalid password', code: '400'));
           return authBloc;
         },
         act: (bloc) => bloc.add(DeleteAccountEvent(password: password)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>()
-              .having((e) => e.message, 'message', 'Invalid password')
-              .having((e) => e.code, 'code', '400'),
+          isA<AuthError>().having((e) => e.message, 'message', 'Invalid password').having((e) => e.code, 'code', '400'),
         ],
       );
 
@@ -660,70 +496,49 @@ void main() {
         act: (bloc) => bloc.add(DeleteAccountEvent(password: password)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (e) => e.message,
-            'message',
-            'No internet connection',
-          ),
+          isA<AuthError>().having((e) => e.message, 'message', 'No internet connection'),
         ],
       );
     });
 
     group('DeleteExampleScheduleEvent', () {
-      const message =
-          'The example schedule was cleared, except for anything that changed.';
+      const message = 'The example schedule was cleared, except for anything that changed.';
 
       setUp(() {
         TestWidgetsFlutterBinding.ensureInitialized();
-        when(
-          () => mockDioClient.getSettings(forceRefresh: true),
-        ).thenAnswer((_) async => null);
+        when(() => mockDioClient.getSettings(forceRefresh: true)).thenAnswer((_) async => null);
       });
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthScheduleDataRefreshed] without a message when everything was cleared',
         build: () {
-          when(
-            () => mockAuthRepository.deleteExampleSchedule(),
-          ).thenAnswer((_) async => null);
+          when(() => mockAuthRepository.deleteExampleSchedule()).thenAnswer((_) async => null);
           return authBloc;
         },
         act: (bloc) => bloc.add(DeleteExampleScheduleEvent()),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthScheduleDataRefreshed>().having(
-            (state) => state.message,
-            'message',
-            isNull,
-          ),
+          isA<AuthScheduleDataRefreshed>().having((state) => state.message, 'message', isNull),
         ],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthScheduleDataRefreshed] carrying the message when edited items were kept',
         build: () {
-          when(
-            () => mockAuthRepository.deleteExampleSchedule(),
-          ).thenAnswer((_) async => message);
+          when(() => mockAuthRepository.deleteExampleSchedule()).thenAnswer((_) async => message);
           return authBloc;
         },
         act: (bloc) => bloc.add(DeleteExampleScheduleEvent()),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthScheduleDataRefreshed>().having(
-            (state) => state.message,
-            'message',
-            message,
-          ),
+          isA<AuthScheduleDataRefreshed>().having((state) => state.message, 'message', message),
         ],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when clearing fails',
         build: () {
-          when(
-            () => mockAuthRepository.deleteExampleSchedule(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockAuthRepository.deleteExampleSchedule()).thenThrow(ServerException(message: 'Server error'));
           return authBloc;
         },
         act: (bloc) => bloc.add(DeleteExampleScheduleEvent()),
@@ -735,12 +550,8 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthProfileFetched] when enabling private feeds succeeds',
         build: () {
-          when(
-            () => mockAuthRepository.enablePrivateFeeds(),
-          ).thenAnswer((_) async => MockModels.createPrivateFeed());
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockAuthRepository.enablePrivateFeeds()).thenAnswer((_) async => MockModels.createPrivateFeed());
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
         act: (bloc) => bloc.add(EnablePrivateFeedsEvent()),
@@ -752,12 +563,8 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthProfileFetched] when disabling private feeds succeeds',
         build: () {
-          when(
-            () => mockAuthRepository.disablePrivateFeeds(),
-          ).thenAnswer((_) async {});
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockAuthRepository.disablePrivateFeeds()).thenAnswer((_) async {});
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
         act: (bloc) => bloc.add(DisablePrivateFeedsEvent()),
@@ -769,34 +576,23 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthApiTokenCreated] with the token and refreshed user',
         build: () {
-          when(() => mockAuthRepository.createApiToken()).thenAnswer(
-            (_) async => ApiTokenModel(
-              token: 'plaintext-token',
-              createdAt: DateTime.utc(2026, 11, 1),
-            ),
-          );
           when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+            () => mockAuthRepository.createApiToken(),
+          ).thenAnswer((_) async => ApiTokenModel(token: 'plaintext-token', createdAt: DateTime.utc(2026, 11, 1)));
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
         act: (bloc) => bloc.add(CreateApiTokenEvent()),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthApiTokenCreated>().having(
-            (state) => state.apiToken.token,
-            'token',
-            'plaintext-token',
-          ),
+          isA<AuthApiTokenCreated>().having((state) => state.apiToken.token, 'token', 'plaintext-token'),
         ],
       );
 
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthError] when creating the token fails',
         build: () {
-          when(
-            () => mockAuthRepository.createApiToken(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockAuthRepository.createApiToken()).thenThrow(ServerException(message: 'Server error'));
           return authBloc;
         },
         act: (bloc) => bloc.add(CreateApiTokenEvent()),
@@ -808,12 +604,8 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthApiTokenRevoked] when revoking succeeds',
         build: () {
-          when(
-            () => mockAuthRepository.revokeApiToken(),
-          ).thenAnswer((_) async {});
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockAuthRepository.revokeApiToken()).thenAnswer((_) async {});
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
         act: (bloc) => bloc.add(RevokeApiTokenEvent()),
@@ -826,44 +618,28 @@ void main() {
 
       setUp(() {
         mockOAuthSignInService = MockOAuthSignInService();
-        when(
-          () => mockOAuthSignInService.takeLinkedProvider(),
-        ).thenReturn(null);
+        when(() => mockOAuthSignInService.takeLinkedProvider()).thenReturn(null);
       });
 
       blocTest<AuthBloc, AuthState>(
         'sends the Apple authorization code with an Apple sign-in',
         build: () {
+          when(() => mockOAuthSignInService.signInWithApple()).thenAnswer((_) async => 'apple-firebase-token');
+          when(() => mockOAuthSignInService.takeAppleAuthorizationCode()).thenReturn('apple-code');
           when(
-            () => mockOAuthSignInService.signInWithApple(),
-          ).thenAnswer((_) async => 'apple-firebase-token');
-          when(
-            () => mockOAuthSignInService.takeAppleAuthorizationCode(),
-          ).thenReturn('apple-code');
-          when(
-            () => mockAuthRepository.loginWithApple(
-              any(),
-              authorizationCode: any(named: 'authorizationCode'),
-            ),
-          ).thenAnswer(
-            (_) async => TokenResponseModel(access: 'access', refresh: 'refresh'),
-          );
+            () => mockAuthRepository.loginWithApple(any(), authorizationCode: any(named: 'authorizationCode')),
+          ).thenAnswer((_) async => TokenResponseModel(access: 'access', refresh: 'refresh'));
           return AuthBloc(
             authRepository: mockAuthRepository,
             dioClient: mockDioClient,
             oauthSignInService: mockOAuthSignInService,
           );
         },
-        act: (bloc) => bloc.add(
-          AppleLoginEvent(onRelinkProvider: (provider, {required removed}) async => false),
-        ),
+        act: (bloc) => bloc.add(AppleLoginEvent(onRelinkProvider: (provider, {required removed}) async => false)),
         expect: () => [isA<AuthLoading>(), isA<AuthLoggedIn>()],
         verify: (_) {
           verify(
-            () => mockAuthRepository.loginWithApple(
-              'apple-firebase-token',
-              authorizationCode: 'apple-code',
-            ),
+            () => mockAuthRepository.loginWithApple('apple-firebase-token', authorizationCode: 'apple-code'),
           ).called(1);
         },
       );
@@ -875,22 +651,14 @@ void main() {
       setUp(() {
         mockOAuthSignInService = MockOAuthSignInService();
         when(
-          () => mockOAuthSignInService.signInWithGoogle(
-            onChooseAccount: any(named: 'onChooseAccount'),
-          ),
+          () => mockOAuthSignInService.signInWithGoogle(onChooseAccount: any(named: 'onChooseAccount')),
         ).thenAnswer((_) async => 'google-firebase-token');
-        when(
-          () => mockOAuthSignInService.takeLinkedProvider(),
-        ).thenReturn(null);
+        when(() => mockOAuthSignInService.takeLinkedProvider()).thenReturn(null);
       });
 
       AuthBloc givenGoogleSignInUnlinks(List<String> unlinkedProviders) {
         when(() => mockAuthRepository.loginWithGoogle(any())).thenAnswer(
-          (_) async => TokenResponseModel(
-            access: 'access',
-            refresh: 'refresh',
-            unlinkedProviders: unlinkedProviders,
-          ),
+          (_) async => TokenResponseModel(access: 'access', refresh: 'refresh', unlinkedProviders: unlinkedProviders),
         );
         return AuthBloc(
           authRepository: mockAuthRepository,
@@ -905,44 +673,28 @@ void main() {
           when(
             () => mockOAuthSignInService.linkProvider(OAuthProvider.microsoft),
           ).thenAnswer((_) async => 'linked-firebase-token');
-          when(
-            () => mockAuthRepository.syncOAuthProviders(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockAuthRepository.syncOAuthProviders(any())).thenAnswer((_) async {});
           return givenGoogleSignInUnlinks(['microsoft']);
         },
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true),
-        ),
+        act: (bloc) => bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true)),
         expect: () => [
           isA<AuthLoading>(),
           isA<AuthLoggedIn>()
-              .having((s) => s.linkedProviders, 'linkedProviders', [
-                'Microsoft',
-              ])
+              .having((s) => s.linkedProviders, 'linkedProviders', ['Microsoft'])
               .having((s) => s.notLinkedProviders, 'notLinkedProviders', []),
         ],
         verify: (_) {
-          verify(
-            () => mockAuthRepository.syncOAuthProviders(
-              'linked-firebase-token',
-            ),
-          ).called(1);
+          verify(() => mockAuthRepository.syncOAuthProviders('linked-firebase-token')).called(1);
         },
       );
 
       blocTest<AuthBloc, AuthState>(
         'stays signed in without linking when the user declines',
         build: () => givenGoogleSignInUnlinks(['microsoft']),
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => false),
-        ),
+        act: (bloc) => bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => false)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthLoggedIn>().having(
-            (s) => s.notLinkedProviders,
-            'notLinkedProviders',
-            ['Microsoft'],
-          ),
+          isA<AuthLoggedIn>().having((s) => s.notLinkedProviders, 'notLinkedProviders', ['Microsoft']),
         ],
         verify: (_) {
           verifyNever(() => mockOAuthSignInService.linkProvider(any()));
@@ -952,21 +704,13 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'stays signed in when the link is cancelled or fails',
         build: () {
-          when(
-            () => mockOAuthSignInService.linkProvider(OAuthProvider.microsoft),
-          ).thenAnswer((_) async => null);
+          when(() => mockOAuthSignInService.linkProvider(OAuthProvider.microsoft)).thenAnswer((_) async => null);
           return givenGoogleSignInUnlinks(['microsoft']);
         },
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true),
-        ),
+        act: (bloc) => bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthLoggedIn>().having(
-            (s) => s.notLinkedProviders,
-            'notLinkedProviders',
-            ['Microsoft'],
-          ),
+          isA<AuthLoggedIn>().having((s) => s.notLinkedProviders, 'notLinkedProviders', ['Microsoft']),
         ],
         verify: (_) {
           verifyNever(() => mockAuthRepository.syncOAuthProviders(any()));
@@ -979,21 +723,13 @@ void main() {
           when(
             () => mockOAuthSignInService.linkProvider(OAuthProvider.microsoft),
           ).thenAnswer((_) async => 'linked-firebase-token');
-          when(
-            () => mockAuthRepository.syncOAuthProviders(any()),
-          ).thenThrow(HeliumException(message: 'Server error'));
+          when(() => mockAuthRepository.syncOAuthProviders(any())).thenThrow(HeliumException(message: 'Server error'));
           return givenGoogleSignInUnlinks(['microsoft']);
         },
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true),
-        ),
+        act: (bloc) => bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthLoggedIn>().having(
-            (s) => s.linkedProviders,
-            'linkedProviders',
-            ['Microsoft'],
-          ),
+          isA<AuthLoggedIn>().having((s) => s.linkedProviders, 'linkedProviders', ['Microsoft']),
         ],
       );
 
@@ -1002,8 +738,7 @@ void main() {
         build: () => givenGoogleSignInUnlinks([]),
         act: (bloc) => bloc.add(
           GoogleLoginEvent(
-            onRelinkProvider: (provider, {required removed}) async =>
-                fail('should not ask to link $provider'),
+            onRelinkProvider: (provider, {required removed}) async => fail('should not ask to link $provider'),
           ),
         ),
         expect: () => [
@@ -1020,23 +755,18 @@ void main() {
           when(
             () => mockOAuthSignInService.linkProvider(OAuthProvider.apple),
           ).thenAnswer((_) async => 'linked-firebase-token');
-          when(
-            () => mockAuthRepository.syncOAuthProviders(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockAuthRepository.syncOAuthProviders(any())).thenAnswer((_) async {});
           return givenGoogleSignInUnlinks(['apple', 'microsoft']);
         },
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(
-            onRelinkProvider: (provider, {required removed}) async => provider == 'Apple',
-          ),
-        ),
+        act: (bloc) =>
+            bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => provider == 'Apple')),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthLoggedIn>()
-              .having((s) => s.linkedProviders, 'linkedProviders', ['Apple'])
-              .having((s) => s.notLinkedProviders, 'notLinkedProviders', [
-                'Microsoft',
-              ]),
+          isA<AuthLoggedIn>().having((s) => s.linkedProviders, 'linkedProviders', ['Apple']).having(
+            (s) => s.notLinkedProviders,
+            'notLinkedProviders',
+            ['Microsoft'],
+          ),
         ],
       );
 
@@ -1046,26 +776,16 @@ void main() {
           when(
             () => mockOAuthSignInService.linkProvider(OAuthProvider.apple),
           ).thenAnswer((_) async => 'linked-firebase-token');
+          when(() => mockOAuthSignInService.takeAppleAuthorizationCode()).thenReturn('apple-code');
           when(
-            () => mockOAuthSignInService.takeAppleAuthorizationCode(),
-          ).thenReturn('apple-code');
-          when(
-            () => mockAuthRepository.syncOAuthProviders(
-              any(),
-              authorizationCode: any(named: 'authorizationCode'),
-            ),
+            () => mockAuthRepository.syncOAuthProviders(any(), authorizationCode: any(named: 'authorizationCode')),
           ).thenAnswer((_) async {});
           return givenGoogleSignInUnlinks(['apple']);
         },
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true),
-        ),
+        act: (bloc) => bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => true)),
         verify: (_) {
           verify(
-            () => mockAuthRepository.syncOAuthProviders(
-              'linked-firebase-token',
-              authorizationCode: 'apple-code',
-            ),
+            () => mockAuthRepository.syncOAuthProviders('linked-firebase-token', authorizationCode: 'apple-code'),
           ).called(1);
         },
       );
@@ -1073,21 +793,17 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'keeps a pending link the same sign-in completed',
         build: () {
-          when(
-            () => mockOAuthSignInService.takeLinkedProvider(),
-          ).thenReturn('Apple');
+          when(() => mockOAuthSignInService.takeLinkedProvider()).thenReturn('Apple');
           return givenGoogleSignInUnlinks(['microsoft']);
         },
-        act: (bloc) => bloc.add(
-          GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => false),
-        ),
+        act: (bloc) => bloc.add(GoogleLoginEvent(onRelinkProvider: (provider, {required removed}) async => false)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthLoggedIn>()
-              .having((s) => s.linkedProviders, 'linkedProviders', ['Apple'])
-              .having((s) => s.notLinkedProviders, 'notLinkedProviders', [
-                'Microsoft',
-              ]),
+          isA<AuthLoggedIn>().having((s) => s.linkedProviders, 'linkedProviders', ['Apple']).having(
+            (s) => s.notLinkedProviders,
+            'notLinkedProviders',
+            ['Microsoft'],
+          ),
         ],
       );
 
@@ -1096,8 +812,7 @@ void main() {
         build: () => givenGoogleSignInUnlinks(['github']),
         act: (bloc) => bloc.add(
           GoogleLoginEvent(
-            onRelinkProvider: (provider, {required removed}) async =>
-                fail('should not ask to link $provider'),
+            onRelinkProvider: (provider, {required removed}) async => fail('should not ask to link $provider'),
           ),
         ),
         expect: () => [isA<AuthLoading>(), isA<AuthLoggedIn>()],
@@ -1110,28 +825,18 @@ void main() {
       setUp(() {
         mockLastOAuthPrefs = MockSharedPreferencesAsync();
         when(() => mockLastOAuthPrefs.remove(any())).thenAnswer((_) async {});
-        LastOAuthProviderStore.setInstanceForTesting(
-          LastOAuthProviderStore.forTesting(prefs: mockLastOAuthPrefs),
-        );
+        LastOAuthProviderStore.setInstanceForTesting(LastOAuthProviderStore.forTesting(prefs: mockLastOAuthPrefs));
       });
 
       blocTest<AuthBloc, AuthState>(
         'forgets the removed provider as the last one used to sign in',
         build: () {
-          when(
-            () => mockLastOAuthPrefs.getString(any()),
-          ).thenAnswer((_) async => 'microsoft');
-          when(
-            () => mockAuthRepository.removeOAuthProvider('microsoft'),
-          ).thenAnswer((_) async {});
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockLastOAuthPrefs.getString(any())).thenAnswer((_) async => 'microsoft');
+          when(() => mockAuthRepository.removeOAuthProvider('microsoft')).thenAnswer((_) async {});
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft),
-        ),
+        act: (bloc) => bloc.add(RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft)),
         verify: (_) {
           verify(() => mockLastOAuthPrefs.remove(any())).called(1);
         },
@@ -1140,20 +845,12 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'keeps a different provider as the last one used to sign in',
         build: () {
-          when(
-            () => mockLastOAuthPrefs.getString(any()),
-          ).thenAnswer((_) async => 'google');
-          when(
-            () => mockAuthRepository.removeOAuthProvider('microsoft'),
-          ).thenAnswer((_) async {});
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockLastOAuthPrefs.getString(any())).thenAnswer((_) async => 'google');
+          when(() => mockAuthRepository.removeOAuthProvider('microsoft')).thenAnswer((_) async {});
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft),
-        ),
+        act: (bloc) => bloc.add(RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft)),
         verify: (_) {
           verifyNever(() => mockLastOAuthPrefs.remove(any()));
         },
@@ -1162,27 +859,15 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthOAuthProviderRemoved] when removing succeeds',
         build: () {
-          when(
-            () => mockLastOAuthPrefs.getString(any()),
-          ).thenAnswer((_) async => null);
-          when(
-            () => mockAuthRepository.removeOAuthProvider('microsoft'),
-          ).thenAnswer((_) async {});
-          when(
-            () => mockAuthRepository.getUser(),
-          ).thenAnswer((_) async => MockModels.createUser());
+          when(() => mockLastOAuthPrefs.getString(any())).thenAnswer((_) async => null);
+          when(() => mockAuthRepository.removeOAuthProvider('microsoft')).thenAnswer((_) async {});
+          when(() => mockAuthRepository.getUser()).thenAnswer((_) async => MockModels.createUser());
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft),
-        ),
+        act: (bloc) => bloc.add(RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthOAuthProviderRemoved>().having(
-            (s) => s.provider,
-            'provider',
-            OAuthProvider.microsoft,
-          ),
+          isA<AuthOAuthProviderRemoved>().having((s) => s.provider, 'provider', OAuthProvider.microsoft),
         ],
       );
 
@@ -1191,16 +876,10 @@ void main() {
         build: () {
           when(
             () => mockAuthRepository.removeOAuthProvider('microsoft'),
-          ).thenThrow(
-            HeliumException(
-              message: "That sign-in method couldn't be removed right now.",
-            ),
-          );
+          ).thenThrow(HeliumException(message: "That sign-in method couldn't be removed right now."));
           return authBloc;
         },
-        act: (bloc) => bloc.add(
-          RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft),
-        ),
+        act: (bloc) => bloc.add(RemoveOAuthProviderEvent(provider: OAuthProvider.microsoft)),
         expect: () => [isA<AuthLoading>(), isA<AuthError>()],
       );
     });
@@ -1224,11 +903,7 @@ void main() {
         act: (bloc) => bloc.add(DescribeAuthorizationEvent(query: query)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthAuthorizationDescribed>().having(
-            (s) => s.authorization.clientName,
-            'clientName',
-            'Claude',
-          ),
+          isA<AuthAuthorizationDescribed>().having((s) => s.authorization.clientName, 'clientName', 'Claude'),
         ],
       );
 
@@ -1247,11 +922,7 @@ void main() {
         act: (bloc) => bloc.add(DescribeAuthorizationEvent(query: query)),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthAuthorizationRejected>().having(
-            (s) => s.redirectUri,
-            'redirectUri',
-            errorRedirect,
-          ),
+          isA<AuthAuthorizationRejected>().having((s) => s.redirectUri, 'redirectUri', errorRedirect),
         ],
       );
 
@@ -1279,9 +950,9 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits AuthError when the request fails otherwise',
         build: () {
-          when(() => mockAuthRepository.describeAuthorization(query)).thenThrow(
-            NetworkException(message: 'Network error'),
-          );
+          when(
+            () => mockAuthRepository.describeAuthorization(query),
+          ).thenThrow(NetworkException(message: 'Network error'));
           return authBloc;
         },
         act: (bloc) => bloc.add(DescribeAuthorizationEvent(query: query)),
@@ -1296,9 +967,7 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'emits [AuthLoading, AuthAuthorizationDecided] with the redirect',
         build: () {
-          when(
-            () => mockAuthRepository.decideAuthorization(query, allow: false),
-          ).thenAnswer((_) async => redirect);
+          when(() => mockAuthRepository.decideAuthorization(query, allow: false)).thenAnswer((_) async => redirect);
           return authBloc;
         },
         act: (bloc) => bloc.add(DecideAuthorizationEvent(query: query, allow: false)),
@@ -1319,18 +988,14 @@ void main() {
         act: (bloc) => bloc.add(DecideAuthorizationEvent(query: query, allow: true, scopes: ['planner:read'])),
         expect: () => [isA<AuthLoading>(), isA<AuthAuthorizationDecided>()],
         verify: (_) {
-          verify(
-            () => mockAuthRepository.decideAuthorization(query, allow: true, scopes: ['planner:read']),
-          ).called(1);
+          verify(() => mockAuthRepository.decideAuthorization(query, allow: true, scopes: ['planner:read'])).called(1);
         },
       );
 
       blocTest<AuthBloc, AuthState>(
         'shows the server text when the request is valid but the choice is not',
         build: () {
-          when(
-            () => mockAuthRepository.decideAuthorization(query, allow: true, scopes: []),
-          ).thenThrow(
+          when(() => mockAuthRepository.decideAuthorization(query, allow: true, scopes: [])).thenThrow(
             ValidationException(
               message: 'Check at least one item to allow, or choose Deny.',
               httpStatusCode: 400,
@@ -1346,11 +1011,7 @@ void main() {
         act: (bloc) => bloc.add(DecideAuthorizationEvent(query: query, allow: true, scopes: [])),
         expect: () => [
           isA<AuthLoading>(),
-          isA<AuthError>().having(
-            (s) => s.message,
-            'message',
-            'Check at least one item to allow, or choose Deny.',
-          ),
+          isA<AuthError>().having((s) => s.message, 'message', 'Check at least one item to allow, or choose Deny.'),
         ],
       );
     });

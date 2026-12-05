@@ -7,19 +7,16 @@ void main() {
   setUpAll(tzdata.initializeTimeZones);
 
   group('DayChangeService.nextDayStart', () {
-    test(
-      'without an account time zone, the next day starts at device midnight',
-      () {
-        // GIVEN
-        final now = DateTime(2026, 11, 22, 21, 30);
+    test('without an account time zone, the next day starts at device midnight', () {
+      // GIVEN
+      final now = DateTime(2026, 11, 22, 21, 30);
 
-        // WHEN
-        final next = DayChangeService.nextDayStart(now, null);
+      // WHEN
+      final next = DayChangeService.nextDayStart(now, null);
 
-        // THEN
-        expect(next, DateTime(2026, 11, 23));
-      },
-    );
+      // THEN
+      expect(next, DateTime(2026, 11, 23));
+    });
 
     test('the next day starts at account midnight when it comes first', () {
       // GIVEN
@@ -41,37 +38,22 @@ void main() {
       // GIVEN
       final amsterdam = tz.getLocation('Europe/Amsterdam');
       final losAngeles = tz.getLocation('America/Los_Angeles');
-      final amsterdamNow = _deviceTime(
-        tz.TZDateTime(amsterdam, 2026, 10, 25, 23, 30),
-      );
-      final losAngelesNow = _deviceTime(
-        tz.TZDateTime(losAngeles, 2026, 11, 1, 23, 30),
-      );
+      final amsterdamNow = _deviceTime(tz.TZDateTime(amsterdam, 2026, 10, 25, 23, 30));
+      final losAngelesNow = _deviceTime(tz.TZDateTime(losAngeles, 2026, 11, 1, 23, 30));
 
       // WHEN
-      final amsterdamNext = DayChangeService.nextDayStart(
-        amsterdamNow,
-        amsterdam,
-      );
-      final losAngelesNext = DayChangeService.nextDayStart(
-        losAngelesNow,
-        losAngeles,
-      );
+      final amsterdamNext = DayChangeService.nextDayStart(amsterdamNow, amsterdam);
+      final losAngelesNext = DayChangeService.nextDayStart(losAngelesNow, losAngeles);
 
       // THEN
       expect(
         amsterdamNext.isAtSameMomentAs(DateTime.utc(2026, 10, 25, 23)),
         isTrue,
-        reason:
-            'A 24-hour step from 25 Oct midnight would land on 23:00 the same day',
+        reason: 'A 24-hour step from 25 Oct midnight would land on 23:00 the same day',
       );
-      expect(
-        losAngelesNext.isAtSameMomentAs(DateTime.utc(2026, 11, 2, 8)),
-        isTrue,
-      );
+      expect(losAngelesNext.isAtSameMomentAs(DateTime.utc(2026, 11, 2, 8)), isTrue);
     });
   });
 }
 
-DateTime _deviceTime(DateTime instant) =>
-    DateTime.fromMillisecondsSinceEpoch(instant.millisecondsSinceEpoch);
+DateTime _deviceTime(DateTime instant) => DateTime.fromMillisecondsSinceEpoch(instant.millisecondsSinceEpoch);

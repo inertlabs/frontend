@@ -6,9 +6,9 @@ enum AnalyticsCategory {
 
   String get value => switch (this) {
     AnalyticsCategory.featureInteraction => 'feature_interaction',
-    AnalyticsCategory.onboarding         => 'onboarding',
-    AnalyticsCategory.edgeCase           => 'edge_case',
-    AnalyticsCategory.operational        => 'operational',
+    AnalyticsCategory.onboarding => 'onboarding',
+    AnalyticsCategory.edgeCase => 'edge_case',
+    AnalyticsCategory.operational => 'operational',
   };
 }
 

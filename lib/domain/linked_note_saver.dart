@@ -11,12 +11,7 @@ class LinkedNoteEdit {
   final bool edited;
   final Map<String, dynamic>? content;
 
-  const LinkedNoteEdit({
-    this.noteId,
-    this.version,
-    this.edited = true,
-    this.content,
-  });
+  const LinkedNoteEdit({this.noteId, this.version, this.edited = true, this.content});
 }
 
 class LinkedNoteSave {
@@ -53,12 +48,7 @@ class FormSave<T> {
   final ConflictException? entityConflict;
   final HeliumException? entityFailure;
 
-  const FormSave({
-    this.entity,
-    this.note,
-    this.entityConflict,
-    this.entityFailure,
-  });
+  const FormSave({this.entity, this.note, this.entityConflict, this.entityFailure});
 }
 
 class LinkedNoteSaver {
@@ -91,11 +81,7 @@ class LinkedNoteSaver {
       Error.throwWithStackTrace(noteFailure.$1, noteFailure.$2);
     }
     final linkedNote =
-        note.value ??
-        LinkedNoteSave(
-          noteId: noteEdit.noteId,
-          failure: noteFailure!.$1 as HeliumException,
-        );
+        note.value ?? LinkedNoteSave(noteId: noteEdit.noteId, failure: noteFailure!.$1 as HeliumException);
 
     if (entity.failure?.$1 case final ConflictException conflict) {
       return FormSave(entityConflict: conflict, note: linkedNote);
@@ -154,9 +140,7 @@ class LinkedNoteSaver {
       // A linked note left with no content and no title is deleted
       final note = await noteRepository.updateNote(
         noteId: linkedNoteId,
-        request: NoteRequestModel(
-          content: noteEdit.content ?? <String, dynamic>{},
-        ),
+        request: NoteRequestModel(content: noteEdit.content ?? <String, dynamic>{}),
         version: noteEdit.version,
       );
       if (note == null) {
@@ -164,11 +148,7 @@ class LinkedNoteSaver {
       }
       return LinkedNoteSave(noteId: note.id, note: note);
     } on ConflictException catch (e) {
-      return LinkedNoteSave(
-        noteId: linkedNoteId,
-        note: NoteModel.fromJson(e.latest),
-        isConflict: true,
-      );
+      return LinkedNoteSave(noteId: linkedNoteId, note: NoteModel.fromJson(e.latest), isConflict: true);
     } on NotFoundException {
       if (noteEdit.content == null) {
         return LinkedNoteSave(noteId: null, deletedNoteId: linkedNoteId);
@@ -205,11 +185,7 @@ class LinkedNoteSaver {
           courseId: courseId,
         ),
       );
-      return LinkedNoteSave(
-        noteId: note.id,
-        note: note,
-        isRecreated: isRecreated,
-      );
+      return LinkedNoteSave(noteId: note.id, note: note, isRecreated: isRecreated);
     } on ValidationException {
       final existing = (await noteRepository.getNotes(
         linkedEntityType: courseId != null ? 'course' : null,
@@ -221,11 +197,7 @@ class LinkedNoteSaver {
         forceRefresh: true,
       )).firstOrNull;
       if (existing == null) rethrow;
-      return LinkedNoteSave(
-        noteId: existing.id,
-        note: existing,
-        isConflict: true,
-      );
+      return LinkedNoteSave(noteId: existing.id, note: existing, isConflict: true);
     }
   }
 

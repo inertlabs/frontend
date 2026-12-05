@@ -24,9 +24,7 @@ class ConnectedAppRemoteDataSourceImpl extends ConnectedAppRemoteDataSource {
   ConnectedAppRemoteDataSourceImpl({required this.dioClient});
 
   @override
-  Future<List<ConnectedAppModel>> getConnectedApps({
-    bool forceRefresh = false,
-  }) async {
+  Future<List<ConnectedAppModel>> getConnectedApps({bool forceRefresh = false}) async {
     try {
       _log.info('Fetching ConnectedApps ...');
 
@@ -36,9 +34,7 @@ class ConnectedAppRemoteDataSourceImpl extends ConnectedAppRemoteDataSource {
       );
 
       if (response.statusCode == 200) {
-        final connectedApps = (response.data as List<dynamic>)
-            .map((json) => ConnectedAppModel.fromJson(json))
-            .toList();
+        final connectedApps = (response.data as List<dynamic>).map((json) => ConnectedAppModel.fromJson(json)).toList();
 
         _log.info('... fetched ${connectedApps.length} ConnectedApp(s)');
         return connectedApps;
@@ -60,13 +56,16 @@ class ConnectedAppRemoteDataSourceImpl extends ConnectedAppRemoteDataSource {
     try {
       _log.info('Revoking ConnectedApp $connectedAppId ...');
 
-      final response = await dioClient.dio.delete(
-        ApiUrl.authUserConnectedAppDetailUrl(connectedAppId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.authUserConnectedAppDetailUrl(connectedAppId));
 
       if (response.statusCode == 204) {
         _log.info('... ConnectedApp $connectedAppId revoked');
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.connectedAppRevoke, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.connectedAppRevoke,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return;
       } else {
         throw unexpectedStatus(response);

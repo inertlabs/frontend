@@ -19,12 +19,7 @@ class FetchPlannerItemScreenDataEvent extends PlannerItemEvent {
   final int? homeworkId;
   final bool forceRefresh;
 
-  FetchPlannerItemScreenDataEvent({
-    required super.origin,
-    this.eventId,
-    this.homeworkId,
-    this.forceRefresh = false,
-  });
+  FetchPlannerItemScreenDataEvent({required super.origin, this.eventId, this.homeworkId, this.forceRefresh = false});
 }
 
 class CreateEventEvent extends PlannerItemEvent {
@@ -47,11 +42,7 @@ class CloneEventEvent extends PlannerItemEvent {
 
   final DateTime? occurrenceStart;
 
-  CloneEventEvent({
-    required super.origin,
-    required this.eventId,
-    this.occurrenceStart,
-  });
+  CloneEventEvent({required super.origin, required this.eventId, this.occurrenceStart});
 }
 
 class UpdateEventEvent extends PlannerItemEvent {
@@ -83,11 +74,7 @@ class DeleteEventEvent extends PlannerItemEvent {
 
   final DateTime? occurrenceStart;
 
-  DeleteEventEvent({
-    required super.origin,
-    required this.id,
-    this.occurrenceStart,
-  });
+  DeleteEventEvent({required super.origin, required this.id, this.occurrenceStart});
 }
 
 class DeleteAllEventsEvent extends PlannerItemEvent {

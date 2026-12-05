@@ -47,9 +47,7 @@ void main() {
           ).thenAnswer((_) async => MockModels.createCategories());
           return categoryBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchCategoriesEvent(origin: EventOrigin.dialog, passive: true),
-        ),
+        act: (bloc) => bloc.add(FetchCategoriesEvent(origin: EventOrigin.dialog, passive: true)),
         expect: () => [isA<CategoriesFetched>()],
       );
 
@@ -64,23 +62,13 @@ void main() {
           ).thenAnswer((_) async => MockModels.createCategories());
           return categoryBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesFetched>().having(
-            (s) => s.categories.length,
-            'categories length',
-            3,
-          ),
+          isA<CategoriesFetched>().having((s) => s.categories.length, 'categories length', 3),
         ],
         verify: (_) {
-          verify(
-            () => mockCategoryRepository.getCategories(
-              courseId: null,
-              title: null,
-            ),
-          ).called(1);
+          verify(() => mockCategoryRepository.getCategories(courseId: null, title: null)).called(1);
         },
       );
 
@@ -88,25 +76,14 @@ void main() {
         'emits [CategoriesLoading, CategoriesFetched] with courseId filter',
         build: () {
           when(
-            () => mockCategoryRepository.getCategories(
-              courseId: 5,
-              title: null,
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createCategories(count: 2, courseId: 5),
-          );
+            () => mockCategoryRepository.getCategories(courseId: 5, title: null),
+          ).thenAnswer((_) async => MockModels.createCategories(count: 2, courseId: 5));
           return categoryBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchCategoriesEvent(origin: EventOrigin.screen, courseId: 5),
-        ),
+        act: (bloc) => bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen, courseId: 5)),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesFetched>().having(
-            (s) => s.categories.length,
-            'categories length',
-            2,
-          ),
+          isA<CategoriesFetched>().having((s) => s.categories.length, 'categories length', 2),
         ],
       );
 
@@ -121,15 +98,10 @@ void main() {
           ).thenThrow(ServerException(message: 'Server error'));
           return categoryBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
+          isA<CategoriesError>().having((e) => e.message, 'message', 'Server error'),
         ],
       );
 
@@ -144,15 +116,10 @@ void main() {
           ).thenThrow(Exception('Unknown error'));
           return categoryBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchCategoriesEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<CategoriesError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -160,27 +127,14 @@ void main() {
     group('CreateCategoryEvent', () {
       const courseGroupId = 1;
       const courseId = 2;
-      final request = CategoryRequestModel(
-        title: 'New Category',
-        color: '#FF5733',
-        weight: '25.0',
-      );
+      final request = CategoryRequestModel(title: 'New Category', color: '#FF5733', weight: '25.0');
 
       blocTest<CategoryBloc, CategoryState>(
         'emits [CategoriesLoading, CategoryCreated] when creation succeeds',
         build: () {
           when(
-            () => mockCategoryRepository.createCategory(
-              courseGroupId,
-              courseId,
-              any(),
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createCategory(
-              id: 10,
-              title: 'New Category',
-            ),
-          );
+            () => mockCategoryRepository.createCategory(courseGroupId, courseId, any()),
+          ).thenAnswer((_) async => MockModels.createCategory(id: 10, title: 'New Category'));
           return categoryBloc;
         },
         act: (bloc) => bloc.add(
@@ -203,11 +157,7 @@ void main() {
         'emits [CategoriesLoading, CategoriesError] when creation fails',
         build: () {
           when(
-            () => mockCategoryRepository.createCategory(
-              courseGroupId,
-              courseId,
-              any(),
-            ),
+            () => mockCategoryRepository.createCategory(courseGroupId, courseId, any()),
           ).thenThrow(ValidationException(message: 'Invalid category data'));
           return categoryBloc;
         },
@@ -221,11 +171,7 @@ void main() {
         ),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid category data',
-          ),
+          isA<CategoriesError>().having((e) => e.message, 'message', 'Invalid category data'),
         ],
       );
     });
@@ -234,28 +180,14 @@ void main() {
       const courseGroupId = 1;
       const courseId = 2;
       const categoryId = 3;
-      final request = CategoryRequestModel(
-        title: 'Updated Category',
-        color: '#00FF00',
-        weight: '30.0',
-      );
+      final request = CategoryRequestModel(title: 'Updated Category', color: '#00FF00', weight: '30.0');
 
       blocTest<CategoryBloc, CategoryState>(
         'emits [CategoriesLoading, CategoryUpdated] when update succeeds',
         build: () {
           when(
-            () => mockCategoryRepository.updateCategory(
-              courseGroupId,
-              courseId,
-              categoryId,
-              any(),
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createCategory(
-              id: categoryId,
-              title: 'Updated Category',
-            ),
-          );
+            () => mockCategoryRepository.updateCategory(courseGroupId, courseId, categoryId, any()),
+          ).thenAnswer((_) async => MockModels.createCategory(id: categoryId, title: 'Updated Category'));
           return categoryBloc;
         },
         act: (bloc) => bloc.add(
@@ -279,13 +211,7 @@ void main() {
         'emits CategoryConflict with the latest category when the save is stale',
         build: () {
           when(
-            () => mockCategoryRepository.updateCategory(
-              courseGroupId,
-              courseId,
-              categoryId,
-              any(),
-              version: 'v1',
-            ),
+            () => mockCategoryRepository.updateCategory(courseGroupId, courseId, categoryId, any(), version: 'v1'),
           ).thenThrow(
             ConflictException(
               latest: givenCategoryJson(id: categoryId, title: 'Changed elsewhere'),
@@ -305,11 +231,7 @@ void main() {
         ),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoryConflict>().having(
-            (s) => s.latest.title,
-            'latest title',
-            'Changed elsewhere',
-          ),
+          isA<CategoryConflict>().having((s) => s.latest.title, 'latest title', 'Changed elsewhere'),
         ],
       );
 
@@ -317,12 +239,7 @@ void main() {
         'emits [CategoriesLoading, CategoriesError] when category not found',
         build: () {
           when(
-            () => mockCategoryRepository.updateCategory(
-              courseGroupId,
-              courseId,
-              categoryId,
-              any(),
-            ),
+            () => mockCategoryRepository.updateCategory(courseGroupId, courseId, categoryId, any()),
           ).thenThrow(NotFoundException(message: 'Category not found'));
           return categoryBloc;
         },
@@ -337,11 +254,7 @@ void main() {
         ),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesError>().having(
-            (e) => e.message,
-            'message',
-            'Category not found',
-          ),
+          isA<CategoriesError>().having((e) => e.message, 'message', 'Category not found'),
         ],
       );
     });
@@ -355,17 +268,11 @@ void main() {
         'emits [CategoriesLoading, CategoryDeleted, CategoriesFetched] when deletion succeeds',
         build: () {
           when(
-            () => mockCategoryRepository.deleteCategory(
-              courseGroupId,
-              courseId,
-              categoryId,
-            ),
+            () => mockCategoryRepository.deleteCategory(courseGroupId, courseId, categoryId),
           ).thenAnswer((_) async {});
           when(
             () => mockCategoryRepository.getCategories(courseId: courseId, forceRefresh: true),
-          ).thenAnswer(
-            (_) async => [MockModels.createCategory(title: 'Uncategorized')],
-          );
+          ).thenAnswer((_) async => [MockModels.createCategory(title: 'Uncategorized')]);
           return categoryBloc;
         },
         act: (bloc) => bloc.add(
@@ -386,13 +293,7 @@ void main() {
           ),
         ],
         verify: (_) {
-          verify(
-            () => mockCategoryRepository.deleteCategory(
-              courseGroupId,
-              courseId,
-              categoryId,
-            ),
-          ).called(1);
+          verify(() => mockCategoryRepository.deleteCategory(courseGroupId, courseId, categoryId)).called(1);
         },
       );
 
@@ -400,11 +301,7 @@ void main() {
         'emits [CategoriesLoading, CategoriesError] when deletion fails',
         build: () {
           when(
-            () => mockCategoryRepository.deleteCategory(
-              courseGroupId,
-              courseId,
-              categoryId,
-            ),
+            () => mockCategoryRepository.deleteCategory(courseGroupId, courseId, categoryId),
           ).thenThrow(ServerException(message: 'Cannot delete category'));
           return categoryBloc;
         },
@@ -418,11 +315,7 @@ void main() {
         ),
         expect: () => [
           isA<CategoriesLoading>(),
-          isA<CategoriesError>().having(
-            (e) => e.message,
-            'message',
-            'Cannot delete category',
-          ),
+          isA<CategoriesError>().having((e) => e.message, 'message', 'Cannot delete category'),
         ],
       );
     });

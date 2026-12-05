@@ -32,11 +32,7 @@ class CourseExceptionsDialog extends StatefulWidget {
   final String? readOnlyLabel;
   final DateTime? firstDate;
   final DateTime? lastDate;
-  final Future<String?> Function(
-    List<DateTime> exceptions,
-    Map<int, List<DateTime>> scheduleExceptions,
-  )?
-  onConfirm;
+  final Future<String?> Function(List<DateTime> exceptions, Map<int, List<DateTime>> scheduleExceptions)? onConfirm;
 
   const CourseExceptionsDialog({
     super.key,
@@ -56,8 +52,7 @@ class CourseExceptionsDialog extends StatefulWidget {
   State<CourseExceptionsDialog> createState() => _CourseExceptionsDialogState();
 }
 
-class _CourseExceptionsDialogState
-    extends BaseDialogState<CourseExceptionsDialog> {
+class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialog> {
   static const _datesListHeight = 300.0;
 
   final BasicFormController _formController = BasicFormController();
@@ -76,9 +71,7 @@ class _CourseExceptionsDialogState
     _exceptions = List<DateTime>.from(widget.exceptions);
     _scheduleExceptions = {
       for (final scheduleId in widget.scheduleLabels.keys)
-        scheduleId: List<DateTime>.from(
-          widget.scheduleExceptions[scheduleId] ?? const [],
-        ),
+        scheduleId: List<DateTime>.from(widget.scheduleExceptions[scheduleId] ?? const []),
     };
   }
 
@@ -105,23 +98,13 @@ class _CourseExceptionsDialogState
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: _datesListHeight,
-          child: _buildEditableSection(context),
-        ),
-        if (widget.readOnlyExceptions.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          _buildReadOnlySection(context),
-        ],
+        SizedBox(height: _datesListHeight, child: _buildEditableSection(context)),
+        if (widget.readOnlyExceptions.isNotEmpty) ...[const SizedBox(height: 20), _buildReadOnlySection(context)],
       ],
     );
   }
 
-  DateTime? _selectableInitialDate(
-    List<DateTime> cancelled,
-    DateTime? firstDate,
-    DateTime? lastDate,
-  ) {
+  DateTime? _selectableInitialDate(List<DateTime> cancelled, DateTime? firstDate, DateTime? lastDate) {
     return CourseExceptionHelpers.firstSelectableDate(
       exceptions: cancelled,
       today: HeliumDateTime.dateOnly(DateTime.now()),
@@ -169,9 +152,7 @@ class _CourseExceptionsDialogState
   }
 
   Future<void> _pickDate(int? scheduleId) async {
-    final range = scheduleId == null
-        ? null
-        : widget.scheduleDateRanges[scheduleId];
+    final range = scheduleId == null ? null : widget.scheduleDateRanges[scheduleId];
     final firstDate = range?.start ?? widget.firstDate;
     final lastDate = range?.end ?? widget.lastDate;
     final cancelled = _cancelledFor(scheduleId);
@@ -188,27 +169,20 @@ class _CourseExceptionsDialogState
     _formController.markChanged();
     setState(() {
       if (scheduleId case final scheduleId?) {
-        _scheduleExceptions[scheduleId] = [
-          ..._scheduleExceptions[scheduleId]!,
-          dateOnly,
-        ]..sort();
+        _scheduleExceptions[scheduleId] = [..._scheduleExceptions[scheduleId]!, dateOnly]..sort();
       } else {
         _exceptions = [..._exceptions, dateOnly]..sort();
       }
     });
   }
 
-  bool _isSelectable(List<DateTime> cancelled, DateTime date) =>
-      !CourseExceptionHelpers.isExcepted(cancelled, date);
+  bool _isSelectable(List<DateTime> cancelled, DateTime date) => !CourseExceptionHelpers.isExcepted(cancelled, date);
 
   void _removeDate(DateTime date, int? scheduleId) {
     _formController.markChanged();
     setState(() {
       if (scheduleId case final scheduleId?) {
-        _scheduleExceptions[scheduleId] = _without(
-          _scheduleExceptions[scheduleId]!,
-          date,
-        );
+        _scheduleExceptions[scheduleId] = _without(_scheduleExceptions[scheduleId]!, date);
       } else {
         _exceptions = _without(_exceptions, date);
       }
@@ -230,9 +204,7 @@ class _CourseExceptionsDialogState
 
     final edited = List<DateTime>.unmodifiable(_exceptions);
     final onConfirm = widget.onConfirm;
-    final error = onConfirm == null
-        ? null
-        : await onConfirm(edited, Map.unmodifiable(_scheduleExceptions));
+    final error = onConfirm == null ? null : await onConfirm(edited, Map.unmodifiable(_scheduleExceptions));
     if (!mounted) return;
     if (error != null) {
       setState(() {
@@ -274,11 +246,8 @@ class _CourseExceptionsDialogState
                 )
               : ListView.builder(
                   itemCount: entries.length,
-                  itemBuilder: (context, index) => _buildEditableRow(
-                    context,
-                    entries[index].date,
-                    entries[index].scheduleId,
-                  ),
+                  itemBuilder: (context, index) =>
+                      _buildEditableRow(context, entries[index].date, entries[index].scheduleId),
                 ),
         ),
       ],
@@ -292,20 +261,13 @@ class _CourseExceptionsDialogState
         padding: const EdgeInsets.all(8),
         child: Row(
           children: [
-            Icon(
-              Icons.calendar_today_outlined,
-              size: 20,
-              color: context.colorScheme.primary,
-            ),
+            Icon(Icons.calendar_today_outlined, size: 20, color: context.colorScheme.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    HeliumDateTime.formatDate(date),
-                    style: AppStyles.standardBodyTextLight(context),
-                  ),
+                  Text(HeliumDateTime.formatDate(date), style: AppStyles.standardBodyTextLight(context)),
                   if (_showsScopes)
                     Text(
                       _scopeLabel(scheduleId),
@@ -335,10 +297,7 @@ class _CourseExceptionsDialogState
       children: [
         Divider(color: context.colorScheme.outline.withValues(alpha: 0.3)),
         const SizedBox(height: 4),
-        Text(
-          widget.readOnlyLabel!,
-          style: AppStyles.smallSecondaryTextLight(context),
-        ),
+        Text(widget.readOnlyLabel!, style: AppStyles.smallSecondaryTextLight(context)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -356,11 +315,9 @@ class _CourseExceptionsDialogState
                   const SizedBox(width: 5),
                   Text(
                     HeliumDateTime.formatDate(date),
-                    style: AppStyles.standardBodyTextLight(context).copyWith(
-                      color: context.colorScheme.onSurface.withValues(
-                        alpha: 0.55,
-                      ),
-                    ),
+                    style: AppStyles.standardBodyTextLight(
+                      context,
+                    ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.55)),
                   ),
                 ],
               ),
@@ -380,11 +337,7 @@ class _CourseExceptionsDialogState
 Future<void> showCourseExceptionsDialog({
   required BuildContext context,
   required List<DateTime> courseExceptions,
-  required Future<String?> Function(
-    List<DateTime> exceptions,
-    Map<int, List<DateTime>> scheduleExceptions,
-  )
-  onConfirm,
+  required Future<String?> Function(List<DateTime> exceptions, Map<int, List<DateTime>> scheduleExceptions) onConfirm,
   Map<int, String> scheduleLabels = const {},
   Map<int, List<DateTime>> scheduleExceptions = const {},
   Map<int, DateTimeRange> scheduleDateRanges = const {},

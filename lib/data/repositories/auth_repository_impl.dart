@@ -28,10 +28,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<TokenResponseModel> verifyEmail(
-    String email,
-    String code,
-  ) async {
+  Future<TokenResponseModel> verifyEmail(String email, String code) async {
     return remoteDataSource.verifyEmail(email, code);
   }
 
@@ -51,14 +48,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<TokenResponseModel> loginWithApple(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  }) async {
-    return remoteDataSource.loginWithApple(
-      firebaseIdToken,
-      authorizationCode: authorizationCode,
-    );
+  Future<TokenResponseModel> loginWithApple(String firebaseIdToken, {String? authorizationCode}) async {
+    return remoteDataSource.loginWithApple(firebaseIdToken, authorizationCode: authorizationCode);
   }
 
   @override
@@ -67,9 +58,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<TokenResponseModel> refreshToken(
-    RefreshTokenRequestModel request,
-  ) async {
+  Future<TokenResponseModel> refreshToken(RefreshTokenRequestModel request) async {
     return remoteDataSource.refreshToken(request);
   }
 
@@ -84,9 +73,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<NoContentResponseModel> deleteAccount(
-    DeleteAccountRequestModel request,
-  ) async {
+  Future<NoContentResponseModel> deleteAccount(DeleteAccountRequestModel request) async {
     return remoteDataSource.deleteAccount(request);
   }
 
@@ -101,9 +88,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<UserSettingsModel> updateUserSettings(
-    UpdateSettingsRequestModel request,
-  ) async {
+  Future<UserSettingsModel> updateUserSettings(UpdateSettingsRequestModel request) async {
     return remoteDataSource.updateUserSettings(request);
   }
 
@@ -128,14 +113,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> syncOAuthProviders(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  }) async {
-    return remoteDataSource.syncOAuthProviders(
-      firebaseIdToken,
-      authorizationCode: authorizationCode,
-    );
+  Future<void> syncOAuthProviders(String firebaseIdToken, {String? authorizationCode}) async {
+    return remoteDataSource.syncOAuthProviders(firebaseIdToken, authorizationCode: authorizationCode);
   }
 
   @override
@@ -144,16 +123,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<NoContentResponseModel> forgotPassword(
-    ForgotPasswordRequestModel request,
-  ) async {
+  Future<NoContentResponseModel> forgotPassword(ForgotPasswordRequestModel request) async {
     return remoteDataSource.forgotPassword(request);
   }
 
   @override
-  Future<TokenResponseModel> confirmPasswordReset(
-    ResetPasswordRequestModel request,
-  ) async {
+  Future<TokenResponseModel> confirmPasswordReset(ResetPasswordRequestModel request) async {
     return remoteDataSource.confirmPasswordReset(request);
   }
 
@@ -168,15 +143,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<String> decideAuthorization(
-    String query, {
-    required bool allow,
-    List<String>? scopes,
-  }) async {
-    return remoteDataSource.decideAuthorization(
-      query,
-      allow: allow,
-      scopes: scopes,
-    );
+  Future<String> decideAuthorization(String query, {required bool allow, List<String>? scopes}) async {
+    return remoteDataSource.decideAuthorization(query, allow: allow, scopes: scopes);
   }
 }

@@ -31,9 +31,7 @@ class WhatsNewService {
 
   Future<void> markWhatsNewAsSeen() async {
     try {
-      await _dioClient.updateSettings(
-        UpdateSettingsRequestModel(whatsNewVersionSeen: currentWhatsNewVersion),
-      );
+      await _dioClient.updateSettings(UpdateSettingsRequestModel(whatsNewVersionSeen: currentWhatsNewVersion));
     } catch (e) {
       _log.warning('Failed to mark What\'s New as seen: $e');
     }

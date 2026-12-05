@@ -103,9 +103,7 @@ class PlannerItemDetails extends StatefulWidget {
 }
 
 class PlannerItemDetailsState extends State<PlannerItemDetails>
-    with
-        ConflictResolvableForm<PlannerItemDetails>,
-        LinkedNoteForm<PlannerItemDetails, PlannerItemBaseModel> {
+    with ConflictResolvableForm<PlannerItemDetails>, LinkedNoteForm<PlannerItemDetails, PlannerItemBaseModel> {
   final PlannerItemFormController formController = PlannerItemFormController();
   final FocusNode _titleFocusNode = FocusNode();
   final FocusNode _notesFocusNode = FocusNode();
@@ -214,8 +212,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   Widget build(BuildContext context) {
     return BlocListener<PlannerItemBloc, PlannerItemState>(
       listener: (context, state) {
-        if (state is PlannerItemScreenDataFetched &&
-            state.matches(homeworkId: _homeworkId, eventId: _eventId)) {
+        if (state is PlannerItemScreenDataFetched && state.matches(homeworkId: _homeworkId, eventId: _eventId)) {
           _populateScreenData(state);
         } else if (state is PlannerItemScreenDataFailed &&
             isLoading &&
@@ -259,17 +256,11 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     }
 
     if (_error != null) {
-      return ErrorCard(
-        message: _error!,
-        source: 'planner_item_details',
-        expanded: false,
-        onReload: _fetchScreenData,
-      );
+      return ErrorCard(message: _error!, source: 'planner_item_details', expanded: false, onReload: _fetchScreenData);
     }
 
     final List<ResourceModel> filteredResources = _resources.where((resource) {
-      return resource.courses.isNotEmpty &&
-          resource.courses.any((c) => c == formController.selectedCourse);
+      return resource.courses.isNotEmpty && resource.courses.any((c) => c == formController.selectedCourse);
     }).toList();
 
     return Column(
@@ -305,12 +296,8 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                           onSelectionChanged: (Set<bool> selected) {
                             setState(() {
                               _isEvent = selected.first;
-                              if (!_isEvent &&
-                                  formController.selectedCourse == null &&
-                                  _courses.isNotEmpty) {
-                                _selectCourse(
-                                  _pickInitialCourseId(formController.startDate),
-                                );
+                              if (!_isEvent && formController.selectedCourse == null && _courses.isNotEmpty) {
+                                _selectCourse(_pickInitialCourseId(formController.startDate));
                               }
                             });
                             widget.onIsEventChanged?.call(_isEvent);
@@ -328,18 +315,14 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                     validator: BasicFormController.validateRequiredField,
                     fieldKey: formController.getFieldKey('title'),
                     onChanged: (_) => formController.markChanged(),
-                    onFieldSubmitted: (value) =>
-                        (widget.onSubmitRequested ?? onSubmit).call(),
+                    onFieldSubmitted: (value) => (widget.onSubmitRequested ?? onSubmit).call(),
                   ),
                   const SizedBox(height: 14),
-                  if (!widget.isEdit && _courses.isEmpty)
-                    _buildNoClassesNotice(),
+                  if (!widget.isEdit && _courses.isEmpty) _buildNoClassesNotice(),
                   if (!_isEvent) ...[
                     HeliumDropdown(
                       label: AppLocalizations.of(context).plannerItemClassLabel,
-                      initialValue: _courseItems.firstWhereOrNull(
-                        (c) => c.id == formController.selectedCourse,
-                      ),
+                      initialValue: _courseItems.firstWhereOrNull((c) => c.id == formController.selectedCourse),
                       items: _courseItems,
                       onChanged: (value) {
                         formController.markChanged();
@@ -381,10 +364,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                           value: formController.showEndDateTime,
                           onChanged: (value) {
                             formController.markChanged();
-                            setState(
-                              () => formController.showEndDateTime =
-                                  value ?? false,
-                            );
+                            setState(() => formController.showEndDateTime = value ?? false);
                           },
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
@@ -399,9 +379,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                   const SizedBox(height: 16),
                   const Divider(),
                   const SizedBox(height: 12),
-                  if (!_isEvent) ...[
-                    _buildHomeworkFields(context, filteredResources),
-                  ],
+                  if (!_isEvent) ...[_buildHomeworkFields(context, filteredResources)],
                   _buildPrioritySlider(context),
                   if (!_isEvent) ...[_buildCompletionSection(context)],
                   const SizedBox(height: 14),
@@ -477,42 +455,22 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     );
   }
 
-  Widget _buildDatePicker(
-    BuildContext context,
-    String label,
-    DateTime date,
-    VoidCallback onTap,
-  ) {
+  Widget _buildDatePicker(BuildContext context, String label, DateTime date, VoidCallback onTap) {
     return HeliumDateField(label: label, date: date, onTap: onTap);
   }
 
-  Widget _buildTimePicker(
-    BuildContext context,
-    String label,
-    TimeOfDay time,
-    VoidCallback onTap,
-  ) {
+  Widget _buildTimePicker(BuildContext context, String label, TimeOfDay time, VoidCallback onTap) {
     return HeliumTimeField(label: label, time: time, onTap: onTap);
   }
 
-  Widget _buildHomeworkFields(
-    BuildContext context,
-    List<ResourceModel> filteredResources,
-  ) {
+  Widget _buildHomeworkFields(BuildContext context, List<ResourceModel> filteredResources) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HeliumDropdown(
           label: AppLocalizations.of(context).plannerItemCategoryLabel,
-          initialValue: _categoryItems.firstWhereOrNull(
-            (c) => c.id == formController.selectedCategory,
-          ),
-          items: _categoryItems
-              .where(
-                (category) =>
-                    category.value?.course == formController.selectedCourse,
-              )
-              .toList(),
+          initialValue: _categoryItems.firstWhereOrNull((c) => c.id == formController.selectedCategory),
+          items: _categoryItems.where((category) => category.value?.course == formController.selectedCourse).toList(),
           onChanged: (value) {
             formController.markChanged();
             _selectCategory(value!.id);
@@ -528,16 +486,12 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
             formController.markChanged();
             _updateSelectedResources(selected);
           },
-          enabled: formController.selectedCourse != null &&
-              filteredResources.isNotEmpty,
+          enabled: formController.selectedCourse != null && filteredResources.isNotEmpty,
           buttonLabel: AppLocalizations.of(context).plannerItemSelectResourcesButton,
           labelBuilder: (item, onDelete) => ResourceTitleLabel(
             title: item.title,
             userSettings: widget.userSettings,
-            deleteAction: LabelDeleteAction(
-              onPressed: onDelete,
-              label: AppLocalizations.of(context).commonRemoveLabel,
-            ),
+            deleteAction: LabelDeleteAction(onPressed: onDelete, label: AppLocalizations.of(context).commonRemoveLabel),
           ),
         ),
         const SizedBox(height: 14),
@@ -554,15 +508,9 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           const SizedBox(height: 9),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: HeliumColors.getColorForPriority(
-                formController.priorityValue,
-              ),
-              thumbColor: HeliumColors.getColorForPriority(
-                formController.priorityValue,
-              ),
-              overlayColor: HeliumColors.getColorForPriority(
-                formController.priorityValue,
-              ).withValues(alpha: 0.2),
+              activeTrackColor: HeliumColors.getColorForPriority(formController.priorityValue),
+              thumbColor: HeliumColors.getColorForPriority(formController.priorityValue),
+              overlayColor: HeliumColors.getColorForPriority(formController.priorityValue).withValues(alpha: 0.2),
               valueIndicatorTextStyle: AppStyles.buttonText(context),
             ),
             child: Slider(
@@ -589,26 +537,20 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: InfoContainer(
-        text:
-            AppLocalizations.of(context).plannerItemNoClassesInfo,
+        text: AppLocalizations.of(context).plannerItemNoClassesInfo,
         trailing: HeliumIconButton(
           icon: Icons.school,
           backgroundColor: context.colorScheme.onSurfaceVariant,
           label: AppLocalizations.of(context).plannerItemAddClassLabel,
-          onPressed: () =>
-              widget.onNavigateRequested?.call(AppRoute.coursesScreen),
+          onPressed: () => widget.onNavigateRequested?.call(AppRoute.coursesScreen),
         ),
       ),
     );
   }
 
   bool get _showsGradeField {
-    final category = _categories.firstWhereOrNull(
-      (c) => c.id == formController.selectedCategory,
-    );
-    final isNotGraded = category != null &&
-        category.weight <= 0 &&
-        _weightedCourseIds.contains(category.course);
+    final category = _categories.firstWhereOrNull((c) => c.id == formController.selectedCategory);
+    final isNotGraded = category != null && category.weight <= 0 && _weightedCourseIds.contains(category.course);
     return formController.isCompleted && !isNotGraded;
   }
 
@@ -625,7 +567,10 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                 width: 140,
                 child: HeliumCheckboxListTile(
                   key: const Key(PlannerItemFormController.completeField),
-                  title: HeliumText(AppLocalizations.of(context).plannerItemCompleteLabel, style: AppStyles.formLabel(context)),
+                  title: HeliumText(
+                    AppLocalizations.of(context).plannerItemCompleteLabel,
+                    style: AppStyles.formLabel(context),
+                  ),
                   value: formController.isCompleted,
                   onChanged: (value) {
                     formController.markChanged();
@@ -644,9 +589,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                     key: const Key(PlannerItemFormController.gradeField),
                     hintText: AppLocalizations.of(context).plannerItemGradeHint,
                     controller: formController.gradeController,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,/]')),
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,/]'))],
                     focusNode: formController.gradeFocusNode,
                     onChanged: (_) => formController.markChanged(),
                     onFieldSubmitted: _onGradeFieldSubmitted,
@@ -656,9 +599,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                 SizedBox(
                   width: 98,
                   child: GradeLabel(
-                    grade: GradeHelper.gradeForDisplay(
-                      formController.gradeController.text.trim(),
-                    ),
+                    grade: GradeHelper.gradeForDisplay(formController.gradeController.text.trim()),
                     userSettings: widget.userSettings,
                     compact: true,
                   ),
@@ -690,7 +631,8 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         return;
       }
 
-      _isOutsideTodosWindow = !_isEvent &&
+      _isOutsideTodosWindow =
+          !_isEvent &&
           PlannerHelper.isOutsideTodosWindow(
             HeliumDateTime.dateOnly(formController.startDate),
             HeliumDateTime.dateOnly(formController.endDate),
@@ -713,11 +655,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         _submitHomework(seriesSave, bounds, noteContent, redirect, selectedCourse!);
       }
     } else {
-      SnackBarHelper.show(
-        context,
-        AppLocalizations.of(context).plannerItemFixFieldsMessage,
-        type: SnackType.error,
-      );
+      SnackBarHelper.show(context, AppLocalizations.of(context).plannerItemFixFieldsMessage, type: SnackType.error);
     }
   }
 
@@ -810,17 +748,17 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   ({String? rule, bool clearRule, DateTime? occurrenceStart}) _recurrenceChange(_SeriesSave seriesSave, String start) {
     return switch (seriesSave) {
       _SeriesSave.all => (
-          rule: _recurrenceChanged ? _composeRule(start) : null,
-          clearRule: false,
-          occurrenceStart: _occurrenceStart,
-        ),
+        rule: _recurrenceChanged ? _composeRule(start) : null,
+        clearRule: false,
+        occurrenceStart: _occurrenceStart,
+      ),
       _SeriesSave.thisOccurrence => (rule: null, clearRule: false, occurrenceStart: _occurrenceStart),
       _SeriesSave.single when _isRecurringItem => (rule: null, clearRule: true, occurrenceStart: null),
       _SeriesSave.single => (
-          rule: _recurrenceChanged || !widget.isEdit ? _composeRule(start) : null,
-          clearRule: false,
-          occurrenceStart: null,
-        ),
+        rule: _recurrenceChanged || !widget.isEdit ? _composeRule(start) : null,
+        clearRule: false,
+        occurrenceStart: null,
+      ),
     };
   }
 
@@ -851,9 +789,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           origin: EventOrigin.subScreen,
           id: widget.eventId!,
           request: request,
-          linkedNote: formController.linkedNoteEdit(
-            overwrite: isOverwriting,
-          ),
+          linkedNote: formController.linkedNoteEdit(overwrite: isOverwriting),
           redirectToNotebook: redirect,
           version: entityVersionToSend(event?.version),
           occurrenceStart: recurrence.occurrenceStart,
@@ -922,9 +858,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           courseId: homework.course.id,
           homeworkId: widget.homeworkId!,
           request: _homeworkRequest(bounds, recurrence, gradeValue: gradeValue),
-          linkedNote: formController.linkedNoteEdit(
-            overwrite: isOverwriting,
-          ),
+          linkedNote: formController.linkedNoteEdit(overwrite: isOverwriting),
           redirectToNotebook: redirect,
           version: entityVersionToSend(homework.version),
           previousHomework: homework,
@@ -987,16 +921,11 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     _recurrence = _originalRecurrence;
   }
 
-  Future<void> _populateScreenData(
-    PlannerItemScreenDataFetched state,
-  ) async {
+  Future<void> _populateScreenData(PlannerItemScreenDataFetched state) async {
     setState(() {
       _courseGroups = state.courseGroups;
       _courses = state.courses;
-      final sortedCourses = PlannerHelper.sortByGroupStartThenByTitle(
-        _courses,
-        _courseGroups,
-      );
+      final sortedCourses = PlannerHelper.sortByGroupStartThenByTitle(_courses, _courseGroups);
       _courseItems = [];
       for (int i = 0; i < sortedCourses.length; i++) {
         final course = sortedCourses[i];
@@ -1004,18 +933,12 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           _courseItems.add(DropDownItem(id: -1, isDivider: true));
         }
         _courseItems.add(
-          DropDownItem(
-            id: course.id,
-            value: course,
-            iconData: Icons.school_outlined,
-            iconColor: course.color,
-          ),
+          DropDownItem(id: course.id, value: course, iconData: Icons.school_outlined, iconColor: course.color),
         );
       }
       _itemCourse = state.itemCourse;
       final itemCourse = _itemCourse;
-      if (itemCourse != null &&
-          !_courseItems.any((item) => item.id == itemCourse.id)) {
+      if (itemCourse != null && !_courseItems.any((item) => item.id == itemCourse.id)) {
         _courseItems.add(
           DropDownItem(
             id: itemCourse.id,
@@ -1028,10 +951,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       _courseSchedules = state.courseSchedules;
       _categories = [...state.categories];
       Sort.byCategoryTitle(_categories);
-      _weightedCourseIds = _categories
-          .where((c) => c.weight > 0)
-          .map((c) => c.course)
-          .toSet();
+      _weightedCourseIds = _categories.where((c) => c.weight > 0).map((c) => c.course).toSet();
       _categoryItems = _categories
           .map(
             (c) => DropDownItem(
@@ -1039,8 +959,11 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
               value: c,
               label: _weightedCourseIds.contains(c.course)
                   ? (c.weight > 0
-                      ? AppLocalizations.of(context).plannerItemWeightedCategoryLabel(c.displayTitle, HeliumNumber.formatPercent(c.weight, fractionDigits: 0))
-                      : AppLocalizations.of(context).plannerItemUngradedCategoryLabel(c.displayTitle))
+                        ? AppLocalizations.of(context).plannerItemWeightedCategoryLabel(
+                            c.displayTitle,
+                            HeliumNumber.formatPercent(c.weight, fractionDigits: 0),
+                          )
+                        : AppLocalizations.of(context).plannerItemUngradedCategoryLabel(c.displayTitle))
                   : c.displayTitle,
               iconData: Icons.category_outlined,
               iconColor: c.color,
@@ -1077,19 +1000,13 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         formController.showEndDateTime = plannerItem.showEndTime;
         formController.priorityValue = plannerItem.priority.toDouble();
 
-        final startDateTime = HeliumDateTime.toLocal(
-          itemStart,
-          widget.userSettings.timeZone,
-        );
+        final startDateTime = HeliumDateTime.toLocal(itemStart, widget.userSettings.timeZone);
         formController.startDate = startDateTime;
         if (!formController.isAllDay) {
           formController.startTime = TimeOfDay.fromDateTime(startDateTime);
         }
 
-        final endDateTime = HeliumDateTime.toLocal(
-          itemEnd,
-          widget.userSettings.timeZone,
-        );
+        final endDateTime = HeliumDateTime.toLocal(itemEnd, widget.userSettings.timeZone);
         if (formController.isAllDay) {
           formController.endDate = HeliumDateTime.addDays(endDateTime, -1);
         } else {
@@ -1104,8 +1021,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         if (plannerItem is HomeworkModel) {
           formController.selectedCourse = plannerItem.course.id;
           formController.isCompleted = plannerItem.completed;
-          if (plannerItem.currentGrade != null &&
-              plannerItem.currentGrade!.isNotEmpty) {
+          if (plannerItem.currentGrade != null && plannerItem.currentGrade!.isNotEmpty) {
             if (plannerItem.currentGrade == '-1/100') {
               formController.gradeController.text = '';
             } else {
@@ -1117,19 +1033,14 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
           // Hidden-group resources aren't rendered, but stay selected so
           // saving can't drop their links.
-          formController.selectedResources =
-              plannerItem.resources.map((e) => e.id).toList();
+          formController.selectedResources = plannerItem.resources.map((e) => e.id).toList();
         }
       });
 
       // Update _isEvent based on entity type
       _isEvent = widget.eventId != null;
     } else {
-      final initialDate = widget.initialDate ??
-          HeliumDateTime.midnightIn(
-            DateTime.now(),
-            widget.userSettings.timeZone,
-          );
+      final initialDate = widget.initialDate ?? HeliumDateTime.midnightIn(DateTime.now(), widget.userSettings.timeZone);
       formController.startDate = initialDate;
       formController.endDate = initialDate;
 
@@ -1138,10 +1049,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       }
 
       if (widget.initialDate != null && !widget.isFromMonthView) {
-        final tzDateTime = tz.TZDateTime.from(
-          widget.initialDate!,
-          widget.userSettings.timeZone,
-        );
+        final tzDateTime = tz.TZDateTime.from(widget.initialDate!, widget.userSettings.timeZone);
         setState(() {
           formController.startTime = TimeOfDay.fromDateTime(tzDateTime);
           formController.endTime = TimeOfDay.fromDateTime(tzDateTime);
@@ -1186,7 +1094,8 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     final firstDate = selectedCourse?.startDate ?? HeliumDateTime.earliestPickableDate();
     final lastDate = selectedCourse?.endDate ?? HeliumDateTime.latestPickableDate();
     final rawInitial = isStartDate ? formController.startDate : formController.endDate;
-    final initialDate = rawInitial.isBefore(firstDate) ? firstDate
+    final initialDate = rawInitial.isBefore(firstDate)
+        ? firstDate
         : (rawInitial.isAfter(lastDate) ? lastDate : rawInitial);
 
     final DateTime? picked = await showHeliumDatePicker(
@@ -1209,10 +1118,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         if (formController.showEndDateTime) {
           _endFollowsStart(previousStart, formController.startTime);
         } else if (formController.isAllDay) {
-          formController.endDate = DateRangeEnforcer.adjustEndDate(
-            picked,
-            formController.endDate,
-          );
+          formController.endDate = DateRangeEnforcer.adjustEndDate(picked, formController.endDate);
         } else {
           final adjusted = DateRangeEnforcer.adjustEnd(
             startDate: picked,
@@ -1228,10 +1134,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       } else {
         formController.endDate = picked;
         if (formController.isAllDay) {
-          formController.startDate = DateRangeEnforcer.adjustStartDate(
-            formController.startDate,
-            picked,
-          );
+          formController.startDate = DateRangeEnforcer.adjustStartDate(formController.startDate, picked);
         } else {
           final adjusted = DateRangeEnforcer.adjustStart(
             startDate: formController.startDate,
@@ -1267,9 +1170,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   Future<void> _selectTime(BuildContext context, bool isStartTime) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: isStartTime
-          ? formController.startTime
-          : formController.endTime,
+      initialTime: isStartTime ? formController.startTime : formController.endTime,
       initialEntryMode: PlatformBehavior.timePickerEntryMode,
     );
 
@@ -1312,8 +1213,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
   CourseModel? _courseById(int? id) {
     if (id == null) return null;
-    return _courses.where((c) => c.id == id).firstOrNull ??
-        (_itemCourse?.id == id ? _itemCourse : null);
+    return _courses.where((c) => c.id == id).firstOrNull ?? (_itemCourse?.id == id ? _itemCourse : null);
   }
 
   void _showMissingCourseError() {
@@ -1350,16 +1250,11 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   /// over Programming (TTh) even if Programming sorts first alphabetically.
   /// Falls back to the first course if no schedule matches.
   int _pickInitialCourseId(DateTime date) {
-    final sortedCourses = PlannerHelper.sortByGroupStartThenByTitle(
-      _courses,
-      _courseGroups,
-    );
+    final sortedCourses = PlannerHelper.sortByGroupStartThenByTitle(_courses, _courseGroups);
     // DateTime.weekday is 1=Mon..7=Sun; CourseScheduleModel uses 0=Sun..6=Sat.
     final dayIndex = date.weekday % 7;
     for (final course in sortedCourses) {
-      final schedule = _courseSchedules
-          .where((cs) => cs.course == course.id)
-          .firstOrNull;
+      final schedule = _courseSchedules.where((cs) => cs.course == course.id).firstOrNull;
       if (schedule != null && schedule.isDayActive(dayIndex)) {
         return course.id;
       }
@@ -1369,15 +1264,10 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
   void _selectCourse(int courseId) {
     setState(() {
-      if (_preferredCategoryName == null &&
-          formController.selectedCategory != null) {
-        _preferredCategoryName = _categories
-            .where((c) => c.id == formController.selectedCategory)
-            .firstOrNull
-            ?.title;
+      if (_preferredCategoryName == null && formController.selectedCategory != null) {
+        _preferredCategoryName = _categories.where((c) => c.id == formController.selectedCategory).firstOrNull?.title;
       }
-      if (_preferredResourceNames.isEmpty &&
-          formController.selectedResources.isNotEmpty) {
+      if (_preferredResourceNames.isEmpty && formController.selectedResources.isNotEmpty) {
         _preferredResourceNames = formController.selectedResources
             .map((id) => _resources.where((m) => m.id == id).firstOrNull?.title)
             .whereType<String>()
@@ -1387,23 +1277,16 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       formController.selectedCourse = courseId;
 
       if (_categories.isNotEmpty) {
-        final categoriesForCourse = _categories
-            .where((c) => c.course == formController.selectedCourse)
-            .toList();
+        final categoriesForCourse = _categories.where((c) => c.course == formController.selectedCourse).toList();
 
         final matchingCategory = _preferredCategoryName != null
-            ? categoriesForCourse
-                  .where((c) => c.title == _preferredCategoryName)
-                  .firstOrNull
+            ? categoriesForCourse.where((c) => c.title == _preferredCategoryName).firstOrNull
             : null;
 
-        formController.selectedCategory =
-            matchingCategory?.id ?? categoriesForCourse.first.id;
+        formController.selectedCategory = matchingCategory?.id ?? categoriesForCourse.first.id;
       }
 
-      final resourcesForCourse = _resources
-          .where((m) => m.courses.contains(formController.selectedCourse))
-          .toList();
+      final resourcesForCourse = _resources.where((m) => m.courses.contains(formController.selectedCourse)).toList();
 
       formController.selectedResources = resourcesForCourse
           .where((m) => _preferredResourceNames.contains(m.title))
@@ -1411,9 +1294,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           .toList();
 
       if (!widget.isEdit && !formController.userChangedTime) {
-        final matchingSchedule = _courseSchedules
-            .where((cs) => cs.course == formController.selectedCourse)
-            .firstOrNull;
+        final matchingSchedule = _courseSchedules.where((cs) => cs.course == formController.selectedCourse).firstOrNull;
 
         if (matchingSchedule != null) {
           formController.startTime = matchingSchedule.getStartTimeForDayIndex(
@@ -1434,10 +1315,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   void _selectCategory(int categoryId) {
     setState(() {
       formController.selectedCategory = categoryId;
-      _preferredCategoryName = _categories
-          .where((c) => c.id == categoryId)
-          .firstOrNull
-          ?.title;
+      _preferredCategoryName = _categories.where((c) => c.id == categoryId).firstOrNull?.title;
     });
   }
 
@@ -1493,11 +1371,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   void _deleteEvent(PlannerItemBaseModel item, {DateTime? occurrenceStart}) {
     widget.onActionStarted?.call();
     context.read<PlannerItemBloc>().add(
-      DeleteEventEvent(
-        origin: EventOrigin.subScreen,
-        id: item.id,
-        occurrenceStart: occurrenceStart,
-      ),
+      DeleteEventEvent(origin: EventOrigin.subScreen, id: item.id, occurrenceStart: occurrenceStart),
     );
   }
 
@@ -1522,8 +1396,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   Future<void> onClone() async {
     if (_plannerItem == null) return;
 
-    final homework =
-        _plannerItem is HomeworkModel ? _plannerItem as HomeworkModel : null;
+    final homework = _plannerItem is HomeworkModel ? _plannerItem as HomeworkModel : null;
     widget.onActionStarted?.call();
 
     if (_plannerItem is EventModel) {

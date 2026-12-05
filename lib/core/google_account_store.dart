@@ -16,12 +16,7 @@ class RememberedGoogleAccount {
   final String? displayName;
   final String? photoUrl;
 
-  const RememberedGoogleAccount({
-    required this.googleUserId,
-    required this.email,
-    this.displayName,
-    this.photoUrl,
-  });
+  const RememberedGoogleAccount({required this.googleUserId, required this.email, this.displayName, this.photoUrl});
 
   factory RememberedGoogleAccount.fromJson(Map<String, dynamic> json) {
     return RememberedGoogleAccount(
@@ -68,9 +63,7 @@ class GoogleAccountStore {
     }
 
     try {
-      return RememberedGoogleAccount.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
-      );
+      return RememberedGoogleAccount.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } catch (e, s) {
       _log.warning('Failed to decode remembered Google account', e, s);
       return null;
@@ -78,9 +71,6 @@ class GoogleAccountStore {
   }
 
   Future<void> setRemembered(RememberedGoogleAccount account) async {
-    await _secureStorage.write(
-      key: _key,
-      value: jsonEncode(account.toJson()),
-    );
+    await _secureStorage.write(key: _key, value: jsonEncode(account.toJson()));
   }
 }

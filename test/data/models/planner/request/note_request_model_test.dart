@@ -27,8 +27,7 @@ void main() {
 
         // THEN
         expect(json['resources'], [7]);
-        expect(json['courses'], isEmpty,
-            reason: 'a class link left behind would make the server reject the relink');
+        expect(json['courses'], isEmpty, reason: 'a class link left behind would make the server reject the relink');
       });
 
       test('unlinking clears the class link', () {

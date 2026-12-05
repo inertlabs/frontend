@@ -48,41 +48,31 @@ void main() {
         final request = givenPushTokenRequestModel();
 
         // WHEN/THEN
-        expect(
-          () => dataSource.registerPushToken(request),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.registerPushToken(request), throwsA(isA<HeliumException>()));
       });
     });
 
     group('retrievePushTokens', () {
-      test(
-        'returns list of PushTokenModel on successful list response',
-        () async {
-          // GIVEN
-          final tokensJson = [
-            givenPushTokenJson(id: 1, deviceId: 'device_1'),
-            givenPushTokenJson(id: 2, deviceId: 'device_2'),
-          ];
-          when(
-            () => mockDio.get(any()),
-          ).thenAnswer((_) async => givenSuccessResponse(tokensJson));
+      test('returns list of PushTokenModel on successful list response', () async {
+        // GIVEN
+        final tokensJson = [
+          givenPushTokenJson(id: 1, deviceId: 'device_1'),
+          givenPushTokenJson(id: 2, deviceId: 'device_2'),
+        ];
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(tokensJson));
 
-          // WHEN
-          final result = await dataSource.retrievePushTokens();
+        // WHEN
+        final result = await dataSource.retrievePushTokens();
 
-          // THEN
-          expect(result.length, equals(2));
-          expect(result[0].deviceId, equals('device_1'));
-          expect(result[1].deviceId, equals('device_2'));
-        },
-      );
+        // THEN
+        expect(result.length, equals(2));
+        expect(result[0].deviceId, equals('device_1'));
+        expect(result[1].deviceId, equals('device_2'));
+      });
 
       test('returns empty list when response is empty array', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         final result = await dataSource.retrievePushTokens();
@@ -95,9 +85,7 @@ void main() {
     group('deletePushTokenById', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deletePushTokenById(1), completes);
@@ -105,32 +93,22 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deletePushTokenById(1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deletePushTokenById(1), throwsA(isA<HeliumException>()));
       });
     });
 
     group('error handling', () {
       test('throws NetworkException on connection timeout', () async {
         // GIVEN
-        when(
-          () => mockDio.post(any(), data: any(named: 'data')),
-        ).thenThrow(givenNetworkException());
+        when(() => mockDio.post(any(), data: any(named: 'data'))).thenThrow(givenNetworkException());
 
         final request = givenPushTokenRequestModel();
 
         // WHEN/THEN
-        expect(
-          () => dataSource.registerPushToken(request),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.registerPushToken(request), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
@@ -138,10 +116,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.retrievePushTokens(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.retrievePushTokens(), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

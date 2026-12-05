@@ -54,10 +54,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenServerException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getInfo(),
-          throwsA(isA<ServerException>()),
-        );
+        expect(() => dataSource.getInfo(), throwsA(isA<ServerException>()));
       });
     });
   });

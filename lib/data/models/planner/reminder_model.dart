@@ -32,37 +32,27 @@ class ReminderModel extends BaseModel {
   });
 
   /// The start of the occurrence this reminder is for: its [startOfRange] with the offset added back.
-  DateTime? get occurrenceStart => startOfRange?.add(
-        switch (offsetType) {
-          0 => Duration(minutes: offset),
-          1 => Duration(hours: offset),
-          2 => Duration(days: offset),
-          3 => Duration(days: offset * 7),
-          _ => throw ArgumentError.value(offsetType, 'offsetType'),
-        },
-      );
+  DateTime? get occurrenceStart => startOfRange?.add(switch (offsetType) {
+    0 => Duration(minutes: offset),
+    1 => Duration(hours: offset),
+    2 => Duration(days: offset),
+    3 => Duration(days: offset * 7),
+    _ => throw ArgumentError.value(offsetType, 'offsetType'),
+  });
 
   factory ReminderModel.fromJson(Map<String, dynamic> json) {
     return ReminderModel(
       id: json['id'],
       message: json['message'],
-      startOfRange: json['start_of_range'] != null
-          ? DateTime.parse(json['start_of_range'])
-          : null,
+      startOfRange: json['start_of_range'] != null ? DateTime.parse(json['start_of_range']) : null,
       offset: json['offset'],
       offsetType: json['offset_type'],
       type: json['type'],
       sent: json['sent'],
       dismissed: json['dismissed'],
-      homework: json['homework'] != null
-          ? idOrEntityFrom(json['homework'], HomeworkModel.fromJson)
-          : null,
-      event: json['event'] != null
-          ? idOrEntityFrom(json['event'], EventModel.fromJson)
-          : null,
-      course: json['course'] != null
-          ? idOrEntityFrom(json['course'], CourseModel.fromJson)
-          : null,
+      homework: json['homework'] != null ? idOrEntityFrom(json['homework'], HomeworkModel.fromJson) : null,
+      event: json['event'] != null ? idOrEntityFrom(json['event'], EventModel.fromJson) : null,
+      course: json['course'] != null ? idOrEntityFrom(json['course'], CourseModel.fromJson) : null,
     );
   }
 

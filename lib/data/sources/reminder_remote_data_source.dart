@@ -25,12 +25,7 @@ abstract class ReminderRemoteDataSource extends BaseDataSource {
     bool forceRefresh = false,
   });
 
-  Future<int> getRemindersCount({
-    bool? sent,
-    bool? dismissed,
-    int? type,
-    DateTime? startOfRange,
-  });
+  Future<int> getRemindersCount({bool? sent, bool? dismissed, int? type, DateTime? startOfRange});
 
   Future<ReminderModel> createReminder(ReminderRequestModel request);
 
@@ -38,11 +33,7 @@ abstract class ReminderRemoteDataSource extends BaseDataSource {
 
   Future<void> deleteReminder(int id);
 
-  Future<void> dismissAllReminders({
-    bool? sent,
-    int? type,
-    DateTime? startOfRange,
-  });
+  Future<void> dismissAllReminders({bool? sent, int? type, DateTime? startOfRange});
 }
 
 class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
@@ -65,10 +56,10 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
       final parentInfo = eventId != null
           ? 'Event $eventId'
           : homeworkId != null
-              ? 'Homework $homeworkId'
-              : courseId != null
-                  ? 'Course $courseId'
-                  : 'all';
+          ? 'Homework $homeworkId'
+          : courseId != null
+          ? 'Course $courseId'
+          : 'all';
       _log.info('Fetching Reminders for $parentInfo ...');
 
       final Map<String, dynamic> queryParameters = {};
@@ -79,8 +70,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
       if (dismissed != null) queryParameters['dismissed'] = dismissed;
       if (type != null) queryParameters['type'] = type;
       if (startOfRange != null) {
-        queryParameters['start_of_range__lte'] =
-            startOfRange.toUtc().toIso8601String();
+        queryParameters['start_of_range__lte'] = startOfRange.toUtc().toIso8601String();
       }
 
       final response = await dioClient.dio.get(
@@ -91,8 +81,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        final reminders =
-            data.map((json) => ReminderModel.fromJson(json)).toList();
+        final reminders = data.map((json) => ReminderModel.fromJson(json)).toList();
         _log.info('... fetched ${reminders.length} Reminder(s)');
         return reminders;
       } else {
@@ -109,12 +98,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
   }
 
   @override
-  Future<int> getRemindersCount({
-    bool? sent,
-    bool? dismissed,
-    int? type,
-    DateTime? startOfRange,
-  }) async {
+  Future<int> getRemindersCount({bool? sent, bool? dismissed, int? type, DateTime? startOfRange}) async {
     try {
       _log.info('Fetching Reminders count ...');
 
@@ -123,8 +107,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
       if (dismissed != null) queryParameters['dismissed'] = dismissed;
       if (type != null) queryParameters['type'] = type;
       if (startOfRange != null) {
-        queryParameters['start_of_range__lte'] =
-            startOfRange.toUtc().toIso8601String();
+        queryParameters['start_of_range__lte'] = startOfRange.toUtc().toIso8601String();
       }
 
       final response = await dioClient.dio.get(
@@ -154,16 +137,18 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
   Future<ReminderModel> createReminder(ReminderRequestModel request) async {
     try {
       _log.info('Creating Reminder ...');
-      final response = await dioClient.dio.post(
-        ApiUrl.plannerRemindersListUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.plannerRemindersListUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
         final reminder = ReminderModel.fromJson(response.data);
         _log.info('... Reminder ${reminder.id} created');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.reminderCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.reminderCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         unawaited(AnalyticsService().setUserProperty(name: 'uses_reminders', value: 'true'));
         return reminder;
       } else {
@@ -180,16 +165,10 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
   }
 
   @override
-  Future<ReminderModel> updateReminder(
-    int id,
-    ReminderRequestModel request,
-  ) async {
+  Future<ReminderModel> updateReminder(int id, ReminderRequestModel request) async {
     try {
       _log.info('Updating Reminder $id ...');
-      final response = await dioClient.dio.patch(
-        ApiUrl.plannerRemindersDetailsUrl(id),
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.patch(ApiUrl.plannerRemindersDetailsUrl(id), data: request.toJson());
 
       if (response.statusCode == 200) {
         _log.info('... Reminder $id updated');
@@ -212,9 +191,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
   Future<void> deleteReminder(int id) async {
     try {
       _log.info('Deleting Reminder $id ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerRemindersDetailsUrl(id),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerRemindersDetailsUrl(id));
 
       if (response.statusCode == 204) {
         _log.info('... Reminder $id deleted');
@@ -233,11 +210,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
   }
 
   @override
-  Future<void> dismissAllReminders({
-    bool? sent,
-    int? type,
-    DateTime? startOfRange,
-  }) async {
+  Future<void> dismissAllReminders({bool? sent, int? type, DateTime? startOfRange}) async {
     try {
       _log.info('Dismissing all Reminders ...');
 
@@ -245,8 +218,7 @@ class ReminderRemoteDataSourceImpl extends ReminderRemoteDataSource {
       if (sent != null) queryParameters['sent'] = sent;
       if (type != null) queryParameters['type'] = type;
       if (startOfRange != null) {
-        queryParameters['start_of_range__lte'] =
-            startOfRange.toUtc().toIso8601String();
+        queryParameters['start_of_range__lte'] = startOfRange.toUtc().toIso8601String();
       }
 
       final response = await dioClient.dio.patch(

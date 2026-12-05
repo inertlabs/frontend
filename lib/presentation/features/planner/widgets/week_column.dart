@@ -55,31 +55,22 @@ class WeekColumn extends StatelessWidget {
     required double calendarWidth,
   }) {
     final platform = Theme.of(context).platform;
-    final isMobilePlatform =
-        !kIsWeb &&
-        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+    final isMobilePlatform = !kIsWeb && (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
     if (isMonthView && !isMobilePlatform) return label;
     return _fittedLabel(
       label,
       Theme.of(context).textTheme.bodyMedium!.merge(textStyle),
       TextScaler.linear(MediaQuery.textScalerOf(context).scale(1)),
-      isMonthView
-          ? calendarWidth / (DateTime.daysPerWeek + 1) / 1.3
-          : _sfCalendarTimeRulerWidth,
+      isMonthView ? calendarWidth / (DateTime.daysPerWeek + 1) / 1.3 : _sfCalendarTimeRulerWidth,
     );
   }
 
-  static double widthFor(
-    BuildContext context, {
-    required String label,
-    required TextStyle textStyle,
-  }) {
+  static double widthFor(BuildContext context, {required String label, required TextStyle textStyle}) {
     final textScaler = MediaQuery.textScalerOf(context);
     if (Responsive.isDesktop(context)) {
       return _measure(label, textStyle, textScaler) + (_labelPadding * 2);
     }
-    return _measure(_widestWeekNumber, textStyle, textScaler) +
-        (_numberPadding * 2);
+    return _measure(_widestWeekNumber, textStyle, textScaler) + (_numberPadding * 2);
   }
 
   static double _measure(String text, TextStyle style, TextScaler textScaler) {
@@ -91,12 +82,7 @@ class WeekColumn extends StatelessWidget {
     return painter.width;
   }
 
-  static String _fittedLabel(
-    String label,
-    TextStyle style,
-    TextScaler textScaler,
-    double maxWidth,
-  ) {
+  static String _fittedLabel(String label, TextStyle style, TextScaler textScaler, double maxWidth) {
     for (final candidate in [label, label.substring(0, 1)]) {
       if (_measure(candidate, style, textScaler) <= maxWidth) {
         return candidate;
@@ -125,12 +111,7 @@ class WeekColumn extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => Center(
         child: Text(
-          _fittedLabel(
-            label,
-            textStyle,
-            MediaQuery.textScalerOf(context),
-            constraints.maxWidth,
-          ),
+          _fittedLabel(label, textStyle, MediaQuery.textScalerOf(context), constraints.maxWidth),
           style: textStyle,
           maxLines: 1,
         ),
@@ -147,9 +128,7 @@ class WeekColumn extends StatelessWidget {
               ? null
               : Border(
                   bottom: BorderSide(
-                    color: context.colorScheme.onSurface.withValues(
-                      alpha: _separatorAlpha,
-                    ),
+                    color: context.colorScheme.onSurface.withValues(alpha: _separatorAlpha),
                     width: _separatorWidth,
                   ),
                 ),
@@ -172,15 +151,8 @@ class WeekColumn extends StatelessWidget {
         SizedBox(height: headerHeight, child: _buildLabel(context)),
         Expanded(
           child: ColoredBox(
-            color: context.colorScheme.onSurface.withValues(
-              alpha: _backgroundAlpha,
-            ),
-            child: Column(
-              children: List.generate(
-                _rowCount,
-                (row) => _buildRow(context, row),
-              ),
-            ),
+            color: context.colorScheme.onSurface.withValues(alpha: _backgroundAlpha),
+            child: Column(children: List.generate(_rowCount, (row) => _buildRow(context, row))),
           ),
         ),
       ],

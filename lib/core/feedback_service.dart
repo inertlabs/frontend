@@ -39,8 +39,7 @@ class FeedbackService with WidgetsBindingObserver {
     if (_isInitialized) return;
 
     if (!kIsWeb) {
-      final previousSessionWasClean =
-          _prefService.getBool(_keySessionEndedClean) ?? false;
+      final previousSessionWasClean = _prefService.getBool(_keySessionEndedClean) ?? false;
       final currentCount = _prefService.getInt(_keyCleanSessionCount) ?? 0;
 
       if (previousSessionWasClean) {
@@ -60,8 +59,7 @@ class FeedbackService with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       _cancelPendingReviewRequest();
       _prefService.setBool(_keySessionEndedClean, true);
     } else if (state == AppLifecycleState.resumed) {
@@ -77,8 +75,7 @@ class FeedbackService with WidgetsBindingObserver {
 
   /// Requests a review shortly after an item opened from a reminder closes,
   /// once its closing transition has finished.
-  void scheduleReviewRequestAfterReminderClose() =>
-      _scheduleReviewRequest(_reminderCloseReviewDelay);
+  void scheduleReviewRequestAfterReminderClose() => _scheduleReviewRequest(_reminderCloseReviewDelay);
 
   void _scheduleReviewRequest(Duration delay) {
     if (kIsWeb) return;

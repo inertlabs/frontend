@@ -38,59 +38,32 @@ import 'package:heliumapp/presentation/features/planner/bloc/reminder_bloc.dart'
 import 'package:heliumapp/presentation/features/resources/bloc/resource_bloc.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/notification_count/notification_count_bloc.dart';
 
-
 class ProviderHelpers {
   final DioClient _dioClient = DioClient();
 
   PlannerItemBloc Function(BuildContext context) createPlannerItemBloc() {
     return (context) => PlannerItemBloc(
-      eventRepository: EventRepositoryImpl(
-        remoteDataSource: EventRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      homeworkRepository: HomeworkRepositoryImpl(
-        remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      courseRepository: CourseRepositoryImpl(
-        remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      categoryRepository: CategoryRepositoryImpl(
-        remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      eventRepository: EventRepositoryImpl(remoteDataSource: EventRemoteDataSourceImpl(dioClient: _dioClient)),
+      homeworkRepository: HomeworkRepositoryImpl(remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: _dioClient)),
+      courseRepository: CourseRepositoryImpl(remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient)),
+      categoryRepository: CategoryRepositoryImpl(remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient)),
       courseScheduleRepository: CourseScheduleRepositoryImpl(
-        remoteDataSource: CourseScheduleRemoteDataSourceImpl(
-          dioClient: _dioClient,
-        ),
+        remoteDataSource: CourseScheduleRemoteDataSourceImpl(dioClient: _dioClient),
         builderSource: CourseScheduleBuilderSource(),
       ),
-      resourceRepository: ResourceRepositoryImpl(
-        remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      noteRepository: NoteRepositoryImpl(
-        remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      resourceRepository: ResourceRepositoryImpl(remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient)),
+      noteRepository: NoteRepositoryImpl(remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 
   NoteBloc Function(BuildContext context) createNoteBloc() {
     return (context) => NoteBloc(
-      noteRepository: NoteRepositoryImpl(
-        remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      homeworkRepository: HomeworkRepositoryImpl(
-        remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      eventRepository: EventRepositoryImpl(
-        remoteDataSource: EventRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      resourceRepository: ResourceRepositoryImpl(
-        remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      courseRepository: CourseRepositoryImpl(
-        remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      categoryRepository: CategoryRepositoryImpl(
-        remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      noteRepository: NoteRepositoryImpl(remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient)),
+      homeworkRepository: HomeworkRepositoryImpl(remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: _dioClient)),
+      eventRepository: EventRepositoryImpl(remoteDataSource: EventRemoteDataSourceImpl(dioClient: _dioClient)),
+      resourceRepository: ResourceRepositoryImpl(remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient)),
+      courseRepository: CourseRepositoryImpl(remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient)),
+      categoryRepository: CategoryRepositoryImpl(remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 
@@ -102,31 +75,23 @@ class ProviderHelpers {
     );
   }
 
-  NotificationCountBloc Function(BuildContext context)
-  createNotificationCountBloc() {
+  NotificationCountBloc Function(BuildContext context) createNotificationCountBloc() {
     return (context) => NotificationCountBloc(
-      reminderRepository: ReminderRepositoryImpl(
-        remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      reminderRepository: ReminderRepositoryImpl(remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient)),
       fcmService: FcmService(),
     );
   }
 
   ReminderBloc Function(BuildContext context) createReminderBloc() {
     return (context) => ReminderBloc(
-      reminderRepository: ReminderRepositoryImpl(
-        remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      reminderRepository: ReminderRepositoryImpl(remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 
-  ExternalCalendarBloc Function(BuildContext context)
-  createExternalCalendarBloc() {
+  ExternalCalendarBloc Function(BuildContext context) createExternalCalendarBloc() {
     return (context) => ExternalCalendarBloc(
       externalCalendarRepository: ExternalCalendarRepositoryImpl(
-        remoteDataSource: ExternalCalendarRemoteDataSourceImpl(
-          dioClient: _dioClient,
-        ),
+        remoteDataSource: ExternalCalendarRemoteDataSourceImpl(dioClient: _dioClient),
       ),
     );
   }
@@ -134,58 +99,38 @@ class ProviderHelpers {
   ConnectedAppBloc Function(BuildContext context) createConnectedAppBloc() {
     return (context) => ConnectedAppBloc(
       connectedAppRepository: ConnectedAppRepositoryImpl(
-        remoteDataSource: ConnectedAppRemoteDataSourceImpl(
-          dioClient: _dioClient,
-        ),
+        remoteDataSource: ConnectedAppRemoteDataSourceImpl(dioClient: _dioClient),
       ),
     );
   }
 
   CategoryBloc Function(BuildContext context) createCategoryBloc() {
     return (context) => CategoryBloc(
-      categoryRepository: CategoryRepositoryImpl(
-        remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      categoryRepository: CategoryRepositoryImpl(remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 
   CourseBloc Function(BuildContext context) createCourseBloc() {
     return (context) => CourseBloc(
-      courseRepository: CourseRepositoryImpl(
-        remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      courseRepository: CourseRepositoryImpl(remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient)),
       courseScheduleRepository: CourseScheduleRepositoryImpl(
-        remoteDataSource: CourseScheduleRemoteDataSourceImpl(
-          dioClient: _dioClient,
-        ),
+        remoteDataSource: CourseScheduleRemoteDataSourceImpl(dioClient: _dioClient),
         builderSource: CourseScheduleBuilderSource(),
       ),
-      categoryRepository: CategoryRepositoryImpl(
-        remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      categoryRepository: CategoryRepositoryImpl(remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: _dioClient)),
       attachmentRepository: AttachmentRepositoryImpl(
         remoteDataSource: AttachmentRemoteDataSourceImpl(dioClient: _dioClient),
       ),
-      reminderRepository: ReminderRepositoryImpl(
-        remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      noteRepository: NoteRepositoryImpl(
-        remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      reminderRepository: ReminderRepositoryImpl(remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient)),
+      noteRepository: NoteRepositoryImpl(remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 
   ResourceBloc Function(BuildContext context) createResourceBloc() {
     return (context) => ResourceBloc(
-      resourceRepository: ResourceRepositoryImpl(
-        remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      courseRepository: CourseRepositoryImpl(
-        remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      noteRepository: NoteRepositoryImpl(
-        remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      resourceRepository: ResourceRepositoryImpl(remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient)),
+      courseRepository: CourseRepositoryImpl(remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient)),
+      noteRepository: NoteRepositoryImpl(remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient)),
       attachmentRepository: AttachmentRepositoryImpl(
         remoteDataSource: AttachmentRemoteDataSourceImpl(dioClient: _dioClient),
       ),
@@ -194,12 +139,8 @@ class ProviderHelpers {
 
   GradeBloc Function(BuildContext context) createGradeBloc() {
     return (context) => GradeBloc(
-      gradeRepository: GradeRepositoryImpl(
-        remoteDataSource: GradeRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
-      courseRepository: CourseRepositoryImpl(
-        remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient),
-      ),
+      gradeRepository: GradeRepositoryImpl(remoteDataSource: GradeRemoteDataSourceImpl(dioClient: _dioClient)),
+      courseRepository: CourseRepositoryImpl(remoteDataSource: CourseRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 }

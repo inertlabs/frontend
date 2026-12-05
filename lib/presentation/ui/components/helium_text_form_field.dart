@@ -119,17 +119,10 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
       style: AppStyles.formText(context),
       textAlignVertical: TextAlignVertical.center,
       onFieldSubmitted: widget.onFieldSubmitted,
-      scrollPadding: const EdgeInsets.all(
-        20,
-      ).copyWith(bottom: 20 + MediaQuery.viewInsetsOf(context).bottom),
+      scrollPadding: const EdgeInsets.all(20).copyWith(bottom: 20 + MediaQuery.viewInsetsOf(context).bottom),
       decoration: AppStyles.formFieldDecoration(context, readOnly: widget.readOnly).copyWith(
         prefixIcon: widget.prefixIcon != null
-            ? Icon(
-                widget.prefixIcon,
-                color: context.colorScheme.onSurface.withValues(
-                  alpha: AppStyles.mutedIconAlpha,
-                ),
-              )
+            ? Icon(widget.prefixIcon, color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha))
             : null,
         prefixIconConstraints: _iconConstraints,
         suffixIconConstraints: _iconConstraints,
@@ -143,9 +136,7 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
         errorText: widget.errorText,
       ),
     );
-    return widget.label == null
-        ? field
-        : Semantics(label: widget.label, child: field);
+    return widget.label == null ? field : Semantics(label: widget.label, child: field);
   }
 
   @override
@@ -153,10 +144,7 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
     final formField = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.label != null)
-          ExcludeSemantics(
-            child: Text(widget.label!, style: AppStyles.formLabel(context)),
-          ),
+        if (widget.label != null) ExcludeSemantics(child: Text(widget.label!, style: AppStyles.formLabel(context))),
         if (widget.label != null) const SizedBox(height: 9),
         _buildTextFormField(context),
       ],
@@ -169,18 +157,13 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
           Expanded(child: formField),
           const SizedBox(width: 8),
           Padding(
-            padding: EdgeInsets.only(
-              top: widget.label != null ? _trailingButtonLabelOffset : 0,
-            ),
+            padding: EdgeInsets.only(top: widget.label != null ? _trailingButtonLabelOffset : 0),
             child: SizedBox(
               width: _trailingButtonSize,
               height: _trailingButtonSize,
               child: IgnorePointer(
                 ignoring: !_isTrailingButtonEnabled,
-                child: Opacity(
-                  opacity: _isTrailingButtonEnabled ? 1.0 : 0.4,
-                  child: widget.trailingIconButton,
-                ),
+                child: Opacity(opacity: _isTrailingButtonEnabled ? 1.0 : 0.4, child: widget.trailingIconButton),
               ),
             ),
           ),
@@ -192,8 +175,7 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
   }
 
   SpellCheckConfiguration? get _spellCheckConfiguration {
-    final enabled =
-        widget.spellCheck ?? (widget.maxLines > 1 && !widget.obscureText);
+    final enabled = widget.spellCheck ?? (widget.maxLines > 1 && !widget.obscureText);
     return enabled ? proseSpellCheck : null;
   }
 }

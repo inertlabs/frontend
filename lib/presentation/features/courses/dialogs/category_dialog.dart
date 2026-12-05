@@ -58,12 +58,7 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
       _populateScreenData(widget.category!);
       isLoading = true;
       context.read<CategoryBloc>().add(
-        FetchCategoriesEvent(
-          origin: EventOrigin.dialog,
-          courseId: widget.courseId,
-          forceRefresh: true,
-          passive: true,
-        ),
+        FetchCategoriesEvent(origin: EventOrigin.dialog, courseId: widget.courseId, forceRefresh: true, passive: true),
       );
     } else {
       _formController.markChanged(userInitiated: false);
@@ -106,11 +101,8 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
               errorMessage = state.message;
               isLoading = false;
             });
-          } else if (state is CategoriesFetched &&
-              state.origin == EventOrigin.dialog &&
-              isLoading) {
-            final category = state.categories
-                .firstWhereOrNull((c) => c.id == widget.category!.id);
+          } else if (state is CategoriesFetched && state.origin == EventOrigin.dialog && isLoading) {
+            final category = state.categories.firstWhereOrNull((c) => c.id == widget.category!.id);
             setState(() {
               if (category == null) errorMessage = AppLocalizations.of(context).categoryNotFoundMessage;
               _populateScreenData(category ?? widget.category!);

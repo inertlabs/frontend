@@ -53,23 +53,18 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
 
     if (widget.isEdit) {
       _formController.messageController.text = widget.reminder!.message;
-      _formController.offsetController.text = widget.reminder!.offset
-          .toString();
+      _formController.offsetController.text = widget.reminder!.offset.toString();
       _formController.reminderType = widget.reminder!.type;
       _formController.reminderOffsetType = widget.reminder!.offsetType;
     } else {
       _formController.markChanged(userInitiated: false);
       _formController.messageController.clear();
-      _formController.offsetController.text = widget
-          .userSettings
-          .defaultReminderOffset
-          .toString();
+      _formController.offsetController.text = widget.userSettings.defaultReminderOffset.toString();
       _formController.reminderType = ReminderConstants.newReminderType(
         widget.userSettings.defaultReminderType,
         (context.read<InfoBloc>().state as InfoLoaded).info.reminderTypes,
       );
-      _formController.reminderOffsetType =
-          widget.userSettings.defaultReminderOffsetType;
+      _formController.reminderOffsetType = widget.userSettings.defaultReminderOffsetType;
     }
   }
 
@@ -126,9 +121,7 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
         ),
         const SizedBox(height: 14),
         HeliumDropdown(
-          initialValue: typeItems.firstWhere(
-            (rt) => rt.id == _formController.reminderType,
-          ),
+          initialValue: typeItems.firstWhere((rt) => rt.id == _formController.reminderType),
           items: typeItems,
           onChanged: (value) {
             _formController.markChanged();
@@ -179,16 +172,10 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
 
       if (widget.isEdit) {
         context.read<ReminderBloc>().add(
-          UpdateReminderEvent(
-            origin: EventOrigin.dialog,
-            id: widget.reminder!.id,
-            request: request,
-          ),
+          UpdateReminderEvent(origin: EventOrigin.dialog, id: widget.reminder!.id, request: request),
         );
       } else {
-        context.read<ReminderBloc>().add(
-          CreateReminderEvent(origin: EventOrigin.dialog, request: request),
-        );
+        context.read<ReminderBloc>().add(CreateReminderEvent(origin: EventOrigin.dialog, request: request));
       }
     }
   }

@@ -27,23 +27,15 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedItems = selectedIds
-        .map((id) => items.cast<T?>().firstWhere(
-              (item) => item!.id == id,
-              orElse: () => null,
-            ))
+        .map((id) => items.cast<T?>().firstWhere((item) => item!.id == id, orElse: () => null))
         .whereType<T>()
         .toList();
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12.0,
-        vertical: 8.0,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(
-          color: context.colorScheme.outline.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
         color: context.colorScheme.surface,
       ),
       child: Column(
@@ -54,13 +46,10 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
               spacing: 4,
               runSpacing: 2,
               children: selectedItems.map((item) {
-                return labelBuilder(
-                  item,
-                  () {
-                    final updated = List<int>.of(selectedIds)..remove(item.id);
-                    onChanged(updated);
-                  },
-                );
+                return labelBuilder(item, () {
+                  final updated = List<int>.of(selectedIds)..remove(item.id);
+                  onChanged(updated);
+                });
               }).toList(),
             ),
           const SizedBox(height: 2),
@@ -71,9 +60,7 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
                 onPressed: enabled ? () => _openSelectMenu(buttonContext) : null,
                 icon: Icon(
                   Icons.add,
-                  color: enabled
-                      ? context.colorScheme.primary
-                      : context.colorScheme.primary.withValues(alpha: 0.4),
+                  color: enabled ? context.colorScheme.primary : context.colorScheme.primary.withValues(alpha: 0.4),
                 ),
                 label: Text(
                   buttonLabel,
@@ -114,19 +101,11 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
                     Container(
                       width: 12.0,
                       height: 12.0,
-                      decoration: BoxDecoration(
-                        color: itemColor,
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: BoxDecoration(color: itemColor, shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 8),
                   ],
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      style: AppStyles.formText(menuContext),
-                    ),
-                  ),
+                  Expanded(child: Text(item.title, style: AppStyles.formText(menuContext))),
                 ],
               ),
               value: checked,
@@ -147,10 +126,6 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
       );
     }
 
-    showHeliumMenu(
-      context: parentContext,
-      anchorContext: buttonContext,
-      builder: buildContent,
-    );
+    showHeliumMenu(context: parentContext, anchorContext: buttonContext, builder: buildContent);
   }
 }

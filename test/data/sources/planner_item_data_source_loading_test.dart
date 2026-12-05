@@ -22,11 +22,9 @@ class MockEventRepository extends Mock implements EventRepository {}
 
 class MockHomeworkRepository extends Mock implements HomeworkRepository {}
 
-class MockCourseScheduleRepository extends Mock
-    implements CourseScheduleRepository {}
+class MockCourseScheduleRepository extends Mock implements CourseScheduleRepository {}
 
-class MockExternalCalendarRepository extends Mock
-    implements ExternalCalendarRepository {}
+class MockExternalCalendarRepository extends Mock implements ExternalCalendarRepository {}
 
 void main() {
   late PlannerItemDataSource dataSource;
@@ -43,9 +41,7 @@ void main() {
   });
 
   tearDownAll(() {
-    PlannerItemDataSource.filterDebounceDuration = const Duration(
-      milliseconds: 16,
-    );
+    PlannerItemDataSource.filterDebounceDuration = const Duration(milliseconds: 16);
   });
 
   setUp(() async {
@@ -82,9 +78,7 @@ void main() {
       ),
     ).thenAnswer((_) async => []);
 
-    userSettings = _createUserSettings(
-      timeZone: tz.getLocation('America/Los_Angeles'),
-    );
+    userSettings = _createUserSettings(timeZone: tz.getLocation('America/Los_Angeles'));
 
     dataSource = PlannerItemDataSource(
       eventRepository: mockEventRepository,
@@ -95,10 +89,7 @@ void main() {
       todosItemsPerPage: 10,
     );
 
-    await dataSource.handleLoadMore(
-      DateTime(2024, 1, 1),
-      DateTime(2026, 12, 31),
-    );
+    await dataSource.handleLoadMore(DateTime(2024, 1, 1), DateTime(2026, 12, 31));
   });
 
   group('PlannerItemDataSource', () {
@@ -149,17 +140,14 @@ void main() {
           eventRepository: mockEventRepository,
           homeworkRepository: mockHomeworkRepository,
           courseScheduleRepository: mockCourseScheduleRepository,
-              externalCalendarRepository: mockExternalCalendarRepository,
+          externalCalendarRepository: mockExternalCalendarRepository,
           userSettings: userSettings,
           todosItemsPerPage: 10,
         );
       });
 
       test('refetches an already-cached range the range cache would skip', () async {
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
 
         reset(mockHomeworkRepository);
         reset(mockEventRepository);
@@ -203,7 +191,6 @@ void main() {
           ),
         ).called(1);
       });
-
     });
 
     group('handleLoadMore', () {
@@ -247,18 +234,14 @@ void main() {
           eventRepository: mockEventRepository,
           homeworkRepository: mockHomeworkRepository,
           courseScheduleRepository: mockCourseScheduleRepository,
-              externalCalendarRepository: mockExternalCalendarRepository,
+          externalCalendarRepository: mockExternalCalendarRepository,
           userSettings: userSettings,
           todosItemsPerPage: 10,
         );
       });
 
-
       test('caches date ranges and skips fetch on repeat', () async {
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
 
         reset(mockHomeworkRepository);
         reset(mockEventRepository);
@@ -293,10 +276,7 @@ void main() {
           ),
         ).thenAnswer((_) async => []);
 
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
 
         verifyNever(
           () => mockHomeworkRepository.getHomeworks(
@@ -312,44 +292,44 @@ void main() {
         final la = tz.getLocation('America/Los_Angeles');
 
         // WHEN
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 3, 1),
-          DateTime(2025, 3, 7),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 3, 1), DateTime(2025, 3, 7));
 
         // THEN
-        final homeworkTo = verify(
-          () => mockHomeworkRepository.getHomeworks(
-            from: any(named: 'from'),
-            to: captureAny(named: 'to'),
-            shownOnCalendar: any(named: 'shownOnCalendar'),
-          ),
-        ).captured.single as DateTime;
+        final homeworkTo =
+            verify(
+                  () => mockHomeworkRepository.getHomeworks(
+                    from: any(named: 'from'),
+                    to: captureAny(named: 'to'),
+                    shownOnCalendar: any(named: 'shownOnCalendar'),
+                  ),
+                ).captured.single
+                as DateTime;
         expect(homeworkTo, tz.TZDateTime(la, 2025, 3, 8));
-        final eventTo = verify(
-          () => mockEventRepository.getEvents(
-            from: any(named: 'from'),
-            to: captureAny(named: 'to'),
-          ),
-        ).captured.single as DateTime;
+        final eventTo =
+            verify(
+                  () => mockEventRepository.getEvents(
+                    from: any(named: 'from'),
+                    to: captureAny(named: 'to'),
+                  ),
+                ).captured.single
+                as DateTime;
         expect(eventTo, tz.TZDateTime(la, 2025, 3, 8));
-        final externalTo = verify(
-          () => mockExternalCalendarRepository.getExternalCalendarEvents(
-            from: any(named: 'from'),
-            to: captureAny(named: 'to'),
-            shownOnCalendar: any(named: 'shownOnCalendar'),
-          ),
-        ).captured.single as DateTime;
+        final externalTo =
+            verify(
+                  () => mockExternalCalendarRepository.getExternalCalendarEvents(
+                    from: any(named: 'from'),
+                    to: captureAny(named: 'to'),
+                    shownOnCalendar: any(named: 'shownOnCalendar'),
+                  ),
+                ).captured.single
+                as DateTime;
         expect(externalTo, tz.TZDateTime(la, 2025, 3, 8));
       });
 
       test('keeps an item added on the last loaded day', () async {
         // GIVEN
         final la = tz.getLocation('America/Los_Angeles');
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 3, 1),
-          DateTime(2025, 3, 7),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 3, 1), DateTime(2025, 3, 7));
         final homework = _createHomeworkModel(
           id: 77,
           start: tz.TZDateTime(la, 2025, 3, 7, 10).toUtc(),
@@ -360,22 +340,13 @@ void main() {
         freshDataSource.addPlannerItem(homework);
 
         // THEN
-        expect(
-          freshDataSource.allPlannerItems.whereType<HomeworkModel>().map((h) => h.id),
-          contains(77),
-        );
+        expect(freshDataSource.allPlannerItems.whereType<HomeworkModel>().map((h) => h.id), contains(77));
       });
 
       test('fetches for different date ranges', () async {
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
 
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 2, 1),
-          DateTime(2025, 2, 28),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 2, 1), DateTime(2025, 2, 28));
 
         verify(
           () => mockHomeworkRepository.getHomeworks(
@@ -420,10 +391,7 @@ void main() {
           ),
         ).thenAnswer((_) async => [externalEvent]);
 
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
 
         expect(freshDataSource.allPlannerItems, hasLength(4));
         expect(freshDataSource.appointments, hasLength(4));
@@ -440,23 +408,14 @@ void main() {
           ),
         ).thenAnswer((_) async => [homework]);
 
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 15),
-          DateTime(2025, 2, 15),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 15), DateTime(2025, 2, 15));
 
         expect(freshDataSource.allPlannerItems, hasLength(1));
       });
 
       test('fetches with shownOnCalendar=true for homework', () async {
-        await freshDataSource.handleLoadMore(
-          DateTime(2025, 1, 1),
-          DateTime(2025, 1, 31),
-        );
+        await freshDataSource.handleLoadMore(DateTime(2025, 1, 1), DateTime(2025, 1, 31));
 
         verify(
           () => mockHomeworkRepository.getHomeworks(

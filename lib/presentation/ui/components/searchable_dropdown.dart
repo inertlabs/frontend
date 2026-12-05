@@ -64,8 +64,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
     super.dispose();
   }
 
-  String _normalize(String s) =>
-      SearchHelper.normalize(s).replaceAll(_nonAlphanumeric, '');
+  String _normalize(String s) => SearchHelper.normalize(s).replaceAll(_nonAlphanumeric, '');
 
   void _revertToSelected() {
     if (_fieldController != null && _selectedItem != null) {
@@ -96,10 +95,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
   void _onFocusGained() {
     final text = _fieldController?.text;
     if (text == null || text.isEmpty) return;
-    _fieldController!.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: text.length,
-    );
+    _fieldController!.selection = TextSelection(baseOffset: 0, extentOffset: text.length);
     _scrollToSelectedPending = true;
   }
 
@@ -140,9 +136,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final selectedValue = _selectedItem?.value;
       if (selectedValue == null) return;
-      final index = _filteredOptions.indexWhere(
-        (item) => item.value == selectedValue,
-      );
+      final index = _filteredOptions.indexWhere((item) => item.value == selectedValue);
       if (index < 0) return;
       if (!_optionsScrollController.hasClients) return;
 
@@ -155,17 +149,12 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
   @override
   Widget build(BuildContext context) {
     final isDisabled = widget.onChanged == null;
-    final iconColor = isDisabled
-        ? context.colorScheme.primary.withValues(alpha: 0.4)
-        : context.colorScheme.primary;
+    final iconColor = isDisabled ? context.colorScheme.primary.withValues(alpha: 0.4) : context.colorScheme.primary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.label != null)
-          ExcludeSemantics(
-            child: Text(widget.label!, style: AppStyles.formLabel(context)),
-          ),
+        if (widget.label != null) ExcludeSemantics(child: Text(widget.label!, style: AppStyles.formLabel(context))),
         if (widget.label != null) const SizedBox(height: 9),
         Autocomplete<DropDownItem<T>>(
           key: ValueKey(widget.initialValue.value),
@@ -175,8 +164,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
             // select-all'd, not modified). Return the full list so the user can
             // browse, not just the single matching item.
             final selectedLabel = _selectedItem?.label;
-            if (selectedLabel != null &&
-                textEditingValue.text == selectedLabel) {
+            if (selectedLabel != null && textEditingValue.text == selectedLabel) {
               _filteredOptions = widget.items;
               return _filteredOptions;
             }
@@ -184,9 +172,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
             if (query.isEmpty) {
               _filteredOptions = widget.items;
             } else {
-              _filteredOptions = widget.items
-                  .where((item) => _normalize(item.label).contains(query))
-                  .toList();
+              _filteredOptions = widget.items.where((item) => _normalize(item.label).contains(query)).toList();
             }
             return _filteredOptions;
           },
@@ -195,69 +181,57 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
             _selectedItem = item;
             widget.onChanged?.call(item);
           },
-          fieldViewBuilder:
-              (context, textEditingController, focusNode, onFieldSubmitted) {
-                _fieldController = textEditingController;
-                _setupFocusListener(focusNode);
-                return Container(
-                  decoration: BoxDecoration(
-                    color: isDisabled
-                        ? context.theme.scaffoldBackgroundColor
-                        : context.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius),
-                  ),
-                  child: Semantics(
-                    label: widget.label,
-                    child: TextFormField(
-                      controller: textEditingController,
-                      focusNode: focusNode,
-                      enabled: !isDisabled,
-                      mouseCursor: isDisabled
-                          ? SystemMouseCursors.basic
-                          : SystemMouseCursors.click,
-                      style: isDisabled
-                          ? AppStyles.formText(context).copyWith(
-                              color: context.colorScheme.onSurface.withValues(alpha: 0.38),
-                            )
-                          : AppStyles.formText(context),
-                      onFieldSubmitted: (_) => _commitSingleMatchOrRevert(),
-                      onTapOutside: (_) => focusNode.unfocus(),
-                      inputFormatters: [
-                        if (PlatformBehavior.typesTabAsText)
-                          const TabMovesFocusFormatter(),
-                      ],
-                      decoration: AppStyles.formFieldDecoration(context).copyWith(
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            Icons.keyboard_arrow_down,
-                            color: iconColor,
-                            semanticLabel: AppLocalizations.of(context).dropdownShowOptionsLabel,
-                          ),
-                          mouseCursor: SystemMouseCursors.basic,
-                          hoverColor: Colors.transparent,
-                          splashColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          focusColor: Colors.transparent,
-                          style: const ButtonStyle(
-                            overlayColor: WidgetStatePropertyAll(
-                              Colors.transparent,
-                            ),
-                          ),
-                          onPressed: isDisabled
-                              ? null
-                              : () {
-                                  if (focusNode.hasFocus) {
-                                    focusNode.unfocus();
-                                  } else {
-                                    focusNode.requestFocus();
-                                  }
-                                },
-                        ),
+          fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+            _fieldController = textEditingController;
+            _setupFocusListener(focusNode);
+            return Container(
+              decoration: BoxDecoration(
+                color: isDisabled ? context.theme.scaffoldBackgroundColor : context.colorScheme.surface,
+                borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius),
+              ),
+              child: Semantics(
+                label: widget.label,
+                child: TextFormField(
+                  controller: textEditingController,
+                  focusNode: focusNode,
+                  enabled: !isDisabled,
+                  mouseCursor: isDisabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+                  style: isDisabled
+                      ? AppStyles.formText(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38))
+                      : AppStyles.formText(context),
+                  onFieldSubmitted: (_) => _commitSingleMatchOrRevert(),
+                  onTapOutside: (_) => focusNode.unfocus(),
+                  inputFormatters: [if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter()],
+                  decoration: AppStyles.formFieldDecoration(context).copyWith(
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        Icons.keyboard_arrow_down,
+                        color: iconColor,
+                        semanticLabel: AppLocalizations.of(context).dropdownShowOptionsLabel,
                       ),
+                      mouseCursor: SystemMouseCursors.basic,
+                      hoverColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      style: const ButtonStyle(overlayColor: WidgetStatePropertyAll(Colors.transparent)),
+                      onPressed: isDisabled
+                          ? null
+                          : () {
+                              if (focusNode.hasFocus) {
+                                focusNode.unfocus();
+                              } else {
+                                focusNode.requestFocus();
+                              }
+                            },
                     ),
                   ),
-                );
-              },
+                ),
+              ),
+            );
+          },
           optionsViewBuilder: (context, onSelected, options) {
             _maybeScrollToSelected();
             return ExcludeFocus(
@@ -273,21 +247,9 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
                         bottomRight: Radius.circular(8),
                       ),
                       border: Border(
-                        left: BorderSide(
-                          color: context.colorScheme.outline.withValues(
-                            alpha: 0.2,
-                          ),
-                        ),
-                        right: BorderSide(
-                          color: context.colorScheme.outline.withValues(
-                            alpha: 0.2,
-                          ),
-                        ),
-                        bottom: BorderSide(
-                          color: context.colorScheme.outline.withValues(
-                            alpha: 0.2,
-                          ),
-                        ),
+                        left: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
+                        right: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
+                        bottom: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
                       ),
                     ),
                     child: ConstrainedBox(
@@ -303,23 +265,16 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
                           final isSelected = item.value == _selectedItem?.value;
                           return ListTile(
                             leading: item.iconData != null
-                                ? Icon(
-                                    item.iconData,
-                                    color: item.iconColor ?? iconColor,
-                                  )
+                                ? Icon(item.iconData, color: item.iconColor ?? iconColor)
                                 : null,
                             title: Text(
                               item.label,
-                              style: AppStyles.formText(context).copyWith(
-                                fontWeight: isSelected ? FontWeight.bold : null,
-                              ),
+                              style: AppStyles.formText(
+                                context,
+                              ).copyWith(fontWeight: isSelected ? FontWeight.bold : null),
                             ),
                             trailing: isSelected
-                                ? Icon(
-                                    Icons.check,
-                                    color: context.colorScheme.primary,
-                                    size: 20,
-                                  )
+                                ? Icon(Icons.check, color: context.colorScheme.primary, size: 20)
                                 : null,
                             onTap: () {
                               if (isSelected) {

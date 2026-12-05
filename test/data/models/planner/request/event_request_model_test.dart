@@ -24,8 +24,11 @@ void main() {
 
         // THEN
         expect(json, {'title': 'Study Group', 'recurrence_rule': null, 'exception_dates': null});
-        expect(json.containsKey('recurrence_rule'), isTrue,
-            reason: 'an omitted key would leave the series repeating on a PATCH');
+        expect(
+          json.containsKey('recurrence_rule'),
+          isTrue,
+          reason: 'an omitted key would leave the series repeating on a PATCH',
+        );
       });
 
       test('clearing the rule wins over a rule passed with it', () {

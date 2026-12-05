@@ -58,11 +58,11 @@ class _HeliumPasswordFieldState extends State<HeliumPasswordField> {
               });
             },
             icon: Icon(
-              _isVisible
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
+              _isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
               color: context.colorScheme.onSurface,
-              semanticLabel: _isVisible ? AppLocalizations.of(context).passwordHideLabel : AppLocalizations.of(context).passwordShowLabel,
+              semanticLabel: _isVisible
+                  ? AppLocalizations.of(context).passwordHideLabel
+                  : AppLocalizations.of(context).passwordShowLabel,
             ),
           ),
         ),

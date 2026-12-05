@@ -56,10 +56,7 @@ class ApiHelper {
 
       _log.info('User exists from previous run, cleaning up ...');
 
-      final deleteRequest = http.Request(
-        'DELETE',
-        Uri.parse('$apiHost${ApiUrl.authUserDeleteUrl}'),
-      );
+      final deleteRequest = http.Request('DELETE', Uri.parse('$apiHost${ApiUrl.authUserDeleteUrl}'));
       deleteRequest.headers['Content-Type'] = 'application/json';
       deleteRequest.headers['Authorization'] = 'Bearer $accessToken';
       deleteRequest.body = jsonEncode({'password': password});
@@ -68,15 +65,9 @@ class ApiHelper {
     } else {
       _log.info('Cleanup inactive user from previous run (if present) ...');
 
-      final deleteInactiveRequest = http.Request(
-        'DELETE',
-        Uri.parse('$apiHost${ApiUrl.authUserDeleteUrl}inactive/'),
-      );
+      final deleteInactiveRequest = http.Request('DELETE', Uri.parse('$apiHost${ApiUrl.authUserDeleteUrl}inactive/'));
       deleteInactiveRequest.headers['Content-Type'] = 'application/json';
-      deleteInactiveRequest.body = jsonEncode({
-        'email': email,
-        'password': password,
-      });
+      deleteInactiveRequest.body = jsonEncode({'email': email, 'password': password});
 
       await deleteInactiveRequest.send();
     }
@@ -97,9 +88,7 @@ class ApiHelper {
         return;
       }
 
-      _log.info(
-        'User still exists, waiting for deletion to complete ... (${i + 1}/$maxRetries)',
-      );
+      _log.info('User still exists, waiting for deletion to complete ... (${i + 1}/$maxRetries)');
     }
 
     throw Exception(
@@ -155,10 +144,7 @@ class ApiHelper {
       final response = await http.post(
         Uri.parse('$apiHost${ApiUrl.authTokenUrl}'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': _config.testEmail,
-          'password': _config.testPassword,
-        }),
+        body: jsonEncode({'email': _config.testEmail, 'password': _config.testPassword}),
       );
       if (response.statusCode == 200) {
         final tokens = jsonDecode(response.body) as Map<String, dynamic>;
@@ -209,9 +195,7 @@ class ApiHelper {
   /// refresh (and, failing that, a fresh login) and retry the request
   /// once. Returns the final response, or null if no valid token could
   /// be obtained.
-  Future<http.Response?> _authedRequest(
-    Future<http.Response> Function(String token) makeRequest,
-  ) async {
+  Future<http.Response?> _authedRequest(Future<http.Response> Function(String token) makeRequest) async {
     Future<http.Response?> tryWith(String token) async {
       try {
         return await makeRequest(token);
@@ -248,19 +232,14 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.get(
         Uri.parse('$apiHost${ApiUrl.authUserUrl}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
       ),
     );
     if (response?.statusCode == 200) {
       final Map<String, dynamic> user = jsonDecode(response!.body);
       return user['settings'] as Map<String, dynamic>?;
     }
-    _log.warning(
-      'Failed to fetch user settings: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch user settings: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -270,29 +249,20 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.get(
         Uri.parse('$apiHost${ApiUrl.plannerCoursesListUrl}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
       ),
     );
     if (response?.statusCode == 200) {
       final List<dynamic> items = jsonDecode(response!.body);
       return items.map((item) => CourseModel.fromJson(item)).toList();
     }
-    _log.warning(
-      'Failed to fetch courses: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch courses: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
   /// Fetches all homework items for the test user.
   /// If [from] and [to] are provided, filters by date range.
-  Future<List<HomeworkModel>?> getHomeworkItems({
-    String? from,
-    String? to,
-    bool? shownOnCalendar,
-  }) async {
+  Future<List<HomeworkModel>?> getHomeworkItems({String? from, String? to, bool? shownOnCalendar}) async {
     final apiHost = _config.projectApiHost;
     final queryParams = <String, String>{};
     if (from != null) queryParams['from'] = from;
@@ -300,25 +270,18 @@ class ApiHelper {
     if (shownOnCalendar != null) {
       queryParams['shown_on_calendar'] = shownOnCalendar.toString();
     }
-    final uri = Uri.parse('$apiHost${ApiUrl.plannerHomeworkListUrl}')
-        .replace(queryParameters: queryParams.isEmpty ? null : queryParams);
+    final uri = Uri.parse(
+      '$apiHost${ApiUrl.plannerHomeworkListUrl}',
+    ).replace(queryParameters: queryParams.isEmpty ? null : queryParams);
 
     final response = await _authedRequest(
-      (token) => http.get(
-        uri,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ),
+      (token) => http.get(uri, headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'}),
     );
     if (response?.statusCode == 200) {
       final List<dynamic> items = jsonDecode(response!.body);
       return items.map((item) => HomeworkModel.fromJson(item)).toList();
     }
-    _log.warning(
-      'Failed to fetch homework: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch homework: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -328,9 +291,7 @@ class ApiHelper {
     if (items == null) return null;
 
     try {
-      return items.firstWhere(
-        (item) => item.title.contains(titleContains),
-      );
+      return items.firstWhere((item) => item.title.contains(titleContains));
     } catch (e) {
       return null;
     }
@@ -342,19 +303,14 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.get(
         Uri.parse('$apiHost${ApiUrl.plannerCategoriesListUrl}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
       ),
     );
     if (response?.statusCode == 200) {
       final List<dynamic> items = jsonDecode(response!.body);
       return items.map((item) => CategoryModel.fromJson(item)).toList();
     }
-    _log.warning(
-      'Failed to fetch categories: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch categories: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -365,25 +321,18 @@ class ApiHelper {
     final queryParams = <String, String>{};
     if (from != null) queryParams['from'] = from;
     if (to != null) queryParams['to'] = to;
-    final uri = Uri.parse('$apiHost${ApiUrl.plannerEventsListUrl}')
-        .replace(queryParameters: queryParams.isEmpty ? null : queryParams);
+    final uri = Uri.parse(
+      '$apiHost${ApiUrl.plannerEventsListUrl}',
+    ).replace(queryParameters: queryParams.isEmpty ? null : queryParams);
 
     final response = await _authedRequest(
-      (token) => http.get(
-        uri,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ),
+      (token) => http.get(uri, headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'}),
     );
     if (response?.statusCode == 200) {
       final List<dynamic> items = jsonDecode(response!.body);
       return items.map((item) => EventModel.fromJson(item)).toList();
     }
-    _log.warning(
-      'Failed to fetch events: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch events: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -398,21 +347,14 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.get(
         Uri.parse('$apiHost${ApiUrl.plannerCourseSchedulesUrl}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
       ),
     );
     if (response?.statusCode == 200) {
       final List<dynamic> items = jsonDecode(response!.body);
-      return items
-          .map((item) => CourseScheduleModel.fromJson(item))
-          .toList();
+      return items.map((item) => CourseScheduleModel.fromJson(item)).toList();
     }
-    _log.warning(
-      'Failed to fetch course schedules: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch course schedules: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -428,25 +370,15 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.post(
         Uri.parse('$apiHost${ApiUrl.externalCalendarsListUrl}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'title': title,
-          'url': url,
-          'color': color,
-          'shown_on_calendar': shownOnCalendar,
-        }),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'title': title, 'url': url, 'color': color, 'shown_on_calendar': shownOnCalendar}),
       ),
     );
     if (response?.statusCode == 201) {
       final body = jsonDecode(response!.body) as Map<String, dynamic>;
       return body['id'] as int;
     }
-    _log.warning(
-      'Failed to create external calendar: ${response?.statusCode ?? "no token"} ${response?.body ?? ""}',
-    );
+    _log.warning('Failed to create external calendar: ${response?.statusCode ?? "no token"} ${response?.body ?? ""}');
     return null;
   }
 
@@ -473,20 +405,13 @@ class ApiHelper {
     final apiHost = _config.projectApiHost;
     final response = await _authedRequest(
       (token) => http.patch(
-        Uri.parse(
-          '$apiHost${ApiUrl.plannerCourseGroupsCoursesHomeworkDetailsUrl(groupId, courseId, homeworkId)}',
-        ),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        Uri.parse('$apiHost${ApiUrl.plannerCourseGroupsCoursesHomeworkDetailsUrl(groupId, courseId, homeworkId)}'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode(request.toJson()),
       ),
     );
     if (response?.statusCode == 200) return true;
-    _log.warning(
-      'Failed to update homework: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to update homework: ${response?.statusCode ?? "no token"}');
     return false;
   }
 
@@ -501,9 +426,7 @@ class ApiHelper {
       ),
     );
     if (response?.statusCode == 204) return true;
-    _log.warning(
-      'Failed to import example schedule: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to import example schedule: ${response?.statusCode ?? "no token"}');
     return false;
   }
 
@@ -513,19 +436,14 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.post(
         Uri.parse('$apiHost${ApiUrl.plannerNotesListUrl}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode(request.toJson()),
       ),
     );
     if (response?.statusCode == 201) {
       return NoteModel.fromJson(jsonDecode(response!.body));
     }
-    _log.warning(
-      'Failed to create note: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to create note: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -535,17 +453,12 @@ class ApiHelper {
     final response = await _authedRequest(
       (token) => http.patch(
         Uri.parse('$apiHost${ApiUrl.plannerNotesDetailsUrl(noteId)}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode(request.toJson()),
       ),
     );
     if (response?.statusCode == 200) return true;
-    _log.warning(
-      'Failed to update note: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to update note: ${response?.statusCode ?? "no token"}');
     return false;
   }
 
@@ -553,18 +466,14 @@ class ApiHelper {
   Future<List<NoteModel>?> getNotes() async {
     final apiHost = _config.projectApiHost;
     final response = await _authedRequest(
-      (token) => http.get(
-        Uri.parse('$apiHost${ApiUrl.plannerNotesListUrl}'),
-        headers: {'Authorization': 'Bearer $token'},
-      ),
+      (token) =>
+          http.get(Uri.parse('$apiHost${ApiUrl.plannerNotesListUrl}'), headers: {'Authorization': 'Bearer $token'}),
     );
     if (response?.statusCode == 200) {
       final List<dynamic> items = jsonDecode(response!.body);
       return items.map((item) => NoteModel.fromJson(item)).toList();
     }
-    _log.warning(
-      'Failed to fetch notes: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to fetch notes: ${response?.statusCode ?? "no token"}');
     return null;
   }
 
@@ -577,9 +486,7 @@ class ApiHelper {
       ),
     );
     if (response?.statusCode == 204) return true;
-    _log.warning(
-      'Failed to delete note: ${response?.statusCode ?? "no token"}',
-    );
+    _log.warning('Failed to delete note: ${response?.statusCode ?? "no token"}');
     return false;
   }
 }

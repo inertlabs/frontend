@@ -69,9 +69,7 @@ class NeededGradeModel {
     this.gradeBand,
   });
 
-  bool get isAchievable =>
-      state == NeededGradeState.achievable ||
-      state == NeededGradeState.aboveTarget;
+  bool get isAchievable => state == NeededGradeState.achievable || state == NeededGradeState.aboveTarget;
 
   factory NeededGradeModel.fromJson(Map<String, dynamic> json) {
     return NeededGradeModel(
@@ -80,14 +78,10 @@ class NeededGradeModel {
       weighted: json['weighted'],
       assignment: json['assignment'] == null
           ? null
-          : NeededGradeAssignmentModel.fromJson(
-              json['assignment'] as Map<String, dynamic>,
-            ),
+          : NeededGradeAssignmentModel.fromJson(json['assignment'] as Map<String, dynamic>),
       gradeBand: json['grade_band'] == null
           ? null
-          : GradeScaleBandModel.fromJson(
-              json['grade_band'] as Map<String, dynamic>,
-            ),
+          : GradeScaleBandModel.fromJson(json['grade_band'] as Map<String, dynamic>),
     );
   }
 }

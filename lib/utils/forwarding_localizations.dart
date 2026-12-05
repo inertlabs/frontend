@@ -10,15 +10,13 @@ import 'package:syncfusion_flutter_core/localizations.dart';
 
 /// [MaterialLocalizations] that answer every member from [base], so a
 /// subclass overrides only what it changes for any locale.
-abstract class ForwardingMaterialLocalizations
-    implements MaterialLocalizations {
+abstract class ForwardingMaterialLocalizations implements MaterialLocalizations {
   final MaterialLocalizations base;
 
   const ForwardingMaterialLocalizations(this.base);
 
   @override
-  String aboutListTileTitle(String applicationName) =>
-      base.aboutListTileTitle(applicationName);
+  String aboutListTileTitle(String applicationName) => base.aboutListTileTitle(applicationName);
 
   @override
   String get alertDialogLabel => base.alertDialogLabel;
@@ -78,8 +76,7 @@ abstract class ForwardingMaterialLocalizations
   String get datePickerHelpText => base.datePickerHelpText;
 
   @override
-  String dateRangeEndDateSemanticLabel(String formattedDate) =>
-      base.dateRangeEndDateSemanticLabel(formattedDate);
+  String dateRangeEndDateSemanticLabel(String formattedDate) => base.dateRangeEndDateSemanticLabel(formattedDate);
 
   @override
   String get dateRangeEndLabel => base.dateRangeEndLabel;
@@ -88,8 +85,7 @@ abstract class ForwardingMaterialLocalizations
   String get dateRangePickerHelpText => base.dateRangePickerHelpText;
 
   @override
-  String dateRangeStartDateSemanticLabel(String formattedDate) =>
-      base.dateRangeStartDateSemanticLabel(formattedDate);
+  String dateRangeStartDateSemanticLabel(String formattedDate) => base.dateRangeStartDateSemanticLabel(formattedDate);
 
   @override
   String get dateRangeStartLabel => base.dateRangeStartLabel;
@@ -119,8 +115,7 @@ abstract class ForwardingMaterialLocalizations
   String get expansionTileCollapsedHint => base.expansionTileCollapsedHint;
 
   @override
-  String get expansionTileCollapsedTapHint =>
-      base.expansionTileCollapsedTapHint;
+  String get expansionTileCollapsedTapHint => base.expansionTileCollapsedTapHint;
 
   @override
   String get expansionTileExpandedHint => base.expansionTileExpandedHint;
@@ -144,10 +139,7 @@ abstract class ForwardingMaterialLocalizations
   String formatFullDate(DateTime date) => base.formatFullDate(date);
 
   @override
-  String formatHour(
-    TimeOfDay timeOfDay, {
-    bool alwaysUse24HourFormat = false,
-  }) =>
+  String formatHour(TimeOfDay timeOfDay, {bool alwaysUse24HourFormat = false}) =>
       base.formatHour(timeOfDay, alwaysUse24HourFormat: alwaysUse24HourFormat);
 
   @override
@@ -166,13 +158,8 @@ abstract class ForwardingMaterialLocalizations
   String formatShortMonthDay(DateTime date) => base.formatShortMonthDay(date);
 
   @override
-  String formatTimeOfDay(
-    TimeOfDay timeOfDay, {
-    bool alwaysUse24HourFormat = false,
-  }) => base.formatTimeOfDay(
-    timeOfDay,
-    alwaysUse24HourFormat: alwaysUse24HourFormat,
-  );
+  String formatTimeOfDay(TimeOfDay timeOfDay, {bool alwaysUse24HourFormat = false}) =>
+      base.formatTimeOfDay(timeOfDay, alwaysUse24HourFormat: alwaysUse24HourFormat);
 
   @override
   String formatYear(DateTime date) => base.formatYear(date);
@@ -340,8 +327,7 @@ abstract class ForwardingMaterialLocalizations
   String get lastPageTooltip => base.lastPageTooltip;
 
   @override
-  String licensesPackageDetailText(int licenseCount) =>
-      base.licensesPackageDetailText(licenseCount);
+  String licensesPackageDetailText(int licenseCount) => base.licensesPackageDetailText(licenseCount);
 
   @override
   String get licensesPageTitle => base.licensesPageTitle;
@@ -377,21 +363,11 @@ abstract class ForwardingMaterialLocalizations
   String get openAppDrawerTooltip => base.openAppDrawerTooltip;
 
   @override
-  String pageRowsInfoTitle(
-    int firstRow,
-    int lastRow,
-    int rowCount,
-    bool rowCountIsApproximate,
-  ) => base.pageRowsInfoTitle(
-    firstRow,
-    lastRow,
-    rowCount,
-    rowCountIsApproximate,
-  );
+  String pageRowsInfoTitle(int firstRow, int lastRow, int rowCount, bool rowCountIsApproximate) =>
+      base.pageRowsInfoTitle(firstRow, lastRow, rowCount, rowCountIsApproximate);
 
   @override
-  DateTime? parseCompactDate(String? inputString) =>
-      base.parseCompactDate(inputString);
+  DateTime? parseCompactDate(String? inputString) => base.parseCompactDate(inputString);
 
   @override
   String get pasteButtonLabel => base.pasteButtonLabel;
@@ -409,12 +385,10 @@ abstract class ForwardingMaterialLocalizations
   String get previousPageTooltip => base.previousPageTooltip;
 
   @override
-  String get refreshIndicatorSemanticLabel =>
-      base.refreshIndicatorSemanticLabel;
+  String get refreshIndicatorSemanticLabel => base.refreshIndicatorSemanticLabel;
 
   @override
-  String remainingTextFieldCharacterCount(int remaining) =>
-      base.remainingTextFieldCharacterCount(remaining);
+  String remainingTextFieldCharacterCount(int remaining) => base.remainingTextFieldCharacterCount(remaining);
 
   @override
   String get reorderItemDown => base.reorderItemDown;
@@ -447,8 +421,7 @@ abstract class ForwardingMaterialLocalizations
   String get scrimLabel => base.scrimLabel;
 
   @override
-  String scrimOnTapHint(String modalRouteContentName) =>
-      base.scrimOnTapHint(modalRouteContentName);
+  String scrimOnTapHint(String modalRouteContentName) => base.scrimOnTapHint(modalRouteContentName);
 
   @override
   ScriptCategory get scriptCategory => base.scriptCategory;
@@ -469,8 +442,7 @@ abstract class ForwardingMaterialLocalizations
   String get selectedDateLabel => base.selectedDateLabel;
 
   @override
-  String selectedRowCountTitle(int selectedRowCount) =>
-      base.selectedRowCountTitle(selectedRowCount);
+  String selectedRowCountTitle(int selectedRowCount) => base.selectedRowCountTitle(selectedRowCount);
 
   @override
   String get shareButtonLabel => base.shareButtonLabel;
@@ -499,8 +471,7 @@ abstract class ForwardingMaterialLocalizations
   String get timePickerHourLabel => base.timePickerHourLabel;
 
   @override
-  String get timePickerHourModeAnnouncement =>
-      base.timePickerHourModeAnnouncement;
+  String get timePickerHourModeAnnouncement => base.timePickerHourModeAnnouncement;
 
   @override
   String get timePickerInputHelpText => base.timePickerInputHelpText;
@@ -509,8 +480,7 @@ abstract class ForwardingMaterialLocalizations
   String get timePickerMinuteLabel => base.timePickerMinuteLabel;
 
   @override
-  String get timePickerMinuteModeAnnouncement =>
-      base.timePickerMinuteModeAnnouncement;
+  String get timePickerMinuteModeAnnouncement => base.timePickerMinuteModeAnnouncement;
 
   @override
   String get unspecifiedDate => base.unspecifiedDate;
@@ -533,8 +503,7 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get afterDataGridFilteringLabel => base.afterDataGridFilteringLabel;
 
   @override
-  String get afterOrEqualDataGridFilteringLabel =>
-      base.afterOrEqualDataGridFilteringLabel;
+  String get afterOrEqualDataGridFilteringLabel => base.afterOrEqualDataGridFilteringLabel;
 
   @override
   String get allDayLabel => base.allDayLabel;
@@ -552,15 +521,13 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get allowedViewTimelineDayLabel => base.allowedViewTimelineDayLabel;
 
   @override
-  String get allowedViewTimelineMonthLabel =>
-      base.allowedViewTimelineMonthLabel;
+  String get allowedViewTimelineMonthLabel => base.allowedViewTimelineMonthLabel;
 
   @override
   String get allowedViewTimelineWeekLabel => base.allowedViewTimelineWeekLabel;
 
   @override
-  String get allowedViewTimelineWorkWeekLabel =>
-      base.allowedViewTimelineWorkWeekLabel;
+  String get allowedViewTimelineWorkWeekLabel => base.allowedViewTimelineWorkWeekLabel;
 
   @override
   String get allowedViewWeekLabel => base.allowedViewWeekLabel;
@@ -575,27 +542,22 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get beforeDataGridFilteringLabel => base.beforeDataGridFilteringLabel;
 
   @override
-  String get beforeOrEqualDataGridFilteringLabel =>
-      base.beforeOrEqualDataGridFilteringLabel;
+  String get beforeOrEqualDataGridFilteringLabel => base.beforeOrEqualDataGridFilteringLabel;
 
   @override
-  String get beginsWithDataGridFilteringLabel =>
-      base.beginsWithDataGridFilteringLabel;
+  String get beginsWithDataGridFilteringLabel => base.beginsWithDataGridFilteringLabel;
 
   @override
   String get cancelDataGridFilteringLabel => base.cancelDataGridFilteringLabel;
 
   @override
-  String get clearFilterDataGridFilteringLabel =>
-      base.clearFilterDataGridFilteringLabel;
+  String get clearFilterDataGridFilteringLabel => base.clearFilterDataGridFilteringLabel;
 
   @override
-  String get containsDataGridFilteringLabel =>
-      base.containsDataGridFilteringLabel;
+  String get containsDataGridFilteringLabel => base.containsDataGridFilteringLabel;
 
   @override
-  String get dateFiltersDataGridFilteringLabel =>
-      base.dateFiltersDataGridFilteringLabel;
+  String get dateFiltersDataGridFilteringLabel => base.dateFiltersDataGridFilteringLabel;
 
   @override
   String get daySpanCountLabel => base.daySpanCountLabel;
@@ -607,27 +569,22 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get dhualqiLabel => base.dhualqiLabel;
 
   @override
-  String get doesNotBeginWithDataGridFilteringLabel =>
-      base.doesNotBeginWithDataGridFilteringLabel;
+  String get doesNotBeginWithDataGridFilteringLabel => base.doesNotBeginWithDataGridFilteringLabel;
 
   @override
-  String get doesNotContainDataGridFilteringLabel =>
-      base.doesNotContainDataGridFilteringLabel;
+  String get doesNotContainDataGridFilteringLabel => base.doesNotContainDataGridFilteringLabel;
 
   @override
-  String get doesNotEndWithDataGridFilteringLabel =>
-      base.doesNotEndWithDataGridFilteringLabel;
+  String get doesNotEndWithDataGridFilteringLabel => base.doesNotEndWithDataGridFilteringLabel;
 
   @override
-  String get doesNotEqualDataGridFilteringLabel =>
-      base.doesNotEqualDataGridFilteringLabel;
+  String get doesNotEqualDataGridFilteringLabel => base.doesNotEqualDataGridFilteringLabel;
 
   @override
   String get emptyDataGridFilteringLabel => base.emptyDataGridFilteringLabel;
 
   @override
-  String get endsWithDataGridFilteringLabel =>
-      base.endsWithDataGridFilteringLabel;
+  String get endsWithDataGridFilteringLabel => base.endsWithDataGridFilteringLabel;
 
   @override
   String get equalsDataGridFilteringLabel => base.equalsDataGridFilteringLabel;
@@ -636,12 +593,10 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get fromDataGridFilteringLabel => base.fromDataGridFilteringLabel;
 
   @override
-  String get greaterThanDataGridFilteringLabel =>
-      base.greaterThanDataGridFilteringLabel;
+  String get greaterThanDataGridFilteringLabel => base.greaterThanDataGridFilteringLabel;
 
   @override
-  String get greaterThanOrEqualDataGridFilteringLabel =>
-      base.greaterThanOrEqualDataGridFilteringLabel;
+  String get greaterThanOrEqualDataGridFilteringLabel => base.greaterThanOrEqualDataGridFilteringLabel;
 
   @override
   String get jumada1Label => base.jumada1Label;
@@ -650,12 +605,10 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get jumada2Label => base.jumada2Label;
 
   @override
-  String get lessThanDataGridFilteringLabel =>
-      base.lessThanDataGridFilteringLabel;
+  String get lessThanDataGridFilteringLabel => base.lessThanDataGridFilteringLabel;
 
   @override
-  String get lessThanOrEqualDataGridFilteringLabel =>
-      base.lessThanOrEqualDataGridFilteringLabel;
+  String get lessThanOrEqualDataGridFilteringLabel => base.lessThanOrEqualDataGridFilteringLabel;
 
   @override
   String get muharramLabel => base.muharramLabel;
@@ -664,26 +617,22 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get noEventsCalendarLabel => base.noEventsCalendarLabel;
 
   @override
-  String get noMatchesDataGridFilteringLabel =>
-      base.noMatchesDataGridFilteringLabel;
+  String get noMatchesDataGridFilteringLabel => base.noMatchesDataGridFilteringLabel;
 
   @override
   String get noSelectedDateCalendarLabel => base.noSelectedDateCalendarLabel;
 
   @override
-  String get notEmptyDataGridFilteringLabel =>
-      base.notEmptyDataGridFilteringLabel;
+  String get notEmptyDataGridFilteringLabel => base.notEmptyDataGridFilteringLabel;
 
   @override
-  String get notNullDataGridFilteringLabel =>
-      base.notNullDataGridFilteringLabel;
+  String get notNullDataGridFilteringLabel => base.notNullDataGridFilteringLabel;
 
   @override
   String get nullDataGridFilteringLabel => base.nullDataGridFilteringLabel;
 
   @override
-  String get numberFiltersDataGridFilteringLabel =>
-      base.numberFiltersDataGridFilteringLabel;
+  String get numberFiltersDataGridFilteringLabel => base.numberFiltersDataGridFilteringLabel;
 
   @override
   String get ofDataPagerLabel => base.ofDataPagerLabel;
@@ -701,15 +650,13 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get passwordDialogContentLabel => base.passwordDialogContentLabel;
 
   @override
-  String get passwordDialogHeaderTextLabel =>
-      base.passwordDialogHeaderTextLabel;
+  String get passwordDialogHeaderTextLabel => base.passwordDialogHeaderTextLabel;
 
   @override
   String get passwordDialogHintTextLabel => base.passwordDialogHintTextLabel;
 
   @override
-  String get passwordDialogInvalidPasswordLabel =>
-      base.passwordDialogInvalidPasswordLabel;
+  String get passwordDialogInvalidPasswordLabel => base.passwordDialogInvalidPasswordLabel;
 
   @override
   String get pdfBookmarksLabel => base.pdfBookmarksLabel;
@@ -724,8 +671,7 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get pdfHyperlinkContentLabel => base.pdfHyperlinkContentLabel;
 
   @override
-  String get pdfHyperlinkDialogCancelLabel =>
-      base.pdfHyperlinkDialogCancelLabel;
+  String get pdfHyperlinkDialogCancelLabel => base.pdfHyperlinkDialogCancelLabel;
 
   @override
   String get pdfHyperlinkDialogOpenLabel => base.pdfHyperlinkDialogOpenLabel;
@@ -740,8 +686,7 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get pdfNoBookmarksLabel => base.pdfNoBookmarksLabel;
 
   @override
-  String get pdfPaginationDialogCancelLabel =>
-      base.pdfPaginationDialogCancelLabel;
+  String get pdfPaginationDialogCancelLabel => base.pdfPaginationDialogCancelLabel;
 
   @override
   String get pdfPaginationDialogOkLabel => base.pdfPaginationDialogOkLabel;
@@ -756,40 +701,31 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get pdfScrollStatusOfLabel => base.pdfScrollStatusOfLabel;
 
   @override
-  String get pdfSignaturePadDialogClearLabel =>
-      base.pdfSignaturePadDialogClearLabel;
+  String get pdfSignaturePadDialogClearLabel => base.pdfSignaturePadDialogClearLabel;
 
   @override
-  String get pdfSignaturePadDialogHeaderTextLabel =>
-      base.pdfSignaturePadDialogHeaderTextLabel;
+  String get pdfSignaturePadDialogHeaderTextLabel => base.pdfSignaturePadDialogHeaderTextLabel;
 
   @override
-  String get pdfSignaturePadDialogPenColorLabel =>
-      base.pdfSignaturePadDialogPenColorLabel;
+  String get pdfSignaturePadDialogPenColorLabel => base.pdfSignaturePadDialogPenColorLabel;
 
   @override
-  String get pdfSignaturePadDialogSaveLabel =>
-      base.pdfSignaturePadDialogSaveLabel;
+  String get pdfSignaturePadDialogSaveLabel => base.pdfSignaturePadDialogSaveLabel;
 
   @override
-  String get pdfTextSelectionMenuCopyLabel =>
-      base.pdfTextSelectionMenuCopyLabel;
+  String get pdfTextSelectionMenuCopyLabel => base.pdfTextSelectionMenuCopyLabel;
 
   @override
-  String get pdfTextSelectionMenuHighlightLabel =>
-      base.pdfTextSelectionMenuHighlightLabel;
+  String get pdfTextSelectionMenuHighlightLabel => base.pdfTextSelectionMenuHighlightLabel;
 
   @override
-  String get pdfTextSelectionMenuSquigglyLabel =>
-      base.pdfTextSelectionMenuSquigglyLabel;
+  String get pdfTextSelectionMenuSquigglyLabel => base.pdfTextSelectionMenuSquigglyLabel;
 
   @override
-  String get pdfTextSelectionMenuStrikethroughLabel =>
-      base.pdfTextSelectionMenuStrikethroughLabel;
+  String get pdfTextSelectionMenuStrikethroughLabel => base.pdfTextSelectionMenuStrikethroughLabel;
 
   @override
-  String get pdfTextSelectionMenuUnderlineLabel =>
-      base.pdfTextSelectionMenuUnderlineLabel;
+  String get pdfTextSelectionMenuUnderlineLabel => base.pdfTextSelectionMenuUnderlineLabel;
 
   @override
   String get rabi1Label => base.rabi1Label;
@@ -813,12 +749,10 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get searchDataGridFilteringLabel => base.searchDataGridFilteringLabel;
 
   @override
-  String get selectADateDataGridFilteringLabel =>
-      base.selectADateDataGridFilteringLabel;
+  String get selectADateDataGridFilteringLabel => base.selectADateDataGridFilteringLabel;
 
   @override
-  String get selectAllDataGridFilteringLabel =>
-      base.selectAllDataGridFilteringLabel;
+  String get selectAllDataGridFilteringLabel => base.selectAllDataGridFilteringLabel;
 
   @override
   String get series => base.series;
@@ -866,40 +800,31 @@ abstract class ForwardingSfLocalizations implements SfLocalizations {
   String get shortShawwalLabel => base.shortShawwalLabel;
 
   @override
-  String get showRowsWhereDataGridFilteringLabel =>
-      base.showRowsWhereDataGridFilteringLabel;
+  String get showRowsWhereDataGridFilteringLabel => base.showRowsWhereDataGridFilteringLabel;
 
   @override
-  String get sortAToZDataGridFilteringLabel =>
-      base.sortAToZDataGridFilteringLabel;
+  String get sortAToZDataGridFilteringLabel => base.sortAToZDataGridFilteringLabel;
 
   @override
-  String get sortAndFilterDataGridFilteringLabel =>
-      base.sortAndFilterDataGridFilteringLabel;
+  String get sortAndFilterDataGridFilteringLabel => base.sortAndFilterDataGridFilteringLabel;
 
   @override
-  String get sortLargestToSmallestDataGridFilteringLabel =>
-      base.sortLargestToSmallestDataGridFilteringLabel;
+  String get sortLargestToSmallestDataGridFilteringLabel => base.sortLargestToSmallestDataGridFilteringLabel;
 
   @override
-  String get sortNewestToOldestDataGridFilteringLabel =>
-      base.sortNewestToOldestDataGridFilteringLabel;
+  String get sortNewestToOldestDataGridFilteringLabel => base.sortNewestToOldestDataGridFilteringLabel;
 
   @override
-  String get sortOldestToNewestDataGridFilteringLabel =>
-      base.sortOldestToNewestDataGridFilteringLabel;
+  String get sortOldestToNewestDataGridFilteringLabel => base.sortOldestToNewestDataGridFilteringLabel;
 
   @override
-  String get sortSmallestToLargestDataGridFilteringLabel =>
-      base.sortSmallestToLargestDataGridFilteringLabel;
+  String get sortSmallestToLargestDataGridFilteringLabel => base.sortSmallestToLargestDataGridFilteringLabel;
 
   @override
-  String get sortZToADataGridFilteringLabel =>
-      base.sortZToADataGridFilteringLabel;
+  String get sortZToADataGridFilteringLabel => base.sortZToADataGridFilteringLabel;
 
   @override
-  String get textFiltersDataGridFilteringLabel =>
-      base.textFiltersDataGridFilteringLabel;
+  String get textFiltersDataGridFilteringLabel => base.textFiltersDataGridFilteringLabel;
 
   @override
   String get todayLabel => base.todayLabel;
@@ -946,8 +871,7 @@ abstract class ForwardingQuillLocalizations extends FlutterQuillLocalizations {
   String get caseSensitive => base.caseSensitive;
 
   @override
-  String get caseSensitivityAndWholeWordSearch =>
-      base.caseSensitivityAndWholeWordSearch;
+  String get caseSensitivityAndWholeWordSearch => base.caseSensitivityAndWholeWordSearch;
 
   @override
   String get checkedList => base.checkedList;
@@ -1211,8 +1135,7 @@ abstract class ForwardingQuillLocalizations extends FlutterQuillLocalizations {
   String get textDirection => base.textDirection;
 
   @override
-  String theImageHasBeenSavedAt(String imagePath) =>
-      base.theImageHasBeenSavedAt(imagePath);
+  String theImageHasBeenSavedAt(String imagePath) => base.theImageHasBeenSavedAt(imagePath);
 
   @override
   String get underline => base.underline;

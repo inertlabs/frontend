@@ -25,8 +25,7 @@ class CourseGroupRequestModel {
       'end_date': endDate,
       'shown_on_calendar': shownOnCalendar,
       'exceptions': CourseExceptionHelpers.formatExceptionsCsv(exceptions),
-      if (gradeScaleTemplate != null)
-        'grade_scale_template': gradeScaleTemplate,
+      if (gradeScaleTemplate != null) 'grade_scale_template': gradeScaleTemplate,
     };
   }
 }

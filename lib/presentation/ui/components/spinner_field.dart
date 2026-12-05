@@ -45,14 +45,9 @@ class SpinnerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (label != null)
-          ExcludeSemantics(
-            child: Text(label!, style: AppStyles.formLabel(context)),
-          ),
-        if (description != null)
-          Text(description!, style: AppStyles.smallSecondaryText(context)),
-        if (label != null || description != null)
-          SizedBox(height: description != null || trailing != null ? 8 : 9),
+        if (label != null) ExcludeSemantics(child: Text(label!, style: AppStyles.formLabel(context))),
+        if (description != null) Text(description!, style: AppStyles.smallSecondaryText(context)),
+        if (label != null || description != null) SizedBox(height: description != null || trailing != null ? 8 : 9),
         if (trailing == null)
           _buildSpinnerRow(context)
         else
@@ -99,9 +94,7 @@ class SpinnerField extends StatelessWidget {
         child: TextFormField(
           controller: controller,
           textAlignVertical: TextAlignVertical.center,
-          keyboardType: const TextInputType.numberWithOptions(
-            decimal: true,
-          ),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter(),
             if (allowDecimal)
@@ -111,10 +104,9 @@ class SpinnerField extends StatelessWidget {
           ],
           style: AppStyles.formText(context),
           onChanged: _onTextChanged,
-          decoration: AppStyles.formFieldDecoration(context).copyWith(
-            suffixIcon: _buildArrows(context),
-            suffixIconConstraints: _arrowsConstraints,
-          ),
+          decoration: AppStyles.formFieldDecoration(
+            context,
+          ).copyWith(suffixIcon: _buildArrows(context), suffixIconConstraints: _arrowsConstraints),
         ),
       ),
     );
@@ -124,9 +116,7 @@ class SpinnerField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppStyles.formFieldBorderWidth),
       child: ClipRRect(
-        borderRadius: const BorderRadiusDirectional.horizontal(
-          end: Radius.circular(AppStyles.formFieldBorderRadius),
-        ),
+        borderRadius: const BorderRadiusDirectional.horizontal(end: Radius.circular(AppStyles.formFieldBorderRadius)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

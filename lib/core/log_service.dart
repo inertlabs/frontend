@@ -16,10 +16,7 @@ class LogService {
 
   void init() {
     // Use --dart-define=LOG_LEVEL=FINE to set a log level in development
-    const logLevelName = String.fromEnvironment(
-      'LOG_LEVEL',
-      defaultValue: 'INFO',
-    );
+    const logLevelName = String.fromEnvironment('LOG_LEVEL', defaultValue: 'INFO');
     Logger.root.level = Level.LEVELS.firstWhere(
       (level) => level.name == logLevelName.toUpperCase(),
       orElse: () => Level.INFO,
@@ -91,8 +88,7 @@ class LogService {
       DioExceptionType.receiveTimeout ||
       DioExceptionType.connectionError ||
       DioExceptionType.cancel => true,
-      DioExceptionType.unknown =>
-        _isTlsFailure(error) || _isConnectionDropped(error),
+      DioExceptionType.unknown => _isTlsFailure(error) || _isConnectionDropped(error),
       DioExceptionType.badCertificate || DioExceptionType.badResponse => false,
     };
   }
@@ -133,16 +129,14 @@ class LogService {
   static bool _isUrlLoadingConnectivityFailure(Object? details) {
     return switch (details) {
       Map() =>
-        (details['domain'] == 'NSURLErrorDomain' &&
-                _urlLoadingConnectivityCodes.contains(details['code'])) ||
+        (details['domain'] == 'NSURLErrorDomain' && _urlLoadingConnectivityCodes.contains(details['code'])) ||
             details.values.any(_isUrlLoadingConnectivityFailure),
       List() => details.any(_isUrlLoadingConnectivityFailure),
       _ => false,
     };
   }
 
-  static String _errorText(DioException error) =>
-      '${error.message ?? ''} ${error.error ?? ''}'.toLowerCase();
+  static String _errorText(DioException error) => '${error.message ?? ''} ${error.error ?? ''}'.toLowerCase();
 
   static SentryLevel _breadcrumbLevelFor(LogRecord record) {
     if (record.level >= Level.WARNING) {
@@ -170,12 +164,8 @@ class LogService {
     return {
       'logger': SentryAttribute.string(record.loggerName),
       'level': SentryAttribute.string(record.level.name),
-      if (record.error != null)
-        'error_type': SentryAttribute.string(
-          record.error.runtimeType.toString(),
-        ),
-      if (tlsFailureReason != null)
-        'tls_failure_reason': SentryAttribute.string(tlsFailureReason),
+      if (record.error != null) 'error_type': SentryAttribute.string(record.error.runtimeType.toString()),
+      if (tlsFailureReason != null) 'tls_failure_reason': SentryAttribute.string(tlsFailureReason),
     };
   }
 
@@ -211,13 +201,7 @@ class LogService {
   }
 
   void _addBreadcrumb(LogRecord record, SentryLevel level) {
-    Sentry.addBreadcrumb(
-      Breadcrumb(
-        message: record.message,
-        category: record.loggerName,
-        level: level,
-      ),
-    );
+    Sentry.addBreadcrumb(Breadcrumb(message: record.message, category: record.loggerName, level: level));
   }
 }
 

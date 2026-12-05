@@ -37,8 +37,7 @@ bool _deliverEditMenuAction(String action) {
     'paste' => const PasteTextIntent(SelectionChangedCause.keyboard),
     _ => throw ArgumentError(action),
   };
-  if (context == null ||
-      Actions.maybeFind<Intent>(context, intent: intent) == null) {
+  if (context == null || Actions.maybeFind<Intent>(context, intent: intent) == null) {
     return false;
   }
   Actions.maybeInvoke<Intent>(context, intent);
@@ -62,8 +61,7 @@ void _deliverEscape() {
     final focus = FocusManager.instance.primaryFocus;
     if (focus == null) return;
     for (final node in [focus, ...focus.ancestors]) {
-      final result =
-          node.onKeyEvent?.call(node, event) ?? KeyEventResult.ignored;
+      final result = node.onKeyEvent?.call(node, event) ?? KeyEventResult.ignored;
       if (result != KeyEventResult.ignored) break;
     }
   }
@@ -83,8 +81,6 @@ Future<void> _detectIOSAppOnMac() async {
 }
 
 bool get hasTouchInput =>
-    (defaultTargetPlatform == TargetPlatform.iOS && !_isIOSAppOnMac) ||
-    defaultTargetPlatform == TargetPlatform.android;
+    (defaultTargetPlatform == TargetPlatform.iOS && !_isIOSAppOnMac) || defaultTargetPlatform == TargetPlatform.android;
 
-TargetPlatform get hostPlatform =>
-    _isIOSAppOnMac ? TargetPlatform.macOS : defaultTargetPlatform;
+TargetPlatform get hostPlatform => _isIOSAppOnMac ? TargetPlatform.macOS : defaultTargetPlatform;

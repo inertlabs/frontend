@@ -37,20 +37,10 @@ final _log = Logger('presentation.widgets');
 enum NotebookColumn {
   title(),
   due(minViewportWidth: 900, mobileWidth: 144, desktopWidth: 154),
-  linkedTo(
-    mobileWidth: 130,
-    tabletWidth: 150,
-    desktopWidth: 200,
-  ),
+  linkedTo(mobileWidth: 130, tabletWidth: 150, desktopWidth: 200),
   modified(minViewportWidth: 950, fixedWidth: 136);
 
-  const NotebookColumn({
-    this.fixedWidth,
-    this.mobileWidth,
-    this.tabletWidth,
-    this.desktopWidth,
-    this.minViewportWidth,
-  });
+  const NotebookColumn({this.fixedWidth, this.mobileWidth, this.tabletWidth, this.desktopWidth, this.minViewportWidth});
 
   final double? fixedWidth;
   final double? mobileWidth;
@@ -111,10 +101,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
   void initState() {
     super.initState();
     _dataSource = _buildDataSource();
-    _dataSource.updatePagination(
-      currentPage: _currentPage,
-      itemsPerPage: widget.rowsPerPage,
-    );
+    _dataSource.updatePagination(currentPage: _currentPage, itemsPerPage: widget.rowsPerPage);
   }
 
   @override
@@ -136,10 +123,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
       });
     }
     if (oldWidget.rowsPerPage != widget.rowsPerPage) {
-      _dataSource.updatePagination(
-        currentPage: _currentPage,
-        itemsPerPage: widget.rowsPerPage,
-      );
+      _dataSource.updatePagination(currentPage: _currentPage, itemsPerPage: widget.rowsPerPage);
     }
   }
 
@@ -155,12 +139,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
 
     final isShowingAll = widget.rowsPerPage == -1;
     final totalItems = widget.notes.length;
-    final totalPages = isShowingAll
-        ? 1
-        : (totalItems / widget.rowsPerPage).ceil().clamp(
-            1,
-            double.maxFinite.toInt(),
-          );
+    final totalPages = isShowingAll ? 1 : (totalItems / widget.rowsPerPage).ceil().clamp(1, double.maxFinite.toInt());
 
     var effectiveCurrentPage = _currentPage;
     if (effectiveCurrentPage > totalPages && totalPages > 0) {
@@ -170,54 +149,30 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _currentPage != 1) {
           _currentPage = 1;
-          _dataSource.updatePagination(
-            currentPage: 1,
-            itemsPerPage: widget.rowsPerPage,
-          );
+          _dataSource.updatePagination(currentPage: 1, itemsPerPage: widget.rowsPerPage);
           setState(() {});
         }
       });
     }
 
-    final startIndex = isShowingAll
-        ? 0
-        : (effectiveCurrentPage - 1) * widget.rowsPerPage;
-    final endIndex = isShowingAll
-        ? totalItems
-        : (startIndex + widget.rowsPerPage).clamp(0, totalItems);
+    final startIndex = isShowingAll ? 0 : (effectiveCurrentPage - 1) * widget.rowsPerPage;
+    final endIndex = isShowingAll ? totalItems : (startIndex + widget.rowsPerPage).clamp(0, totalItems);
 
-    final headerColor = context.colorScheme.surfaceContainerHighest.withValues(
-      alpha: 0.5,
-    );
+    final headerColor = context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
 
     return Stack(
       children: [
         Container(
           decoration: BoxDecoration(
-            border: Border.all(
-              color: context.colorScheme.outline.withValues(alpha: 0.2),
-            ),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(8),
-              topRight: Radius.circular(8),
-            ),
+            border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8)),
           ),
           child: ClipRRect(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(8),
-              topRight: Radius.circular(8),
-            ),
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8)),
             child: Column(
               mainAxisSize: isCapturing ? MainAxisSize.min : MainAxisSize.max,
               children: [
-                _buildGridSection(
-                  context,
-                  headerColor,
-                  columns,
-                  isCompact,
-                  isTouchDevice,
-                  isCapturing,
-                ),
+                _buildGridSection(context, headerColor, columns, isCompact, isTouchDevice, isCapturing),
                 HeliumPager(
                   startIndex: startIndex,
                   endIndex: endIndex,
@@ -227,10 +182,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
                   currentPage: effectiveCurrentPage,
                   onPageChanged: (page) {
                     _currentPage = page;
-                    _dataSource.updatePagination(
-                      currentPage: page,
-                      itemsPerPage: widget.rowsPerPage,
-                    );
+                    _dataSource.updatePagination(currentPage: page, itemsPerPage: widget.rowsPerPage);
                     setState(() {});
                   },
                   itemsPerPage: widget.rowsPerPage,
@@ -239,10 +191,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
                       ? (value) {
                           widget.onRowsPerPageChanged!(value);
                           _currentPage = 1;
-                          _dataSource.updatePagination(
-                            currentPage: 1,
-                            itemsPerPage: value,
-                          );
+                          _dataSource.updatePagination(currentPage: 1, itemsPerPage: value);
                           setState(() {});
                         }
                       : null,
@@ -276,14 +225,9 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
     final grid = Container(
       key: gridKey,
       child: SfDataGridTheme(
-        data: SfDataGridThemeData(
-          sortIconColor: context.colorScheme.primary,
-          headerColor: headerColor,
-        ),
+        data: SfDataGridThemeData(sortIconColor: context.colorScheme.primary, headerColor: headerColor),
         child: SfDataGrid(
-          key: ValueKey(
-            'notes_grid_${columns.length}_${isCompact}_$isCapturing',
-          ),
+          key: ValueKey('notes_grid_${columns.length}_${isCompact}_$isCapturing'),
           columnSizer: columnSizer,
           source: _dataSource,
           controller: gridController,
@@ -293,9 +237,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
           shrinkWrapRows: isCapturing,
           gridLinesVisibility: GridLinesVisibility.none,
           headerGridLinesVisibility: GridLinesVisibility.none,
-          selectionMode: (isTouchDevice || isCompact)
-              ? SelectionMode.single
-              : SelectionMode.none,
+          selectionMode: (isTouchDevice || isCompact) ? SelectionMode.single : SelectionMode.none,
           horizontalScrollPhysics: const NeverScrollableScrollPhysics(),
           navigationMode: GridNavigationMode.row,
           allowSorting: true,
@@ -305,8 +247,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
           allowSwiping: isTouchDevice,
           swipeMaxOffset: 80,
           onSwipeStart: (details) {
-            return details.swipeDirection ==
-                DataGridRowSwipeDirection.endToStart;
+            return details.swipeDirection == DataGridRowSwipeDirection.endToStart;
           },
           endSwipeActionsBuilder: (context, row, rowIndex) {
             final note = _dataSource.getNoteFromRow(row);
@@ -325,10 +266,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
                   color: context.colorScheme.error,
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 24),
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: context.colorScheme.onError,
-                  ),
+                  child: Icon(Icons.delete_outline, color: context.colorScheme.onError),
                 ),
               ),
             );
@@ -359,27 +297,15 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.library_books,
-                        size: 48,
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.3,
-                        ),
-                      ),
+                      Icon(Icons.library_books, size: 48, color: context.colorScheme.onSurface.withValues(alpha: 0.3)),
                       const SizedBox(height: 16),
                       Text(
                         widget.emptyMessage,
-                        style: AppStyles.standardBodyTextLight(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
+                        style: AppStyles.standardBodyTextLight(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.5)),
                       ),
-                      if (widget.emptyAction != null) ...[
-                        const SizedBox(height: 8),
-                        widget.emptyAction!,
-                      ],
+                      if (widget.emptyAction != null) ...[const SizedBox(height: 8), widget.emptyAction!],
                     ],
                   ),
                 )
@@ -399,14 +325,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
       child: Stack(
         children: [
           grid,
-          if (emptyState != null)
-            Positioned(
-              top: 40,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: emptyState,
-            ),
+          if (emptyState != null) Positioned(top: 40, left: 0, right: 0, bottom: 0, child: emptyState),
         ],
       ),
     );
@@ -417,31 +336,17 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
     return MediaQuery.of(context).size.width >= column.minViewportWidth!;
   }
 
-  List<GridColumn> _buildColumns(
-    bool isMobile,
-    bool isTablet,
-    bool showActions,
-    bool isCompact,
-  ) {
+  List<GridColumn> _buildColumns(bool isMobile, bool isTablet, bool showActions, bool isCompact) {
     final columns = <GridColumn>[];
 
-    columns.add(
-      GridColumn(
-        columnName: 'title',
-        label: _buildHeaderCell(NotebookColumn.title),
-        minimumWidth: 166,
-      ),
-    );
+    columns.add(GridColumn(columnName: 'title', label: _buildHeaderCell(NotebookColumn.title), minimumWidth: 166));
 
     if (_shouldShowColumn(NotebookColumn.due)) {
       columns.add(
         GridColumn(
           columnName: 'due',
           label: _buildHeaderCell(NotebookColumn.due),
-          width: NotebookColumn.due.widthForLayout(
-            isMobile: isMobile,
-            isTablet: isTablet,
-          )!,
+          width: NotebookColumn.due.widthForLayout(isMobile: isMobile, isTablet: isTablet)!,
         ),
       );
     }
@@ -450,10 +355,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
       GridColumn(
         columnName: 'linkedTo',
         label: _buildHeaderCell(NotebookColumn.linkedTo),
-        width: NotebookColumn.linkedTo.widthForLayout(
-          isMobile: isMobile,
-          isTablet: isTablet,
-        )!,
+        width: NotebookColumn.linkedTo.widthForLayout(isMobile: isMobile, isTablet: isTablet)!,
       ),
     );
 
@@ -462,23 +364,13 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
         GridColumn(
           columnName: 'modified',
           label: _buildHeaderCell(NotebookColumn.modified),
-          width: NotebookColumn.modified.widthForLayout(
-            isMobile: isMobile,
-            isTablet: isTablet,
-          )!,
+          width: NotebookColumn.modified.widthForLayout(isMobile: isMobile, isTablet: isTablet)!,
         ),
       );
     }
 
     if (showActions) {
-      columns.add(
-        GridColumn(
-          columnName: 'actions',
-          label: const SizedBox.shrink(),
-          width: 52,
-          allowSorting: false,
-        ),
-      );
+      columns.add(GridColumn(columnName: 'actions', label: const SizedBox.shrink(), width: 52, allowSorting: false));
     }
 
     return columns;
@@ -519,18 +411,8 @@ class NotesDataSource extends BaseDataGridSource {
   late List<DataGridRow> _allRows;
   late Map<int, NoteModel> _notesById;
 
-  NotesDataSource({
-    required this.notes,
-    required this.context,
-    required this.onEdit,
-    required this.userSettings,
-  }) {
-    sortedColumns.add(
-      const SortColumnDetails(
-        name: 'title',
-        sortDirection: DataGridSortDirection.ascending,
-      ),
-    );
+  NotesDataSource({required this.notes, required this.context, required this.onEdit, required this.userSettings}) {
+    sortedColumns.add(const SortColumnDetails(name: 'title', sortDirection: DataGridSortDirection.ascending));
     _rebuildRows();
   }
 
@@ -542,10 +424,7 @@ class NotesDataSource extends BaseDataGridSource {
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_courseColor',
-                    orElse: () => const DataGridCell<Color?>(
-                      columnName: '_courseColor',
-                      value: null,
-                    ),
+                    orElse: () => const DataGridCell<Color?>(columnName: '_courseColor', value: null),
                   )
                   .value
               as Color?;
@@ -555,10 +434,7 @@ class NotesDataSource extends BaseDataGridSource {
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_categoryColor',
-                    orElse: () => const DataGridCell<Color?>(
-                      columnName: '_categoryColor',
-                      value: null,
-                    ),
+                    orElse: () => const DataGridCell<Color?>(columnName: '_categoryColor', value: null),
                   )
                   .value
               as Color?;
@@ -568,21 +444,14 @@ class NotesDataSource extends BaseDataGridSource {
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_entityType',
-                    orElse: () => const DataGridCell<String>(
-                      columnName: '_entityType',
-                      value: '',
-                    ),
+                    orElse: () => const DataGridCell<String>(columnName: '_entityType', value: ''),
                   )
                   .value
               as String;
 
       Color? rowColor;
       if (entityType == 'homework') {
-        rowColor =
-            userSettings.colorByCategory &&
-                categoryColor != null
-            ? categoryColor
-            : courseColor;
+        rowColor = userSettings.colorByCategory && categoryColor != null ? categoryColor : courseColor;
       } else if (entityType == 'event') {
         rowColor = userSettings.eventsColor;
       } else if (entityType == 'resource') {
@@ -590,9 +459,7 @@ class NotesDataSource extends BaseDataGridSource {
       } else if (entityType == 'course') {
         rowColor = courseColor;
       } else if (entityType.isNotEmpty) {
-        _log.fine(
-          'buildRow: unsupported entityType "$entityType"; rowColor will be null',
-        );
+        _log.fine('buildRow: unsupported entityType "$entityType"; rowColor will be null');
       }
 
       final linkedEntityCompleted =
@@ -600,10 +467,7 @@ class NotesDataSource extends BaseDataGridSource {
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_linkedEntityCompleted',
-                    orElse: () => const DataGridCell<bool?>(
-                      columnName: '_linkedEntityCompleted',
-                      value: null,
-                    ),
+                    orElse: () => const DataGridCell<bool?>(columnName: '_linkedEntityCompleted', value: null),
                   )
                   .value
               as bool?;
@@ -612,37 +476,19 @@ class NotesDataSource extends BaseDataGridSource {
 
       final isTouchDevice = PlatformBehavior.usesTouchInteractions;
       final isCompact = Responsive.isCompact(context);
-      final rowCursor = (isTouchDevice || isCompact)
-          ? SystemMouseCursors.click
-          : MouseCursor.defer;
+      final rowCursor = (isTouchDevice || isCompact) ? SystemMouseCursors.click : MouseCursor.defer;
 
       return DataGridRowAdapter(
-        color: rowColor != null
-            ? BadgeColors.background(context, rowColor)
-            : null,
+        color: rowColor != null ? BadgeColors.background(context, rowColor) : null,
         cells: displayCells
             .map(
               (cell) => MouseRegion(
                 cursor: rowCursor,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: context.colorScheme.outline.withValues(
-                          alpha: 0.1,
-                        ),
-                      ),
-                    ),
+                    border: Border(bottom: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.1))),
                   ),
-                  child: _buildCell(
-                    row,
-                    cell,
-                    rowColor,
-                    entityType,
-                    courseColor,
-                    categoryColor,
-                    linkedEntityCompleted,
-                  ),
+                  child: _buildCell(row, cell, rowColor, entityType, courseColor, categoryColor, linkedEntityCompleted),
                 ),
               ),
             )
@@ -669,9 +515,7 @@ class NotesDataSource extends BaseDataGridSource {
   }
 
   NoteModel? getNoteFromRow(DataGridRow row) {
-    final noteId =
-        row.getCells().firstWhere((c) => c.columnName == 'actions').value
-            as int;
+    final noteId = row.getCells().firstWhere((c) => c.columnName == 'actions').value as int;
     return _notesById[noteId];
   }
 
@@ -683,60 +527,23 @@ class NotesDataSource extends BaseDataGridSource {
         rows.add(
           DataGridRow(
             cells: [
-              DataGridCell<String>(
-                columnName: 'title',
-                value: note.title.toLowerCase(),
-              ),
-              DataGridCell<DateTime?>(
-                columnName: 'due',
-                value: note.linkedEntityDue,
-              ),
-              DataGridCell<String>(
-                columnName: 'linkedTo',
-                value: note.linkedEntityTitle?.toLowerCase() ?? '',
-              ),
-              DataGridCell<DateTime>(
-                columnName: 'modified',
-                value: note.updatedAt,
-              ),
+              DataGridCell<String>(columnName: 'title', value: note.title.toLowerCase()),
+              DataGridCell<DateTime?>(columnName: 'due', value: note.linkedEntityDue),
+              DataGridCell<String>(columnName: 'linkedTo', value: note.linkedEntityTitle?.toLowerCase() ?? ''),
+              DataGridCell<DateTime>(columnName: 'modified', value: note.updatedAt),
               DataGridCell<int>(columnName: 'actions', value: note.id),
-              DataGridCell<Color?>(
-                columnName: '_courseColor',
-                value: note.courseColor,
-              ),
-              DataGridCell<Color?>(
-                columnName: '_categoryColor',
-                value: note.categoryColor,
-              ),
-              DataGridCell<String>(
-                columnName: '_entityType',
-                value: note.linkedEntityType,
-              ),
-              DataGridCell<int?>(
-                columnName: '_linkedEntityId',
-                value: _linkedEntityIdFor(note),
-              ),
-              DataGridCell<String>(
-                columnName: '_originalTitle',
-                value: note.title,
-              ),
-              DataGridCell<String>(
-                columnName: '_originalLinkedTo',
-                value: note.linkedEntityTitle ?? '',
-              ),
-              DataGridCell<bool?>(
-                columnName: '_linkedEntityCompleted',
-                value: note.linkedEntityCompleted,
-              ),
+              DataGridCell<Color?>(columnName: '_courseColor', value: note.courseColor),
+              DataGridCell<Color?>(columnName: '_categoryColor', value: note.categoryColor),
+              DataGridCell<String>(columnName: '_entityType', value: note.linkedEntityType),
+              DataGridCell<int?>(columnName: '_linkedEntityId', value: _linkedEntityIdFor(note)),
+              DataGridCell<String>(columnName: '_originalTitle', value: note.title),
+              DataGridCell<String>(columnName: '_originalLinkedTo', value: note.linkedEntityTitle ?? ''),
+              DataGridCell<bool?>(columnName: '_linkedEntityCompleted', value: note.linkedEntityCompleted),
             ],
           ),
         );
       } catch (e, st) {
-        ErrorHelpers.logAndReport(
-          'Failed to build row for note ${note.id}',
-          e,
-          st,
-        );
+        ErrorHelpers.logAndReport('Failed to build row for note ${note.id}', e, st);
       }
     }
     _allRows = rows;
@@ -762,10 +569,8 @@ class NotesDataSource extends BaseDataGridSource {
       'event' =>
         '${AppRoute.plannerScreen}/$plannerItemEventPath/$entityId/'
             '${plannerItemDialogSteps.first}',
-      'resource' =>
-        '${AppRoute.resourcesScreen}/$entityId/${resourceDialogSteps.first}',
-      'course' =>
-        '${AppRoute.coursesScreen}/$entityId/${courseDialogSteps.first}',
+      'resource' => '${AppRoute.resourcesScreen}/$entityId/${resourceDialogSteps.first}',
+      'course' => '${AppRoute.coursesScreen}/$entityId/${courseDialogSteps.first}',
       _ => null,
     };
   }
@@ -839,10 +644,7 @@ class NotesDataSource extends BaseDataGridSource {
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_originalTitle',
-                    orElse: () => DataGridCell<String>(
-                      columnName: '_originalTitle',
-                      value: cell.value as String,
-                    ),
+                    orElse: () => DataGridCell<String>(columnName: '_originalTitle', value: cell.value as String),
                   )
                   .value
               as String;
@@ -852,9 +654,9 @@ class NotesDataSource extends BaseDataGridSource {
           alignment: Alignment.centerLeft,
           child: Text(
             '—',
-            style: AppStyles.standardBodyTextLight(context).copyWith(
-              color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-            ),
+            style: AppStyles.standardBodyTextLight(
+              context,
+            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
           ),
         );
       }
@@ -864,12 +666,7 @@ class NotesDataSource extends BaseDataGridSource {
         alignment: Alignment.centerLeft,
         child: isSelectable
             ? SelectableText(originalTitle, style: titleStyle, maxLines: 1)
-            : Text(
-                originalTitle,
-                style: titleStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            : Text(originalTitle, style: titleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
       );
     }
 
@@ -879,10 +676,7 @@ class NotesDataSource extends BaseDataGridSource {
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_originalLinkedTo',
-                    orElse: () => DataGridCell<String>(
-                      columnName: '_originalLinkedTo',
-                      value: cell.value as String,
-                    ),
+                    orElse: () => DataGridCell<String>(columnName: '_originalLinkedTo', value: cell.value as String),
                   )
                   .value
               as String;
@@ -892,26 +686,21 @@ class NotesDataSource extends BaseDataGridSource {
           alignment: Alignment.centerLeft,
           child: Text(
             '—',
-            style: AppStyles.standardBodyTextLight(context).copyWith(
-              color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-            ),
+            style: AppStyles.standardBodyTextLight(
+              context,
+            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
           ),
         );
       }
 
-      final strikethrough = linkedEntityCompleted == true
-          ? TextDecoration.lineThrough
-          : null;
+      final strikethrough = linkedEntityCompleted == true ? TextDecoration.lineThrough : null;
 
       final linkedEntityId =
           row
                   .getCells()
                   .firstWhere(
                     (c) => c.columnName == '_linkedEntityId',
-                    orElse: () => const DataGridCell<int?>(
-                      columnName: '_linkedEntityId',
-                      value: null,
-                    ),
+                    orElse: () => const DataGridCell<int?>(columnName: '_linkedEntityId', value: null),
                   )
                   .value
               as int?;
@@ -939,11 +728,7 @@ class NotesDataSource extends BaseDataGridSource {
           compact: true,
         );
       } else if (entityType == 'homework') {
-        final badgeColor =
-            userSettings.colorByCategory &&
-                categoryColor != null
-            ? categoryColor
-            : courseColor;
+        final badgeColor = userSettings.colorByCategory && categoryColor != null ? categoryColor : courseColor;
         badge = GenericLabel(
           label: originalLinkedTo,
           color: badgeColor ?? FallbackConstants.fallbackColor,
@@ -964,17 +749,9 @@ class NotesDataSource extends BaseDataGridSource {
       }
 
       return Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.tableCellInset,
-          vertical: 6,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset, vertical: 6),
         alignment: Alignment.centerLeft,
-        child: _wrapLinkedBadge(
-          badge: badge,
-          context: context,
-          entityType: entityType,
-          entityId: linkedEntityId,
-        ),
+        child: _wrapLinkedBadge(badge: badge, context: context, entityType: entityType, entityId: linkedEntityId),
       );
     }
 
@@ -987,16 +764,15 @@ class NotesDataSource extends BaseDataGridSource {
           alignment: Alignment.centerLeft,
           child: Text(
             '—',
-            style: AppStyles.standardBodyTextLight(context).copyWith(
-              color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-            ),
+            style: AppStyles.standardBodyTextLight(
+              context,
+            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
           ),
         );
       }
 
       final localDate = HeliumDateTime.toLocal(due, userSettings.timeZone);
-      final isAllDay =
-          localDate.hour == 0 && localDate.minute == 0 && localDate.second == 0;
+      final isAllDay = localDate.hour == 0 && localDate.minute == 0 && localDate.second == 0;
       final formattedDate = isAllDay
           ? HeliumDateTime.formatDateForTodos(localDate)
           : HeliumDateTime.formatDateAndTimeForTodos(localDate);
@@ -1007,12 +783,7 @@ class NotesDataSource extends BaseDataGridSource {
         alignment: Alignment.centerLeft,
         child: isSelectable
             ? SelectableText(formattedDate, style: dateStyle, maxLines: 1)
-            : Text(
-                formattedDate,
-                style: dateStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            : Text(formattedDate, style: dateStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
       );
     }
 
@@ -1027,12 +798,7 @@ class NotesDataSource extends BaseDataGridSource {
         alignment: Alignment.centerLeft,
         child: isSelectable
             ? SelectableText(formattedDate, style: dateStyle, maxLines: 1)
-            : Text(
-                formattedDate,
-                style: dateStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            : Text(formattedDate, style: dateStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
       );
     }
 

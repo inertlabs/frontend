@@ -33,21 +33,13 @@ class GenericLabel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(8),
-                bottomLeft: Radius.circular(8),
-              ),
+              borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), bottomLeft: Radius.circular(8)),
             ),
             child: Center(
               child: Icon(
                 icon,
                 color: HeliumColors.contrastingTextColor(color),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 14,
-                  tablet: 16,
-                  desktop: 18,
-                ),
+                size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18),
               ),
             ),
           ),
@@ -55,10 +47,7 @@ class GenericLabel extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: BadgeColors.background(context, color),
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(10),
-                  bottomRight: Radius.circular(10),
-                ),
+                borderRadius: const BorderRadius.only(topRight: Radius.circular(10), bottomRight: Radius.circular(10)),
                 border: Border.all(color: BadgeColors.border(context, color)),
               ),
               child: Row(
@@ -67,37 +56,23 @@ class GenericLabel extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 6 : 10,
-                        vertical: compact ? 2 : 6,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: compact ? 2 : 6),
                       child: Text(
                         label,
-                        style:
-                            (compact
-                                    ? AppStyles.smallSecondaryText(context)
-                                    : AppStyles.standardBodyText(context))
-                                .copyWith(
-                                  color: BadgeColors.foreground(context, color),
-                                  decoration: textDecoration,
-                                  decorationColor: BadgeColors.foreground(
-                                    context,
-                                    color,
-                                  ),
-                                  decorationThickness: textDecoration != null
-                                      ? 2.0
-                                      : null,
-                                ),
+                        style: (compact ? AppStyles.smallSecondaryText(context) : AppStyles.standardBodyText(context))
+                            .copyWith(
+                              color: BadgeColors.foreground(context, color),
+                              decoration: textDecoration,
+                              decorationColor: BadgeColors.foreground(context, color),
+                              decorationThickness: textDecoration != null ? 2.0 : null,
+                            ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                   if (deleteAction case final deleteAction?) ...[
-                    Container(
-                      width: 1,
-                      color: BadgeColors.border(context, color),
-                    ),
+                    Container(width: 1, color: BadgeColors.border(context, color)),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: deleteAction.onPressed,
@@ -113,12 +88,7 @@ class GenericLabel extends StatelessWidget {
                               child: Center(
                                 child: Icon(
                                   Icons.close,
-                                  size: Responsive.getIconSize(
-                                    context,
-                                    mobile: 16,
-                                    tablet: 18,
-                                    desktop: 20,
-                                  ),
+                                  size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
                                   color: BadgeColors.foreground(context, color),
                                 ),
                               ),

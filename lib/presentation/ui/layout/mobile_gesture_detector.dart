@@ -5,11 +5,7 @@ class MobileGestureDetector extends StatelessWidget {
   final GestureTapCallback onTap;
   final Widget child;
 
-  const MobileGestureDetector({
-    super.key,
-    required this.onTap,
-    required this.child,
-  });
+  const MobileGestureDetector({super.key, required this.onTap, required this.child});
 
   @override
   Widget build(BuildContext context) {

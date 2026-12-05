@@ -10,10 +10,7 @@ import 'package:heliumapp/utils/snack_bar_helpers.dart';
 /// Asks, after signing in with [signedInWith], whether to link a provider
 /// that sign-in removed, or one it couldn't link on its own. Can't be
 /// dismissed without choosing.
-RelinkProviderPrompt oauthRelinkPrompt(
-  BuildContext context, {
-  required OAuthProvider signedInWith,
-}) {
+RelinkProviderPrompt oauthRelinkPrompt(BuildContext context, {required OAuthProvider signedInWith}) {
   return (provider, {required removed}) async {
     if (!context.mounted) return false;
 

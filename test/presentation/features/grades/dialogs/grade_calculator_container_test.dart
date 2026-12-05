@@ -15,30 +15,26 @@ import '../../../../mocks/mock_repositories.dart';
 void main() {
   final plusMinus = GradeScaleTemplate.scales[2]!;
 
-  GradeCourseModel givenCourse({double credits = 3, bool withScale = true}) =>
-      MockModels.createGradeCourse(
-        overallGrade: 80,
-        credits: credits,
-        gradePoint: withScale ? 2.7 : null,
-        gradeScale: withScale ? plusMinus : const [],
-        homeworkSeries: [
-          HomeworkSeriesItemModel(
-            id: 9,
-            title: 'Final',
-            start: DateTime.parse('2026-12-10T16:00:00Z'),
-            categoryId: 2,
-            courseId: 1,
-            pointsPossible: 100,
-            graded: false,
-          ),
-        ],
-      );
+  GradeCourseModel givenCourse({double credits = 3, bool withScale = true}) => MockModels.createGradeCourse(
+    overallGrade: 80,
+    credits: credits,
+    gradePoint: withScale ? 2.7 : null,
+    gradeScale: withScale ? plusMinus : const [],
+    homeworkSeries: [
+      HomeworkSeriesItemModel(
+        id: 9,
+        title: 'Final',
+        start: DateTime.parse('2026-12-10T16:00:00Z'),
+        categoryId: 2,
+        courseId: 1,
+        pointsPossible: 100,
+        graded: false,
+      ),
+    ],
+  );
 
   Future<void> pumpContainer(WidgetTester tester, GradeCourseModel course) async {
-    final gradeBloc = GradeBloc(
-      gradeRepository: MockGradeRepository(),
-      courseRepository: MockCourseRepository(),
-    );
+    final gradeBloc = GradeBloc(gradeRepository: MockGradeRepository(), courseRepository: MockCourseRepository());
     addTearDown(gradeBloc.close);
     final other = MockModels.createGradeCourse(id: 5, credits: 3, gradePoint: 3.0, gradeScale: plusMinus);
     final group = MockModels.createGradeCourseGroup(gpa: 2.85, courses: [course, other]);
@@ -103,8 +99,11 @@ void main() {
       await pumpContainer(tester, givenCourse(withScale: false));
 
       // THEN
-      expect(find.text('Calculate for'), findsNothing,
-          reason: 'with no grade scale there is no GPA to calculate, as on the Grades page');
+      expect(
+        find.text('Calculate for'),
+        findsNothing,
+        reason: 'with no grade scale there is no GPA to calculate, as on the Grades page',
+      );
       expect(find.text('Class grade'), findsNothing);
     });
   });

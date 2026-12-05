@@ -38,17 +38,11 @@ void main() {
           givenHomeworkJson(id: 2, title: 'Assignment 2'),
         ];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(homeworksJson));
 
         // WHEN
-        final result = await dataSource.getHomeworks(
-          from: DateTime(2025, 8, 1),
-          to: DateTime(2025, 12, 31),
-        );
+        final result = await dataSource.getHomeworks(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31));
 
         // THEN
         expect(result.length, equals(2));
@@ -59,17 +53,11 @@ void main() {
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
-        final result = await dataSource.getHomeworks(
-          from: DateTime(2025, 8, 1),
-          to: DateTime(2025, 12, 31),
-        );
+        final result = await dataSource.getHomeworks(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31));
 
         // THEN
         expect(result, isEmpty);
@@ -79,17 +67,11 @@ void main() {
         // GIVEN
         final homeworksJson = [givenHomeworkJson(id: 1, completed: true)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(homeworksJson));
 
         // WHEN
-        final result = await dataSource.getHomeworks(
-          from: DateTime(2025, 8, 1),
-          to: DateTime(2025, 12, 31),
-        );
+        final result = await dataSource.getHomeworks(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31));
 
         // THEN
         expect(result[0].completed, isTrue);
@@ -99,17 +81,11 @@ void main() {
         // GIVEN
         final homeworksJson = [givenHomeworkJson(id: 1, currentGrade: '95')];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(homeworksJson));
 
         // WHEN
-        final result = await dataSource.getHomeworks(
-          from: DateTime(2025, 8, 1),
-          to: DateTime(2025, 12, 31),
-        );
+        final result = await dataSource.getHomeworks(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31));
 
         // THEN
         expect(result[0].currentGrade, equals('95'));
@@ -118,18 +94,12 @@ void main() {
       test('throws HeliumException on invalid response format', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
 
         // WHEN/THEN
         expect(
-          () => dataSource.getHomeworks(
-            from: DateTime(2025, 8, 1),
-            to: DateTime(2025, 12, 31),
-          ),
+          () => dataSource.getHomeworks(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31)),
           throwsA(isA<HeliumException>()),
         );
       });
@@ -140,10 +110,7 @@ void main() {
         // GIVEN
         final json = givenHomeworkJson(id: 1, title: 'Assignment 1');
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([json]));
 
         // WHEN
@@ -156,17 +123,11 @@ void main() {
       test('throws HeliumException when homework not found', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getHomework(id: 999),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.getHomework(id: 999), throwsA(isA<HeliumException>()));
       });
 
       test('parses nested attachments correctly', () async {
@@ -174,10 +135,7 @@ void main() {
         final attachmentJson = givenAttachmentJson(id: 1, homework: 1);
         final json = givenHomeworkJson(id: 1, attachments: [attachmentJson]);
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([json]));
 
         // WHEN
@@ -211,11 +169,7 @@ void main() {
         );
 
         // WHEN
-        final result = await dataSource.createHomework(
-          groupId: 1,
-          courseId: 1,
-          request: request,
-        );
+        final result = await dataSource.createHomework(groupId: 1, courseId: 1, request: request);
 
         // THEN
         expect(result.title, equals('New Homework'));
@@ -245,11 +199,7 @@ void main() {
 
         // WHEN/THEN
         expect(
-          () => dataSource.createHomework(
-            groupId: 1,
-            courseId: 1,
-            request: request,
-          ),
+          () => dataSource.createHomework(groupId: 1, courseId: 1, request: request),
           throwsA(isA<ValidationException>()),
         );
       });
@@ -258,24 +208,13 @@ void main() {
     group('updateHomework', () {
       test('returns updated HomeworkModel on 200 response', () async {
         // GIVEN
-        final json = givenHomeworkJson(
-          id: 1,
-          title: 'Updated Homework',
-          completed: true,
-        );
-        when(
-          () => mockDio.patch(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        final json = givenHomeworkJson(id: 1, title: 'Updated Homework', completed: true);
+        when(() => mockDio.patch(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = HomeworkRequestModel(course: 1, completed: true);
 
         // WHEN
-        final result = await dataSource.updateHomework(
-          groupId: 1,
-          courseId: 1,
-          homeworkId: 1,
-          request: request,
-        );
+        final result = await dataSource.updateHomework(groupId: 1, courseId: 1, homeworkId: 1, request: request);
 
         // THEN
         expect(result.completed, isTrue);
@@ -285,27 +224,19 @@ void main() {
     group('deleteHomework', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
-        expect(
-          dataSource.deleteHomework(groupId: 1, courseId: 1, homeworkId: 1),
-          completes,
-        );
+        expect(dataSource.deleteHomework(groupId: 1, courseId: 1, homeworkId: 1), completes);
       });
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
         expect(
-          () =>
-              dataSource.deleteHomework(groupId: 1, courseId: 1, homeworkId: 1),
+          () => dataSource.deleteHomework(groupId: 1, courseId: 1, homeworkId: 1),
           throwsA(isA<HeliumException>()),
         );
       });
@@ -315,18 +246,12 @@ void main() {
       test('throws NetworkException on connection timeout', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenNetworkException());
 
         // WHEN/THEN
         expect(
-          () => dataSource.getHomeworks(
-            from: DateTime(2025, 8, 1),
-            to: DateTime(2025, 12, 31),
-          ),
+          () => dataSource.getHomeworks(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31)),
           throwsA(isA<NetworkException>()),
         );
       });
@@ -334,17 +259,11 @@ void main() {
       test('throws UnauthorizedException on 401 response', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getHomework(id: 1),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getHomework(id: 1), throwsA(isA<UnauthorizedException>()));
       });
     });
 

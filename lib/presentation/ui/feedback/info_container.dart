@@ -14,13 +14,7 @@ class InfoContainer extends StatelessWidget {
   final VoidCallback? onDismiss;
   final Widget? trailing;
 
-  const InfoContainer({
-    super.key,
-    required this.text,
-    this.icon,
-    this.onDismiss,
-    this.trailing,
-  });
+  const InfoContainer({super.key, required this.text, this.icon, this.onDismiss, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -42,20 +36,10 @@ class InfoContainer extends StatelessWidget {
                 Icon(
                   icon ?? Icons.info_outline,
                   color: primaryColor.withValues(alpha: 0.7),
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 18,
-                    tablet: 20,
-                    desktop: 22,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                 ),
                 const SizedBox(width: _iconTextSpacing),
-                Expanded(
-                  child: SelectableText(
-                    text,
-                    style: AppStyles.standardBodyText(context),
-                  ),
-                ),
+                Expanded(child: SelectableText(text, style: AppStyles.standardBodyText(context))),
               ],
             ),
           ),
@@ -69,15 +53,8 @@ class InfoContainer extends StatelessWidget {
                 color: primaryColor.withValues(alpha: 0.7),
                 semanticLabel: AppLocalizations.of(context).commonDismissLabel,
               ),
-              iconSize: Responsive.getIconSize(
-                context,
-                mobile: 16,
-                tablet: 18,
-                desktop: 20,
-              ),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              iconSize: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             ),
           ],
         ],

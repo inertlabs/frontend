@@ -66,89 +66,47 @@ class AppProviders extends StatelessWidget {
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider<NotificationCountBloc>(
-          lazy: false,
-          create: providerHelpers.createNotificationCountBloc(),
-        ),
+        BlocProvider<NotificationCountBloc>(lazy: false, create: providerHelpers.createNotificationCountBloc()),
         BlocProvider<AuthBloc>(
           lazy: false,
           create: (context) => AuthBloc(
-            authRepository: AuthRepositoryImpl(
-              remoteDataSource: AuthRemoteDataSourceImpl(dioClient: dioClient),
-            ),
+            authRepository: AuthRepositoryImpl(remoteDataSource: AuthRemoteDataSourceImpl(dioClient: dioClient)),
             dioClient: dioClient,
           ),
         ),
         BlocProvider<InfoBloc>(
           lazy: true,
           create: (context) => InfoBloc(
-            infoRepository: InfoRepositoryImpl(
-              remoteDataSource: InfoRemoteDataSourceImpl(dioClient: dioClient),
-            ),
+            infoRepository: InfoRepositoryImpl(remoteDataSource: InfoRemoteDataSourceImpl(dioClient: dioClient)),
           )..add(LoadInfoEvent()),
         ),
         BlocProvider<UpdateGateBloc>(
           lazy: true,
-          create: (context) => UpdateGateBloc(
-            appVersion: AppVersionService().version,
-          )..add(UpdateGateInfoChangedEvent(context.read<InfoBloc>().state)),
+          create: (context) =>
+              UpdateGateBloc(appVersion: AppVersionService().version)
+                ..add(UpdateGateInfoChangedEvent(context.read<InfoBloc>().state)),
         ),
-        BlocProvider<ExternalCalendarBloc>(
-          lazy: true,
-          create: providerHelpers.createExternalCalendarBloc(),
-        ),
-        BlocProvider<PlannerItemBloc>(
-          lazy: true,
-          create: providerHelpers.createPlannerItemBloc(),
-        ),
-        BlocProvider<CategoryBloc>(
-          lazy: true,
-          create: providerHelpers.createCategoryBloc(),
-        ),
-        BlocProvider<CourseBloc>(
-          lazy: true,
-          create: providerHelpers.createCourseBloc(),
-        ),
-        BlocProvider<NoteBloc>(
-          lazy: true,
-          create: providerHelpers.createNoteBloc(),
-        ),
-        BlocProvider<ResourceBloc>(
-          lazy: true,
-          create: providerHelpers.createResourceBloc(),
-        ),
-        BlocProvider<GradeBloc>(
-          lazy: true,
-          create: providerHelpers.createGradeBloc(),
-        ),
-        BlocProvider<AttachmentBloc>(
-          lazy: true,
-          create: providerHelpers.createAttachmentBloc(),
-        ),
-        BlocProvider<ReminderBloc>(
-          lazy: true,
-          create: providerHelpers.createReminderBloc(),
-        ),
-        BlocProvider<ConnectedAppBloc>(
-          lazy: true,
-          create: providerHelpers.createConnectedAppBloc(),
-        ),
+        BlocProvider<ExternalCalendarBloc>(lazy: true, create: providerHelpers.createExternalCalendarBloc()),
+        BlocProvider<PlannerItemBloc>(lazy: true, create: providerHelpers.createPlannerItemBloc()),
+        BlocProvider<CategoryBloc>(lazy: true, create: providerHelpers.createCategoryBloc()),
+        BlocProvider<CourseBloc>(lazy: true, create: providerHelpers.createCourseBloc()),
+        BlocProvider<NoteBloc>(lazy: true, create: providerHelpers.createNoteBloc()),
+        BlocProvider<ResourceBloc>(lazy: true, create: providerHelpers.createResourceBloc()),
+        BlocProvider<GradeBloc>(lazy: true, create: providerHelpers.createGradeBloc()),
+        BlocProvider<AttachmentBloc>(lazy: true, create: providerHelpers.createAttachmentBloc()),
+        BlocProvider<ReminderBloc>(lazy: true, create: providerHelpers.createReminderBloc()),
+        BlocProvider<ConnectedAppBloc>(lazy: true, create: providerHelpers.createConnectedAppBloc()),
       ],
       child: MultiBlocListener(
         listeners: [
           BlocListener<InfoBloc, InfoState>(
-            listener: (context, state) => context.read<UpdateGateBloc>().add(
-              UpdateGateInfoChangedEvent(state),
-            ),
+            listener: (context, state) => context.read<UpdateGateBloc>().add(UpdateGateInfoChangedEvent(state)),
           ),
           BlocListener<AuthBloc, AuthState>(
-            listenWhen: (previous, current) =>
-                current is AuthLoggedOut && previous is! AuthLoggedOut,
+            listenWhen: (previous, current) => current is AuthLoggedOut && previous is! AuthLoggedOut,
             listener: (context, _) {
               context.read<PlannerItemBloc>().add(ResetPlannerItemsEvent());
-              context.read<ExternalCalendarBloc>().add(
-                ResetExternalCalendarsEvent(),
-              );
+              context.read<ExternalCalendarBloc>().add(ResetExternalCalendarsEvent());
               context.read<CategoryBloc>().add(ResetCategoriesEvent());
               context.read<CourseBloc>().add(ResetCoursesEvent());
               context.read<NoteBloc>().add(ResetNotesEvent());
@@ -157,42 +115,31 @@ class AppProviders extends StatelessWidget {
               context.read<AttachmentBloc>().add(ResetAttachmentsEvent());
               context.read<ReminderBloc>().add(ResetRemindersEvent());
               context.read<ConnectedAppBloc>().add(ResetConnectedAppsEvent());
-              context.read<NotificationCountBloc>().add(
-                ResetNotificationCountEvent(),
-              );
+              context.read<NotificationCountBloc>().add(ResetNotificationCountEvent());
             },
           ),
           BlocListener<AuthBloc, AuthState>(
-            listenWhen: (previous, current) =>
-                current is AuthScheduleDataRefreshed,
-            listener: (context, _) => context.read<NotificationCountBloc>().add(
-              RefreshNotificationCountEvent(origin: EventOrigin.bloc),
-            ),
+            listenWhen: (previous, current) => current is AuthScheduleDataRefreshed,
+            listener: (context, _) =>
+                context.read<NotificationCountBloc>().add(RefreshNotificationCountEvent(origin: EventOrigin.bloc)),
           ),
           // A delete cascades its reminders away server-side without pushing
           // anything, so the bell has to be told.
           BlocListener<PlannerItemBloc, PlannerItemState>(
             listenWhen: (previous, current) =>
-                current is EventDeleted ||
-                current is AllEventsDeleted ||
-                current is HomeworkDeleted,
-            listener: (context, _) => context.read<NotificationCountBloc>().add(
-              RefreshNotificationCountEvent(origin: EventOrigin.bloc),
-            ),
+                current is EventDeleted || current is AllEventsDeleted || current is HomeworkDeleted,
+            listener: (context, _) =>
+                context.read<NotificationCountBloc>().add(RefreshNotificationCountEvent(origin: EventOrigin.bloc)),
           ),
           BlocListener<CourseBloc, CourseState>(
-            listenWhen: (previous, current) =>
-                current is CourseDeleted || current is CourseGroupDeleted,
-            listener: (context, _) => context.read<NotificationCountBloc>().add(
-              RefreshNotificationCountEvent(origin: EventOrigin.bloc),
-            ),
+            listenWhen: (previous, current) => current is CourseDeleted || current is CourseGroupDeleted,
+            listener: (context, _) =>
+                context.read<NotificationCountBloc>().add(RefreshNotificationCountEvent(origin: EventOrigin.bloc)),
           ),
           BlocListener<ReminderBloc, ReminderState>(
-            listenWhen: (previous, current) =>
-                current is ReminderUpdated || current is ReminderDeleted,
-            listener: (context, _) => context.read<NotificationCountBloc>().add(
-              RefreshNotificationCountEvent(origin: EventOrigin.bloc),
-            ),
+            listenWhen: (previous, current) => current is ReminderUpdated || current is ReminderDeleted,
+            listener: (context, _) =>
+                context.read<NotificationCountBloc>().add(RefreshNotificationCountEvent(origin: EventOrigin.bloc)),
           ),
           BlocListener<PlannerItemBloc, PlannerItemState>(
             listenWhen: (previous, current) =>
@@ -212,15 +159,12 @@ class AppProviders extends StatelessWidget {
             listener: (context, _) => AgendaWidgetService().scheduleRefresh(),
           ),
           BlocListener<CategoryBloc, CategoryState>(
-            listenWhen: (previous, current) =>
-                current is CategoryEntityState || current is CategoryDeleted,
+            listenWhen: (previous, current) => current is CategoryEntityState || current is CategoryDeleted,
             listener: (context, _) => AgendaWidgetService().scheduleRefresh(),
           ),
           BlocListener<AuthBloc, AuthState>(
             listenWhen: (previous, current) =>
-                current is AuthLoggedIn ||
-                current is AuthProfileUpdated ||
-                current is AuthScheduleDataRefreshed,
+                current is AuthLoggedIn || current is AuthProfileUpdated || current is AuthScheduleDataRefreshed,
             listener: (context, _) => AgendaWidgetService().scheduleRefresh(),
           ),
         ],

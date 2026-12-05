@@ -24,8 +24,7 @@ class ForgotPasswordScreen extends StatefulWidget {
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState
-    extends BasePageScreenState<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScreen> {
   @override
   String get screenTitle => AppLocalizations.of(context).forgotPasswordTitle;
 
@@ -59,18 +58,9 @@ class _ForgotPasswordScreenState
       BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
-            showSnackBar(
-              context,
-              state.message!,
-              type: SnackType.error,
-              seconds: 4,
-            );
+            showSnackBar(context, state.message!, type: SnackType.error, seconds: 4);
           } else if (state is AuthPasswordReset) {
-            showSnackBar(
-              context,
-              AppLocalizations.of(context).forgotPasswordCheckEmailMessage,
-              seconds: 6,
-            );
+            showSnackBar(context, AppLocalizations.of(context).forgotPasswordCheckEmailMessage, seconds: 6);
 
             setState(() {
               _emailSent = true;
@@ -89,9 +79,7 @@ class _ForgotPasswordScreenState
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(child: buildMainArea(context));
   }
 
   @override
@@ -106,9 +94,7 @@ class _ForgotPasswordScreenState
 
               Text(
                 screenTitle,
-                style: AppStyles.featureText(context).copyWith(
-                  fontSize: Responsive.getFontSize(context, mobile: 22),
-                ),
+                style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
               ),
 
               const SizedBox(height: 25),
@@ -123,12 +109,7 @@ class _ForgotPasswordScreenState
                   ),
                   child: Icon(
                     Icons.lock_reset,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 60,
-                      tablet: 64,
-                      desktop: 68,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
                     color: context.colorScheme.primary,
                   ),
                 ),
@@ -187,20 +168,13 @@ class _ForgotPasswordScreenState
                     children: [
                       Icon(
                         Icons.arrow_back,
-                        size: Responsive.getIconSize(
-                          context,
-                          mobile: 18,
-                          tablet: 20,
-                          desktop: 22,
-                        ),
+                        size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                         color: context.colorScheme.primary,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         AppLocalizations.of(context).authBackToSignInLink,
-                        style: AppStyles.buttonText(
-                          context,
-                        ).copyWith(color: context.colorScheme.primary),
+                        style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
                       ),
                     ],
                   ),
@@ -220,9 +194,7 @@ class _ForgotPasswordScreenState
         isSubmitting = true;
       });
 
-      context.read<AuthBloc>().add(
-        ForgotPasswordEvent(email: _emailController.text.trim()),
-      );
+      context.read<AuthBloc>().add(ForgotPasswordEvent(email: _emailController.text.trim()));
     }
   }
 }

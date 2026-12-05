@@ -20,12 +20,7 @@ class CourseScheduleEventActions {
   /// Called when the user taps "Edit class schedule"
   final VoidCallback onEditSchedule;
 
-  const CourseScheduleEventActions({
-    this.onSkip,
-    this.onSkipMeeting,
-    this.websiteUrl,
-    required this.onEditSchedule,
-  });
+  const CourseScheduleEventActions({this.onSkip, this.onSkipMeeting, this.websiteUrl, required this.onEditSchedule});
 }
 
 /// Shows an adaptive action menu for a course schedule event.
@@ -54,12 +49,11 @@ void showCourseScheduleEventDialog({
         ),
       if (actions.onSkip != null)
         PlannerItemAction(
-          icon: meetsMoreThanOnce
-              ? Icons.event_busy_outlined
-              : Icons.block_outlined,
+          icon: meetsMoreThanOnce ? Icons.event_busy_outlined : Icons.block_outlined,
           label: meetsMoreThanOnce
               ? AppLocalizations.of(context).courseScheduleSkipDayAction(
-                  HeliumDateTime.formatDate(occurrenceDate, showYear: false, inSentence: true))
+                  HeliumDateTime.formatDate(occurrenceDate, showYear: false, inSentence: true),
+                )
               : AppLocalizations.of(context).courseScheduleSkipClassAction,
           iconColor: context.colorScheme.error,
           onTap: () => actions.onSkip!(occurrenceDate),

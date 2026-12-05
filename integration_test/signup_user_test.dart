@@ -20,10 +20,7 @@ final _log = Logger('signup_user_test');
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final config = TestConfig();
-  initializeTestLogging(
-    environment: config.environment,
-    apiHost: config.projectApiHost,
-  );
+  initializeTestLogging(environment: config.environment, apiHost: config.projectApiHost);
 
   group('User Signup Flow', () {
     final testEmail = config.testEmail;
@@ -56,29 +53,14 @@ void main() {
 
       // Verify we're on the signup screen
       expectBrowserTitle('Create an Account');
-      expect(
-        find.byKey(const Key(SignupScreen.signUpButtonKey)),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key(SignupScreen.signUpButtonKey)), findsOneWidget);
 
       // Fill in the signup form using helper for web compatibility
-      await enterTextInField(
-        tester,
-        find.byKey(const Key(CredentialsFormController.emailField)),
-        testEmail,
-      );
+      await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.emailField)), testEmail);
 
-      await enterTextInField(
-        tester,
-        find.byKey(const Key(CredentialsFormController.passwordField)),
-        testPassword,
-      );
+      await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.passwordField)), testPassword);
 
-      await enterTextInField(
-        tester,
-        find.byKey(const Key(SignupFormController.confirmPasswordField)),
-        testPassword,
-      );
+      await enterTextInField(tester, find.byKey(const Key(SignupFormController.confirmPasswordField)), testPassword);
 
       final browserLocale = WidgetsBinding.instance.platformDispatcher.locale;
       _log.info('Browser locale: $browserLocale (${WidgetsBinding.instance.platformDispatcher.locales})');
@@ -102,11 +84,7 @@ void main() {
         browserTitle: 'Verify Email',
         timeout: config.apiTimeout,
       );
-      expect(
-        verifyScreenFound,
-        isTrue,
-        reason: 'Should navigate to verify email screen',
-      );
+      expect(verifyScreenFound, isTrue, reason: 'Should navigate to verify email screen');
 
       registrationSucceeded = true;
       _log.info('Registration succeeded');
@@ -114,24 +92,12 @@ void main() {
       // Should pre-populate Verify screen with email from query params
       final emailField = find.byKey(const Key(VerifyEmailScreen.emailField));
       expect(emailField, findsOneWidget, reason: 'Email field should exist');
-      final emailEditableText = find.descendant(
-        of: emailField,
-        matching: find.byType(EditableText),
-      );
-      final emailValue = (tester.widget<EditableText>(
-        emailEditableText,
-      )).controller.text;
-      expect(
-        emailValue,
-        equals(testEmail),
-        reason:
-            'Email field should be pre-populated with email from query params',
-      );
+      final emailEditableText = find.descendant(of: emailField, matching: find.byType(EditableText));
+      final emailValue = (tester.widget<EditableText>(emailEditableText)).controller.text;
+      expect(emailValue, equals(testEmail), reason: 'Email field should be pre-populated with email from query params');
     });
 
-    namedTestWidgets('2. User can verify email with code from S3', (
-      tester,
-    ) async {
+    namedTestWidgets('2. User can verify email with code from S3', (tester) async {
       if (!registrationSucceeded) {
         skipTest('registration did not succeed');
         return;
@@ -149,37 +115,20 @@ void main() {
       }
 
       // Fetch the verification code from S3
-      final verificationCode = await emailHelper.getVerificationCode(
-        testEmail,
-        sentAfter: signupInitiatedAt,
-      );
+      final verificationCode = await emailHelper.getVerificationCode(testEmail, sentAfter: signupInitiatedAt);
 
       // Enter verification code
-      await enterTextInField(
-        tester,
-        find.byKey(const Key(VerifyEmailScreen.codeField)),
-        verificationCode,
-      );
+      await enterTextInField(tester, find.byKey(const Key(VerifyEmailScreen.codeField)), verificationCode);
 
-      _log.info(
-        'Submitting verification code, then will wait for account setup to finish',
-      );
+      _log.info('Submitting verification code, then will wait for account setup to finish');
 
       // Submit verification
       await tester.tap(find.text('Verify & Sign In'));
 
       // On first login, the user is taken to /setup, then to /planner once their
       // account is set up; wait on /setup right away, as it is left in seconds
-      final reachedSetup = await waitForRoute(
-        tester,
-        AppRoute.setupAccountScreen,
-        timeout: config.apiTimeout,
-      );
-      expect(
-        reachedSetup,
-        isTrue,
-        reason: 'Should go to setup after verification',
-      );
+      final reachedSetup = await waitForRoute(tester, AppRoute.setupAccountScreen, timeout: config.apiTimeout);
+      expect(reachedSetup, isTrue, reason: 'Should go to setup after verification');
 
       final reachedPlanner = await waitForRoute(
         tester,
@@ -187,11 +136,7 @@ void main() {
         browserTitle: 'Planner',
         timeout: config.apiTimeout,
       );
-      expect(
-        reachedPlanner,
-        isTrue,
-        reason: 'Should reach planner after verification',
-      );
+      expect(reachedPlanner, isTrue, reason: 'Should reach planner after verification');
 
       // Setup ran before the planner appeared, so the account now carries
       // the time zone and regional formats detected from the browser
@@ -220,12 +165,7 @@ void main() {
 
       await initializeTestApp(tester);
 
-      final loggedIn = await loginAndNavigateToPlanner(
-        tester,
-        testEmail,
-        testPassword,
-        expectWhatsNew: true,
-      );
+      final loggedIn = await loginAndNavigateToPlanner(tester, testEmail, testPassword, expectWhatsNew: true);
       expect(loggedIn, isTrue, reason: 'Should log in and see welcome dialogs');
 
       // Once dialogs are dismissed, planner should be accesible

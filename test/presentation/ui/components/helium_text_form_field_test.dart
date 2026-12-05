@@ -58,7 +58,10 @@ void main() {
       // GIVEN
       await pumpField(
         tester,
-        HeliumTextFormField(hintText: 'Title', controller: TextEditingController(text: 'Hello')),
+        HeliumTextFormField(
+          hintText: 'Title',
+          controller: TextEditingController(text: 'Hello'),
+        ),
         textScale: textScale,
       );
 
@@ -68,8 +71,11 @@ void main() {
 
       // THEN
       expect(box.height, AppStyles.formFieldHeight);
-      expect(text.center.dy, closeTo(box.center.dy, 0.5),
-          reason: 'the text should sit at the vertical center of the bordered box');
+      expect(
+        text.center.dy,
+        closeTo(box.center.dy, 0.5),
+        reason: 'the text should sit at the vertical center of the bordered box',
+      );
     });
   }
 
@@ -77,7 +83,10 @@ void main() {
     // GIVEN
     await pumpField(
       tester,
-      HeliumTextFormField(hintText: 'Title', controller: TextEditingController(text: 'Hello')),
+      HeliumTextFormField(
+        hintText: 'Title',
+        controller: TextEditingController(text: 'Hello'),
+      ),
       textScale: 0.8,
     );
     final box = textFieldOf(tester);
@@ -92,8 +101,11 @@ void main() {
 
     // THEN
     expect(rows.first, (box.top - 8 + AppStyles.formFieldBorderWidth).toInt());
-    expect(rows.last, (box.bottom - 8 - AppStyles.formFieldBorderWidth - 1).toInt(),
-        reason: 'the fill should reach the bottom border, not stop at the text');
+    expect(
+      rows.last,
+      (box.bottom - 8 - AppStyles.formFieldBorderWidth - 1).toInt(),
+      reason: 'the fill should reach the bottom border, not stop at the text',
+    );
   });
 
   testWidgets('an error shows below the field, which keeps its height', (tester) async {
@@ -107,8 +119,11 @@ void main() {
 
     // THEN
     expect(error.top, greaterThanOrEqualTo(field.top + AppStyles.formFieldHeight));
-    expect(input.center.dy, closeTo(field.top + AppStyles.formFieldHeight / 2, 0.5),
-        reason: 'the error shouldn\'t move the text off the center of the bordered box');
+    expect(
+      input.center.dy,
+      closeTo(field.top + AppStyles.formFieldHeight / 2, 0.5),
+      reason: 'the error shouldn\'t move the text off the center of the bordered box',
+    );
   });
 
   testWidgets('a read-only field is filled with the read-only surface color', (tester) async {

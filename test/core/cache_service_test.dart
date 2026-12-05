@@ -61,20 +61,12 @@ void main() {
 
     test('a native background round trip notifies quick-resume listeners once', () {
       // GIVEN
-      for (final state in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-      ]) {
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
         cacheService.didChangeAppLifecycleState(state);
       }
 
       // WHEN
-      for (final state in [
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
+      for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
         cacheService.didChangeAppLifecycleState(state);
       }
 
@@ -120,9 +112,7 @@ void main() {
       clockedInactivityResumes = 0;
       clockedService.addInPlaceRefreshListener(() => inPlaceRefreshes++);
       clockedService.addQuickResumeListener(() => clockedQuickResumes++);
-      clockedService.addInactivityResumeListener(
-        () => clockedInactivityResumes++,
-      );
+      clockedService.addInactivityResumeListener(() => clockedInactivityResumes++);
     });
 
     test('regaining focus after a minute refreshes in place', () {
@@ -130,11 +120,7 @@ void main() {
       returnAfter(const Duration(minutes: 1), hide: false);
 
       // THEN
-      expect(
-        inPlaceRefreshes,
-        1,
-        reason: 'A window beside another app never hides',
-      );
+      expect(inPlaceRefreshes, 1, reason: 'A window beside another app never hides');
       expect(clockedInactivityResumes, 0);
     });
 
@@ -147,49 +133,36 @@ void main() {
       expect(clockedQuickResumes, 0);
     });
 
-    test(
-      'returning to a tab hidden for a few minutes refreshes in place and the cheap state',
-      () {
-        // WHEN
-        returnAfter(const Duration(minutes: 5));
+    test('returning to a tab hidden for a few minutes refreshes in place and the cheap state', () {
+      // WHEN
+      returnAfter(const Duration(minutes: 5));
 
-        // THEN
-        expect(inPlaceRefreshes, 1);
-        expect(clockedQuickResumes, 1);
-        expect(clockedInactivityResumes, 0);
-      },
-    );
+      // THEN
+      expect(inPlaceRefreshes, 1);
+      expect(clockedQuickResumes, 1);
+      expect(clockedInactivityResumes, 0);
+    });
 
-    test(
-      'returning after the inactivity threshold reloads instead of refreshing in place',
-      () {
-        // WHEN
-        returnAfter(const Duration(minutes: 11));
+    test('returning after the inactivity threshold reloads instead of refreshing in place', () {
+      // WHEN
+      returnAfter(const Duration(minutes: 11));
 
-        // THEN
-        expect(clockedInactivityResumes, 1);
-        expect(inPlaceRefreshes, 0);
-      },
-    );
+      // THEN
+      expect(clockedInactivityResumes, 1);
+      expect(inPlaceRefreshes, 0);
+    });
 
-    test(
-      'a second return within a minute of a refresh only refreshes the cheap state',
-      () {
-        // GIVEN
-        returnAfter(const Duration(minutes: 2));
+    test('a second return within a minute of a refresh only refreshes the cheap state', () {
+      // GIVEN
+      returnAfter(const Duration(minutes: 2));
 
-        // WHEN
-        returnAfter(const Duration(seconds: 30));
+      // WHEN
+      returnAfter(const Duration(seconds: 30));
 
-        // THEN
-        expect(
-          inPlaceRefreshes,
-          1,
-          reason: 'The minute counts from the last refresh',
-        );
-        expect(clockedQuickResumes, 2);
-      },
-    );
+      // THEN
+      expect(inPlaceRefreshes, 1, reason: 'The minute counts from the last refresh');
+      expect(clockedQuickResumes, 2);
+    });
   });
 
   group('CacheService forced refresh', () {
@@ -200,9 +173,7 @@ void main() {
         ..httpClientAdapter = server
         ..interceptors.add(cacheService.interceptor);
       Future<int> fetch([Options? options]) async =>
-          (await dio.get('https://api.example.com/planner/courses/', options: options))
-                  .data['version']
-              as int;
+          (await dio.get('https://api.example.com/planner/courses/', options: options)).data['version'] as int;
       await fetch();
 
       // WHEN

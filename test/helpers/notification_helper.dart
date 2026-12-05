@@ -14,20 +14,11 @@ Map<String, dynamic> givenPushTokenJson({
   int user = 1,
   String createdAt = '2025-01-15T10:30:00Z',
 }) {
-  return {
-    'id': id,
-    'device_id': deviceId,
-    'token': token,
-    'user': user,
-    'created_at': createdAt,
-  };
+  return {'id': id, 'device_id': deviceId, 'token': token, 'user': user, 'created_at': createdAt};
 }
 
 /// Verifies that a [PushTokenModel] matches the expected JSON data.
-void verifyPushTokenMatchesJson(
-  PushTokenModel pushToken,
-  Map<String, dynamic> json,
-) {
+void verifyPushTokenMatchesJson(PushTokenModel pushToken, Map<String, dynamic> json) {
   expect(pushToken.id, equals(json['id']));
   expect(pushToken.deviceId, equals(json['device_id']));
   expect(pushToken.token, equals(json['token']));

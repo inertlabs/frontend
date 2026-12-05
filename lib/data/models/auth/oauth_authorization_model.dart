@@ -21,9 +21,7 @@ class OAuthAuthorizationModel {
     return OAuthAuthorizationModel(
       clientName: json['client_name'],
       redirectUri: json['redirect_uri'],
-      scopes: (json['scopes'] as List<dynamic>)
-          .map((scope) => OAuthScopeModel.fromJson(scope))
-          .toList(),
+      scopes: (json['scopes'] as List<dynamic>).map((scope) => OAuthScopeModel.fromJson(scope)).toList(),
       userEmail: json['user_email'],
       userOAuthProviders: List<String>.from(json['user_oauth_providers'] ?? []),
     );

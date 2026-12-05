@@ -46,17 +46,13 @@ Future<void> showCourseAdd(
 }) {
   final id = courseId?.toString() ?? 'new';
   final target = '${AppRoute.coursesScreen}/$id/$initialStep';
-  final currentPath =
-      router.routerDelegate.currentConfiguration.uri.path;
+  final currentPath = router.routerDelegate.currentConfiguration.uri.path;
   if (currentPath == target) {
     // Already on this exact route; avoid duplicate push that would stack
     // a second dialog page with the same shared key.
     return Future.value();
   }
-  return context.push<void>(
-    target,
-    extra: CourseDialogExtra(courseGroupId: courseGroupId),
-  );
+  return context.push<void>(target, extra: CourseDialogExtra(courseGroupId: courseGroupId));
 }
 
 class CourseAddScreen extends MultiStepContainer {
@@ -86,10 +82,7 @@ class CourseAddScreen extends MultiStepContainer {
     this.courseId,
     this.courseGroupId,
     this.initialStepName = 'details',
-  }) : super(
-          isEdit: !isNew,
-          initialStep: _resolveStepIndex(initialStepName),
-        );
+  }) : super(isEdit: !isNew, initialStep: _resolveStepIndex(initialStepName));
 
   static int _resolveStepIndex(String name) {
     final idx = courseDialogSteps.indexOf(name);
@@ -133,9 +126,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
         // request a fetch and wait for the listener below.
         _resolveGroupFromBlocState(context.read<CourseBloc>().state);
         if (_currentCourseGroupId == null) {
-          context.read<CourseBloc>().add(
-                FetchCoursesScreenDataEvent(origin: EventOrigin.dialog),
-              );
+          context.read<CourseBloc>().add(FetchCoursesScreenDataEvent(origin: EventOrigin.dialog));
         }
       }
     }
@@ -151,8 +142,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
 
   void _resolveGroupFromBlocState(CourseState state) {
     if (state is! CoursesScreenDataFetched) return;
-    final match = state.courses
-        .firstWhereOrNull((c) => c.id == _currentCourseId);
+    final match = state.courses.firstWhereOrNull((c) => c.id == _currentCourseId);
     if (match != null) {
       _currentCourseGroupId = match.courseGroup;
     }
@@ -171,17 +161,13 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
   /// this dialog with the dirty-dialog guard so URL-driven dismissals can't
   /// silently lose unsaved changes.
   void _registerDirtyGuard() {
-    final prefix =
-        '${widget.shellPath}/${_currentCourseId?.toString() ?? 'new'}';
-    final routerPath =
-        router.routerDelegate.currentConfiguration.uri.path;
+    final prefix = '${widget.shellPath}/${_currentCourseId?.toString() ?? 'new'}';
+    final routerPath = router.routerDelegate.currentConfiguration.uri.path;
     // Prefer the routerDelegate's settled path if it already matches our
     // dialog (e.g. after a new-course save); otherwise fall back to the URL
     // the pageBuilder matched on, which is authoritative for the active
     // route even when the routerDelegate hasn't caught up yet.
-    final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix)
-        ? routerPath
-        : widget.initialFullPath;
+    final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix) ? routerPath : widget.initialFullPath;
     DirtyDialogRegistry.register(
       prefix: prefix,
       fullPath: fullPath,
@@ -237,9 +223,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
     final groupId = _currentCourseGroupId;
     context.go(
       '${widget.shellPath}/$id/$stepName',
-      extra: groupId != null
-          ? CourseDialogExtra(courseGroupId: groupId)
-          : null,
+      extra: groupId != null ? CourseDialogExtra(courseGroupId: groupId) : null,
     );
   }
 
@@ -265,9 +249,8 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
   }
 
   @override
-  String get screenTitle => hasSavedEntity
-      ? AppLocalizations.of(context).courseEditTitle
-      : AppLocalizations.of(context).courseAddTitle;
+  String get screenTitle =>
+      hasSavedEntity ? AppLocalizations.of(context).courseEditTitle : AppLocalizations.of(context).courseAddTitle;
 
   bool get hasSavedEntity => _currentCourseId != null;
 
@@ -291,8 +274,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
   }
 
   @override
-  bool get deferDismissal =>
-      _attachmentsKey.currentState?.isSubmitting ?? false;
+  bool get deferDismissal => _attachmentsKey.currentState?.isSubmitting ?? false;
 
   @override
   bool get isDirty {
@@ -320,8 +302,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
         case 0:
           widgetSubmit = _detailsKey.currentState?.onSubmit;
           widgetLoading = _detailsKey.currentState?.isLoading ?? true;
-          widgetChanged =
-              _detailsKey.currentState?.formController.isChanged ?? true;
+          widgetChanged = _detailsKey.currentState?.formController.isChanged ?? true;
           break;
       }
       if (widgetLoading) return;
@@ -335,11 +316,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
     };
   }
 
-  void _resolveConflict({
-    CourseModel? savedCourse,
-    String? latestVersion,
-    LinkedNoteSave? linkedNoteSave,
-  }) {
+  void _resolveConflict({CourseModel? savedCourse, String? latestVersion, LinkedNoteSave? linkedNoteSave}) {
     setState(() => isSubmitting = false);
     resolveLinkedNoteConflict(
       context,
@@ -361,44 +338,29 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
 
           if (state is CoursesError && state.origin != EventOrigin.dialog) {
             if (!_dataLoaded) {
-              showSnackBar(
-                context,
-                state.message!,
-                type: SnackType.error,
-                useRootMessenger: true,
-              );
+              showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
               closeWithoutPrompt();
               return;
             }
             if (!isShowingErrorCard) {
               showSnackBar(context, state.message!, type: SnackType.error);
             }
-            if (state.linkedNoteSave case final linkedNoteSave?
-                when state.origin == EventOrigin.subScreen) {
-              _detailsKey.currentState?.linkedNoteFields.applyLinkedNoteSave(
-                linkedNoteSave,
-              );
+            if (state.linkedNoteSave case final linkedNoteSave? when state.origin == EventOrigin.subScreen) {
+              _detailsKey.currentState?.linkedNoteFields.applyLinkedNoteSave(linkedNoteSave);
             }
             _detailsKey.currentState?.resetSubmitting();
-            setState(() { isLoading = false; isSubmitting = false; });
-          } else if (state is CourseConflict &&
-              state.origin == EventOrigin.subScreen) {
-            _resolveConflict(
-              latestVersion: state.latest.version,
-              linkedNoteSave: state.linkedNoteSave,
-            );
+            setState(() {
+              isLoading = false;
+              isSubmitting = false;
+            });
+          } else if (state is CourseConflict && state.origin == EventOrigin.subScreen) {
+            _resolveConflict(latestVersion: state.latest.version, linkedNoteSave: state.linkedNoteSave);
           } else if (state is CourseUpdated &&
               state.origin == EventOrigin.subScreen &&
               !(state.linkedNoteSave?.isSaved ?? true)) {
-            _resolveConflict(
-              savedCourse: state.course,
-              linkedNoteSave: state.linkedNoteSave,
-            );
-          } else if (state is CoursesScreenDataFetched &&
-              _currentCourseGroupId == null &&
-              _currentCourseId != null) {
-            final match = state.courses
-                .firstWhereOrNull((c) => c.id == _currentCourseId);
+            _resolveConflict(savedCourse: state.course, linkedNoteSave: state.linkedNoteSave);
+          } else if (state is CoursesScreenDataFetched && _currentCourseGroupId == null && _currentCourseId != null) {
+            final match = state.courses.firstWhereOrNull((c) => c.id == _currentCourseId);
             if (match != null) {
               setState(() => _currentCourseGroupId = match.courseGroup);
             } else {
@@ -414,29 +376,19 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
               '${courseDialogSteps[currentStep]}',
               extra: CourseDialogExtra(courseGroupId: state.course.courseGroup),
             );
-            _resolveConflict(
-              savedCourse: state.course,
-              linkedNoteSave: state.linkedNoteSave,
-            );
-          } else if (state is CourseCreated &&
-              state.origin == EventOrigin.subScreen) {
+            _resolveConflict(savedCourse: state.course, linkedNoteSave: state.linkedNoteSave);
+          } else if (state is CourseCreated && state.origin == EventOrigin.subScreen) {
             if (state.redirectToNotebook) {
               _log.info('Class created with notebook redirect (courseId=${state.course.id})');
               _detailsKey.currentState?.resetSubmitting();
               setState(() => isSubmitting = false);
-              openInNotebook(
-                context,
-                noteId: state.linkedNoteId,
-                courseId: state.course.id,
-              );
+              openInNotebook(context, noteId: state.linkedNoteId, courseId: state.course.id);
             } else {
-              _log.info('Class created without notebook redirect (courseId=${state.course.id}, hasNote=${state.linkedNoteId != null})');
-              final willClose = _willCloseAfterSave();
-              showSnackBar(
-                context,
-                AppLocalizations.of(context).courseCreatedMessage,
-                useRootMessenger: willClose,
+              _log.info(
+                'Class created without notebook redirect (courseId=${state.course.id}, hasNote=${state.linkedNoteId != null})',
               );
+              final willClose = _willCloseAfterSave();
+              showSnackBar(context, AppLocalizations.of(context).courseCreatedMessage, useRootMessenger: willClose);
               _useCreatedCourse(state.course);
               setState(() => isSubmitting = false);
               _navigateAfterSave();
@@ -445,25 +397,16 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
             showSnackBar(context, AppLocalizations.of(context).courseDeletedMessage, useRootMessenger: true);
             _deleted = true;
             closeWithoutPrompt();
-          } else if (state is CourseUpdated &&
-              state.origin == EventOrigin.subScreen) {
+          } else if (state is CourseUpdated && state.origin == EventOrigin.subScreen) {
             if (state.linkedNoteSave case LinkedNoteSave(isRecreated: true)) {
-              showSnackBar(
-                context,
-                noteRecreatedMessage,
-                useRootMessenger: true,
-              );
+              showSnackBar(context, noteRecreatedMessage, useRootMessenger: true);
             }
             if (state.redirectToNotebook) {
               _log.info('Class updated with notebook redirect (courseId=${state.course.id})');
               _detailsKey.currentState?.resetSubmitting();
               setState(() => isSubmitting = false);
 
-              openInNotebook(
-                context,
-                noteId: state.linkedNoteId,
-                courseId: state.course.id,
-              );
+              openInNotebook(context, noteId: state.linkedNoteId, courseId: state.course.id);
             } else {
               setState(() => isSubmitting = false);
               _navigateAfterSave();
@@ -500,9 +443,7 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
   @override
   Widget buildMainArea(BuildContext context) {
     if (_currentCourseGroupId == null) {
-      return const Expanded(
-        child: Center(child: LoadingIndicator(expanded: false)),
-      );
+      return const Expanded(child: Center(child: LoadingIndicator(expanded: false)));
     }
     return super.buildMainArea(context);
   }

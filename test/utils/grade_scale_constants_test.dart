@@ -12,11 +12,7 @@ void main() {
         final scale = GradeScaleTemplate.scales[template]!;
         expect(scale.first.minGrade, 0, reason: '$template');
         for (var i = 1; i < scale.length; i++) {
-          expect(
-            scale[i].minGrade,
-            greaterThan(scale[i - 1].minGrade),
-            reason: '$template',
-          );
+          expect(scale[i].minGrade, greaterThan(scale[i - 1].minGrade), reason: '$template');
         }
       }
     });
@@ -26,10 +22,7 @@ void main() {
       for (final MapEntry(key: template, value: label) in GradeScaleTemplate.labels.entries) {
         expect(GradeScaleTemplate.labelFor(template), label);
       }
-      expect(
-        GradeScaleTemplate.labelFor(GradeScaleTemplate.custom),
-        'Custom',
-      );
+      expect(GradeScaleTemplate.labelFor(GradeScaleTemplate.custom), 'Custom');
     });
   });
 }

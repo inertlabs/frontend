@@ -15,10 +15,7 @@ final _log = Logger('delete_user_test');
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final config = TestConfig();
-  initializeTestLogging(
-    environment: config.environment,
-    apiHost: config.projectApiHost,
-  );
+  initializeTestLogging(environment: config.environment, apiHost: config.projectApiHost);
 
   group('Delete User Test', () {
     final testEmail = config.testEmail;
@@ -55,27 +52,15 @@ void main() {
       }
 
       await initializeTestApp(tester);
-      final loggedIn = await loginAndNavigateToPlanner(
-        tester,
-        testEmail,
-        testPassword,
-      );
+      final loggedIn = await loginAndNavigateToPlanner(tester, testEmail, testPassword);
       expect(loggedIn, isTrue, reason: 'Should be logged in');
       expectBrowserTitle('Planner');
 
       // Open settings (wait for button to be visible after navigation shell loads)
       _log.info('Waiting for settings button ...');
       final settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
-      final settingsFound = await waitForWidget(
-        tester,
-        settingsButton,
-        timeout: config.apiTimeout,
-      );
-      expect(
-        settingsFound,
-        isTrue,
-        reason: 'Settings button should be visible',
-      );
+      final settingsFound = await waitForWidget(tester, settingsButton, timeout: config.apiTimeout);
+      expect(settingsFound, isTrue, reason: 'Settings button should be visible');
       _log.info('Tapping settings button ...');
       await tester.tap(settingsButton);
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -91,57 +76,32 @@ void main() {
       // Find and tap "Delete Account"
       _log.info('Tapping Delete Account ...');
       final deleteAccount = find.text('Delete Account');
-      expect(
-        deleteAccount,
-        findsOneWidget,
-        reason: 'Delete Account should exist',
-      );
+      expect(deleteAccount, findsOneWidget, reason: 'Delete Account should exist');
       await tester.tap(deleteAccount);
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // Enter password in the confirmation dialog
       _log.info('Entering password in confirmation dialog ...');
       final dialog = find.byType(AlertDialog);
-      expect(
-        dialog,
-        findsOneWidget,
-        reason: 'Delete confirmation dialog should be open',
-      );
+      expect(dialog, findsOneWidget, reason: 'Delete confirmation dialog should be open');
       final passwordField = find.byKey(const Key(SettingsScreen.deleteAccountPasswordField));
-      expect(
-        passwordField,
-        findsOneWidget,
-        reason: 'Password field should be in dialog',
-      );
+      expect(passwordField, findsOneWidget, reason: 'Password field should be in dialog');
       await enterTextInField(tester, passwordField, testPassword);
 
       // Confirm deletion
       _log.info('Confirming account deletion ...');
-      final deleteButton = find.descendant(
-        of: dialog,
-        matching: find.text('Delete'),
-      );
-      expect(
-        deleteButton,
-        findsOneWidget,
-        reason: 'Delete button should be in dialog',
-      );
+      final deleteButton = find.descendant(of: dialog, matching: find.text('Delete'));
+      expect(deleteButton, findsOneWidget, reason: 'Delete button should be in dialog');
       await tester.tap(deleteButton);
 
-      _log.info(
-        'Waiting for redirect to signin (timeout: ${config.apiTimeout.inSeconds}s) ...',
-      );
+      _log.info('Waiting for redirect to signin (timeout: ${config.apiTimeout.inSeconds}s) ...');
       final signinScreenFound = await waitForRoute(
         tester,
         AppRoute.signinScreen,
         browserTitle: 'Sign In',
         timeout: config.apiTimeout,
       );
-      expect(
-        signinScreenFound,
-        isTrue,
-        reason: 'Should be redirected to signin after account deletion',
-      );
+      expect(signinScreenFound, isTrue, reason: 'Should be redirected to signin after account deletion');
 
       _log.info('Verifying account deletion via API ...');
       apiHelper.invalidateAccessToken();
@@ -156,11 +116,7 @@ void main() {
         }
       }
 
-      expect(
-        accountDeleted,
-        isTrue,
-        reason: 'Account should be deleted from backend',
-      );
+      expect(accountDeleted, isTrue, reason: 'Account should be deleted from backend');
       _log.info('Account successfully deleted');
     });
   });

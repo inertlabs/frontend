@@ -28,11 +28,7 @@ class GradeTrendChart {
     required double chartAnimationDurationMs,
   }) {
     final dataSource = _parseHomeworkSeries(homeworkSeries);
-    return _buildOverallLikeSeries(
-      context,
-      dataSource,
-      chartAnimationDurationMs: chartAnimationDurationMs,
-    );
+    return _buildOverallLikeSeries(context, dataSource, chartAnimationDurationMs: chartAnimationDurationMs);
   }
 
   static charts.SplineSeries<GradeTrendPoint, DateTime> buildCourseSeries(
@@ -52,13 +48,8 @@ class GradeTrendChart {
       splineType: charts.SplineType.monotonic,
       animationDuration: chartAnimationDurationMs,
       enableTooltip: true,
-      onPointTap: (pointDetails) =>
-          _handlePointTap(context, dataSource, pointDetails),
-      markerSettings: const charts.MarkerSettings(
-        isVisible: true,
-        height: 4,
-        width: 4,
-      ),
+      onPointTap: (pointDetails) => _handlePointTap(context, dataSource, pointDetails),
+      markerSettings: const charts.MarkerSettings(isVisible: true, height: 4, width: 4),
     );
   }
 
@@ -80,13 +71,8 @@ class GradeTrendChart {
       splineType: charts.SplineType.monotonic,
       animationDuration: chartAnimationDurationMs,
       enableTooltip: true,
-      onPointTap: (pointDetails) =>
-          _handlePointTap(context, dataSource, pointDetails),
-      markerSettings: const charts.MarkerSettings(
-        isVisible: true,
-        height: 4,
-        width: 4,
-      ),
+      onPointTap: (pointDetails) => _handlePointTap(context, dataSource, pointDetails),
+      markerSettings: const charts.MarkerSettings(isVisible: true, height: 4, width: 4),
     );
   }
 
@@ -119,18 +105,12 @@ class GradeTrendChart {
       width: 2,
       animationDuration: chartAnimationDurationMs,
       enableTooltip: true,
-      onPointTap: (pointDetails) =>
-          _handlePointTap(context, dataSource, pointDetails),
-      markerSettings: const charts.MarkerSettings(
-        isVisible: true,
-        height: 4,
-        width: 4,
-      ),
+      onPointTap: (pointDetails) => _handlePointTap(context, dataSource, pointDetails),
+      markerSettings: const charts.MarkerSettings(isVisible: true, height: 4, width: 4),
     );
   }
 
-  static List<charts.LineSeries<GpaAcrossTermsPoint, String>>
-  buildGpaAcrossTermsSeries(
+  static List<charts.LineSeries<GpaAcrossTermsPoint, String>> buildGpaAcrossTermsSeries(
     BuildContext context,
     List<GpaAcrossTermsPoint> points, {
     required double chartAnimationDurationMs,
@@ -145,11 +125,7 @@ class GradeTrendChart {
         color: context.colorScheme.primary,
         width: 2,
         animationDuration: chartAnimationDurationMs,
-        markerSettings: const charts.MarkerSettings(
-          isVisible: true,
-          height: 6,
-          width: 6,
-        ),
+        markerSettings: const charts.MarkerSettings(isVisible: true, height: 6, width: 6),
       ),
       charts.LineSeries<GpaAcrossTermsPoint, String>(
         name: 'All',
@@ -160,18 +136,12 @@ class GradeTrendChart {
         color: context.colorScheme.onSurface,
         width: 3,
         animationDuration: chartAnimationDurationMs,
-        markerSettings: const charts.MarkerSettings(
-          isVisible: true,
-          height: 6,
-          width: 6,
-        ),
+        markerSettings: const charts.MarkerSettings(isVisible: true, height: 6, width: 6),
       ),
     ];
   }
 
-  static GradeTrendGradeRange gpaAxisRange(
-    List<GradeScaleBandModel> gradeScale,
-  ) {
+  static GradeTrendGradeRange gpaAxisRange(List<GradeScaleBandModel> gradeScale) {
     final gradePoints = gradeScale.map((band) => band.gradePoint);
     return GradeTrendGradeRange(min: gradePoints.min, max: gradePoints.max);
   }
@@ -217,10 +187,7 @@ class GradeTrendChart {
   }) {
     // If auto-adjust is disabled, use the full course group date range
     if (!autoAdjustToGradedRange || visibleSeries.isEmpty) {
-      return GradeTrendDateRange(
-        min: courseGroup.startDate,
-        max: courseGroup.endDate,
-      );
+      return GradeTrendDateRange(min: courseGroup.startDate, max: courseGroup.endDate);
     }
 
     // Find the earliest and latest dates across all visible series
@@ -245,10 +212,7 @@ class GradeTrendChart {
       return GradeTrendDateRange(min: earliestDate, max: latestDate);
     }
 
-    return GradeTrendDateRange(
-      min: courseGroup.startDate,
-      max: courseGroup.endDate,
-    );
+    return GradeTrendDateRange(min: courseGroup.startDate, max: courseGroup.endDate);
   }
 
   static GradeCourseModel? getSelectedCourse({
@@ -258,16 +222,11 @@ class GradeTrendChart {
   }) {
     if (graphViewMode.isTerm || selectedGroupId == null) return null;
 
-    final selectedGroup = grades.firstWhere(
-      (g) => g.id == selectedGroupId,
-      orElse: () => grades.first,
-    );
+    final selectedGroup = grades.firstWhere((g) => g.id == selectedGroupId, orElse: () => grades.first);
 
     final selectedCourseId = graphViewMode.courseId;
     if (selectedCourseId == null) return null;
-    return selectedGroup.courses.firstWhereOrNull(
-      (c) => c.id == selectedCourseId,
-    );
+    return selectedGroup.courses.firstWhereOrNull((c) => c.id == selectedCourseId);
   }
 
   static IconData seriesIconForName(
@@ -278,14 +237,9 @@ class GradeTrendChart {
   }) {
     if (name == null || name.isEmpty) return Icons.circle;
 
-    final selectedGroup = grades.firstWhere(
-      (g) => g.id == selectedGroupId,
-      orElse: () => grades.first,
-    );
+    final selectedGroup = grades.firstWhere((g) => g.id == selectedGroupId, orElse: () => grades.first);
 
-    final isCourse = selectedGroup.courses.any(
-      (course) => course.title == name,
-    );
+    final isCourse = selectedGroup.courses.any((course) => course.title == name);
     if (isCourse) return Icons.school_outlined;
 
     final selectedCourse = getSelectedCourse(
@@ -293,9 +247,7 @@ class GradeTrendChart {
       selectedGroupId: selectedGroupId,
       graphViewMode: graphViewMode,
     );
-    final isCategory =
-        selectedCourse?.categories.any((category) => category.title == name) ??
-        false;
+    final isCategory = selectedCourse?.categories.any((category) => category.title == name) ?? false;
     if (isCategory) return Icons.category_outlined;
 
     return Icons.circle;
@@ -318,19 +270,12 @@ class GradeTrendChart {
       splineType: charts.SplineType.monotonic,
       animationDuration: chartAnimationDurationMs,
       enableTooltip: true,
-      onPointTap: (pointDetails) =>
-          _handlePointTap(context, dataSource, pointDetails),
-      markerSettings: const charts.MarkerSettings(
-        isVisible: true,
-        height: 4,
-        width: 4,
-      ),
+      onPointTap: (pointDetails) => _handlePointTap(context, dataSource, pointDetails),
+      markerSettings: const charts.MarkerSettings(isVisible: true, height: 4, width: 4),
     );
   }
 
-  static List<GradeTrendPoint> _parseHomeworkSeries(
-    List<HomeworkSeriesItemModel> homeworkSeries,
-  ) {
+  static List<GradeTrendPoint> _parseHomeworkSeries(List<HomeworkSeriesItemModel> homeworkSeries) {
     return homeworkSeries
         .where((item) => item.graded)
         .map(
@@ -355,10 +300,7 @@ class GradeTrendChart {
       return null;
     }
 
-    final selectedGroup = grades.firstWhere(
-      (g) => g.id == selectedGroupId,
-      orElse: () => grades.first,
-    );
+    final selectedGroup = grades.firstWhere((g) => g.id == selectedGroupId, orElse: () => grades.first);
 
     for (final course in selectedGroup.courses) {
       for (final category in course.categories) {
@@ -388,12 +330,7 @@ class GradeTrendChart {
     }
 
     // Open the calendar item (assignment)
-    showPlannerItemAdd(
-      context,
-      homeworkId: homeworkId,
-      isEdit: true,
-      isNew: false,
-    );
+    showPlannerItemAdd(context, homeworkId: homeworkId, isEdit: true, isNew: false);
   }
 
   static Color _seriesColorForName(
@@ -406,14 +343,9 @@ class GradeTrendChart {
     if (name == null || name.isEmpty) return context.colorScheme.onSurface;
     if (name == _overallSeriesName) return context.colorScheme.onSurface;
 
-    final selectedGroup = grades.firstWhere(
-      (g) => g.id == selectedGroupId,
-      orElse: () => grades.first,
-    );
+    final selectedGroup = grades.firstWhere((g) => g.id == selectedGroupId, orElse: () => grades.first);
 
-    final matchedCourse = selectedGroup.courses.firstWhereOrNull(
-      (course) => course.title == name,
-    );
+    final matchedCourse = selectedGroup.courses.firstWhereOrNull((course) => course.title == name);
     if (matchedCourse != null) return matchedCourse.color;
 
     final selectedCourse = getSelectedCourse(
@@ -421,9 +353,7 @@ class GradeTrendChart {
       selectedGroupId: selectedGroupId,
       graphViewMode: graphViewMode,
     );
-    final matchedCategory = selectedCourse?.categories.firstWhereOrNull(
-      (category) => category.title == name,
-    );
+    final matchedCategory = selectedCourse?.categories.firstWhereOrNull((category) => category.title == name);
     if (matchedCategory != null) return matchedCategory.color;
 
     return context.colorScheme.onSurface;
@@ -453,17 +383,14 @@ class GradeTrendTooltip extends StatelessWidget {
     final homeworkTitle = chartPoint.homeworkTitle?.trim().isNotEmpty == true
         ? chartPoint.homeworkTitle!
         : AppLocalizations.of(context).gradeTrendNoTitleFallback;
-    final homeworkGradeText = GradeHelper.gradeForDisplay(
-      chartPoint.homeworkGrade,
-    );
+    final homeworkGradeText = GradeHelper.gradeForDisplay(chartPoint.homeworkGrade);
     final category = GradeTrendChart._categoryForId(
       chartPoint.categoryId,
       grades: grades,
       selectedGroupId: selectedGroupId,
     );
     final categoryTitle = category?.displayTitle;
-    final categoryColor =
-        category?.color ?? context.colorScheme.onSurface.withValues(alpha: 0.6);
+    final categoryColor = category?.color ?? context.colorScheme.onSurface.withValues(alpha: 0.6);
     final seriesColor = GradeTrendChart._seriesColorForName(
       context,
       seriesName,
@@ -475,19 +402,14 @@ class GradeTrendTooltip extends StatelessWidget {
     final isTermGpaSeries = seriesName == GradeTrendChart.termGpaSeriesName;
     final isCourseSeries = isTermView && !isOverallSeries && !isTermGpaSeries;
     final isNonOverallSeries = !isOverallSeries;
-    final classGradeAtPoint = HeliumNumber.formatPercent(
-      chartPoint.grade,
-      fractionDigits: 2,
-    );
+    final classGradeAtPoint = HeliumNumber.formatPercent(chartPoint.grade, fractionDigits: 2);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: context.colorScheme.surface,
         borderRadius: BorderRadius.circular(5.0),
-        border: Border.all(
-          color: context.colorScheme.outline.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.3)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -506,10 +428,7 @@ class GradeTrendTooltip extends StatelessWidget {
                 children: [
                   Icon(Icons.category_outlined, size: 14, color: categoryColor),
                   const SizedBox(width: 4),
-                  Text(
-                    '• $classGradeAtPoint',
-                    style: AppStyles.standardBodyTextEmphasis(context),
-                  ),
+                  Text('• $classGradeAtPoint', style: AppStyles.standardBodyTextEmphasis(context)),
                 ],
               ),
           if (isOverallSeries && isTermView && categoryTitle != null) ...[
@@ -541,10 +460,7 @@ class GradeTrendTooltip extends StatelessWidget {
               children: [
                 Icon(Icons.school_outlined, size: 14, color: seriesColor),
                 const SizedBox(width: 4),
-                Text(
-                  '• $classGradeAtPoint',
-                  style: AppStyles.standardBodyTextEmphasis(context),
-                ),
+                Text('• $classGradeAtPoint', style: AppStyles.standardBodyTextEmphasis(context)),
               ],
             ),
           if (isNonOverallSeries && !isTermGpaSeries) ...[
@@ -552,11 +468,7 @@ class GradeTrendTooltip extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  AppConstants.assignmentIcon,
-                  size: 13,
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
+                Icon(AppConstants.assignmentIcon, size: 13, color: context.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -582,9 +494,7 @@ class GradeTrendViewMode {
 
   const GradeTrendViewMode.course(this.courseId) : isGpaAcrossTerms = false;
 
-  const GradeTrendViewMode.gpaAcrossTerms()
-    : courseId = null,
-      isGpaAcrossTerms = true;
+  const GradeTrendViewMode.gpaAcrossTerms() : courseId = null, isGpaAcrossTerms = true;
 
   bool get isTerm => courseId == null && !isGpaAcrossTerms;
 

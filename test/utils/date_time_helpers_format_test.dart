@@ -30,13 +30,13 @@ void main() {
       final afternoonWithMinutes = DateTime(2026, 9, 20, 15, 5);
 
       Future<void> useClock(int timeFormat) => LocaleNotifier().update(
-            weekStartsOn: 0,
-            dateFormat: 0,
-            timeFormat: timeFormat,
-            numberFormat: 0,
-            language: 'en',
-            timeZone: 'UTC',
-          );
+        weekStartsOn: 0,
+        dateFormat: 0,
+        timeFormat: timeFormat,
+        numberFormat: 0,
+        language: 'en',
+        timeZone: 'UTC',
+      );
 
       tearDown(() => useClock(RegionalFormatConstants.timeFormatTwelveHour));
 
@@ -64,13 +64,13 @@ void main() {
       final date = DateTime(2026, 9, 4, 15, 0);
 
       Future<void> useOrder(int dateFormat) => LocaleNotifier().update(
-            weekStartsOn: 0,
-            dateFormat: dateFormat,
-            timeFormat: 0,
-            numberFormat: 0,
-            language: 'en',
-            timeZone: 'UTC',
-          );
+        weekStartsOn: 0,
+        dateFormat: dateFormat,
+        timeFormat: 0,
+        numberFormat: 0,
+        language: 'en',
+        timeZone: 'UTC',
+      );
 
       tearDown(() => useOrder(RegionalFormatConstants.dateFormatMonthDayYear));
 
@@ -102,26 +102,37 @@ void main() {
 
     group('detectDateFormat', () {
       test('detects month-first for the US', () async {
-        expect(await HeliumDateTime.detectDateFormat(const Locale('en', 'US')),
-            RegionalFormatConstants.dateFormatMonthDayYear);
+        expect(
+          await HeliumDateTime.detectDateFormat(const Locale('en', 'US')),
+          RegionalFormatConstants.dateFormatMonthDayYear,
+        );
       });
 
       test('detects day-first for the UK, Germany, and India', () async {
         for (final locale in [const Locale('en', 'GB'), const Locale('de', 'DE'), const Locale('en', 'IN')]) {
-          expect(await HeliumDateTime.detectDateFormat(locale), RegionalFormatConstants.dateFormatDayMonthYear,
-              reason: locale.toString());
+          expect(
+            await HeliumDateTime.detectDateFormat(locale),
+            RegionalFormatConstants.dateFormatDayMonthYear,
+            reason: locale.toString(),
+          );
         }
       });
 
       test('treats year-first locales such as Japan, Hungary, and Canada as day-first', () async {
         for (final locale in [const Locale('ja', 'JP'), const Locale('hu', 'HU'), const Locale('en', 'CA')]) {
-          expect(await HeliumDateTime.detectDateFormat(locale), RegionalFormatConstants.dateFormatDayMonthYear,
-              reason: locale.toString());
+          expect(
+            await HeliumDateTime.detectDateFormat(locale),
+            RegionalFormatConstants.dateFormatDayMonthYear,
+            reason: locale.toString(),
+          );
         }
       });
 
       test('falls back to month-first for an unknown locale', () async {
-        expect(await HeliumDateTime.detectDateFormat(const Locale('xx', 'XX')), RegionalFormatConstants.dateFormatMonthDayYear);
+        expect(
+          await HeliumDateTime.detectDateFormat(const Locale('xx', 'XX')),
+          RegionalFormatConstants.dateFormatMonthDayYear,
+        );
       });
     });
 
@@ -143,29 +154,45 @@ void main() {
       });
 
       test('falls back to Sunday for an unknown locale', () async {
-        expect(await HeliumDateTime.detectWeekStartsOn(const Locale('xx', 'XX')), RegionalFormatConstants.weekStartsOnSunday);
+        expect(
+          await HeliumDateTime.detectWeekStartsOn(const Locale('xx', 'XX')),
+          RegionalFormatConstants.weekStartsOnSunday,
+        );
       });
     });
 
     group('detectTimeFormat', () {
       test('prefers the OS 24-hour toggle when reported', () async {
-        expect(await HeliumDateTime.detectTimeFormat(const Locale('en', 'US'), alwaysUse24HourFormat: true),
-            RegionalFormatConstants.timeFormatTwentyFourHour);
-        expect(await HeliumDateTime.detectTimeFormat(const Locale('de', 'DE'), alwaysUse24HourFormat: false),
-            RegionalFormatConstants.timeFormatTwelveHour);
+        expect(
+          await HeliumDateTime.detectTimeFormat(const Locale('en', 'US'), alwaysUse24HourFormat: true),
+          RegionalFormatConstants.timeFormatTwentyFourHour,
+        );
+        expect(
+          await HeliumDateTime.detectTimeFormat(const Locale('de', 'DE'), alwaysUse24HourFormat: false),
+          RegionalFormatConstants.timeFormatTwelveHour,
+        );
       });
 
       test('detects from the locale when the OS reports nothing', () async {
-        expect(await HeliumDateTime.detectTimeFormat(const Locale('en', 'US')),
-            RegionalFormatConstants.timeFormatTwelveHour);
-        expect(await HeliumDateTime.detectTimeFormat(const Locale('de', 'DE')),
-            RegionalFormatConstants.timeFormatTwentyFourHour);
-        expect(await HeliumDateTime.detectTimeFormat(const Locale('en', 'GB')),
-            RegionalFormatConstants.timeFormatTwentyFourHour);
+        expect(
+          await HeliumDateTime.detectTimeFormat(const Locale('en', 'US')),
+          RegionalFormatConstants.timeFormatTwelveHour,
+        );
+        expect(
+          await HeliumDateTime.detectTimeFormat(const Locale('de', 'DE')),
+          RegionalFormatConstants.timeFormatTwentyFourHour,
+        );
+        expect(
+          await HeliumDateTime.detectTimeFormat(const Locale('en', 'GB')),
+          RegionalFormatConstants.timeFormatTwentyFourHour,
+        );
       });
 
       test('falls back to 12-hour for an unknown locale', () async {
-        expect(await HeliumDateTime.detectTimeFormat(const Locale('xx', 'XX')), RegionalFormatConstants.timeFormatTwelveHour);
+        expect(
+          await HeliumDateTime.detectTimeFormat(const Locale('xx', 'XX')),
+          RegionalFormatConstants.timeFormatTwelveHour,
+        );
       });
     });
 
@@ -226,27 +253,16 @@ void main() {
         final date = DateTime(2025, 8, 15);
         const time = TimeOfDay(hour: 14, minute: 30);
 
-        final result = HeliumDateTime.formatDateAndTimeForApi(
-          date,
-          time,
-          location,
-        );
+        final result = HeliumDateTime.formatDateAndTimeForApi(date, time, location);
 
-        expect(
-          result,
-          matches(RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+')),
-        );
+        expect(result, matches(RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+')));
       });
 
       test('returns ISO string for date only when time is null', () {
         final location = tz.getLocation('America/New_York');
         final date = DateTime(2025, 8, 15);
 
-        final result = HeliumDateTime.formatDateAndTimeForApi(
-          date,
-          null,
-          location,
-        );
+        final result = HeliumDateTime.formatDateAndTimeForApi(date, null, location);
 
         expect(result, contains('2025-08-15'));
       });

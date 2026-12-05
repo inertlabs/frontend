@@ -25,42 +25,21 @@ import 'package:heliumapp/utils/snack_bar_helpers.dart';
 const String gettingStartedDismissButtonKey = 'getting_started_dismiss_button';
 
 enum _OnboardingCard {
-  welcome(
-    icon: Icons.rocket_launch_outlined,
-    imagePaths: ['assets/img/onboarding_month_view.png'],
-  ),
+  welcome(icon: Icons.rocket_launch_outlined, imagePaths: ['assets/img/onboarding_month_view.png']),
   planner(
     icon: Icons.calendar_month_outlined,
-    imagePaths: [
-      'assets/img/onboarding_week_view.png',
-      'assets/img/onboarding_todos.png',
-    ],
+    imagePaths: ['assets/img/onboarding_week_view.png', 'assets/img/onboarding_todos.png'],
   ),
-  classes(
-    icon: Icons.school_outlined,
-    imagePaths: ['assets/img/onboarding_class_manager.png'],
-  ),
+  classes(icon: Icons.school_outlined, imagePaths: ['assets/img/onboarding_class_manager.png']),
   grades(
     icon: Icons.bar_chart_outlined,
-    imagePaths: [
-      'assets/img/onboarding_grades_dashboard.png',
-      'assets/img/onboarding_grades_breakdown.png',
-    ],
+    imagePaths: ['assets/img/onboarding_grades_dashboard.png', 'assets/img/onboarding_grades_breakdown.png'],
     overlayImagePath: 'assets/img/onboarding_grade_calculator_square.png',
   ),
-  notes(
-    icon: Icons.library_books_outlined,
-    imagePaths: ['assets/img/onboarding_notebook.png'],
-  ),
-  sync(
-    icon: Icons.sync_outlined,
-    imagePaths: ['assets/img/onboarding_external_calendars.png'],
-  ),
+  notes(icon: Icons.library_books_outlined, imagePaths: ['assets/img/onboarding_notebook.png']),
+  sync(icon: Icons.sync_outlined, imagePaths: ['assets/img/onboarding_external_calendars.png']),
   devices(icon: Icons.devices_outlined, stackedDevices: true),
-  ready(
-    icon: Icons.cleaning_services_outlined,
-    imagePaths: ['assets/img/onboarding_reminders.png'],
-  );
+  ready(icon: Icons.cleaning_services_outlined, imagePaths: ['assets/img/onboarding_reminders.png']);
 
   final IconData icon;
   final List<String> imagePaths;
@@ -105,12 +84,10 @@ class _GettingStartedDialogWidget extends StatefulWidget {
   const _GettingStartedDialogWidget();
 
   @override
-  State<_GettingStartedDialogWidget> createState() =>
-      _GettingStartedDialogWidgetState();
+  State<_GettingStartedDialogWidget> createState() => _GettingStartedDialogWidgetState();
 }
 
-class _GettingStartedDialogWidgetState
-    extends State<_GettingStartedDialogWidget> {
+class _GettingStartedDialogWidgetState extends State<_GettingStartedDialogWidget> {
   static const double _desktopWidth = 600.0;
   static const double _pageViewHeight = 465.0;
   static const double _pageBottomInset = 12.0;
@@ -123,8 +100,7 @@ class _GettingStartedDialogWidgetState
   @override
   void initState() {
     super.initState();
-    final savedPage =
-        PrefService().getInt(SettingsPrefKey.gettingStartedLastPage.key) ?? 0;
+    final savedPage = PrefService().getInt(SettingsPrefKey.gettingStartedLastPage.key) ?? 0;
     _currentPage = savedPage.clamp(0, _cards.length - 1);
     _pageController = PageController(initialPage: _currentPage);
     router.routerDelegate.addListener(_dismissIfOverlayActive);
@@ -143,8 +119,7 @@ class _GettingStartedDialogWidgetState
   void _dismissIfOverlayActive() {
     if (!mounted) return;
     final path = router.activeLocation.path;
-    final onShellTab =
-        NavigationPage.values.any((page) => page.route == path);
+    final onShellTab = NavigationPage.values.any((page) => page.route == path);
     if (!onShellTab && Navigator.canPop(context)) {
       router.routerDelegate.removeListener(_dismissIfOverlayActive);
       Navigator.of(context).pop();
@@ -159,9 +134,7 @@ class _GettingStartedDialogWidgetState
   @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
-    final dialogWidth = isMobile
-        ? MediaQuery.of(context).size.width * 0.95
-        : _desktopWidth;
+    final dialogWidth = isMobile ? MediaQuery.of(context).size.width * 0.95 : _desktopWidth;
 
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
@@ -170,12 +143,7 @@ class _GettingStartedDialogWidgetState
 
           final message = state.message;
           if (message != null) {
-            SnackBarHelper.show(
-              context,
-              message,
-              type: SnackType.info,
-              useRootMessenger: true,
-            );
+            SnackBarHelper.show(context, message, type: SnackType.info, useRootMessenger: true);
           }
 
           final navigator = Navigator.maybeOf(context);
@@ -206,31 +174,27 @@ class _GettingStartedDialogWidgetState
           return PopScope(
             canPop: !isLoading,
             child: Dialog(
-            insetPadding: isMobile
-                ? const EdgeInsets.symmetric(horizontal: 8.0, vertical: 24.0)
-                : const EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SizedBox(
-              width: dialogWidth,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(12),
+              insetPadding: isMobile
+                  ? const EdgeInsets.symmetric(horizontal: 8.0, vertical: 24.0)
+                  : const EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: SizedBox(
+                width: dialogWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                        child: _buildPages(context, isMobile),
                       ),
-                      child: _buildPages(context, isMobile),
                     ),
-                  ),
-                  _buildNavigation(context),
-                  _buildActions(context, isLoading),
-                ],
+                    _buildNavigation(context),
+                    _buildActions(context, isLoading),
+                  ],
+                ),
               ),
             ),
-          ),
           );
         },
       ),
@@ -289,23 +253,13 @@ class _GettingStartedDialogWidgetState
     // https://github.com/flutter/flutter/issues/135655
     Widget imageWidget = const SizedBox.shrink();
     if (card.stackedDevices) {
-      imageWidget = const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.0),
-        child: _StackedDevices(),
-      );
+      imageWidget = const Padding(padding: EdgeInsets.symmetric(horizontal: 24.0), child: _StackedDevices());
     } else if (card.imagePaths.isNotEmpty) {
       imageWidget = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: card.imagePaths.length > 1
-            ? _CyclingImage(
-                imagePaths: card.imagePaths,
-                overlayImagePath: card.overlayImagePath,
-              )
-            : Image.asset(
-                card.imagePaths.first,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
+            ? _CyclingImage(imagePaths: card.imagePaths, overlayImagePath: card.overlayImagePath)
+            : Image.asset(card.imagePaths.first, fit: BoxFit.contain, filterQuality: FilterQuality.high),
       );
     }
 
@@ -335,26 +289,14 @@ class _GettingStartedDialogWidgetState
                   color: context.colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8.0),
                 ),
-                child: Icon(
-                  card.icon,
-                  color: context.colorScheme.primary,
-                  size: 24.0,
-                ),
+                child: Icon(card.icon, color: context.colorScheme.primary, size: 24.0),
               ),
               const SizedBox(width: 12),
-              Expanded(
-                child: SelectableText(
-                  card.title,
-                  style: AppStyles.pageTitle(context),
-                ),
-              ),
+              Expanded(child: SelectableText(card.title, style: AppStyles.pageTitle(context))),
             ],
           ),
           const SizedBox(height: 12),
-          SelectableText(
-            card.description,
-            style: AppStyles.standardBodyText(context),
-          ),
+          SelectableText(card.description, style: AppStyles.standardBodyText(context)),
         ],
       ),
     );
@@ -383,14 +325,9 @@ class _GettingStartedDialogWidgetState
                       semanticLabel: AppLocalizations.of(context).gettingStartedPreviousLabel,
                     ),
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
-                    ),
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                     visualDensity: VisualDensity.standard,
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+                    style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                   ),
           ),
           Expanded(
@@ -422,18 +359,14 @@ class _GettingStartedDialogWidgetState
                         height: 36,
                         child: Center(
                           child: AnimatedContainer(
-                            duration: MotionService().effectiveDuration(
-                              const Duration(milliseconds: 200),
-                            ),
+                            duration: MotionService().effectiveDuration(const Duration(milliseconds: 200)),
                             width: isActive ? _activeDotSize : _dotSize,
                             height: isActive ? _activeDotSize : _dotSize,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isActive
                                   ? context.colorScheme.primary
-                                  : context.colorScheme.onSurface.withValues(
-                                      alpha: 0.25,
-                                    ),
+                                  : context.colorScheme.onSurface.withValues(alpha: 0.25),
                             ),
                           ),
                         ),
@@ -451,23 +384,15 @@ class _GettingStartedDialogWidgetState
                 : IconButton(
                     onPressed: () => MotionService().reduceMotion
                         ? _pageController.jumpToPage(_currentPage + 1)
-                        : _pageController.nextPage(
-                            duration: AppConstants.uiAnimationDuration,
-                            curve: Curves.easeInOut,
-                          ),
+                        : _pageController.nextPage(duration: AppConstants.uiAnimationDuration, curve: Curves.easeInOut),
                     icon: Icon(
                       Icons.chevron_right,
                       semanticLabel: AppLocalizations.of(context).gettingStartedNextLabel,
                     ),
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
-                    ),
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                     visualDensity: VisualDensity.standard,
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+                    style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                   ),
           ),
         ],
@@ -477,9 +402,7 @@ class _GettingStartedDialogWidgetState
 
   Widget _buildActions(BuildContext context, bool isLoading) {
     final isMobile = Responsive.isMobile(context);
-    final buttonWidth = isMobile
-        ? MediaQuery.of(context).size.width * 0.9 - 48
-        : _desktopWidth - 48;
+    final buttonWidth = isMobile ? MediaQuery.of(context).size.width * 0.9 - 48 : _desktopWidth - 48;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24.0, 0, 24.0, 16.0),
@@ -497,10 +420,7 @@ class _GettingStartedDialogWidgetState
             ),
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            width: buttonWidth,
-            child: _buildClearButton(context, isLoading),
-          ),
+          SizedBox(width: buttonWidth, child: _buildClearButton(context, isLoading)),
         ],
       ),
     );
@@ -515,11 +435,7 @@ class _GettingStartedDialogWidgetState
     return OutlinedButton.icon(
       onPressed: isLoading ? null : _clearExampleData,
       icon: isLoading
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            )
+          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.5))
           : const Icon(Icons.cleaning_services_outlined, size: 16),
       label: Text(AppLocalizations.of(context).gettingStartedClearExampleDataButton),
       style: HeliumElevatedButton.outlinedStyle(context.colorScheme),
@@ -598,11 +514,7 @@ class _CyclingImageState extends State<_CyclingImage> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    widget.overlayImagePath!,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
+                  child: Image.asset(widget.overlayImagePath!, fit: BoxFit.contain, filterQuality: FilterQuality.high),
                 ),
               ),
             ),

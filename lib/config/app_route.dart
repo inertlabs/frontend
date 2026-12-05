@@ -65,10 +65,7 @@ class NextRoute {
   static bool isSafe(String? route) {
     if (route == null) return false;
     final uri = Uri.tryParse(route);
-    return uri != null &&
-        uri.scheme.isEmpty &&
-        uri.host.isEmpty &&
-        uri.path.startsWith('/');
+    return uri != null && uri.scheme.isEmpty && uri.host.isEmpty && uri.path.startsWith('/');
   }
 
   /// [route] with [next] attached, or [route] alone when [next] isn't safe.
@@ -125,9 +122,9 @@ class DeepLinkParam {
   static const String occurrence = 'occurrence';
 
   static DateTime? occurrenceFrom(Uri uri) => switch (uri.queryParameters[occurrence]) {
-        final value? => DateTime.tryParse(value),
-        null => null,
-      };
+    final value? => DateTime.tryParse(value),
+    null => null,
+  };
 
   /// Parses an entity ID param that accepts either an integer or the sentinel
   /// string `'new'`.
@@ -148,8 +145,6 @@ class DeepLinkParam {
   static bool namesSavedEntity(Uri location, String segment) {
     final segments = location.pathSegments;
     final idx = segments.indexOf(segment);
-    return idx >= 0 &&
-        idx + 1 < segments.length &&
-        parseId(segments[idx + 1]).id != null;
+    return idx >= 0 && idx + 1 < segments.length && parseId(segments[idx + 1]).id != null;
   }
 }

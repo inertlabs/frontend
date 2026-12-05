@@ -10,9 +10,7 @@ class ExternalCalendarRepositoryImpl implements ExternalCalendarRepository {
   ExternalCalendarRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<List<ExternalCalendarModel>> getExternalCalendars({
-    bool forceRefresh = false,
-  }) async {
+  Future<List<ExternalCalendarModel>> getExternalCalendars({bool forceRefresh = false}) async {
     return remoteDataSource.getExternalCalendars(forceRefresh: forceRefresh);
   }
 
@@ -32,9 +30,7 @@ class ExternalCalendarRepositoryImpl implements ExternalCalendarRepository {
   }
 
   @override
-  Future<ExternalCalendarModel> createExternalCalendar({
-    required ExternalCalendarRequestModel payload,
-  }) async {
+  Future<ExternalCalendarModel> createExternalCalendar({required ExternalCalendarRequestModel payload}) async {
     return remoteDataSource.createExternalCalendar(payload: payload);
   }
 
@@ -44,11 +40,7 @@ class ExternalCalendarRepositoryImpl implements ExternalCalendarRepository {
     required ExternalCalendarRequestModel payload,
     String? version,
   }) async {
-    return remoteDataSource.updateExternalCalendar(
-      calendarId: calendarId,
-      payload: payload,
-      version: version,
-    );
+    return remoteDataSource.updateExternalCalendar(calendarId: calendarId, payload: payload, version: version);
   }
 
   @override

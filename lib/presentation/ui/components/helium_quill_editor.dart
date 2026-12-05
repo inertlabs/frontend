@@ -57,8 +57,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
     _scrollController = ScrollController();
     _removeWebClipboardListeners = registerQuillClipboardListeners(
       isEditorFocused: () => _effectiveFocusNode.hasFocus,
-      onCopy: ({required cut}) =>
-          QuillClipboard.capture(widget.controller, cut: cut),
+      onCopy: ({required cut}) => QuillClipboard.capture(widget.controller, cut: cut),
       onPaste: _handleWebPaste,
     );
   }
@@ -84,12 +83,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
     final len = sel.isValid ? sel.end - sel.start : 0;
     final end = start + len;
 
-    if (QuillClipboard.pasteCopied(
-      widget.controller,
-      plainText,
-      start: start,
-      length: len,
-    )) {
+    if (QuillClipboard.pasteCopied(widget.controller, plainText, start: start, length: len)) {
       return;
     }
 
@@ -102,20 +96,13 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
         // Strip non-text embed ops — Quill has no renderer for embed types from
         // external sources (e.g. Google Docs checkboxes), which causes a fatal
         // render assertion. Text ops and their inline/block attributes are kept.
-        final safeOps =
-            raw.toList().where((op) => op.isInsert && op.data is String).toList();
+        final safeOps = raw.toList().where((op) => op.isInsert && op.data is String).toList();
         final delta = safeOps.fold(Delta(), (d, op) => d..push(op));
-        final hasText = delta.toList().any((op) =>
-            op.isInsert &&
-            op.data is String &&
-            (op.data as String).trim().isNotEmpty);
+        final hasText = delta.toList().any(
+          (op) => op.isInsert && op.data is String && (op.data as String).trim().isNotEmpty,
+        );
         if (hasText) {
-          widget.controller.replaceText(
-            start,
-            len,
-            delta,
-            TextSelection.collapsed(offset: end),
-          );
+          widget.controller.replaceText(start, len, delta, TextSelection.collapsed(offset: end));
           return;
         }
       } catch (_) {
@@ -125,12 +112,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
 
     // Plain text fallback.
     if (plainText != null) {
-      widget.controller.replaceText(
-        start,
-        len,
-        plainText,
-        TextSelection.collapsed(offset: start + plainText.length),
-      );
+      widget.controller.replaceText(start, len, plainText, TextSelection.collapsed(offset: start + plainText.length));
     }
   }
 
@@ -140,10 +122,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
       actions: {
         if (!kIsWeb)
           CopySelectionTextIntent: CallbackAction<CopySelectionTextIntent>(
-            onInvoke: (intent) => QuillClipboard.copy(
-              widget.controller,
-              cut: intent.collapseSelection,
-            ),
+            onInvoke: (intent) => QuillClipboard.copy(widget.controller, cut: intent.collapseSelection),
           ),
       },
       child: Semantics(
@@ -167,12 +146,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
   QuillEditorConfig get _effectiveConfig {
     var config = widget.config;
     if (PlatformBehavior.usesCommandForNoteShortcuts) {
-      config = config.copyWith(
-        customShortcuts: {
-          ...heliumCommandNoteShortcuts,
-          ...?config.customShortcuts,
-        },
-      );
+      config = config.copyWith(customShortcuts: {...heliumCommandNoteShortcuts, ...?config.customShortcuts});
     }
     if (!PlatformBehavior.unfocusesOnBackgroundTap) {
       config = config.copyWith(onTapOutside: (_, _) {});
@@ -191,20 +165,13 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
     final buttonItems = [
       for (final item in state.contextMenuButtonItems)
         switch (item.type) {
-          ContextMenuButtonType.copy => item.copyWith(
-            onPressed: () => _copyFromMenu(state, cut: false),
-          ),
-          ContextMenuButtonType.cut => item.copyWith(
-            onPressed: () => _copyFromMenu(state, cut: true),
-          ),
+          ContextMenuButtonType.copy => item.copyWith(onPressed: () => _copyFromMenu(state, cut: false)),
+          ContextMenuButtonType.cut => item.copyWith(onPressed: () => _copyFromMenu(state, cut: true)),
           _ => item,
         },
     ];
     return TextFieldTapRegion(
-      child: AdaptiveTextSelectionToolbar.buttonItems(
-        buttonItems: buttonItems,
-        anchors: state.contextMenuAnchors,
-      ),
+      child: AdaptiveTextSelectionToolbar.buttonItems(buttonItems: buttonItems, anchors: state.contextMenuAnchors),
     );
   }
 
@@ -214,10 +181,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
     state.bringIntoView(state.textEditingValue.selection.extent);
     state.hideToolbar();
     if (!cut) {
-      widget.controller.updateSelection(
-        TextSelection.collapsed(offset: selectionEnd),
-        ChangeSource.local,
-      );
+      widget.controller.updateSelection(TextSelection.collapsed(offset: selectionEnd), ChangeSource.local);
     }
   }
 
@@ -226,8 +190,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
   /// forms; the editor scrolls itself, so no scroll view around it can.
   bool _dismissKeyboardOnDrag(ScrollUpdateNotification notification) {
     if (notification.dragDetails == null ||
-        PlatformBehavior.keyboardDismissBehavior !=
-            ScrollViewKeyboardDismissBehavior.onDrag) {
+        PlatformBehavior.keyboardDismissBehavior != ScrollViewKeyboardDismissBehavior.onDrag) {
       return false;
     }
     final scope = FocusScope.of(context);

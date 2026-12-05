@@ -102,16 +102,8 @@ class NotesEditor extends StatefulWidget {
       HeliumToolbarButton.indentIncrease,
       HeliumToolbarButton.indentDecrease,
     ],
-    [
-      HeliumToolbarButton.headerStyle,
-      HeliumToolbarButton.fontFamily,
-      HeliumToolbarButton.fontSize,
-    ],
-    [
-      HeliumToolbarButton.quote,
-      HeliumToolbarButton.codeBlock,
-      HeliumToolbarButton.link,
-    ],
+    [HeliumToolbarButton.headerStyle, HeliumToolbarButton.fontFamily, HeliumToolbarButton.fontSize],
+    [HeliumToolbarButton.quote, HeliumToolbarButton.codeBlock, HeliumToolbarButton.link],
     [HeliumToolbarButton.alignment],
     [HeliumToolbarButton.print, HeliumToolbarButton.search],
   ];
@@ -144,19 +136,9 @@ class NotesEditor extends StatefulWidget {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     final linkColor = Theme.of(context).colorScheme.secondary;
     return DefaultStyles(
-      link: TextStyle(
-        color: linkColor,
-        decoration: TextDecoration.underline,
-        decorationColor: linkColor,
-      ),
-      strikeThrough: TextStyle(
-        decoration: TextDecoration.lineThrough,
-        decorationColor: onSurface,
-      ),
-      underline: TextStyle(
-        decoration: TextDecoration.underline,
-        decorationColor: onSurface,
-      ),
+      link: TextStyle(color: linkColor, decoration: TextDecoration.underline, decorationColor: linkColor),
+      strikeThrough: TextStyle(decoration: TextDecoration.lineThrough, decorationColor: onSurface),
+      underline: TextStyle(decoration: TextDecoration.underline, decorationColor: onSurface),
     );
   }
 
@@ -220,8 +202,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
   void didChangeMetrics() {
     if (!_pendingScrollOnKeyboard || !mounted) return;
 
-    final viewInsets = WidgetsBinding
-        .instance.platformDispatcher.views.first.viewInsets.bottom;
+    final viewInsets = WidgetsBinding.instance.platformDispatcher.views.first.viewInsets.bottom;
 
     // Keyboard starting to appear - wait for animation to complete
     if (viewInsets > 0) {
@@ -251,8 +232,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
   void _onFocusChange() {
     if (_isEmbedded && (widget.focusNode?.hasFocus ?? false)) {
       _embeddedHeight = _editorKey.currentContext!.size!.height;
-      final viewInsets = WidgetsBinding
-          .instance.platformDispatcher.views.first.viewInsets.bottom;
+      final viewInsets = WidgetsBinding.instance.platformDispatcher.views.first.viewInsets.bottom;
 
       // If keyboard is already visible, scroll immediately
       if (viewInsets > 0) {
@@ -285,9 +265,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final isCompact = Responsive.useCompactLayout(context);
-    return _isEmbedded
-        ? _buildEmbedded(context, isCompact)
-        : _buildPage(context, isCompact);
+    return _isEmbedded ? _buildEmbedded(context, isCompact) : _buildPage(context, isCompact);
   }
 
   Widget _buildEmbedded(BuildContext context, bool isCompact) {
@@ -304,11 +282,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
             if (widget.onOpenInNotebook != null)
               TextButton.icon(
                 onPressed: widget.onOpenInNotebook,
-                icon: Icon(
-                  Icons.library_books,
-                  size: 16.0,
-                  color: context.colorScheme.primary,
-                ),
+                icon: Icon(Icons.library_books, size: 16.0, color: context.colorScheme.primary),
                 label: Text(
                   AppLocalizations.of(context).notesOpenInNotebookButton,
                   style: AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.primary),
@@ -320,9 +294,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
         Container(
           decoration: BoxDecoration(
             color: context.colorScheme.surface,
-            border: Border.all(
-              color: context.colorScheme.outline.withValues(alpha: 0.2),
-            ),
+            border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
             borderRadius: BorderRadius.circular(8.0),
           ),
           child: ClipRRect(
@@ -332,9 +304,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
               children: [
                 HeliumQuillToolbar(
                   controller: widget.controller,
-                  density: isCompact
-                      ? HeliumToolbarDensity.minimal
-                      : HeliumToolbarDensity.full,
+                  density: isCompact ? HeliumToolbarDensity.minimal : HeliumToolbarDensity.full,
                   groups: !isCompact
                       ? NotesEditor._embeddedFullButtons
                       : Responsive.isSlimMobile(context)
@@ -343,10 +313,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
                 ),
                 const Divider(height: 1),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: 125.0,
-                    maxHeight: 300.0,
-                  ),
+                  constraints: const BoxConstraints(minHeight: 125.0, maxHeight: 300.0),
                   child: HeliumQuillEditor(
                     controller: widget.controller,
                     semanticsLabel: AppLocalizations.of(context).notesEditorLabel,
@@ -356,10 +323,8 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
                       autoFocus: false,
                       customStyles: NotesEditor.buildDefaultStyles(context),
                       customShortcuts: const <ShortcutActivator, Intent>{
-                        SingleActivator(LogicalKeyboardKey.keyF, control: true):
-                            DoNothingIntent(),
-                        SingleActivator(LogicalKeyboardKey.keyF, meta: true):
-                            DoNothingIntent(),
+                        SingleActivator(LogicalKeyboardKey.keyF, control: true): DoNothingIntent(),
+                        SingleActivator(LogicalKeyboardKey.keyF, meta: true): DoNothingIntent(),
                       },
                     ),
                   ),
@@ -379,15 +344,10 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
     final outline = context.colorScheme.outline.withValues(alpha: 0.2);
     final radius = isCompact
         ? BorderRadius.zero
-        : const BorderRadius.only(
-            topLeft: Radius.circular(8),
-            topRight: Radius.circular(8),
-          );
+        : const BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8));
     final bottomInset = HeliumFullScreenScrollView.insetOf(context);
     final canSearch = !Responsive.isPhoneLandscape(context);
-    final buttons = isCompact
-        ? NotesEditor._pageCompactButtons
-        : NotesEditor._pageFullButtons;
+    final buttons = isCompact ? NotesEditor._pageCompactButtons : NotesEditor._pageFullButtons;
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Container(
@@ -410,20 +370,15 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isCompact ? AppConstants.pageEdgeInset : 0,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: isCompact ? AppConstants.pageEdgeInset : 0),
                 child: HeliumQuillToolbar(
                   controller: widget.controller,
-                  density: isCompact
-                      ? HeliumToolbarDensity.compact
-                      : HeliumToolbarDensity.full,
+                  density: isCompact ? HeliumToolbarDensity.compact : HeliumToolbarDensity.full,
                   groups: [
                     for (final group in buttons)
                       [
                         for (final button in group)
-                          if (canSearch || button != HeliumToolbarButton.search)
-                            button,
+                          if (canSearch || button != HeliumToolbarButton.search) button,
                       ],
                   ],
                   onSearch: _toggleSearch,
@@ -458,8 +413,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
                     onKeyPressed: (event, node) {
                       final isFindShortcut =
                           event.logicalKey == LogicalKeyboardKey.keyF &&
-                          (HardwareKeyboard.instance.isMetaPressed ||
-                              HardwareKeyboard.instance.isControlPressed);
+                          (HardwareKeyboard.instance.isMetaPressed || HardwareKeyboard.instance.isControlPressed);
                       if (!isFindShortcut) return null;
                       _toggleSearch();
                       return KeyEventResult.handled;
@@ -470,10 +424,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
               if (_showSearch)
                 Padding(
                   padding: EdgeInsets.only(bottom: bottomInset),
-                  child: QuillSearchBar(
-                    controller: widget.controller,
-                    onClose: _closeSearch,
-                  ),
+                  child: QuillSearchBar(controller: widget.controller, onClose: _closeSearch),
                 ),
             ],
           ),

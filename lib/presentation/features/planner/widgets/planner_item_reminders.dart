@@ -39,20 +39,14 @@ class _PlannerItemRemindersContent extends BaseRemindersContent {
   });
 
   @override
-  BaseReminderWidgetState<_PlannerItemRemindersContent> createState() =>
-      _PlannerItemRemindersState();
+  BaseReminderWidgetState<_PlannerItemRemindersContent> createState() => _PlannerItemRemindersState();
 }
 
-class _PlannerItemRemindersState
-    extends BaseReminderWidgetState<_PlannerItemRemindersContent> {
+class _PlannerItemRemindersState extends BaseReminderWidgetState<_PlannerItemRemindersContent> {
   @override
   FetchRemindersEvent createFetchRemindersEvent({bool forceRefresh = false}) {
     if (widget.isEvent) {
-      return FetchRemindersEvent(
-        origin: EventOrigin.subScreen,
-        eventId: widget.entityId,
-        forceRefresh: forceRefresh,
-      );
+      return FetchRemindersEvent(origin: EventOrigin.subScreen, eventId: widget.entityId, forceRefresh: forceRefresh);
     } else {
       return FetchRemindersEvent(
         origin: EventOrigin.subScreen,
@@ -63,12 +57,7 @@ class _PlannerItemRemindersState
   }
 
   @override
-  ReminderRequestModel createReminderRequest(
-    String message,
-    int offset,
-    int offsetType,
-    int type,
-  ) {
+  ReminderRequestModel createReminderRequest(String message, int offset, int offsetType, int type) {
     if (widget.isEvent) {
       return ReminderRequestModel(
         message: message,

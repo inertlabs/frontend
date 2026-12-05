@@ -84,53 +84,34 @@ void main() {
       blocTest<CourseBloc, CourseState>(
         'a passive fetch emits only the result, with no loading state',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenAnswer((_) async => MockModels.createCourseGroups());
-          when(
-            () => mockCourseRepository.getCourses(),
-          ).thenAnswer((_) async => MockModels.createCourses());
-          when(
-            () => mockCategoryRepository.getCategories(),
-          ).thenAnswer((_) async => MockModels.createCategories());
-          when(
-            () => mockAttachmentRepository.getAttachments(),
-          ).thenAnswer((_) async => MockModels.createAttachments());
+          when(() => mockCourseRepository.getCourseGroups()).thenAnswer((_) async => MockModels.createCourseGroups());
+          when(() => mockCourseRepository.getCourses()).thenAnswer((_) async => MockModels.createCourses());
+          when(() => mockCategoryRepository.getCategories()).thenAnswer((_) async => MockModels.createCategories());
+          when(() => mockAttachmentRepository.getAttachments()).thenAnswer((_) async => MockModels.createAttachments());
           when(
             () => mockReminderRepository.getReminders(sent: false),
           ).thenAnswer((_) async => MockModels.createReminders());
           givenClassNotes([]);
           return courseBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchCoursesScreenDataEvent(origin: EventOrigin.dialog, passive: true),
-        ),
+        act: (bloc) => bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.dialog, passive: true)),
         expect: () => [isA<CoursesScreenDataFetched>()],
       );
 
       blocTest<CourseBloc, CourseState>(
         'emits [CoursesLoading, CoursesScreenDataFetched] when data fetch succeeds',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenAnswer((_) async => MockModels.createCourseGroups());
-          when(
-            () => mockCourseRepository.getCourses(),
-          ).thenAnswer((_) async => MockModels.createCourses());
-          when(
-            () => mockCategoryRepository.getCategories(),
-          ).thenAnswer((_) async => MockModels.createCategories());
-          when(
-            () => mockAttachmentRepository.getAttachments(),
-          ).thenAnswer((_) async => MockModels.createAttachments());
+          when(() => mockCourseRepository.getCourseGroups()).thenAnswer((_) async => MockModels.createCourseGroups());
+          when(() => mockCourseRepository.getCourses()).thenAnswer((_) async => MockModels.createCourses());
+          when(() => mockCategoryRepository.getCategories()).thenAnswer((_) async => MockModels.createCategories());
+          when(() => mockAttachmentRepository.getAttachments()).thenAnswer((_) async => MockModels.createAttachments());
           when(
             () => mockReminderRepository.getReminders(sent: false),
           ).thenAnswer((_) async => MockModels.createReminders());
           givenClassNotes([]);
           return courseBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<CoursesLoading>(),
           isA<CoursesScreenDataFetched>()
@@ -146,40 +127,23 @@ void main() {
       blocTest<CourseBloc, CourseState>(
         'emits [CoursesLoading, CoursesError] when getCourseGroups fails',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockCourseRepository.getCourseGroups()).thenThrow(ServerException(message: 'Server error'));
           return courseBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.screen)),
-        expect: () => [
-          isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
-        ],
+        act: (bloc) => bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.screen)),
+        expect: () => [isA<CoursesLoading>(), isA<CoursesError>().having((e) => e.message, 'message', 'Server error')],
       );
 
       blocTest<CourseBloc, CourseState>(
         'emits [CoursesLoading, CoursesError] with unexpected error message',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroups(),
-          ).thenThrow(Exception('Unknown error'));
+          when(() => mockCourseRepository.getCourseGroups()).thenThrow(Exception('Unknown error'));
           return courseBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchCoursesScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<CoursesError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -201,11 +165,7 @@ void main() {
           return courseBloc;
         },
         act: (bloc) => bloc.add(
-          FetchCourseScreenDataEvent(
-            origin: EventOrigin.screen,
-            courseGroupId: courseGroupId,
-            courseId: courseId,
-          ),
+          FetchCourseScreenDataEvent(origin: EventOrigin.screen, courseGroupId: courseGroupId, courseId: courseId),
         ),
         expect: () => [
           isA<CoursesLoading>(),
@@ -224,20 +184,9 @@ void main() {
           return courseBloc;
         },
         act: (bloc) => bloc.add(
-          FetchCourseScreenDataEvent(
-            origin: EventOrigin.screen,
-            courseGroupId: courseGroupId,
-            courseId: null,
-          ),
+          FetchCourseScreenDataEvent(origin: EventOrigin.screen, courseGroupId: courseGroupId, courseId: null),
         ),
-        expect: () => [
-          isA<CoursesLoading>(),
-          isA<CourseScreenDataFetched>().having(
-            (s) => s.course,
-            'course',
-            isNull,
-          ),
-        ],
+        expect: () => [isA<CoursesLoading>(), isA<CourseScreenDataFetched>().having((s) => s.course, 'course', isNull)],
       );
 
       blocTest<CourseBloc, CourseState>(
@@ -249,19 +198,11 @@ void main() {
           return courseBloc;
         },
         act: (bloc) => bloc.add(
-          FetchCourseScreenDataEvent(
-            origin: EventOrigin.screen,
-            courseGroupId: courseGroupId,
-            courseId: null,
-          ),
+          FetchCourseScreenDataEvent(origin: EventOrigin.screen, courseGroupId: courseGroupId, courseId: null),
         ),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Course group not found',
-          ),
+          isA<CoursesError>().having((e) => e.message, 'message', 'Course group not found'),
         ],
       );
     });
@@ -270,29 +211,16 @@ void main() {
       blocTest<CourseBloc, CourseState>(
         'opening a class loads its own note',
         build: () {
-          when(
-            () => mockCourseRepository.getCourseGroup(1),
-          ).thenAnswer((_) async => MockModels.createCourseGroup());
-          when(
-            () => mockCourseRepository.getCourse(1, 1),
-          ).thenAnswer((_) async => MockModels.createCourse());
+          when(() => mockCourseRepository.getCourseGroup(1)).thenAnswer((_) async => MockModels.createCourseGroup());
+          when(() => mockCourseRepository.getCourse(1, 1)).thenAnswer((_) async => MockModels.createCourse());
           givenClassNotes([NoteModel.fromJson(givenNoteJson(id: 4))]);
           return courseBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchCourseScreenDataEvent(
-            origin: EventOrigin.subScreen,
-            courseGroupId: 1,
-            courseId: 1,
-          ),
-        ),
+        act: (bloc) =>
+            bloc.add(FetchCourseScreenDataEvent(origin: EventOrigin.subScreen, courseGroupId: 1, courseId: 1)),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CourseScreenDataFetched>().having(
-            (s) => s.linkedNote?.id,
-            'linked note',
-            4,
-          ),
+          isA<CourseScreenDataFetched>().having((s) => s.linkedNote?.id, 'linked note', 4),
         ],
         verify: (_) {
           verify(
@@ -310,12 +238,7 @@ void main() {
         'saving a class saves its edited note too',
         build: () {
           when(
-            () => mockCourseRepository.updateCourse(
-              1,
-              1,
-              any(),
-              version: any(named: 'version'),
-            ),
+            () => mockCourseRepository.updateCourse(1, 1, any(), version: any(named: 'version')),
           ).thenAnswer((_) async => MockModels.createCourse());
           when(
             () => mockNoteRepository.updateNote(
@@ -380,11 +303,9 @@ void main() {
               .having((s) => s.linkedNoteId, 'linked note id', 9),
         ],
         verify: (_) {
-          final sent = verify(
-            () => mockNoteRepository.createNote(
-              request: captureAny(named: 'request'),
-            ),
-          ).captured.single as NoteRequestModel;
+          final sent =
+              verify(() => mockNoteRepository.createNote(request: captureAny(named: 'request'))).captured.single
+                  as NoteRequestModel;
           expect(sent.courseId, 7);
         },
       );
@@ -435,25 +356,13 @@ void main() {
       blocTest<CourseBloc, CourseState>(
         'emits [CoursesLoading, CourseGroupDeleted] when deletion succeeds',
         build: () {
-          when(
-            () => mockCourseRepository.deleteCourseGroup(courseGroupId),
-          ).thenAnswer((_) async {});
+          when(() => mockCourseRepository.deleteCourseGroup(courseGroupId)).thenAnswer((_) async {});
           return courseBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteCourseGroupEvent(
-            origin: EventOrigin.dialog,
-            courseGroupId: courseGroupId,
-          ),
-        ),
-        expect: () => [
-          isA<CoursesLoading>(),
-          isA<CourseGroupDeleted>().having((s) => s.id, 'id', courseGroupId),
-        ],
+        act: (bloc) => bloc.add(DeleteCourseGroupEvent(origin: EventOrigin.dialog, courseGroupId: courseGroupId)),
+        expect: () => [isA<CoursesLoading>(), isA<CourseGroupDeleted>().having((s) => s.id, 'id', courseGroupId)],
         verify: (_) {
-          verify(
-            () => mockCourseRepository.deleteCourseGroup(courseGroupId),
-          ).called(1);
+          verify(() => mockCourseRepository.deleteCourseGroup(courseGroupId)).called(1);
         },
       );
 
@@ -465,20 +374,8 @@ void main() {
           ).thenThrow(ServerException(message: 'Cannot delete'));
           return courseBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteCourseGroupEvent(
-            origin: EventOrigin.dialog,
-            courseGroupId: courseGroupId,
-          ),
-        ),
-        expect: () => [
-          isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Cannot delete',
-          ),
-        ],
+        act: (bloc) => bloc.add(DeleteCourseGroupEvent(origin: EventOrigin.dialog, courseGroupId: courseGroupId)),
+        expect: () => [isA<CoursesLoading>(), isA<CoursesError>().having((e) => e.message, 'message', 'Cannot delete')],
       );
     });
 
@@ -489,26 +386,14 @@ void main() {
       blocTest<CourseBloc, CourseState>(
         'emits [CoursesLoading, CourseDeleted] when deletion succeeds',
         build: () {
-          when(
-            () => mockCourseRepository.deleteCourse(courseGroupId, courseId),
-          ).thenAnswer((_) async {});
+          when(() => mockCourseRepository.deleteCourse(courseGroupId, courseId)).thenAnswer((_) async {});
           return courseBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteCourseEvent(
-            origin: EventOrigin.dialog,
-            courseGroupId: courseGroupId,
-            courseId: courseId,
-          ),
-        ),
-        expect: () => [
-          isA<CoursesLoading>(),
-          isA<CourseDeleted>().having((s) => s.id, 'id', courseId),
-        ],
+        act: (bloc) =>
+            bloc.add(DeleteCourseEvent(origin: EventOrigin.dialog, courseGroupId: courseGroupId, courseId: courseId)),
+        expect: () => [isA<CoursesLoading>(), isA<CourseDeleted>().having((s) => s.id, 'id', courseId)],
         verify: (_) {
-          verify(
-            () => mockCourseRepository.deleteCourse(courseGroupId, courseId),
-          ).called(1);
+          verify(() => mockCourseRepository.deleteCourse(courseGroupId, courseId)).called(1);
         },
       );
 
@@ -520,20 +405,11 @@ void main() {
           ).thenThrow(NotFoundException(message: 'Course not found'));
           return courseBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteCourseEvent(
-            origin: EventOrigin.dialog,
-            courseGroupId: courseGroupId,
-            courseId: courseId,
-          ),
-        ),
+        act: (bloc) =>
+            bloc.add(DeleteCourseEvent(origin: EventOrigin.dialog, courseGroupId: courseGroupId, courseId: courseId)),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Course not found',
-          ),
+          isA<CoursesError>().having((e) => e.message, 'message', 'Course not found'),
         ],
       );
     });
@@ -555,10 +431,7 @@ void main() {
             exceptions: [DateTime(2026, 11, 26)],
           ),
         ),
-        expect: () => [
-          isA<CourseExceptionsUpdated>()
-              .having((s) => s.course.id, 'course id', 2),
-        ],
+        expect: () => [isA<CourseExceptionsUpdated>().having((s) => s.course.id, 'course id', 2)],
       );
 
       blocTest<CourseBloc, CourseState>(
@@ -570,17 +443,9 @@ void main() {
           return courseBloc;
         },
         act: (bloc) => bloc.add(
-          UpdateCourseExceptionsEvent(
-            origin: EventOrigin.dialog,
-            courseGroupId: 1,
-            courseId: 2,
-            exceptions: const [],
-          ),
+          UpdateCourseExceptionsEvent(origin: EventOrigin.dialog, courseGroupId: 1, courseId: 2, exceptions: const []),
         ),
-        expect: () => [
-          isA<CoursesError>()
-              .having((s) => s.origin, 'origin', EventOrigin.dialog),
-        ],
+        expect: () => [isA<CoursesError>().having((s) => s.origin, 'origin', EventOrigin.dialog)],
       );
     });
 
@@ -602,10 +467,7 @@ void main() {
             exceptions: [DateTime(2026, 11, 18)],
           ),
         ),
-        expect: () => [
-          isA<CourseScheduleExceptionsUpdated>()
-              .having((s) => s.schedule.id, 'schedule id', 3),
-        ],
+        expect: () => [isA<CourseScheduleExceptionsUpdated>().having((s) => s.schedule.id, 'schedule id', 3)],
       );
 
       blocTest<CourseBloc, CourseState>(
@@ -625,10 +487,7 @@ void main() {
             exceptions: const [],
           ),
         ),
-        expect: () => [
-          isA<CoursesError>()
-              .having((s) => s.origin, 'origin', EventOrigin.dialog),
-        ],
+        expect: () => [isA<CoursesError>().having((s) => s.origin, 'origin', EventOrigin.dialog)],
       );
     });
 
@@ -677,24 +536,16 @@ void main() {
           return courseBloc;
         },
         act: (bloc) => bloc.add(
-          FetchCourseSchedulesEvent(
-            origin: EventOrigin.subScreen,
-            courseGroupId: courseGroupId,
-            courseId: courseId,
-          ),
+          FetchCourseSchedulesEvent(origin: EventOrigin.subScreen, courseGroupId: courseGroupId, courseId: courseId),
         ),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CourseSchedulesFetched>()
-              .having((s) => s.schedules.length, 'schedules length', 2),
+          isA<CourseSchedulesFetched>().having((s) => s.schedules.length, 'schedules length', 2),
         ],
         verify: (_) {
           verify(
-            () => mockCourseScheduleRepository.getCourseSchedulesForCourse(
-              courseGroupId,
-              courseId,
-              forceRefresh: false,
-            ),
+            () =>
+                mockCourseScheduleRepository.getCourseSchedulesForCourse(courseGroupId, courseId, forceRefresh: false),
           ).called(1);
         },
       );
@@ -712,19 +563,11 @@ void main() {
           return courseBloc;
         },
         act: (bloc) => bloc.add(
-          FetchCourseSchedulesEvent(
-            origin: EventOrigin.subScreen,
-            courseGroupId: courseGroupId,
-            courseId: courseId,
-          ),
+          FetchCourseSchedulesEvent(origin: EventOrigin.subScreen, courseGroupId: courseGroupId, courseId: courseId),
         ),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Could not load schedules',
-          ),
+          isA<CoursesError>().having((e) => e.message, 'message', 'Could not load schedules'),
         ],
       );
     });
@@ -737,11 +580,7 @@ void main() {
         'emits [CourseScheduleCreated] when create succeeds',
         build: () {
           when(
-            () => mockCourseScheduleRepository.createCourseSchedule(
-              courseGroupId,
-              courseId,
-              any(),
-            ),
+            () => mockCourseScheduleRepository.createCourseSchedule(courseGroupId, courseId, any()),
           ).thenAnswer((_) async => MockModels.createCourseSchedule(id: 42));
           return courseBloc;
         },
@@ -753,18 +592,9 @@ void main() {
             request: MockModels.createCourseScheduleRequest(),
           ),
         ),
-        expect: () => [
-          isA<CourseScheduleCreated>()
-              .having((s) => s.schedule.id, 'schedule id', 42),
-        ],
+        expect: () => [isA<CourseScheduleCreated>().having((s) => s.schedule.id, 'schedule id', 42)],
         verify: (_) {
-          verify(
-            () => mockCourseScheduleRepository.createCourseSchedule(
-              courseGroupId,
-              courseId,
-              any(),
-            ),
-          ).called(1);
+          verify(() => mockCourseScheduleRepository.createCourseSchedule(courseGroupId, courseId, any())).called(1);
         },
       );
 
@@ -772,11 +602,7 @@ void main() {
         'emits [CoursesError] when create fails',
         build: () {
           when(
-            () => mockCourseScheduleRepository.createCourseSchedule(
-              courseGroupId,
-              courseId,
-              any(),
-            ),
+            () => mockCourseScheduleRepository.createCourseSchedule(courseGroupId, courseId, any()),
           ).thenThrow(ServerException(message: 'Could not create schedule'));
           return courseBloc;
         },
@@ -788,13 +614,7 @@ void main() {
             request: MockModels.createCourseScheduleRequest(),
           ),
         ),
-        expect: () => [
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Could not create schedule',
-          ),
-        ],
+        expect: () => [isA<CoursesError>().having((e) => e.message, 'message', 'Could not create schedule')],
       );
     });
 
@@ -807,11 +627,7 @@ void main() {
         'emits [CourseScheduleDeleted] with the id when deletion succeeds',
         build: () {
           when(
-            () => mockCourseScheduleRepository.deleteCourseSchedule(
-              courseGroupId,
-              courseId,
-              scheduleId,
-            ),
+            () => mockCourseScheduleRepository.deleteCourseSchedule(courseGroupId, courseId, scheduleId),
           ).thenAnswer((_) async {});
           return courseBloc;
         },
@@ -823,16 +639,10 @@ void main() {
             scheduleId: scheduleId,
           ),
         ),
-        expect: () => [
-          isA<CourseScheduleDeleted>().having((s) => s.id, 'id', scheduleId),
-        ],
+        expect: () => [isA<CourseScheduleDeleted>().having((s) => s.id, 'id', scheduleId)],
         verify: (_) {
           verify(
-            () => mockCourseScheduleRepository.deleteCourseSchedule(
-              courseGroupId,
-              courseId,
-              scheduleId,
-            ),
+            () => mockCourseScheduleRepository.deleteCourseSchedule(courseGroupId, courseId, scheduleId),
           ).called(1);
         },
       );
@@ -841,11 +651,7 @@ void main() {
         'emits [CoursesError] when deletion fails',
         build: () {
           when(
-            () => mockCourseScheduleRepository.deleteCourseSchedule(
-              courseGroupId,
-              courseId,
-              scheduleId,
-            ),
+            () => mockCourseScheduleRepository.deleteCourseSchedule(courseGroupId, courseId, scheduleId),
           ).thenThrow(ServerException(message: 'Could not delete schedule'));
           return courseBloc;
         },
@@ -857,13 +663,7 @@ void main() {
             scheduleId: scheduleId,
           ),
         ),
-        expect: () => [
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Could not delete schedule',
-          ),
-        ],
+        expect: () => [isA<CoursesError>().having((e) => e.message, 'message', 'Could not delete schedule')],
       );
     });
 
@@ -876,15 +676,8 @@ void main() {
         'emits [CoursesLoading, CourseScheduleUpdated] when update succeeds',
         build: () {
           when(
-            () => mockCourseScheduleRepository.updateCourseSchedule(
-              courseGroupId,
-              courseId,
-              scheduleId,
-              any(),
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createCourseSchedule(id: scheduleId),
-          );
+            () => mockCourseScheduleRepository.updateCourseSchedule(courseGroupId, courseId, scheduleId, any()),
+          ).thenAnswer((_) async => MockModels.createCourseSchedule(id: scheduleId));
           return courseBloc;
         },
         act: (bloc) => bloc.add(
@@ -898,17 +691,11 @@ void main() {
         ),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CourseScheduleUpdated>()
-              .having((s) => s.schedule.id, 'schedule id', scheduleId),
+          isA<CourseScheduleUpdated>().having((s) => s.schedule.id, 'schedule id', scheduleId),
         ],
         verify: (_) {
           verify(
-            () => mockCourseScheduleRepository.updateCourseSchedule(
-              courseGroupId,
-              courseId,
-              scheduleId,
-              any(),
-            ),
+            () => mockCourseScheduleRepository.updateCourseSchedule(courseGroupId, courseId, scheduleId, any()),
           ).called(1);
         },
       );
@@ -917,12 +704,7 @@ void main() {
         'emits [CoursesLoading, CoursesError] when update fails',
         build: () {
           when(
-            () => mockCourseScheduleRepository.updateCourseSchedule(
-              courseGroupId,
-              courseId,
-              scheduleId,
-              any(),
-            ),
+            () => mockCourseScheduleRepository.updateCourseSchedule(courseGroupId, courseId, scheduleId, any()),
           ).thenThrow(ServerException(message: 'Could not update schedule'));
           return courseBloc;
         },
@@ -937,11 +719,7 @@ void main() {
         ),
         expect: () => [
           isA<CoursesLoading>(),
-          isA<CoursesError>().having(
-            (e) => e.message,
-            'message',
-            'Could not update schedule',
-          ),
+          isA<CoursesError>().having((e) => e.message, 'message', 'Could not update schedule'),
         ],
       );
     });

@@ -1,5 +1,4 @@
-import 'dart:io'
-    if (dart.library.html) 'package:heliumapp/core/platform_stub.dart';
+import 'dart:io' if (dart.library.html) 'package:heliumapp/core/platform_stub.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -73,13 +72,8 @@ class OAuthSignInService {
 
   /// On iOS, [onChooseAccount] confirms any remembered account first; `true`
   /// resolves silently, `false`/`null` goes interactive. Unused on Android/web.
-  Future<String?> signInWithGoogle({
-    Future<bool?> Function(RememberedGoogleAccount)? onChooseAccount,
-  }) async {
-    return _signInWithOAuth(
-      OAuthProvider.google,
-      onChooseGoogleAccount: onChooseAccount,
-    );
+  Future<String?> signInWithGoogle({Future<bool?> Function(RememberedGoogleAccount)? onChooseAccount}) async {
+    return _signInWithOAuth(OAuthProvider.google, onChooseGoogleAccount: onChooseAccount);
   }
 
   Future<String?> signInWithApple() async {
@@ -101,16 +95,12 @@ class OAuthSignInService {
     _appleAuthorizationCode = null;
 
     try {
-      _log.info(
-        'Starting $providerName Sign-In flow on ${kIsWeb ? "web" : "mobile"}',
-      );
+      _log.info('Starting $providerName Sign-In flow on ${kIsWeb ? "web" : "mobile"}');
 
       final UserCredential? userCredential;
 
       if (provider == OAuthProvider.google && !kIsWeb) {
-        userCredential = await _signInWithGoogleMobile(
-          onChooseAccount: onChooseGoogleAccount,
-        );
+        userCredential = await _signInWithGoogleMobile(onChooseAccount: onChooseGoogleAccount);
       } else {
         userCredential = await _signInWithFirebaseAuthProvider(provider);
       }
@@ -125,9 +115,7 @@ class OAuthSignInService {
 
       if (firebaseIdToken == null) {
         _log.severe('Firebase did not provide an ID token');
-        throw HeliumException(
-          message: LocaleNotifier().localizations.authProviderSignInFailedMessage(providerName),
-        );
+        throw HeliumException(message: LocaleNotifier().localizations.authProviderSignInFailedMessage(providerName));
       }
 
       await _linkPendingCredential(userCredential.user!);
@@ -154,27 +142,20 @@ class OAuthSignInService {
         final credential = e.credential;
         final email = e.email;
         if (credential == null || email == null) {
-          throw HeliumException(
-            message: LocaleNotifier().localizations.authEmailUsesOtherMethodMessage,
-          );
+          throw HeliumException(message: LocaleNotifier().localizations.authEmailUsesOtherMethodMessage);
         }
         _pendingLink = (provider: provider, credential: credential, email: email);
         throw HeliumException(
-          message:
-              LocaleNotifier().localizations.authEmailUsesOtherMethodLinkMessage(providerName),
+          message: LocaleNotifier().localizations.authEmailUsesOtherMethodLinkMessage(providerName),
           code: linkRequiredCode,
         );
       }
       _log.warning('Firebase Auth exception: ${e.code}');
-      throw HeliumException(
-        message: LocaleNotifier().localizations.authProviderSignInFailedMessage(providerName),
-      );
+      throw HeliumException(message: LocaleNotifier().localizations.authProviderSignInFailedMessage(providerName));
     } on FirebaseException catch (e) {
       // Reached only when Firebase failed to initialize during app boot
       _log.warning('Firebase exception: ${e.code}');
-      throw HeliumException(
-        message: LocaleNotifier().localizations.authProviderUnavailableMessage(providerName),
-      );
+      throw HeliumException(message: LocaleNotifier().localizations.authProviderUnavailableMessage(providerName));
     } on GoogleSignInException catch (e) {
       _log.warning('GoogleSignInException caught - code: ${e.code}');
 
@@ -183,15 +164,9 @@ class OAuthSignInService {
         return null;
       }
       _log.warning('Google Sign-In exception: ${e.code}');
-      throw HeliumException(
-        message: LocaleNotifier().localizations.authProviderSignInFailedMessage(providerName),
-      );
+      throw HeliumException(message: LocaleNotifier().localizations.authProviderSignInFailedMessage(providerName));
     } catch (e, s) {
-      _log.severe(
-        'Unexpected error during $providerName Sign-In - type: ${e.runtimeType}',
-        e,
-        s,
-      );
+      _log.severe('Unexpected error during $providerName Sign-In - type: ${e.runtimeType}', e, s);
 
       if (e is HeliumException) {
         rethrow;
@@ -223,9 +198,7 @@ class OAuthSignInService {
   /// real interactive round trip - which triggers Google's "shared data" email.
   /// Confirming the remembered account and attempting a silent reauth first
   /// avoids that, falling back to interactive only on decline or failure.
-  Future<UserCredential?> _signInWithGoogleIOS(
-    Future<bool?> Function(RememberedGoogleAccount)? onChooseAccount,
-  ) async {
+  Future<UserCredential?> _signInWithGoogleIOS(Future<bool?> Function(RememberedGoogleAccount)? onChooseAccount) async {
     final remembered = await _googleAccountStore.getRemembered();
 
     if (remembered == null || onChooseAccount == null) {
@@ -248,20 +221,14 @@ class OAuthSignInService {
     try {
       googleUser = await _googleSignIn.attemptLightweightAuthentication();
     } catch (e, s) {
-      _log.warning(
-        'Lightweight Google reauth failed, falling back to interactive',
-        e,
-        s,
-      );
+      _log.warning('Lightweight Google reauth failed, falling back to interactive', e, s);
       googleUser = null;
     }
 
     // GIDSignIn restores its single cached session, which should match the
     // offered account - fall back to interactive if it doesn't (e.g. expired).
     if (googleUser != null && googleUser.id == remembered.googleUserId) {
-      _log.info(
-        'Google account confirmation: lightweight reauth succeeded',
-      );
+      _log.info('Google account confirmation: lightweight reauth succeeded');
       return _finishGoogleFirebaseSignIn(googleUser, remember: true);
     }
 
@@ -273,16 +240,11 @@ class OAuthSignInService {
   }
 
   Future<UserCredential> _interactiveGoogleSignIn({bool remember = true}) async {
-    final googleUser = await _googleSignIn.authenticate(
-      scopeHint: ['email', 'profile'],
-    );
+    final googleUser = await _googleSignIn.authenticate(scopeHint: ['email', 'profile']);
     return _finishGoogleFirebaseSignIn(googleUser, remember: remember);
   }
 
-  Future<UserCredential> _finishGoogleFirebaseSignIn(
-    GoogleSignInAccount googleUser, {
-    bool remember = false,
-  }) async {
+  Future<UserCredential> _finishGoogleFirebaseSignIn(GoogleSignInAccount googleUser, {bool remember = false}) async {
     _log.info('Google Sign-In successful, getting authentication details');
 
     final GoogleSignInAuthentication googleAuth = googleUser.authentication;
@@ -295,14 +257,10 @@ class OAuthSignInService {
     }
 
     // google_sign_in v7 only needs ID token
-    final credential = GoogleAuthProvider.credential(
-      idToken: googleAuth.idToken,
-    );
+    final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
 
     _log.info('Signing in to Firebase with Google credentials');
-    final userCredential = await _firebaseAuth.signInWithCredential(
-      credential,
-    );
+    final userCredential = await _firebaseAuth.signInWithCredential(credential);
 
     if (remember) {
       await _googleAccountStore.setRemembered(
@@ -333,9 +291,7 @@ class OAuthSignInService {
     }
   }
 
-  Future<UserCredential?> _signInWithFirebaseAuthProvider(
-    OAuthProvider provider,
-  ) async {
+  Future<UserCredential?> _signInWithFirebaseAuthProvider(OAuthProvider provider) async {
     final providerName = provider.label;
     final dynamic authProvider = _authProviderFor(provider);
 

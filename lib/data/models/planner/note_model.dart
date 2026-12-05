@@ -48,9 +48,7 @@ class NoteModel extends BaseTitledModel {
     return NoteModel(
       id: json['id'],
       title: json['title'] ?? '',
-      content: json['content'] != null
-          ? Map<String, dynamic>.from(json['content'])
-          : null,
+      content: json['content'] != null ? Map<String, dynamic>.from(json['content']) : null,
       updatedAt: DateTime.parse(json['updated_at']),
       version: json['updated_at'],
       homework: homework,
@@ -59,17 +57,11 @@ class NoteModel extends BaseTitledModel {
       courses: courses,
       linkedEntityType: json['linked_entity_type'] ?? '',
       linkedEntityTitle: json['linked_entity_title'],
-      linkedEntityDue: json['linked_entity_due'] != null
-          ? DateTime.parse(json['linked_entity_due'])
-          : null,
+      linkedEntityDue: json['linked_entity_due'] != null ? DateTime.parse(json['linked_entity_due']) : null,
       linkedEntityCompleted: json['linked_entity_completed'] as bool?,
       courseId: json['course_id'] as int?,
-      courseColor: json['course_color'] != null
-          ? HeliumColors.hexToColor(json['course_color'])
-          : null,
-      categoryColor: json['category_color'] != null
-          ? HeliumColors.hexToColor(json['category_color'])
-          : null,
+      courseColor: json['course_color'] != null ? HeliumColors.hexToColor(json['course_color']) : null,
+      categoryColor: json['category_color'] != null ? HeliumColors.hexToColor(json['category_color']) : null,
     );
   }
 
@@ -116,19 +108,13 @@ class NoteModel extends BaseTitledModel {
 
   /// Like the Planner's class filter, only notes tied to a class are narrowed;
   /// standalone and event notes, and those with no known class, pass.
-  bool matchesCourseFilter(
-    Set<int> courseIds,
-    Map<int, ResourceModel> resourcesById,
-  ) {
+  bool matchesCourseFilter(Set<int> courseIds, Map<int, ResourceModel> resourcesById) {
     if (linkedEntityType == 'homework' || linkedEntityType == 'course') {
       return courseId == null || courseIds.contains(courseId);
     }
     if (linkedEntityType == 'resource') {
-      final resourceCourseIds = resources
-          .expand((id) => resourcesById[id]?.courses ?? const <int>[])
-          .toSet();
-      return resourceCourseIds.isEmpty ||
-          resourceCourseIds.any(courseIds.contains);
+      final resourceCourseIds = resources.expand((id) => resourcesById[id]?.courses ?? const <int>[]).toSet();
+      return resourceCourseIds.isEmpty || resourceCourseIds.any(courseIds.contains);
     }
     return true;
   }

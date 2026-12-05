@@ -18,11 +18,7 @@ void main() {
       final note = NoteModel.fromJson(json);
 
       // THEN
-      expect(
-        note.version,
-        version,
-        reason: 'Microseconds must survive; web DateTime only keeps milliseconds',
-      );
+      expect(note.version, version, reason: 'Microseconds must survive; web DateTime only keeps milliseconds');
     });
 
     test('is null when the server does not send updated_at', () {
@@ -38,10 +34,7 @@ void main() {
 
     test('survives copyWith', () {
       // GIVEN
-      final homework = HomeworkModel.fromJson({
-        ...givenHomeworkJson(),
-        'updated_at': version,
-      });
+      final homework = HomeworkModel.fromJson({...givenHomeworkJson(), 'updated_at': version});
 
       // WHEN
       final copy = homework.copyWith(title: 'Renamed');

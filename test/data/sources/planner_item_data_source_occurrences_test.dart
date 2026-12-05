@@ -24,11 +24,9 @@ class MockEventRepository extends Mock implements EventRepository {}
 
 class MockHomeworkRepository extends Mock implements HomeworkRepository {}
 
-class MockCourseScheduleRepository extends Mock
-    implements CourseScheduleRepository {}
+class MockCourseScheduleRepository extends Mock implements CourseScheduleRepository {}
 
-class MockExternalCalendarRepository extends Mock
-    implements ExternalCalendarRepository {}
+class MockExternalCalendarRepository extends Mock implements ExternalCalendarRepository {}
 
 void main() {
   late PlannerItemDataSource dataSource;
@@ -45,9 +43,7 @@ void main() {
   });
 
   tearDownAll(() {
-    PlannerItemDataSource.filterDebounceDuration = const Duration(
-      milliseconds: 16,
-    );
+    PlannerItemDataSource.filterDebounceDuration = const Duration(milliseconds: 16);
   });
 
   setUp(() async {
@@ -84,9 +80,7 @@ void main() {
       ),
     ).thenAnswer((_) async => []);
 
-    userSettings = _createUserSettings(
-      timeZone: tz.getLocation('America/Los_Angeles'),
-    );
+    userSettings = _createUserSettings(timeZone: tz.getLocation('America/Los_Angeles'));
 
     dataSource = PlannerItemDataSource(
       eventRepository: mockEventRepository,
@@ -97,10 +91,7 @@ void main() {
       todosItemsPerPage: 10,
     );
 
-    await dataSource.handleLoadMore(
-      DateTime(2024, 1, 1),
-      DateTime(2026, 12, 31),
-    );
+    await dataSource.handleLoadMore(DateTime(2024, 1, 1), DateTime(2026, 12, 31));
   });
 
   group('PlannerItemDataSource', () {
@@ -111,26 +102,29 @@ void main() {
           final zone = tz.getLocation(zoneName);
           dataSource.userSettings = _createUserSettings(timeZone: zone);
           dataSource.courseGroupsById = {
-            1: MockModels.createCourseGroup(
-              startDate: DateTime(2025, 8, 25),
-              endDate: DateTime(2025, 12, 15),
-            ),
+            1: MockModels.createCourseGroup(startDate: DateTime(2025, 8, 25), endDate: DateTime(2025, 12, 15)),
           };
-          dataSource.addPlannerItem(MockModels.createHomework(
-            id: 1,
-            start: tz.TZDateTime(zone, 2025, 10, 1, 9).toUtc(),
-            end: tz.TZDateTime(zone, 2025, 10, 1, 10).toUtc(),
-          ));
-          dataSource.addPlannerItem(MockModels.createHomework(
-            id: 2,
-            start: tz.TZDateTime(zone, 2025, 12, 15, 23).toUtc(),
-            end: tz.TZDateTime(zone, 2025, 12, 16, 1).toUtc(),
-          ));
-          dataSource.addPlannerItem(MockModels.createHomework(
-            id: 3,
-            start: tz.TZDateTime(zone, 2025, 12, 16, 0, 30).toUtc(),
-            end: tz.TZDateTime(zone, 2025, 12, 16, 1).toUtc(),
-          ));
+          dataSource.addPlannerItem(
+            MockModels.createHomework(
+              id: 1,
+              start: tz.TZDateTime(zone, 2025, 10, 1, 9).toUtc(),
+              end: tz.TZDateTime(zone, 2025, 10, 1, 10).toUtc(),
+            ),
+          );
+          dataSource.addPlannerItem(
+            MockModels.createHomework(
+              id: 2,
+              start: tz.TZDateTime(zone, 2025, 12, 15, 23).toUtc(),
+              end: tz.TZDateTime(zone, 2025, 12, 16, 1).toUtc(),
+            ),
+          );
+          dataSource.addPlannerItem(
+            MockModels.createHomework(
+              id: 3,
+              start: tz.TZDateTime(zone, 2025, 12, 16, 0, 30).toUtc(),
+              end: tz.TZDateTime(zone, 2025, 12, 16, 1).toUtc(),
+            ),
+          );
 
           // WHEN
           final listed = dataSource.filteredHomeworks;
@@ -149,26 +143,22 @@ void main() {
         final amsterdam = tz.getLocation('Europe/Amsterdam');
         dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
         dataSource.courseGroupsById = {
-          1: MockModels.createCourseGroup(
-            startDate: DateTime(2025, 8, 25),
-            endDate: DateTime(2025, 9, 20),
-          ),
+          1: MockModels.createCourseGroup(startDate: DateTime(2025, 8, 25), endDate: DateTime(2025, 9, 20)),
         };
-        dataSource.addPlannerItem(MockModels.createHomework(
-          id: 950,
-          start: tz.TZDateTime(amsterdam, 2025, 9, 11, 9).toUtc(),
-          end: tz.TZDateTime(amsterdam, 2025, 9, 11, 10).toUtc(),
-          recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;COUNT=4',
-        ));
+        dataSource.addPlannerItem(
+          MockModels.createHomework(
+            id: 950,
+            start: tz.TZDateTime(amsterdam, 2025, 9, 11, 9).toUtc(),
+            end: tz.TZDateTime(amsterdam, 2025, 9, 11, 10).toUtc(),
+            recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;COUNT=4',
+          ),
+        );
 
         // WHEN
         final listed = dataSource.filteredHomeworks;
 
         // THEN
-        expect(
-          listed.map((h) => tz.TZDateTime.from(h.start, amsterdam).day),
-          [11, 18],
-        );
+        expect(listed.map((h) => tz.TZDateTime.from(h.start, amsterdam).day), [11, 18]);
       });
 
       test('lists every assignment before the groups have loaded', () {
@@ -205,27 +195,34 @@ void main() {
         );
       });
 
-      test('is decided by the due time, the end when shown, or the end of an all-day assignment\'s day, in the Todos list', () {
-        // GIVEN
-        final aMinuteAgo = now.subtract(const Duration(minutes: 1)).toUtc();
-        final inAMinute = now.add(const Duration(minutes: 1)).toUtc();
-        final tomorrow = tz.TZDateTime(amsterdam, today.year, today.month, today.day + 1).toUtc();
-        final yesterday = tz.TZDateTime(amsterdam, today.year, today.month, today.day - 1).toUtc();
-        dataSource.addPlannerItem(_createHomeworkModel(id: 1, start: aMinuteAgo, end: aMinuteAgo));
-        dataSource.addPlannerItem(_createHomeworkModel(id: 2, start: inAMinute, end: inAMinute));
-        dataSource.addPlannerItem(_createHomeworkModel(id: 3, start: today.toUtc(), end: tomorrow, allDay: true));
-        dataSource.addPlannerItem(_createHomeworkModel(id: 4, start: yesterday, end: today.toUtc(), allDay: true));
-        dataSource.addPlannerItem(_createHomeworkModel(id: 5, start: aMinuteAgo, end: inAMinute));
-        dataSource.addPlannerItem(_createHomeworkModel(id: 6, start: aMinuteAgo, end: inAMinute, showEndTime: false));
+      test(
+        'is decided by the due time, the end when shown, or the end of an all-day assignment\'s day, in the Todos list',
+        () {
+          // GIVEN
+          final aMinuteAgo = now.subtract(const Duration(minutes: 1)).toUtc();
+          final inAMinute = now.add(const Duration(minutes: 1)).toUtc();
+          final tomorrow = tz.TZDateTime(amsterdam, today.year, today.month, today.day + 1).toUtc();
+          final yesterday = tz.TZDateTime(amsterdam, today.year, today.month, today.day - 1).toUtc();
+          dataSource.addPlannerItem(_createHomeworkModel(id: 1, start: aMinuteAgo, end: aMinuteAgo));
+          dataSource.addPlannerItem(_createHomeworkModel(id: 2, start: inAMinute, end: inAMinute));
+          dataSource.addPlannerItem(_createHomeworkModel(id: 3, start: today.toUtc(), end: tomorrow, allDay: true));
+          dataSource.addPlannerItem(_createHomeworkModel(id: 4, start: yesterday, end: today.toUtc(), allDay: true));
+          dataSource.addPlannerItem(_createHomeworkModel(id: 5, start: aMinuteAgo, end: inAMinute));
+          dataSource.addPlannerItem(_createHomeworkModel(id: 6, start: aMinuteAgo, end: inAMinute, showEndTime: false));
 
-        // WHEN
-        dataSource.setFilterStatuses({'Overdue'});
+          // WHEN
+          dataSource.setFilterStatuses({'Overdue'});
 
-        // THEN
-        expect(dataSource.filteredHomeworks.map((h) => h.id).toSet(), {1, 4, 6},
-            reason: 'due a minute ago, all-day yesterday and a hidden end are overdue; one that ends in a minute, '
-                'and all-day today, are not');
-      });
+          // THEN
+          expect(
+            dataSource.filteredHomeworks.map((h) => h.id).toSet(),
+            {1, 4, 6},
+            reason:
+                'due a minute ago, all-day yesterday and a hidden end are overdue; one that ends in a minute, '
+                'and all-day today, are not',
+          );
+        },
+      );
 
       test('shows only the overdue occurrences of a repeating assignment in the calendar', () {
         // GIVEN
@@ -237,12 +234,16 @@ void main() {
         // THEN
         final index = dataSource.appointments!.indexOf(series);
         final lastOverdue = tz.TZDateTime(amsterdam, now.year, now.month, now.day, now.hour, now.minute - 1);
-        expect(dataSource.getRecurrenceRule(index),
-            'FREQ=DAILY;UNTIL=${DateFormat("yyyyMMdd'T'HHmmss").format(lastOverdue)}',
-            reason: 'the series ends at the occurrence due a minute ago instead of after its 7');
+        expect(
+          dataSource.getRecurrenceRule(index),
+          'FREQ=DAILY;UNTIL=${DateFormat("yyyyMMdd'T'HHmmss").format(lastOverdue)}',
+          reason: 'the series ends at the occurrence due a minute ago instead of after its 7',
+        );
         final nextDue = lastOverdue.add(const Duration(days: 1));
-        expect(dataSource.getItemsForDay(DateTime(lastOverdue.year, lastOverdue.month, lastOverdue.day)).map((i) => i.id),
-            [960]);
+        expect(
+          dataSource.getItemsForDay(DateTime(lastOverdue.year, lastOverdue.month, lastOverdue.day)).map((i) => i.id),
+          [960],
+        );
         expect(dataSource.getItemsForDay(DateTime(nextDue.year, nextDue.month, nextDue.day)), isEmpty);
       });
 
@@ -263,12 +264,14 @@ void main() {
       test('leaves out a repeating assignment not yet due', () {
         // GIVEN
         final inAMinute = now.add(const Duration(minutes: 1));
-        dataSource.addPlannerItem(MockModels.createHomework(
-          id: 961,
-          start: inAMinute.toUtc(),
-          end: inAMinute.add(const Duration(hours: 1)).toUtc(),
-          recurrenceRule: 'FREQ=DAILY;COUNT=7',
-        ));
+        dataSource.addPlannerItem(
+          MockModels.createHomework(
+            id: 961,
+            start: inAMinute.toUtc(),
+            end: inAMinute.add(const Duration(hours: 1)).toUtc(),
+            recurrenceRule: 'FREQ=DAILY;COUNT=7',
+          ),
+        );
 
         // WHEN
         dataSource.setFilterStatuses({'Overdue'});
@@ -336,8 +339,11 @@ void main() {
           tz.TZDateTime(amsterdam, 2026, 10, 26).toString(),
           tz.TZDateTime(amsterdam, 2026, 10, 27).toString(),
         ];
-        expect(todos.map((h) => tz.TZDateTime.from(h.end, amsterdam).toString()), midnights,
-            reason: 'October 25 is 25 hours long');
+        expect(
+          todos.map((h) => tz.TZDateTime.from(h.end, amsterdam).toString()),
+          midnights,
+          reason: 'October 25 is 25 hours long',
+        );
         expect(calendarDay.map((i) => tz.TZDateTime.from(i.end, amsterdam).toString()), [midnights[1]]);
       });
 
@@ -377,10 +383,7 @@ void main() {
           final zone = tz.getLocation(zoneName);
           dataSource.userSettings = _createUserSettings(timeZone: zone);
           final dueAtMidnight = tz.TZDateTime(zone, 2026, 11, 1);
-          dataSource.appointments!.insert(
-            0,
-            _createHomeworkModel(id: 40, start: dueAtMidnight, end: dueAtMidnight),
-          );
+          dataSource.appointments!.insert(0, _createHomeworkModel(id: 40, start: dueAtMidnight, end: dueAtMidnight));
 
           // WHEN
           final start = tz.TZDateTime.from(dataSource.getStartTime(0), zone);
@@ -397,9 +400,7 @@ void main() {
           final zone = tz.getLocation(zoneName);
           dataSource.userSettings = _createUserSettings(timeZone: zone);
           final dueAtMidnight = tz.TZDateTime(zone, 2026, 11, 1);
-          dataSource.addPlannerItem(
-            _createHomeworkModel(id: 41, start: dueAtMidnight, end: dueAtMidnight),
-          );
+          dataSource.addPlannerItem(_createHomeworkModel(id: 41, start: dueAtMidnight, end: dueAtMidnight));
 
           // WHEN
           final items = dataSource.getItemsForDay(DateTime(2026, 11, 1));
@@ -455,12 +456,14 @@ void main() {
           end: DateTime.parse('2026-11-18T06:00:00Z'),
         );
         dataSource.addPlannerItem(rendered);
-        dataSource.updatePlannerItem(_createHomeworkModel(
-          id: 61,
-          allDay: true,
-          start: DateTime.parse('2026-11-17T06:00:00Z'),
-          end: DateTime.parse('2026-11-21T06:00:00Z'),
-        ));
+        dataSource.updatePlannerItem(
+          _createHomeworkModel(
+            id: 61,
+            allDay: true,
+            start: DateTime.parse('2026-11-17T06:00:00Z'),
+            end: DateTime.parse('2026-11-21T06:00:00Z'),
+          ),
+        );
 
         // WHEN
         final (_, end) = dataSource.currentTimesOf(rendered);
@@ -474,25 +477,13 @@ void main() {
       test('counts only the given course\'s meetings on a day', () {
         // GIVEN
         final course = _createCourseModel(id: 1);
-        dataSource.addPlannerItem(
-          _createCourseScheduleEventModel(id: 1, ownerId: '1'),
-        );
-        dataSource.addPlannerItem(
-          _createCourseScheduleEventModel(id: 2, ownerId: '1'),
-        );
-        dataSource.addPlannerItem(
-          _createCourseScheduleEventModel(id: 3, ownerId: '2'),
-        );
+        dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 1, ownerId: '1'));
+        dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 2, ownerId: '1'));
+        dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 3, ownerId: '2'));
 
         // WHEN
-        final onDay = dataSource.courseMeetingCountOn(
-          course,
-          DateTime(2025, 1, 15),
-        );
-        final nextDay = dataSource.courseMeetingCountOn(
-          course,
-          DateTime(2025, 1, 16),
-        );
+        final onDay = dataSource.courseMeetingCountOn(course, DateTime(2025, 1, 15));
+        final nextDay = dataSource.courseMeetingCountOn(course, DateTime(2025, 1, 16));
 
         // THEN
         expect(onDay, 2);
@@ -512,10 +503,7 @@ void main() {
         dataSource.addPlannerItem(series);
 
         // WHEN
-        final occurrence = dataSource.occurrenceOn(
-          series,
-          DateTime(2025, 9, 25),
-        );
+        final occurrence = dataSource.occurrenceOn(series, DateTime(2025, 9, 25));
 
         // THEN
         expect(occurrence, isNotNull);
@@ -532,10 +520,7 @@ void main() {
         dataSource.addPlannerItem(homework);
 
         // WHEN
-        final occurrence = dataSource.occurrenceOn(
-          homework,
-          DateTime(2025, 2, 1),
-        );
+        final occurrence = dataSource.occurrenceOn(homework, DateTime(2025, 2, 1));
 
         // THEN
         expect(occurrence, isNull);

@@ -30,38 +30,29 @@ void main() {
 
   group('ExternalCalendarRemoteDataSource', () {
     group('getExternalCalendars', () {
-      test(
-        'returns list of ExternalCalendarModel on successful list response',
-        () async {
-          // GIVEN
-          final calendarsJson = [
-            givenExternalCalendarJson(id: 1, title: 'Google Calendar'),
-            givenExternalCalendarJson(id: 2, title: 'Outlook'),
-          ];
-          when(
-            () => mockDio.get(any()),
-          ).thenAnswer((_) async => givenSuccessResponse(calendarsJson));
+      test('returns list of ExternalCalendarModel on successful list response', () async {
+        // GIVEN
+        final calendarsJson = [
+          givenExternalCalendarJson(id: 1, title: 'Google Calendar'),
+          givenExternalCalendarJson(id: 2, title: 'Outlook'),
+        ];
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(calendarsJson));
 
-          // WHEN
-          final result = await dataSource.getExternalCalendars();
+        // WHEN
+        final result = await dataSource.getExternalCalendars();
 
-          // THEN
-          expect(result.length, equals(2));
-          expect(result[0].title, equals('Google Calendar'));
-          expect(result[1].title, equals('Outlook'));
-        },
-      );
+        // THEN
+        expect(result.length, equals(2));
+        expect(result[0].title, equals('Google Calendar'));
+        expect(result[1].title, equals('Outlook'));
+      });
 
       test('returns list from results key when response is map', () async {
         // GIVEN
         final calendarsJson = {
-          'results': [
-            givenExternalCalendarJson(id: 1, title: 'Google Calendar'),
-          ],
+          'results': [givenExternalCalendarJson(id: 1, title: 'Google Calendar')],
         };
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(calendarsJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(calendarsJson));
 
         // WHEN
         final result = await dataSource.getExternalCalendars();
@@ -73,9 +64,7 @@ void main() {
 
       test('returns empty list when API returns empty array', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         final result = await dataSource.getExternalCalendars();
@@ -86,41 +75,32 @@ void main() {
     });
 
     group('getExternalCalendarEvents', () {
-      test(
-        'returns list of ExternalCalendarEventModel on successful response',
-        () async {
-          // GIVEN
-          final eventsJson = [
-            givenExternalCalendarEventJson(id: 1, title: 'Meeting'),
-            givenExternalCalendarEventJson(id: 2, title: 'Conference'),
-          ];
-          when(
-            () => mockDio.get(
-              any(),
-              queryParameters: any(named: 'queryParameters'),
-            ),
-          ).thenAnswer((_) async => givenSuccessResponse(eventsJson));
+      test('returns list of ExternalCalendarEventModel on successful response', () async {
+        // GIVEN
+        final eventsJson = [
+          givenExternalCalendarEventJson(id: 1, title: 'Meeting'),
+          givenExternalCalendarEventJson(id: 2, title: 'Conference'),
+        ];
+        when(
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
+        ).thenAnswer((_) async => givenSuccessResponse(eventsJson));
 
-          // WHEN
-          final result = await dataSource.getExternalCalendarEvents(
-            from: DateTime(2025, 8, 1),
-            to: DateTime(2025, 12, 31),
-          );
+        // WHEN
+        final result = await dataSource.getExternalCalendarEvents(
+          from: DateTime(2025, 8, 1),
+          to: DateTime(2025, 12, 31),
+        );
 
-          // THEN
-          expect(result.length, equals(2));
-          expect(result[0].title, equals('Meeting'));
-          expect(result[1].title, equals('Conference'));
-        },
-      );
+        // THEN
+        expect(result.length, equals(2));
+        expect(result[0].title, equals('Meeting'));
+        expect(result[1].title, equals('Conference'));
+      });
 
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
@@ -136,18 +116,12 @@ void main() {
       test('throws HeliumException on invalid response format', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
 
         // WHEN/THEN
         expect(
-          () => dataSource.getExternalCalendarEvents(
-            from: DateTime(2025, 8, 1),
-            to: DateTime(2025, 12, 31),
-          ),
+          () => dataSource.getExternalCalendarEvents(from: DateTime(2025, 8, 1), to: DateTime(2025, 12, 31)),
           throwsA(isA<HeliumException>()),
         );
       });
@@ -164,9 +138,7 @@ void main() {
         final request = givenExternalCalendarRequestModel();
 
         // WHEN
-        final result = await dataSource.createExternalCalendar(
-          payload: request,
-        );
+        final result = await dataSource.createExternalCalendar(payload: request);
 
         // THEN
         expect(result.title, equals('New Calendar'));
@@ -176,23 +148,13 @@ void main() {
     group('updateExternalCalendar', () {
       test('returns updated ExternalCalendarModel on 200 response', () async {
         // GIVEN
-        final json = givenExternalCalendarJson(
-          id: 1,
-          title: 'Updated Calendar',
-        );
-        when(
-          () => mockDio.patch(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        final json = givenExternalCalendarJson(id: 1, title: 'Updated Calendar');
+        when(() => mockDio.patch(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
-        final request = givenExternalCalendarRequestModel(
-          title: 'Updated Calendar',
-        );
+        final request = givenExternalCalendarRequestModel(title: 'Updated Calendar');
 
         // WHEN
-        final result = await dataSource.updateExternalCalendar(
-          calendarId: 1,
-          payload: request,
-        );
+        final result = await dataSource.updateExternalCalendar(calendarId: 1, payload: request);
 
         // THEN
         expect(result.title, equals('Updated Calendar'));
@@ -202,9 +164,7 @@ void main() {
     group('deleteExternalCalendar', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteExternalCalendar(calendarId: 1), completes);
@@ -212,15 +172,10 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deleteExternalCalendar(calendarId: 1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deleteExternalCalendar(calendarId: 1), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -230,10 +185,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getExternalCalendars(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getExternalCalendars(), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
@@ -241,10 +193,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getExternalCalendars(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getExternalCalendars(), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

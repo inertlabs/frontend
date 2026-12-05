@@ -6,9 +6,6 @@ class ApiTokenModel {
   ApiTokenModel({required this.token, required this.createdAt});
 
   factory ApiTokenModel.fromJson(Map<String, dynamic> json) {
-    return ApiTokenModel(
-      token: json['token'],
-      createdAt: DateTime.parse(json['created_at']),
-    );
+    return ApiTokenModel(token: json['token'], createdAt: DateTime.parse(json['created_at']));
   }
 }

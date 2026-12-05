@@ -17,48 +17,27 @@ import 'package:logging/logging.dart';
 final _log = Logger('data.sources');
 
 abstract class CourseRemoteDataSource extends BaseDataSource {
-  Future<List<CourseGroupModel>> getCourseGroups({
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  });
+  Future<List<CourseGroupModel>> getCourseGroups({bool? shownOnCalendar, bool forceRefresh = false});
 
   Future<CourseGroupModel> getCourseGroup(int id, {bool forceRefresh = false});
 
   Future<CourseGroupModel> createCourseGroup(CourseGroupRequestModel request);
 
-  Future<CourseGroupModel> updateCourseGroup(
-    int groupId,
-    CourseGroupRequestModel request, {
-    String? version,
-  });
+  Future<CourseGroupModel> updateCourseGroup(int groupId, CourseGroupRequestModel request, {String? version});
 
   Future<void> deleteCourseGroup(int groupId);
 
-  Future<List<CourseModel>> getCourses({
-    int? id,
-    int? groupId,
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  });
+  Future<List<CourseModel>> getCourses({int? id, int? groupId, bool? shownOnCalendar, bool forceRefresh = false});
 
   Future<CourseModel> getCourse(int groupId, int courseId, {bool forceRefresh = false});
 
   Future<CourseModel> createCourse(int groupId, CourseRequestModel request);
 
-  Future<CourseModel> updateCourse(
-    int groupId,
-    int courseId,
-    CourseRequestModel request, {
-    String? version,
-  });
+  Future<CourseModel> updateCourse(int groupId, int courseId, CourseRequestModel request, {String? version});
 
   Future<void> deleteCourse(int groupId, int courseId);
 
-  Future<CourseModel> updateCourseExceptions(
-    int groupId,
-    int courseId,
-    List<DateTime> exceptions,
-  );
+  Future<CourseModel> updateCourseExceptions(int groupId, int courseId, List<DateTime> exceptions);
 }
 
 class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
@@ -94,9 +73,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
 
       if (response.statusCode == 200) {
         if (response.data is List) {
-          var courses = (response.data as List)
-              .map((course) => CourseModel.fromJson(course))
-              .toList();
+          var courses = (response.data as List).map((course) => CourseModel.fromJson(course)).toList();
 
           // Filter by groupId client-side for cache efficiency
           if (groupId != null) {
@@ -106,10 +83,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
           _log.info('... fetched ${courses.length} Course(s)');
           return courses;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -151,10 +125,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   }
 
   @override
-  Future<CourseModel> createCourse(
-    int groupId,
-    CourseRequestModel request,
-  ) async {
+  Future<CourseModel> createCourse(int groupId, CourseRequestModel request) async {
     try {
       _log.info('Creating Course in CourseGroup $groupId ...');
       final response = await dioClient.dio.post(
@@ -166,7 +137,12 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
         final course = CourseModel.fromJson(response.data);
         _log.info('... Course ${course.id} created in CourseGroup $groupId');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.courseCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.courseCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return course;
       } else {
         throw unexpectedStatus(response);
@@ -182,12 +158,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   }
 
   @override
-  Future<CourseModel> updateCourse(
-    int groupId,
-    int courseId,
-    CourseRequestModel request, {
-    String? version,
-  }) async {
+  Future<CourseModel> updateCourse(int groupId, int courseId, CourseRequestModel request, {String? version}) async {
     try {
       _log.info('Updating Course $courseId in CourseGroup $groupId ...');
 
@@ -218,9 +189,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   Future<void> deleteCourse(int groupId, int courseId) async {
     try {
       _log.info('Deleting Course $courseId in CourseGroup $groupId ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerCourseGroupsCoursesDetailsUrl(groupId, courseId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerCourseGroupsCoursesDetailsUrl(groupId, courseId));
 
       if (response.statusCode == 204) {
         _log.info('... Course $courseId deleted');
@@ -240,10 +209,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   }
 
   @override
-  Future<List<CourseGroupModel>> getCourseGroups({
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  }) async {
+  Future<List<CourseGroupModel>> getCourseGroups({bool? shownOnCalendar, bool forceRefresh = false}) async {
     try {
       _log.info('Fetching CourseGroups ...');
 
@@ -255,9 +221,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
 
       if (response.statusCode == 200) {
         if (response.data is List) {
-          var groups = (response.data as List)
-              .map((group) => CourseGroupModel.fromJson(group))
-              .toList();
+          var groups = (response.data as List).map((group) => CourseGroupModel.fromJson(group)).toList();
 
           // Only filter by shownOnCalendar if the API returns this field
           if (shownOnCalendar != null && groups.any((g) => g.shownOnCalendar != null)) {
@@ -267,10 +231,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
           _log.info('... fetched ${groups.length} CourseGroup(s)');
           return groups;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -311,27 +272,24 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   }
 
   @override
-  Future<CourseGroupModel> createCourseGroup(
-    CourseGroupRequestModel request,
-  ) async {
+  Future<CourseGroupModel> createCourseGroup(CourseGroupRequestModel request) async {
     try {
       _log.info('Creating CourseGroup ...');
-      final response = await dioClient.dio.post(
-        ApiUrl.plannerCourseGroupsListUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.plannerCourseGroupsListUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
         final group = CourseGroupModel.fromJson(response.data);
         _log.info('... CourseGroup ${group.id} created');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(
-          name: AnalyticsEvent.courseGroupCreate,
-          parameters: {
-            'category': AnalyticsCategory.featureInteraction.value,
-            'term_status': _semesterStatus(request.startDate, request.endDate),
-          },
-        ));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.courseGroupCreate,
+            parameters: {
+              'category': AnalyticsCategory.featureInteraction.value,
+              'term_status': _semesterStatus(request.startDate, request.endDate),
+            },
+          ),
+        );
         return group;
       } else {
         throw unexpectedStatus(response);
@@ -347,11 +305,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   }
 
   @override
-  Future<CourseGroupModel> updateCourseGroup(
-    int groupId,
-    CourseGroupRequestModel request, {
-    String? version,
-  }) async {
+  Future<CourseGroupModel> updateCourseGroup(int groupId, CourseGroupRequestModel request, {String? version}) async {
     try {
       _log.info('Updating CourseGroup $groupId ...');
       final response = await dioClient.dio.put(
@@ -381,9 +335,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   Future<void> deleteCourseGroup(int groupId) async {
     try {
       _log.info('Deleting CourseGroup $groupId ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerCourseGroupsDetailsUrl(groupId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerCourseGroupsDetailsUrl(groupId));
 
       if (response.statusCode == 204) {
         _log.info('... CourseGroup $groupId deleted');
@@ -403,11 +355,7 @@ class CourseRemoteDataSourceImpl extends CourseRemoteDataSource {
   }
 
   @override
-  Future<CourseModel> updateCourseExceptions(
-    int groupId,
-    int courseId,
-    List<DateTime> exceptions,
-  ) async {
+  Future<CourseModel> updateCourseExceptions(int groupId, int courseId, List<DateTime> exceptions) async {
     try {
       _log.info('Updating exceptions for Course $courseId in CourseGroup $groupId ...');
 

@@ -13,11 +13,9 @@ import 'package:timezone/standalone.dart' as tz;
 final _log = Logger('utils');
 
 class HeliumTime {
-  static String get timePattern =>
-      LocaleNotifier().uses24HourClock ? 'HH:mm' : 'h:mm a';
+  static String get timePattern => LocaleNotifier().uses24HourClock ? 'HH:mm' : 'h:mm a';
 
-  static String get timeRulerPattern =>
-      LocaleNotifier().uses24HourClock ? 'HH:mm' : 'h a';
+  static String get timeRulerPattern => LocaleNotifier().uses24HourClock ? 'HH:mm' : 'h a';
 
   static String shortenOnTheHour(String formatted) {
     return LocaleNotifier().uses24HourClock ? formatted : formatted.replaceAll(':00', '');
@@ -30,13 +28,7 @@ class HeliumTime {
 
   static String format(TimeOfDay time) {
     final now = DateTime.now();
-    final dateTime = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      time.hour,
-      time.minute,
-    );
+    final dateTime = DateTime(now.year, now.month, now.day, time.hour, time.minute);
     return DateFormat(timePattern).format(dateTime);
   }
 
@@ -46,9 +38,7 @@ class HeliumTime {
 
   static String formatForApi(TimeOfDay time) {
     final now = DateTime.now();
-    return DateFormat(
-      'HH:mm:00',
-    ).format(DateTime(now.year, now.month, now.day, time.hour, time.minute));
+    return DateFormat('HH:mm:00').format(DateTime(now.year, now.month, now.day, time.hour, time.minute));
   }
 }
 
@@ -135,12 +125,10 @@ class HeliumDateTime {
   static const dayNameShortPattern = 'EEE';
 
   /// The earliest date a date picker offers when nothing narrower bounds it.
-  static DateTime earliestPickableDate() =>
-      DateTime.now().subtract(const Duration(days: 365 * 10));
+  static DateTime earliestPickableDate() => DateTime.now().subtract(const Duration(days: 365 * 10));
 
   /// The latest date a date picker offers when nothing narrower bounds it.
-  static DateTime latestPickableDate() =>
-      DateTime.now().add(const Duration(days: 365 * 10));
+  static DateTime latestPickableDate() => DateTime.now().add(const Duration(days: 365 * 10));
 
   /// Returns a DateTime with only the date part (time set to midnight)
   static DateTime dateOnly(DateTime date) {
@@ -169,15 +157,40 @@ class HeliumDateTime {
   /// unlike `add(Duration(days:))`, which shifts the wall clock across DST.
   static DateTime addDays(DateTime date, int days) {
     if (date is tz.TZDateTime) {
-      return tz.TZDateTime(date.location, date.year, date.month, date.day + days, date.hour,
-          date.minute, date.second, date.millisecond, date.microsecond);
+      return tz.TZDateTime(
+        date.location,
+        date.year,
+        date.month,
+        date.day + days,
+        date.hour,
+        date.minute,
+        date.second,
+        date.millisecond,
+        date.microsecond,
+      );
     }
     if (date.isUtc) {
-      return DateTime.utc(date.year, date.month, date.day + days, date.hour, date.minute,
-          date.second, date.millisecond, date.microsecond);
+      return DateTime.utc(
+        date.year,
+        date.month,
+        date.day + days,
+        date.hour,
+        date.minute,
+        date.second,
+        date.millisecond,
+        date.microsecond,
+      );
     }
-    return DateTime(date.year, date.month, date.day + days, date.hour, date.minute, date.second,
-        date.millisecond, date.microsecond);
+    return DateTime(
+      date.year,
+      date.month,
+      date.day + days,
+      date.hour,
+      date.minute,
+      date.second,
+      date.millisecond,
+      date.microsecond,
+    );
   }
 
   /// The exclusive end of an all-day item moved to [newStart], keeping the
@@ -204,8 +217,7 @@ class HeliumDateTime {
 
   /// The last date an item occupies, given its [end]: the day before an
   /// all-day item's exclusive end, or the day a timed item's end falls on.
-  static DateTime lastDayOf(DateTime end, {required bool allDay}) =>
-      dateOnly(allDay ? addDays(end, -1) : end);
+  static DateTime lastDayOf(DateTime end, {required bool allDay}) => dateOnly(allDay ? addDays(end, -1) : end);
 
   /// Whether an item from [start] to [end] falls within [rangeStart] up to
   /// [rangeEnd]. An item with no length counts when its instant is in range.
@@ -232,9 +244,11 @@ class HeliumDateTime {
   /// The number of calendar days from [start]'s date to [end]'s date, read
   /// from each value's own components.
   static int calendarDaysBetween(DateTime start, DateTime end) {
-    return DateTime.utc(end.year, end.month, end.day)
-        .difference(DateTime.utc(start.year, start.month, start.day))
-        .inDays;
+    return DateTime.utc(
+      end.year,
+      end.month,
+      end.day,
+    ).difference(DateTime.utc(start.year, start.month, start.day)).inDays;
   }
 
   /// Converts DateTime.weekday (1=Mon, 7=Sun) to 0-based index (0=Sun, 6=Sat)
@@ -268,7 +282,8 @@ class HeliumDateTime {
   /// [tz.getLocation] does, when none is bundled either.
   static tz.Location locationFor(String name) {
     final locations = tz.timeZoneDatabase.locations;
-    final location = locations[name] ??
+    final location =
+        locations[name] ??
         TimeZoneAliases.all.entries
             .where((alias) => alias.value == name)
             .map((alias) => locations[alias.key])
@@ -285,9 +300,11 @@ class HeliumDateTime {
   /// the first seven days from the date-only [termStart], negative before it.
   static int weekOfTerm(DateTime termStart, DateTime now, tz.Location timeZone) {
     final today = midnightIn(now, timeZone);
-    final days = DateTime.utc(today.year, today.month, today.day)
-        .difference(DateTime.utc(termStart.year, termStart.month, termStart.day))
-        .inDays;
+    final days = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(termStart.year, termStart.month, termStart.day)).inDays;
     return (days / 7).floor();
   }
 
@@ -303,7 +320,8 @@ class HeliumDateTime {
   /// which names a calendar date rather than an instant; any other value is a
   /// real instant and resolves by wall clock.
   static tz.TZDateTime allDayExceptionIn(DateTime exception, tz.Location timeZone) {
-    final isDateOnly = exception.isUtc &&
+    final isDateOnly =
+        exception.isUtc &&
         exception.hour == 0 &&
         exception.minute == 0 &&
         exception.second == 0 &&
@@ -319,15 +337,7 @@ class HeliumDateTime {
   /// in that zone and a UTC one as an instant. SfCalendar returns both forms.
   static tz.TZDateTime wallClockIn(DateTime value, tz.Location timeZone) {
     final local = value.isUtc ? tz.TZDateTime.from(value, timeZone) : value;
-    return tz.TZDateTime(
-      timeZone,
-      local.year,
-      local.month,
-      local.day,
-      local.hour,
-      local.minute,
-      local.second,
-    );
+    return tz.TZDateTime(timeZone, local.year, local.month, local.day, local.hour, local.minute, local.second);
   }
 
   /// Whether the device locale writes the month before the day; year-first
@@ -342,9 +352,7 @@ class HeliumDateTime {
       return RegionalFormatConstants.dateFormatMonthDayYear;
     }
     final monthFirst = !pattern.startsWith('y') && pattern.indexOf('M') < pattern.indexOf('d');
-    return monthFirst
-        ? RegionalFormatConstants.dateFormatMonthDayYear
-        : RegionalFormatConstants.dateFormatDayMonthYear;
+    return monthFirst ? RegionalFormatConstants.dateFormatMonthDayYear : RegionalFormatConstants.dateFormatDayMonthYear;
   }
 
   /// The device's time zone, mapped to one Helium supports; UTC when the device
@@ -384,9 +392,11 @@ class HeliumDateTime {
   }
 
   static String dateFormatExample(int dateFormat, DateTime date) {
-    return asStandaloneLabel(dateFormat == RegionalFormatConstants.dateFormatDayMonthYear
-        ? DateFormat('d MMM yyyy').format(date)
-        : DateFormat('MMM d, yyyy').format(date));
+    return asStandaloneLabel(
+      dateFormat == RegionalFormatConstants.dateFormatDayMonthYear
+          ? DateFormat('d MMM yyyy').format(date)
+          : DateFormat('MMM d, yyyy').format(date),
+    );
   }
 
   static String timeFormatExample(int timeFormat, DateTime date) {
@@ -399,8 +409,7 @@ class HeliumDateTime {
   /// lowercase day and month names everywhere else.
   static String asStandaloneLabel(String text) => toBeginningOfSentenceCase(text, Intl.getCurrentLocale());
 
-  static List<String> get weekdayNames =>
-      DateFormat().dateSymbols.STANDALONEWEEKDAYS.map(asStandaloneLabel).toList();
+  static List<String> get weekdayNames => DateFormat().dateSymbols.STANDALONEWEEKDAYS.map(asStandaloneLabel).toList();
 
   static List<String> get weekdayNamesShort =>
       DateFormat().dateSymbols.STANDALONESHORTWEEKDAYS.map(asStandaloneLabel).toList();
@@ -415,10 +424,7 @@ class HeliumDateTime {
 
   static DateFormat get dateFormatForChartAxis => DateFormat(_ordered('MMM d', 'd MMM'));
 
-  static String formatMonthAndYear(
-    DateTime date, {
-    bool abbreviateMonth = true,
-  }) {
+  static String formatMonthAndYear(DateTime date, {bool abbreviateMonth = true}) {
     final format = abbreviateMonth ? 'MMM yyyy' : 'MMMM yyyy';
     return asStandaloneLabel(DateFormat(format).format(date));
   }
@@ -434,25 +440,15 @@ class HeliumDateTime {
     bool inSentence = false,
   }) {
     final month = abbreviateMonth ? 'MMM' : 'MMMM';
-    final format = showYear
-        ? _ordered('$month d, yyyy', 'd $month yyyy')
-        : _ordered('$month d', 'd $month');
+    final format = showYear ? _ordered('$month d, yyyy', 'd $month yyyy') : _ordered('$month d', 'd $month');
     return _asLabelUnless(inSentence, DateFormat(format).format(date));
   }
 
-  static String formatDateForTodos(
-    DateTime date, {
-    bool showWeekday = true,
-    bool inSentence = false,
-  }) {
+  static String formatDateForTodos(DateTime date, {bool showWeekday = true, bool inSentence = false}) {
     return _asLabelUnless(inSentence, DateFormat(_todosDatePattern(showWeekday)).format(date));
   }
 
-  static String formatDateAndTimeForTodos(
-    DateTime date, {
-    bool showWeekday = true,
-    bool inSentence = false,
-  }) {
+  static String formatDateAndTimeForTodos(DateTime date, {bool showWeekday = true, bool inSentence = false}) {
     final pattern = '${_todosDatePattern(showWeekday)} • ${HeliumTime.timePattern}';
     return _asLabelUnless(inSentence, HeliumTime.shortenOnTheHour(DateFormat(pattern).format(date)));
   }
@@ -461,22 +457,21 @@ class HeliumDateTime {
     return HeliumTime.shortenOnTheHour(DateFormat(HeliumTime.timePattern).format(date));
   }
 
-  static String formatDateTimeRange(
-    DateTime startDate,
-    DateTime endDate,
-    bool showEndTime,
-    bool isAllDay,
-  ) {
+  static String formatDateTimeRange(DateTime startDate, DateTime endDate, bool showEndTime, bool isAllDay) {
     if (isAllDay) {
-      return showEndTime
-          ? formatDateRange(startDate, lastDayOf(endDate, allDay: true))
-          : formatDate(startDate);
+      return showEndTime ? formatDateRange(startDate, lastDayOf(endDate, allDay: true)) : formatDate(startDate);
     }
 
     final String dateDisplay = formatDate(startDate, inSentence: true);
     if (showEndTime && endDate.isAfter(startDate) && dateOnly(endDate) != dateOnly(startDate)) {
-      return asStandaloneLabel(LocaleNotifier().localizations.dateTimeMultiDayRange(
-          dateDisplay, formatTime(startDate), formatDate(endDate, inSentence: true), formatTime(endDate)));
+      return asStandaloneLabel(
+        LocaleNotifier().localizations.dateTimeMultiDayRange(
+          dateDisplay,
+          formatTime(startDate),
+          formatDate(endDate, inSentence: true),
+          formatTime(endDate),
+        ),
+      );
     }
     return asStandaloneLabel('$dateDisplay • ${formatTimeRange(startDate, endDate, showEndTime)}');
   }
@@ -484,11 +479,7 @@ class HeliumDateTime {
   /// The first day of [day]'s week, as a date, when weeks start on
   /// [weekStartsOn] (0 for Sunday through 6 for Saturday).
   static DateTime startOfWeek(DateTime day, int weekStartsOn) {
-    return DateTime(
-      day.year,
-      day.month,
-      day.day - (day.weekday % 7 - weekStartsOn) % 7,
-    );
+    return DateTime(day.year, day.month, day.day - (day.weekday % 7 - weekStartsOn) % 7);
   }
 
   /// [startDate] to [endDate] as dates, or just the date when both fall on
@@ -497,15 +488,15 @@ class HeliumDateTime {
     if (!dateOnly(endDate).isAfter(dateOnly(startDate))) {
       return formatDate(startDate);
     }
-    return asStandaloneLabel(LocaleNotifier().localizations.dateTimeDateRange(
-        formatDate(startDate, inSentence: true), formatDate(endDate, inSentence: true)));
+    return asStandaloneLabel(
+      LocaleNotifier().localizations.dateTimeDateRange(
+        formatDate(startDate, inSentence: true),
+        formatDate(endDate, inSentence: true),
+      ),
+    );
   }
 
-  static String formatTimeRange(
-    DateTime startDate,
-    DateTime endDate,
-    bool showEndTime,
-  ) {
+  static String formatTimeRange(DateTime startDate, DateTime endDate, bool showEndTime) {
     final formattedTime = HeliumDateTime.formatTime(startDate);
     if (showEndTime && startDate != endDate) {
       final formattedEndTime = HeliumDateTime.formatTime(endDate);
@@ -527,11 +518,7 @@ class HeliumDateTime {
 
   /// The instants spanning whole days in [timeZone]: midnight of [firstDay]
   /// through the exclusive midnight after [lastDay], each read by its date.
-  static (tz.TZDateTime, tz.TZDateTime) dayRangeIn(
-    DateTime firstDay,
-    DateTime lastDay,
-    tz.Location timeZone,
-  ) {
+  static (tz.TZDateTime, tz.TZDateTime) dayRangeIn(DateTime firstDay, DateTime lastDay, tz.Location timeZone) {
     return (
       tz.TZDateTime(timeZone, firstDay.year, firstDay.month, firstDay.day),
       tz.TZDateTime(timeZone, lastDay.year, lastDay.month, lastDay.day + 1),
@@ -571,11 +558,7 @@ class HeliumDateTime {
   static int isoWeekNumber(DateTime date) {
     // Counted in UTC so a DST boundary cannot shorten the span and drop a day.
     final yearEndDate = DateTime.utc(date.year - 1, 12, 31);
-    final dayOfYear = DateTime.utc(
-      date.year,
-      date.month,
-      date.day,
-    ).difference(yearEndDate).inDays;
+    final dayOfYear = DateTime.utc(date.year, date.month, date.day).difference(yearEndDate).inDays;
     final weekNumber = (dayOfYear - date.weekday + 10) ~/ 7;
 
     if (weekNumber < 1) {
@@ -609,11 +592,7 @@ class HeliumDateTime {
   /// When [instant] happened in [timeZone], in only as much detail as places
   /// it from today: "at 5:42 PM", "on Tue at 5:42 PM" within the past week,
   /// then "on Oct 21 at 5:42 PM", with the year once it differs.
-  static String describeWhen(
-    DateTime instant,
-    tz.Location timeZone, {
-    DateTime? now,
-  }) {
+  static String describeWhen(DateTime instant, tz.Location timeZone, {DateTime? now}) {
     final l10n = LocaleNotifier().localizations;
     final local = toLocal(instant, timeZone);
     final today = toLocal(now ?? DateTime.now(), timeZone);
@@ -634,16 +613,14 @@ class HeliumDateTime {
   }
 
   /// Word-month dates read month-first only for the month/day/year setting.
-  static bool get _monthFirst =>
-      LocaleNotifier().dateFormat == RegionalFormatConstants.dateFormatMonthDayYear;
+  static bool get _monthFirst => LocaleNotifier().dateFormat == RegionalFormatConstants.dateFormatMonthDayYear;
 
   static String _ordered(String monthFirst, String dayFirst) => _monthFirst ? monthFirst : dayFirst;
 
   static String _asLabelUnless(bool inSentence, String text) => inSentence ? text : asStandaloneLabel(text);
 
-  static String _todosDatePattern(bool showWeekday) => showWeekday
-      ? _ordered('EEE, MMM d', 'EEE, d MMM')
-      : _ordered('MMM d', 'd MMM');
+  static String _todosDatePattern(bool showWeekday) =>
+      showWeekday ? _ordered('EEE, MMM d', 'EEE, d MMM') : _ordered('MMM d', 'd MMM');
 
   static int _weeksInYear(int year) {
     int p(int y) => (y + (y ~/ 4) - (y ~/ 100) + (y ~/ 400)) % 7;
@@ -692,15 +669,8 @@ class RecurrenceDraft {
       other.count == count;
 
   @override
-  int get hashCode => Object.hash(
-        frequency,
-        interval,
-        Object.hashAllUnordered(weekdays),
-        lastDayOfMonth,
-        end,
-        until,
-        count,
-      );
+  int get hashCode =>
+      Object.hash(frequency, interval, Object.hashAllUnordered(weekdays), lastDayOfMonth, end, until, count);
 
   RecurrenceDraft copyWith({
     RecurrenceFrequency? frequency,
@@ -758,10 +728,7 @@ class HeliumRecurrence {
   static bool offersLastDayOfMonth(DateTime localStart) => localStart.day >= 29;
 
   static RecurrenceDraft defaultFor(RecurrenceFrequency frequency, DateTime localStart) {
-    return RecurrenceDraft(
-      frequency: frequency,
-      weekdays: {HeliumDateTime.getDayIndex(localStart)},
-    );
+    return RecurrenceDraft(frequency: frequency, weekdays: {HeliumDateTime.getDayIndex(localStart)});
   }
 
   /// A weekly repeat on only the old start's weekday moves to the new one.
@@ -788,9 +755,7 @@ class HeliumRecurrence {
 
     switch (draft.frequency) {
       case RecurrenceFrequency.weekly:
-        final weekdays = draft.weekdays.isEmpty
-            ? {HeliumDateTime.getDayIndex(localStart)}
-            : draft.weekdays;
+        final weekdays = draft.weekdays.isEmpty ? {HeliumDateTime.getDayIndex(localStart)} : draft.weekdays;
         parts.add('BYDAY=${(weekdays.toList()..sort()).map((day) => _icalWeekdays[day]).join(',')}');
       case RecurrenceFrequency.monthly:
         parts.add('BYMONTHDAY=${draft.lastDayOfMonth && offersLastDayOfMonth(localStart) ? -1 : localStart.day}');
@@ -814,12 +779,7 @@ class HeliumRecurrence {
   /// Null when the picker can't represent [rule]. An `UNTIL` at the end of
   /// [classEndDate], the end the server gives an assignment's repeat, reads as
   /// [RecurrenceEnd.defaultEnd].
-  static RecurrenceDraft? parse(
-    String? rule,
-    DateTime localStart,
-    tz.Location timeZone, {
-    DateTime? classEndDate,
-  }) {
+  static RecurrenceDraft? parse(String? rule, DateTime localStart, tz.Location timeZone, {DateTime? classEndDate}) {
     if (rule == null || rule.isEmpty) {
       return const RecurrenceDraft();
     }
@@ -885,7 +845,8 @@ class HeliumRecurrence {
         }
         return byMonthDay == null || byMonthDay == '${localStart.day}' ? draft : null;
       case RecurrenceFrequency.yearly:
-        final matchesStart = (byMonth == null || byMonth == '${localStart.month}') &&
+        final matchesStart =
+            (byMonth == null || byMonth == '${localStart.month}') &&
             (byMonthDay == null || byMonthDay == '${localStart.day}');
         return byDay == null && matchesStart ? draft : null;
       case RecurrenceFrequency.none:
@@ -1009,7 +970,9 @@ class HeliumRecurrence {
       return null;
     }
     return l10n.recurrenceOnDate(
-        repeats, HeliumDateTime.formatDate(date, abbreviateMonth: false, showYear: false, inSentence: true));
+      repeats,
+      HeliumDateTime.formatDate(date, abbreviateMonth: false, showYear: false, inSentence: true),
+    );
   }
 
   static String? _describeMonthDay(AppLocalizations l10n, String repeats, String byMonthDay) {
@@ -1076,8 +1039,14 @@ class HeliumRecurrence {
     if (match.group(8) != 'Z') {
       return DateTime(year, month, day);
     }
-    final instant = DateTime.utc(year, month, day, int.parse(match.group(5)!), int.parse(match.group(6)!),
-        int.parse(match.group(7)!));
+    final instant = DateTime.utc(
+      year,
+      month,
+      day,
+      int.parse(match.group(5)!),
+      int.parse(match.group(6)!),
+      int.parse(match.group(7)!),
+    );
     final local = tz.TZDateTime.from(instant, timeZone);
     return DateTime(local.year, local.month, local.day);
   }

@@ -65,20 +65,11 @@ void main() {
       blocTest<PlannerItemBloc, PlannerItemState>(
         'emits [PlannerItemsLoading, PlannerItemScreenDataFetched] for event',
         build: () {
-          when(
-            () => mockEventRepository.getEvent(id: 1),
-          ).thenAnswer((_) async => MockModels.createEvent(id: 1));
-          when(
-            () => mockNoteRepository.getNotes(eventId: 1, includeContent: true),
-          ).thenAnswer((_) async => []);
+          when(() => mockEventRepository.getEvent(id: 1)).thenAnswer((_) async => MockModels.createEvent(id: 1));
+          when(() => mockNoteRepository.getNotes(eventId: 1, includeContent: true)).thenAnswer((_) async => []);
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchPlannerItemScreenDataEvent(
-            origin: EventOrigin.screen,
-            eventId: 1,
-          ),
-        ),
+        act: (bloc) => bloc.add(FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen, eventId: 1)),
         expect: () => [
           isA<PlannerItemsLoading>(),
           isA<PlannerItemScreenDataFetched>()
@@ -99,9 +90,7 @@ void main() {
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourses());
           when(
-            () => mockCourseScheduleRepository.getCourseSchedules(
-              shownOnCalendar: true,
-            ),
+            () => mockCourseScheduleRepository.getCourseSchedules(shownOnCalendar: true),
           ).thenAnswer((_) async => [MockModels.createCourseSchedule()]);
           when(
             () => mockCategoryRepository.getCategories(shownOnCalendar: true),
@@ -112,17 +101,10 @@ void main() {
           when(
             () => mockResourceRepository.getResources(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createResources());
-          when(
-            () => mockNoteRepository.getNotes(homeworkId: 1, includeContent: true),
-          ).thenAnswer((_) async => []);
+          when(() => mockNoteRepository.getNotes(homeworkId: 1, includeContent: true)).thenAnswer((_) async => []);
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchPlannerItemScreenDataEvent(
-            origin: EventOrigin.screen,
-            homeworkId: 1,
-          ),
-        ),
+        act: (bloc) => bloc.add(FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen, homeworkId: 1)),
         expect: () => [
           isA<PlannerItemsLoading>(),
           isA<PlannerItemScreenDataFetched>()
@@ -137,15 +119,13 @@ void main() {
         'emits [PlannerItemsLoading, PlannerItemScreenDataFetched] for new homework (no id)',
         build: () {
           when(
-                () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
+            () => mockCourseRepository.getCourseGroups(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourseGroups());
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourses());
           when(
-            () => mockCourseScheduleRepository.getCourseSchedules(
-              shownOnCalendar: true,
-            ),
+            () => mockCourseScheduleRepository.getCourseSchedules(shownOnCalendar: true),
           ).thenAnswer((_) async => [MockModels.createCourseSchedule()]);
           when(
             () => mockCategoryRepository.getCategories(shownOnCalendar: true),
@@ -155,9 +135,7 @@ void main() {
           ).thenAnswer((_) async => MockModels.createResources());
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen),
-        ),
+        act: (bloc) => bloc.add(FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<PlannerItemsLoading>(),
           isA<PlannerItemScreenDataFetched>()
@@ -170,24 +148,13 @@ void main() {
       blocTest<PlannerItemBloc, PlannerItemState>(
         'emits [PlannerItemsLoading, PlannerItemsError] when fetch fails',
         build: () {
-          when(
-            () => mockEventRepository.getEvent(id: 999),
-          ).thenThrow(NotFoundException(message: 'Event not found'));
+          when(() => mockEventRepository.getEvent(id: 999)).thenThrow(NotFoundException(message: 'Event not found'));
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchPlannerItemScreenDataEvent(
-            origin: EventOrigin.screen,
-            eventId: 999,
-          ),
-        ),
+        act: (bloc) => bloc.add(FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen, eventId: 999)),
         expect: () => [
           isA<PlannerItemsLoading>(),
-          isA<PlannerItemsError>().having(
-            (e) => e.message,
-            'message',
-            'Event not found',
-          ),
+          isA<PlannerItemsError>().having((e) => e.message, 'message', 'Event not found'),
         ],
       );
     });
@@ -207,14 +174,10 @@ void main() {
           build: () {
             when(
               () => mockEventRepository.createEvent(request: any(named: 'request')),
-            ).thenAnswer(
-              (_) async => MockModels.createEvent(id: 10, title: 'New Event'),
-            );
+            ).thenAnswer((_) async => MockModels.createEvent(id: 10, title: 'New Event'));
             return plannerItemBloc;
           },
-          act: (bloc) => bloc.add(
-            CreateEventEvent(origin: EventOrigin.dialog, request: request),
-          ),
+          act: (bloc) => bloc.add(CreateEventEvent(origin: EventOrigin.dialog, request: request)),
           expect: () => [
             isA<PlannerItemsLoading>(),
             isA<EventCreated>()
@@ -231,16 +194,10 @@ void main() {
             ).thenThrow(ValidationException(message: 'Invalid event data'));
             return plannerItemBloc;
           },
-          act: (bloc) => bloc.add(
-            CreateEventEvent(origin: EventOrigin.dialog, request: request),
-          ),
+          act: (bloc) => bloc.add(CreateEventEvent(origin: EventOrigin.dialog, request: request)),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<PlannerItemsError>().having(
-              (e) => e.message,
-              'message',
-              'Invalid event data',
-            ),
+            isA<PlannerItemsError>().having((e) => e.message, 'message', 'Invalid event data'),
           ],
         );
       });
@@ -263,21 +220,10 @@ void main() {
                 eventId: eventId,
                 request: any(named: 'request'),
               ),
-            ).thenAnswer(
-              (_) async => MockModels.createEvent(
-                id: eventId,
-                title: 'Updated Event',
-              ),
-            );
+            ).thenAnswer((_) async => MockModels.createEvent(id: eventId, title: 'Updated Event'));
             return plannerItemBloc;
           },
-          act: (bloc) => bloc.add(
-            UpdateEventEvent(
-              origin: EventOrigin.dialog,
-              id: eventId,
-              request: request,
-            ),
-          ),
+          act: (bloc) => bloc.add(UpdateEventEvent(origin: EventOrigin.dialog, id: eventId, request: request)),
           expect: () => [
             isA<PlannerItemsLoading>(),
             isA<EventUpdated>()
@@ -297,20 +243,10 @@ void main() {
             ).thenThrow(NotFoundException(message: 'Event not found'));
             return plannerItemBloc;
           },
-          act: (bloc) => bloc.add(
-            UpdateEventEvent(
-              origin: EventOrigin.dialog,
-              id: eventId,
-              request: request,
-            ),
-          ),
+          act: (bloc) => bloc.add(UpdateEventEvent(origin: EventOrigin.dialog, id: eventId, request: request)),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<PlannerItemsError>().having(
-              (e) => e.message,
-              'message',
-              'Event not found',
-            ),
+            isA<PlannerItemsError>().having((e) => e.message, 'message', 'Event not found'),
           ],
         );
       });
@@ -321,18 +257,11 @@ void main() {
         blocTest<PlannerItemBloc, PlannerItemState>(
           'emits [PlannerItemsLoading, EventDeleted] when deletion succeeds',
           build: () {
-            when(
-              () => mockEventRepository.deleteEvent(eventId: eventId),
-            ).thenAnswer((_) async {});
+            when(() => mockEventRepository.deleteEvent(eventId: eventId)).thenAnswer((_) async {});
             return plannerItemBloc;
           },
-          act: (bloc) => bloc.add(
-            DeleteEventEvent(origin: EventOrigin.dialog, id: eventId),
-          ),
-          expect: () => [
-            isA<PlannerItemsLoading>(),
-            isA<EventDeleted>().having((s) => s.id, 'id', eventId),
-          ],
+          act: (bloc) => bloc.add(DeleteEventEvent(origin: EventOrigin.dialog, id: eventId)),
+          expect: () => [isA<PlannerItemsLoading>(), isA<EventDeleted>().having((s) => s.id, 'id', eventId)],
         );
 
         final eventDeleteInFlight = Completer<void>();
@@ -340,9 +269,7 @@ void main() {
         blocTest<PlannerItemBloc, PlannerItemState>(
           'sends one request when the same event is deleted twice while the first is in flight',
           build: () {
-            when(
-              () => mockEventRepository.deleteEvent(eventId: eventId),
-            ).thenAnswer((_) => eventDeleteInFlight.future);
+            when(() => mockEventRepository.deleteEvent(eventId: eventId)).thenAnswer((_) => eventDeleteInFlight.future);
             return plannerItemBloc;
           },
           act: (bloc) async {
@@ -351,13 +278,9 @@ void main() {
             await Future<void>.delayed(Duration.zero);
             eventDeleteInFlight.complete();
           },
-          expect: () => [
-            isA<PlannerItemsLoading>(),
-            isA<EventDeleted>().having((s) => s.id, 'id', eventId),
-          ],
+          expect: () => [isA<PlannerItemsLoading>(), isA<EventDeleted>().having((s) => s.id, 'id', eventId)],
           verify: (_) {
-            verify(() => mockEventRepository.deleteEvent(eventId: eventId))
-                .called(1);
+            verify(() => mockEventRepository.deleteEvent(eventId: eventId)).called(1);
           },
         );
 
@@ -369,16 +292,10 @@ void main() {
             ).thenThrow(ServerException(message: 'Cannot delete event'));
             return plannerItemBloc;
           },
-          act: (bloc) => bloc.add(
-            DeleteEventEvent(origin: EventOrigin.dialog, id: eventId),
-          ),
+          act: (bloc) => bloc.add(DeleteEventEvent(origin: EventOrigin.dialog, id: eventId)),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<PlannerItemsError>().having(
-              (e) => e.message,
-              'message',
-              'Cannot delete event',
-            ),
+            isA<PlannerItemsError>().having((e) => e.message, 'message', 'Cannot delete event'),
           ],
         );
       });
@@ -408,12 +325,7 @@ void main() {
                 courseId: courseId,
                 request: any(named: 'request'),
               ),
-            ).thenAnswer(
-              (_) async => MockModels.createHomework(
-                id: 10,
-                title: 'New Homework',
-              ),
-            );
+            ).thenAnswer((_) async => MockModels.createHomework(id: 10, title: 'New Homework'));
             return plannerItemBloc;
           },
           act: (bloc) => bloc.add(
@@ -454,11 +366,7 @@ void main() {
           ),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<PlannerItemsError>().having(
-              (e) => e.message,
-              'message',
-              'Invalid homework data',
-            ),
+            isA<PlannerItemsError>().having((e) => e.message, 'message', 'Invalid homework data'),
           ],
         );
       });
@@ -489,11 +397,7 @@ void main() {
                 request: any(named: 'request'),
               ),
             ).thenAnswer(
-              (_) async => MockModels.createHomework(
-                id: homeworkId,
-                title: 'Updated Homework',
-                completed: true,
-              ),
+              (_) async => MockModels.createHomework(id: homeworkId, title: 'Updated Homework', completed: true),
             );
             return plannerItemBloc;
           },
@@ -559,9 +463,7 @@ void main() {
                 request: any(named: 'request'),
                 version: any(named: 'version'),
               ),
-            ).thenAnswer(
-              (_) async => MockModels.createHomework(id: homeworkId),
-            );
+            ).thenAnswer((_) async => MockModels.createHomework(id: homeworkId));
             when(
               () => mockNoteRepository.updateNote(
                 noteId: 3,
@@ -570,11 +472,7 @@ void main() {
               ),
             ).thenAnswer(
               (_) async => throw ConflictException(
-                latest: {
-                  'id': 3,
-                  'title': 'Updated Homework',
-                  'updated_at': '2026-10-07T11:00:00Z',
-                },
+                latest: {'id': 3, 'title': 'Updated Homework', 'updated_at': '2026-10-07T11:00:00Z'},
               ),
             );
             return plannerItemBloc;
@@ -586,34 +484,18 @@ void main() {
               courseId: courseId,
               homeworkId: homeworkId,
               request: request,
-              linkedNote: const LinkedNoteEdit(
-                noteId: 3,
-                version: 'note-v1',
-                content: {'ops': []},
-              ),
+              linkedNote: const LinkedNoteEdit(noteId: 3, version: 'note-v1', content: {'ops': []}),
             ),
           ),
           expect: () => [
             isA<PlannerItemsLoading>(),
             isA<HomeworkUpdated>()
-                .having(
-                  (s) => s.linkedNoteSave?.isConflict,
-                  'linked note conflict',
-                  isTrue,
-                )
-                .having(
-                  (s) => s.linkedNoteSave?.note?.version,
-                  'latest note version',
-                  '2026-10-07T11:00:00Z',
-                )
+                .having((s) => s.linkedNoteSave?.isConflict, 'linked note conflict', isTrue)
+                .having((s) => s.linkedNoteSave?.note?.version, 'latest note version', '2026-10-07T11:00:00Z')
                 .having((s) => s.linkedNoteId, 'linkedNoteId', 3),
           ],
           verify: (_) {
-            verifyNever(
-              () => mockNoteRepository.createNote(
-                request: any(named: 'request'),
-              ),
-            );
+            verifyNever(() => mockNoteRepository.createNote(request: any(named: 'request')));
           },
         );
 
@@ -628,9 +510,7 @@ void main() {
                 request: any(named: 'request'),
                 version: any(named: 'version'),
               ),
-            ).thenAnswer(
-              (_) async => MockModels.createHomework(id: homeworkId),
-            );
+            ).thenAnswer((_) async => MockModels.createHomework(id: homeworkId));
             return plannerItemBloc;
           },
           act: (bloc) => bloc.add(
@@ -640,17 +520,12 @@ void main() {
               courseId: courseId,
               homeworkId: homeworkId,
               request: request,
-              linkedNote: const LinkedNoteEdit(
-                noteId: 3,
-                edited: false,
-                content: {'ops': []},
-              ),
+              linkedNote: const LinkedNoteEdit(noteId: 3, edited: false, content: {'ops': []}),
             ),
           ),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<HomeworkUpdated>()
-                .having((s) => s.linkedNoteId, 'linkedNoteId', 3),
+            isA<HomeworkUpdated>().having((s) => s.linkedNoteId, 'linkedNoteId', 3),
           ],
           verify: (_) {
             verifyNever(
@@ -660,11 +535,7 @@ void main() {
                 version: any(named: 'version'),
               ),
             );
-            verifyNever(
-              () => mockNoteRepository.createNote(
-                request: any(named: 'request'),
-              ),
-            );
+            verifyNever(() => mockNoteRepository.createNote(request: any(named: 'request')));
           },
         );
 
@@ -692,11 +563,7 @@ void main() {
           ),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<PlannerItemsError>().having(
-              (e) => e.message,
-              'message',
-              'Homework not found',
-            ),
+            isA<PlannerItemsError>().having((e) => e.message, 'message', 'Homework not found'),
           ],
         );
       });
@@ -726,10 +593,7 @@ void main() {
               homeworkId: homeworkId,
             ),
           ),
-          expect: () => [
-            isA<PlannerItemsLoading>(),
-            isA<HomeworkDeleted>().having((s) => s.id, 'id', homeworkId),
-          ],
+          expect: () => [isA<PlannerItemsLoading>(), isA<HomeworkDeleted>().having((s) => s.id, 'id', homeworkId)],
         );
 
         final homeworkDeleteInFlight = Completer<void>();
@@ -758,10 +622,7 @@ void main() {
             await Future<void>.delayed(Duration.zero);
             homeworkDeleteInFlight.complete();
           },
-          expect: () => [
-            isA<PlannerItemsLoading>(),
-            isA<HomeworkDeleted>().having((s) => s.id, 'id', homeworkId),
-          ],
+          expect: () => [isA<PlannerItemsLoading>(), isA<HomeworkDeleted>().having((s) => s.id, 'id', homeworkId)],
           verify: (_) {
             verify(
               () => mockHomeworkRepository.deleteHomework(
@@ -795,11 +656,7 @@ void main() {
           ),
           expect: () => [
             isA<PlannerItemsLoading>(),
-            isA<PlannerItemsError>().having(
-              (e) => e.message,
-              'message',
-              'Cannot delete homework',
-            ),
+            isA<PlannerItemsError>().having((e) => e.message, 'message', 'Cannot delete homework'),
           ],
         );
       });
@@ -860,9 +717,9 @@ void main() {
               .having((s) => s.linkedNoteId, 'linkedNoteId', 70),
         ],
         verify: (_) {
-          final noteRequest = verify(
-            () => mockNoteRepository.createNote(request: captureAny(named: 'request')),
-          ).captured.single as NoteRequestModel;
+          final noteRequest =
+              verify(() => mockNoteRepository.createNote(request: captureAny(named: 'request'))).captured.single
+                  as NoteRequestModel;
           expect(noteRequest.eventId, seriesId, reason: 'the note belongs to the series while it has occurrences');
           verifyNever(
             () => mockEventRepository.updateEvent(
@@ -901,11 +758,14 @@ void main() {
               .having((s) => s.series, 'series', isNull),
         ],
         verify: (_) {
-          final noteRequest = verify(
-            () => mockNoteRepository.createNote(request: captureAny(named: 'request')),
-          ).captured.single as NoteRequestModel;
-          expect(noteRequest.eventId, detachedId,
-              reason: 'the series was deleted and handed its note to the standalone event');
+          final noteRequest =
+              verify(() => mockNoteRepository.createNote(request: captureAny(named: 'request'))).captured.single
+                  as NoteRequestModel;
+          expect(
+            noteRequest.eventId,
+            detachedId,
+            reason: 'the series was deleted and handed its note to the standalone event',
+          );
         },
       );
 
@@ -959,14 +819,11 @@ void main() {
           ).thenAnswer((_) async => MockModels.createEvent(id: seriesId, recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH'));
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteEventEvent(origin: EventOrigin.dialog, id: seriesId, occurrenceStart: occurrenceStart),
-        ),
+        act: (bloc) =>
+            bloc.add(DeleteEventEvent(origin: EventOrigin.dialog, id: seriesId, occurrenceStart: occurrenceStart)),
         expect: () => [
           isA<PlannerItemsLoading>(),
-          isA<EventDeleted>()
-              .having((s) => s.id, 'id', seriesId)
-              .having((s) => s.series?.id, 'series id', seriesId),
+          isA<EventDeleted>().having((s) => s.id, 'id', seriesId).having((s) => s.series?.id, 'series id', seriesId),
         ],
       );
 
@@ -981,9 +838,8 @@ void main() {
           ).thenAnswer((_) async => throw NotFoundException(message: 'Not found'));
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteEventEvent(origin: EventOrigin.dialog, id: seriesId, occurrenceStart: occurrenceStart),
-        ),
+        act: (bloc) =>
+            bloc.add(DeleteEventEvent(origin: EventOrigin.dialog, id: seriesId, occurrenceStart: occurrenceStart)),
         expect: () => [
           isA<PlannerItemsLoading>(),
           isA<EventDeleted>().having((s) => s.id, 'id', seriesId).having((s) => s.series, 'series', isNull),
@@ -997,10 +853,7 @@ void main() {
           return plannerItemBloc;
         },
         act: (bloc) => bloc.add(DeleteEventEvent(origin: EventOrigin.dialog, id: seriesId)),
-        expect: () => [
-          isA<PlannerItemsLoading>(),
-          isA<EventDeleted>().having((s) => s.series, 'series', isNull),
-        ],
+        expect: () => [isA<PlannerItemsLoading>(), isA<EventDeleted>().having((s) => s.series, 'series', isNull)],
         verify: (_) {
           verifyNever(() => mockEventRepository.getEvent(id: any(named: 'id'), forceRefresh: true));
         },
@@ -1014,9 +867,8 @@ void main() {
           ).thenAnswer((_) async => MockModels.createEvent(id: 40, start: occurrenceStart));
           return plannerItemBloc;
         },
-        act: (bloc) => bloc.add(
-          CloneEventEvent(origin: EventOrigin.dialog, eventId: seriesId, occurrenceStart: occurrenceStart),
-        ),
+        act: (bloc) =>
+            bloc.add(CloneEventEvent(origin: EventOrigin.dialog, eventId: seriesId, occurrenceStart: occurrenceStart)),
         expect: () => [
           isA<PlannerItemsLoading>(),
           isA<EventCreated>()
@@ -1050,23 +902,21 @@ void main() {
         }
 
         UpdateHomeworkEvent completeOccurrence() => UpdateHomeworkEvent(
-              origin: EventOrigin.screen,
-              courseGroupId: courseGroupId,
-              courseId: courseId,
-              homeworkId: seriesId,
-              request: HomeworkRequestModel(completed: true),
-              previousHomework: occurrence,
-              occurrenceStart: occurrenceStart,
-              onlyThisOccurrence: true,
-            );
+          origin: EventOrigin.screen,
+          courseGroupId: courseGroupId,
+          courseId: courseId,
+          homeworkId: seriesId,
+          request: HomeworkRequestModel(completed: true),
+          previousHomework: occurrence,
+          occurrenceStart: occurrenceStart,
+          onlyThisOccurrence: true,
+        );
 
         blocTest<PlannerItemBloc, PlannerItemState>(
           'completing an occurrence emits the standalone assignment with the refetched series',
           build: () {
             givenDetachSucceeds();
-            when(
-              () => mockHomeworkRepository.getHomework(id: seriesId, forceRefresh: true),
-            ).thenAnswer(
+            when(() => mockHomeworkRepository.getHomework(id: seriesId, forceRefresh: true)).thenAnswer(
               (_) async => MockModels.createHomework(
                 id: seriesId,
                 recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH',
@@ -1087,16 +937,18 @@ void main() {
                 .having((s) => s.previousHomework, 'previousHomework', same(occurrence)),
           ],
           verify: (_) {
-            final sent = verify(
-              () => mockHomeworkRepository.updateHomework(
-                groupId: courseGroupId,
-                courseId: courseId,
-                homeworkId: seriesId,
-                request: captureAny(named: 'request'),
-                occurrenceStart: occurrenceStart,
-                onlyThisOccurrence: true,
-              ),
-            ).captured.single as HomeworkRequestModel;
+            final sent =
+                verify(
+                      () => mockHomeworkRepository.updateHomework(
+                        groupId: courseGroupId,
+                        courseId: courseId,
+                        homeworkId: seriesId,
+                        request: captureAny(named: 'request'),
+                        occurrenceStart: occurrenceStart,
+                        onlyThisOccurrence: true,
+                      ),
+                    ).captured.single
+                    as HomeworkRequestModel;
             expect(sent.toJson(), {'completed': true});
           },
         );
@@ -1208,10 +1060,7 @@ void main() {
               homeworkId: seriesId,
             ),
           ),
-          expect: () => [
-            isA<PlannerItemsLoading>(),
-            isA<HomeworkDeleted>().having((s) => s.series, 'series', isNull),
-          ],
+          expect: () => [isA<PlannerItemsLoading>(), isA<HomeworkDeleted>().having((s) => s.series, 'series', isNull)],
           verify: (_) {
             verifyNever(() => mockHomeworkRepository.getHomework(id: any(named: 'id'), forceRefresh: true));
           },

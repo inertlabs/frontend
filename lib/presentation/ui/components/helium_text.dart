@@ -53,8 +53,7 @@ class HeliumText extends StatelessWidget {
     double size,
     TextScaler textScaler,
     TextDirection textDirection,
-  ) =>
-      measure(text, style.copyWith(fontSize: size), textScaler, textDirection: textDirection).width;
+  ) => measure(text, style.copyWith(fontSize: size), textScaler, textDirection: textDirection).width;
 
   static Size measure(
     String text,
@@ -83,21 +82,12 @@ class HeliumText extends StatelessWidget {
       style: effectiveStyle,
       textScaler: textScaler,
       textDirection: textDirection,
-      builder: (context, constraints) => _buildForWidth(
-        constraints.maxWidth,
-        effectiveStyle,
-        textScaler,
-        textDirection,
-      ),
+      builder: (context, constraints) =>
+          _buildForWidth(constraints.maxWidth, effectiveStyle, textScaler, textDirection),
     );
   }
 
-  Widget _buildForWidth(
-    double maxWidth,
-    TextStyle effectiveStyle,
-    TextScaler textScaler,
-    TextDirection textDirection,
-  ) {
+  Widget _buildForWidth(double maxWidth, TextStyle effectiveStyle, TextScaler textScaler, TextDirection textDirection) {
     final natural = Text(text, style: style);
     if (maxWidth.isInfinite) return natural;
 
@@ -119,13 +109,7 @@ class HeliumText extends StatelessWidget {
     return Tooltip(
       message: text,
       excludeFromSemantics: true,
-      child: Text(
-        text,
-        style: fittedStyle,
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.ellipsis,
-      ),
+      child: Text(text, style: fittedStyle, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis),
     );
   }
 }
@@ -146,24 +130,11 @@ class _HeliumTextLayoutBuilder extends ConstrainedLayoutBuilder<BoxConstraints> 
 
   @override
   _RenderHeliumTextLayoutBuilder createRenderObject(BuildContext context) =>
-      _RenderHeliumTextLayoutBuilder(
-        text: text,
-        style: style,
-        textScaler: textScaler,
-        textDirection: textDirection,
-      );
+      _RenderHeliumTextLayoutBuilder(text: text, style: style, textScaler: textScaler, textDirection: textDirection);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderHeliumTextLayoutBuilder renderObject,
-  ) {
-    renderObject.update(
-      text: text,
-      style: style,
-      textScaler: textScaler,
-      textDirection: textDirection,
-    );
+  void updateRenderObject(BuildContext context, _RenderHeliumTextLayoutBuilder renderObject) {
+    renderObject.update(text: text, style: style, textScaler: textScaler, textDirection: textDirection);
   }
 }
 
@@ -194,10 +165,7 @@ class _RenderHeliumTextLayoutBuilder extends RenderBox
     required TextScaler textScaler,
     required TextDirection textDirection,
   }) {
-    if (text == _text &&
-        style == _style &&
-        textScaler == _textScaler &&
-        textDirection == _textDirection) {
+    if (text == _text && style == _style && textScaler == _textScaler && textDirection == _textDirection) {
       return;
     }
     _text = text;
@@ -213,12 +181,7 @@ class _RenderHeliumTextLayoutBuilder extends RenderBox
     scheduleLayoutCallback();
   }
 
-  Size get _naturalSize => HeliumText.measure(
-    _text,
-    _style,
-    _textScaler,
-    textDirection: _textDirection,
-  );
+  Size get _naturalSize => HeliumText.measure(_text, _style, _textScaler, textDirection: _textDirection);
 
   @override
   double computeMinIntrinsicWidth(double height) {
@@ -242,8 +205,7 @@ class _RenderHeliumTextLayoutBuilder extends RenderBox
   double computeMaxIntrinsicHeight(double width) => _naturalSize.height;
 
   @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      constraints.constrain(_naturalSize);
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(_naturalSize);
 
   @override
   void performLayout() {
@@ -257,8 +219,7 @@ class _RenderHeliumTextLayoutBuilder extends RenderBox
   }
 
   @override
-  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
-      child?.getDistanceToActualBaseline(baseline);
+  double? computeDistanceToActualBaseline(TextBaseline baseline) => child?.getDistanceToActualBaseline(baseline);
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>

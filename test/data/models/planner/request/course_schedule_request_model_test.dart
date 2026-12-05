@@ -14,8 +14,11 @@ void main() {
 
         // THEN
         expect(json['template'], isNull);
-        expect(json['is_week_based'], isFalse,
-            reason: 'an existing Week A/B schedule must be able to switch back to weekly');
+        expect(
+          json['is_week_based'],
+          isFalse,
+          reason: 'an existing Week A/B schedule must be able to switch back to weekly',
+        );
       });
 
       test('marks a custom day cycle as not week-based', () {

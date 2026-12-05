@@ -5,19 +5,9 @@ class PushTokenModel extends BaseModel {
   final String token;
   final int user;
 
-  PushTokenModel({
-    required super.id,
-    required this.deviceId,
-    required this.token,
-    required this.user,
-  });
+  PushTokenModel({required super.id, required this.deviceId, required this.token, required this.user});
 
   factory PushTokenModel.fromJson(Map<String, dynamic> json) {
-    return PushTokenModel(
-      id: json['id'],
-      deviceId: json['device_id'],
-      token: json['token'],
-      user: json['user'],
-    );
+    return PushTokenModel(id: json['id'], deviceId: json['device_id'], token: json['token'], user: json['user']);
   }
 }

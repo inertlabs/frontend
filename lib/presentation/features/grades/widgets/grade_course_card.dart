@@ -55,15 +55,10 @@ class GradeCourseCard extends StatelessWidget {
               if (course.categoriesNotCounted.isNotEmpty) _buildNotCountedRow(context),
 
               AnimatedSize(
-                duration: MotionService().effectiveDuration(
-                  AppConstants.uiAnimationDuration,
-                ),
+                duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
                 curve: Curves.easeInOut,
                 child: isExpanded && course.categories.isNotEmpty
-                    ? GradeCategoryTable(
-                        course: course,
-                        userSettings: userSettings,
-                      )
+                    ? GradeCategoryTable(course: course, userSettings: userSettings)
                     : const SizedBox.shrink(),
               ),
             ],
@@ -71,20 +66,13 @@ class GradeCourseCard extends StatelessWidget {
         ),
       );
     } catch (e, st) {
-      ErrorHelpers.logAndReport(
-        'Failed to render grade course card at index $index',
-        e,
-        st,
-      );
+      ErrorHelpers.logAndReport('Failed to render grade course card at index $index', e, st);
       return const SizedBox.shrink();
     }
   }
 
   Widget _buildGradeSummaryRow(BuildContext context) {
-    final letterGrade = GradeHelper.gradeBandFor(
-      course.overallGrade,
-      course.gradeScale,
-    )?.label;
+    final letterGrade = GradeHelper.gradeBandFor(course.overallGrade, course.gradeScale)?.label;
     return CollapsingRow(
       steps: 4,
       children: [
@@ -105,37 +93,22 @@ class GradeCourseCard extends StatelessWidget {
                     : course.trend! < 0
                     ? Icons.trending_down
                     : Icons.trending_flat,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 14,
-                  tablet: 16,
-                  desktop: 18,
-                ),
+                size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18),
                 color: course.trend! > 0
                     ? context.semanticColors.success
                     : course.trend! < 0
                     ? context.colorScheme.error
-                    : context.colorScheme.onSurface.withValues(
-                        alpha: 0.5,
-                      ),
+                    : context.colorScheme.onSurface.withValues(alpha: 0.5),
               ),
             ),
           ),
         CollapsingRowItem(
           through: 2,
-          child: GradePointLabel(
-            gradePoint: course.gradePoint,
-            credits: course.credits,
-            letterGrade: letterGrade,
-          ),
+          child: GradePointLabel(gradePoint: course.gradePoint, credits: course.credits, letterGrade: letterGrade),
         ),
         CollapsingRowItem(
           from: 3,
-          child: GradePointLabel(
-            gradePoint: null,
-            credits: course.credits,
-            letterGrade: letterGrade,
-          ),
+          child: GradePointLabel(gradePoint: null, credits: course.credits, letterGrade: letterGrade),
         ),
         if (course.categories.any((c) => c.weight > 0))
           CollapsingRowItem(
@@ -146,30 +119,16 @@ class GradeCourseCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Icon(
                   Icons.circle,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 6,
-                    tablet: 7,
-                    desktop: 8,
-                  ),
-                  color: context.colorScheme.onSurface.withValues(
-                    alpha: 0.3,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 6, tablet: 7, desktop: 8),
+                  color: context.colorScheme.onSurface.withValues(alpha: 0.3),
                 ),
                 const SizedBox(width: 8),
                 Tooltip(
                   message: AppLocalizations.of(context).coursesWeightedGradingTooltip,
                   child: Icon(
                     Icons.balance,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 14,
-                      tablet: 16,
-                      desktop: 18,
-                    ),
-                    color: context.colorScheme.onSurface.withValues(
-                      alpha: 0.6,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18),
+                    color: context.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -183,24 +142,15 @@ class GradeCourseCard extends StatelessWidget {
               const SizedBox(width: 8),
               Icon(
                 Icons.circle,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 6,
-                  tablet: 7,
-                  desktop: 8,
-                ),
-                color: context.colorScheme.onSurface.withValues(
-                  alpha: 0.3,
-                ),
+                size: Responsive.getIconSize(context, mobile: 6, tablet: 7, desktop: 8),
+                color: context.colorScheme.onSurface.withValues(alpha: 0.3),
               ),
               const SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context).gradesGradedCount(course.numHomeworkGraded),
-                style: AppStyles.standardBodyText(context).copyWith(
-                  color: context.colorScheme.onSurface.withValues(
-                    alpha: 0.6,
-                  ),
-                ),
+                style: AppStyles.standardBodyText(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
               ),
             ],
           ),
@@ -215,15 +165,8 @@ class GradeCourseCard extends StatelessWidget {
     final mutedColor = context.colorScheme.onSurface.withValues(
       alpha: AppStyles.increasedContrastAlpha(AppStyles.mutedTextAlpha),
     );
-    final hintColor = context.colorScheme.onSurface.withValues(
-      alpha: AppStyles.mutedIconAlpha,
-    );
-    final hintIconSize = Responsive.getIconSize(
-      context,
-      mobile: 14,
-      tablet: 16,
-      desktop: 18,
-    );
+    final hintColor = context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha);
+    final hintIconSize = Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18);
     return _buildToggleArea(
       context,
       child: Padding(
@@ -252,10 +195,7 @@ class GradeCourseCard extends StatelessWidget {
     );
   }
 
-  void _showNotCountedOnPlanner(
-    BuildContext context,
-    List<GradeCategoryModel> categories,
-  ) {
+  void _showNotCountedOnPlanner(BuildContext context, List<GradeCategoryModel> categories) {
     context.go(
       Uri(
         path: AppRoute.plannerScreen,
@@ -283,16 +223,10 @@ class GradeCourseCard extends StatelessWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: CourseTitleLabel(
-                          title: course.title,
-                          color: course.color,
-                        ),
+                        child: CourseTitleLabel(title: course.title, color: course.color),
                       ),
                     ),
-                    if (isAtRisk) ...[
-                      const SizedBox(width: 8),
-                      const _AtRiskBadge(),
-                    ],
+                    if (isAtRisk) ...[const SizedBox(width: 8), const _AtRiskBadge()],
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -302,10 +236,7 @@ class GradeCourseCard extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           PrintHidden(
-            child: GradeExpandButton(
-              isExpanded: isExpanded,
-              onPressed: onToggle,
-            ),
+            child: GradeExpandButton(isExpanded: isExpanded, onPressed: onToggle),
           ),
         ],
       ),
@@ -331,20 +262,11 @@ class GradeExpandButton extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onPressed;
 
-  const GradeExpandButton({
-    super.key,
-    required this.isExpanded,
-    required this.onPressed,
-  });
+  const GradeExpandButton({super.key, required this.isExpanded, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
-    final iconSize = Responsive.getIconSize(
-      context,
-      mobile: 20,
-      tablet: 22,
-      desktop: 24,
-    );
+    final iconSize = Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24);
     return IconButton(
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -354,14 +276,14 @@ class GradeExpandButton extends StatelessWidget {
       constraints: const BoxConstraints(),
       icon: AnimatedRotation(
         turns: isExpanded ? 0.5 : 0,
-        duration: MotionService().effectiveDuration(
-          AppConstants.uiAnimationDuration,
-        ),
+        duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
         child: Icon(
           Icons.keyboard_arrow_down,
           color: context.colorScheme.primary,
           size: iconSize,
-          semanticLabel: isExpanded ? AppLocalizations.of(context).gradesCollapseLabel : AppLocalizations.of(context).gradesExpandLabel,
+          semanticLabel: isExpanded
+              ? AppLocalizations.of(context).gradesCollapseLabel
+              : AppLocalizations.of(context).gradesExpandLabel,
         ),
       ),
       onPressed: onPressed,
@@ -379,30 +301,22 @@ class _AtRiskBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colorScheme.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999.0),
-        border: Border.all(
-          color: context.colorScheme.error.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: context.colorScheme.error.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.warning_outlined,
-            size: Responsive.getIconSize(
-              context,
-              mobile: 12,
-              tablet: 13,
-              desktop: 14,
-            ),
+            size: Responsive.getIconSize(context, mobile: 12, tablet: 13, desktop: 14),
             color: context.colorScheme.error,
           ),
           const SizedBox(width: 4),
           Text(
             AppLocalizations.of(context).gradesAtRiskBadge,
-            style: AppStyles.smallSecondaryText(context).copyWith(
-              color: context.colorScheme.error,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppStyles.smallSecondaryText(
+              context,
+            ).copyWith(color: context.colorScheme.error, fontWeight: FontWeight.w600),
           ),
         ],
       ),

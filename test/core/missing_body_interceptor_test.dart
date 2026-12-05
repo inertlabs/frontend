@@ -11,27 +11,24 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   for (final statusCode in [200, 201]) {
-    test(
-      'a $statusCode with no body fails as a connection error rather than '
-      'reaching the caller',
-      () async {
-        // GIVEN
-        final dio = _dioAnswering(statusCode, body: '');
+    test('a $statusCode with no body fails as a connection error rather than '
+        'reaching the caller', () async {
+      // GIVEN
+      final dio = _dioAnswering(statusCode, body: '');
 
-        // WHEN
-        final request = dio.get('/planner/categories/');
+      // WHEN
+      final request = dio.get('/planner/categories/');
 
-        // THEN
-        await expectLater(
-          request,
-          throwsA(
-            isA<DioException>()
-                .having((e) => e.type, 'type', DioExceptionType.connectionError)
-                .having((e) => e.response?.statusCode, 'status', statusCode),
-          ),
-        );
-      },
-    );
+      // THEN
+      await expectLater(
+        request,
+        throwsA(
+          isA<DioException>()
+              .having((e) => e.type, 'type', DioExceptionType.connectionError)
+              .having((e) => e.response?.statusCode, 'status', statusCode),
+        ),
+      );
+    });
   }
 
   test('a 200 with a JSON body reaches the caller', () async {
@@ -61,10 +58,7 @@ void main() {
     final dio = _dioAnswering(200, body: '');
 
     // WHEN
-    final response = await dio.get(
-      '/feed/private/x.ics',
-      options: Options(responseType: ResponseType.plain),
-    );
+    final response = await dio.get('/feed/private/x.ics', options: Options(responseType: ResponseType.plain));
 
     // THEN
     expect(response.statusCode, 200);
@@ -76,9 +70,7 @@ void main() {
     final interceptors = DioClient().dio.interceptors;
 
     // WHEN
-    final missingBody = interceptors.indexWhere(
-      (interceptor) => interceptor is MissingBodyInterceptor,
-    );
+    final missingBody = interceptors.indexWhere((interceptor) => interceptor is MissingBodyInterceptor);
     final cache = interceptors.indexOf(DioClient().cacheService.interceptor);
 
     // THEN
@@ -96,10 +88,7 @@ void main() {
     await dio.get<dynamic>('/planner/notes/');
 
     // WHEN
-    await expectLater(
-      dio.post<dynamic>('/planner/notes/', data: {'title': 'Lecture 4'}),
-      throwsA(isA<DioException>()),
-    );
+    await expectLater(dio.post<dynamic>('/planner/notes/', data: {'title': 'Lecture 4'}), throwsA(isA<DioException>()));
     final afterWrite = await dio.get<dynamic>('/planner/notes/');
 
     // THEN

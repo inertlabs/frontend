@@ -15,11 +15,7 @@ class FetchExternalCalendarsEvent extends ExternalCalendarEvent {
   final bool forceRefresh;
   final bool passive;
 
-  FetchExternalCalendarsEvent({
-    required super.origin,
-    this.forceRefresh = false,
-    this.passive = false,
-  });
+  FetchExternalCalendarsEvent({required super.origin, this.forceRefresh = false, this.passive = false});
 }
 
 class CreateExternalCalendarEvent extends ExternalCalendarEvent {
@@ -33,12 +29,7 @@ class UpdateExternalCalendarEvent extends ExternalCalendarEvent {
   final ExternalCalendarRequestModel request;
   final String? version;
 
-  UpdateExternalCalendarEvent({
-    required super.origin,
-    required this.id,
-    required this.request,
-    this.version,
-  });
+  UpdateExternalCalendarEvent({required super.origin, required this.id, required this.request, this.version});
 }
 
 class DeleteExternalCalendarEvent extends ExternalCalendarEvent {

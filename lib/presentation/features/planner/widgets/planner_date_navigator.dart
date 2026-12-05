@@ -28,8 +28,7 @@ class PlannerDateNavigator extends StatelessWidget {
 
   /// Shared height for the calendar header controls: 40 normally, 36 on slim
   /// phones so the row fits without overflowing (matches the chevrons/date).
-  static double headerButtonSize(BuildContext context) =>
-      Responsive.isSlimMobile(context) ? 36 : 40;
+  static double headerButtonSize(BuildContext context) => Responsive.isSlimMobile(context) ? 36 : 40;
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +40,7 @@ class PlannerDateNavigator extends StatelessWidget {
             padding: const EdgeInsets.only(left: 8),
             child: Text(
               currentView.label,
-              style: AppStyles.headingText(
-                context,
-              ).copyWith(color: context.colorScheme.onSurface),
+              style: AppStyles.headingText(context).copyWith(color: context.colorScheme.onSurface),
             ),
           ),
         ),
@@ -52,15 +49,11 @@ class PlannerDateNavigator extends StatelessWidget {
 
     final String headerText = labelOverride ?? _buildHeaderDate(context);
 
-    final showNavButtons =
-        currentView != PlannerView.agenda &&
-        !Responsive.isNarrowMobile(context);
+    final showNavButtons = currentView != PlannerView.agenda && !Responsive.isNarrowMobile(context);
     final bool isSlimMobile = Responsive.isSlimMobile(context);
     final double chevronGap = isSlimMobile ? 2 : 3;
     final double chevronSize = headerButtonSize(context);
-    final double leadingGap = isSlimMobile
-        ? 2
-        : (Responsive.isMobile(context) ? 4 : 8);
+    final double leadingGap = isSlimMobile ? 2 : (Responsive.isMobile(context) ? 4 : 8);
 
     return Expanded(
       child: Row(
@@ -81,13 +74,8 @@ class PlannerDateNavigator extends StatelessWidget {
                 ),
                 onPressed: calendarController.backward,
                 padding: EdgeInsets.zero,
-                constraints: BoxConstraints(
-                  minWidth: chevronSize,
-                  minHeight: chevronSize,
-                ),
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                constraints: BoxConstraints(minWidth: chevronSize, minHeight: chevronSize),
+                style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               ),
             ),
             SizedBox(width: chevronGap),
@@ -116,8 +104,7 @@ class PlannerDateNavigator extends StatelessWidget {
               ),
             ],
           ),
-          if (showNavButtons)
-            SizedBox(width: Responsive.isMobile(context) ? 2 : 4),
+          if (showNavButtons) SizedBox(width: Responsive.isMobile(context) ? 2 : 4),
           if (showNavButtons)
             PrintHidden(
               child: IconButton(
@@ -129,13 +116,8 @@ class PlannerDateNavigator extends StatelessWidget {
                 ),
                 onPressed: calendarController.forward,
                 padding: EdgeInsets.zero,
-                constraints: BoxConstraints(
-                  minWidth: chevronSize,
-                  minHeight: chevronSize,
-                ),
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                constraints: BoxConstraints(minWidth: chevronSize, minHeight: chevronSize),
+                style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               ),
             ),
         ],
@@ -159,10 +141,7 @@ class PlannerDateNavigator extends StatelessWidget {
     final isCompact = Responsive.isCompact(context);
 
     return List.generate(12, (i) {
-      return HeliumDateTime.formatMonthAndYear(
-        DateTime(2025, i + 1, 25),
-        abbreviateMonth: isCompact,
-      );
+      return HeliumDateTime.formatMonthAndYear(DateTime(2025, i + 1, 25), abbreviateMonth: isCompact);
     });
   }
 
@@ -207,11 +186,7 @@ class PlannerDateNavigator extends StatelessWidget {
                 maxWidth: 24,
                 maxHeight: 24,
                 alignment: Alignment.centerLeft,
-                child: Icon(
-                  Icons.arrow_drop_down,
-                  color: context.colorScheme.primary,
-                  size: 24,
-                ),
+                child: Icon(Icons.arrow_drop_down, color: context.colorScheme.primary, size: 24),
               ),
             ),
           ),
@@ -226,23 +201,13 @@ class PlannerTodayButton extends StatelessWidget {
   final Key? buttonKey;
   final VoidCallback onPressed;
 
-  const PlannerTodayButton({
-    super.key,
-    required this.showLabel,
-    this.buttonKey,
-    required this.onPressed,
-  });
+  const PlannerTodayButton({super.key, required this.showLabel, this.buttonKey, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     final icon = Icon(
       Icons.calendar_today_outlined,
-      size: Responsive.getIconSize(
-        context,
-        mobile: 20,
-        tablet: 22,
-        desktop: 24,
-      ),
+      size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
       semanticLabel: showLabel ? null : AppLocalizations.of(context).plannerTodayButton,
     );
     if (showLabel) {
@@ -251,31 +216,18 @@ class PlannerTodayButton extends StatelessWidget {
         onPressed: onPressed,
         icon: icon,
         style: ButtonStyle(
-          padding: WidgetStateProperty.all(
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-          ),
+          padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 12, vertical: 0)),
           // Pin height to match the other header controls on both mobile and
           // web. Standard density keeps it fixed so it stays aligned with the
           // density-fixed icon buttons (and the non-button date field).
-          minimumSize: WidgetStateProperty.all(
-            Size(0, PlannerDateNavigator.headerButtonSize(context)),
-          ),
-          maximumSize: WidgetStateProperty.all(
-            Size(
-              double.infinity,
-              PlannerDateNavigator.headerButtonSize(context),
-            ),
-          ),
+          minimumSize: WidgetStateProperty.all(Size(0, PlannerDateNavigator.headerButtonSize(context))),
+          maximumSize: WidgetStateProperty.all(Size(double.infinity, PlannerDateNavigator.headerButtonSize(context))),
           visualDensity: VisualDensity.standard,
-          side: WidgetStateProperty.all(
-            BorderSide(color: context.colorScheme.primary),
-          ),
+          side: WidgetStateProperty.all(BorderSide(color: context.colorScheme.primary)),
         ),
         label: Text(
           AppLocalizations.of(context).plannerTodayButton,
-          style: AppStyles.buttonText(
-            context,
-          ).copyWith(color: context.colorScheme.primary),
+          style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
         ),
       );
     } else {

@@ -22,12 +22,7 @@ class StepperHeader extends StatefulWidget {
   /// Callback when a step is tapped. If null, steps are not tappable.
   final ValueChanged<int>? onStepTapped;
 
-  const StepperHeader({
-    super.key,
-    required this.steps,
-    required this.currentStep,
-    this.onStepTapped,
-  });
+  const StepperHeader({super.key, required this.steps, required this.currentStep, this.onStepTapped});
 
   @override
   State<StepperHeader> createState() => _StepperHeaderState();
@@ -42,10 +37,7 @@ class _StepperHeaderState extends State<StepperHeader> {
       padding: const EdgeInsets.only(bottom: 12),
       child: ShadowContainer(
         padding: Responsive.isNarrowMobile(context)
-            ? const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: AppConstants.containerContentInset,
-              )
+            ? const EdgeInsets.symmetric(horizontal: 4, vertical: AppConstants.containerContentInset)
             : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -62,21 +54,12 @@ class _StepperHeaderState extends State<StepperHeader> {
               final totalCircleWidth = circleSize * widget.steps.length;
               final remainingWidth = contentWidth - totalCircleWidth;
               final lineLength = widget.steps.length > 1
-                  ? math
-                      .min(
-                        56.0,
-                        math.max(
-                          0.0,
-                          (remainingWidth / (widget.steps.length - 1)) - 8,
-                        ),
-                      )
-                      .floorToDouble()
+                  ? math.min(56.0, math.max(0.0, (remainingWidth / (widget.steps.length - 1)) - 8)).floorToDouble()
                   : 0.0;
 
               return Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children:
-                    _buildStepRow(context, circleSize, iconSize, lineLength),
+                children: _buildStepRow(context, circleSize, iconSize, lineLength),
               );
             },
           ),
@@ -89,12 +72,7 @@ class _StepperHeaderState extends State<StepperHeader> {
   int get currentStep => widget.currentStep;
   ValueChanged<int>? get onStepTapped => widget.onStepTapped;
 
-  List<Widget> _buildStepRow(
-    BuildContext context,
-    double circleSize,
-    double iconSize,
-    double lineLength,
-  ) {
+  List<Widget> _buildStepRow(BuildContext context, double circleSize, double iconSize, double lineLength) {
     final List<Widget> widgets = [];
 
     for (int i = 0; i < steps.length; i++) {
@@ -108,12 +86,7 @@ class _StepperHeaderState extends State<StepperHeader> {
     return widgets;
   }
 
-  Widget _buildStepCircle(
-    BuildContext context,
-    int index,
-    double size,
-    double iconSize,
-  ) {
+  Widget _buildStepCircle(BuildContext context, int index, double size, double iconSize) {
     final step = steps[index];
     final isActive = index == currentStep;
     final isCompleted = index < currentStep;
@@ -135,18 +108,14 @@ class _StepperHeaderState extends State<StepperHeader> {
       backgroundColor = isHovered
           ? context.colorScheme.primary.withValues(alpha: 0.25)
           : context.colorScheme.primary.withValues(alpha: 0.1);
-      borderColor = isHovered
-          ? context.colorScheme.primary.withValues(alpha: 0.8)
-          : context.colorScheme.primary;
+      borderColor = isHovered ? context.colorScheme.primary.withValues(alpha: 0.8) : context.colorScheme.primary;
       iconColor = context.colorScheme.primary;
     } else if (isEnabled) {
       // Enabled but not active/completed: light primary fill
       backgroundColor = isHovered
           ? context.colorScheme.primary.withValues(alpha: 0.25)
           : context.colorScheme.primary.withValues(alpha: 0.1);
-      borderColor = isHovered
-          ? context.colorScheme.primary.withValues(alpha: 0.8)
-          : context.colorScheme.primary;
+      borderColor = isHovered ? context.colorScheme.primary.withValues(alpha: 0.8) : context.colorScheme.primary;
       iconColor = context.colorScheme.primary;
     } else {
       // Disabled step
@@ -202,8 +171,7 @@ class _StepperHeaderState extends State<StepperHeader> {
     // Line is "completed" if the next step is at or before current step
     final isCompleted = index < currentStep;
     final isActive = index == currentStep - 1;
-    final nextStepEnabled =
-        index + 1 < steps.length && steps[index + 1].isEnabled;
+    final nextStepEnabled = index + 1 < steps.length && steps[index + 1].isEnabled;
 
     final Color lineColor;
     if (isCompleted && nextStepEnabled) {
@@ -218,10 +186,7 @@ class _StepperHeaderState extends State<StepperHeader> {
       width: length,
       height: 2,
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: lineColor,
-        borderRadius: BorderRadius.circular(1),
-      ),
+      decoration: BoxDecoration(color: lineColor, borderRadius: BorderRadius.circular(1)),
     );
   }
 }

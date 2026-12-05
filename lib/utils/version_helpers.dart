@@ -23,10 +23,6 @@ class VersionHelpers {
   static List<int>? _parse(String version) {
     final match = _pattern.firstMatch(version.trim());
     if (match == null) return null;
-    return [
-      int.parse(match.group(1)!),
-      int.parse(match.group(2)!),
-      int.parse(match.group(3)!),
-    ];
+    return [int.parse(match.group(1)!), int.parse(match.group(2)!), int.parse(match.group(3)!)];
   }
 }

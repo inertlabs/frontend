@@ -23,11 +23,7 @@ class GradeScreenDataFetched extends GradeState {
   final List<GradeCourseGroupModel> grades;
   final double? cumulativeGpa;
 
-  GradeScreenDataFetched({
-    required this.courseGroups,
-    required this.grades,
-    this.cumulativeGpa,
-  });
+  GradeScreenDataFetched({required this.courseGroups, required this.grades, this.cumulativeGpa});
 }
 
 class NeededGradeCalculating extends GradeState {}

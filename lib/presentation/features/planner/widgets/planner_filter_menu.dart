@@ -39,9 +39,7 @@ class PlannerFilterMenuContent extends StatelessWidget {
     required this.onFilterApplied,
   });
 
-  static bool hasCoursesFilter(
-    PlannerItemDataSource? plannerItemDataSource,
-  ) {
+  static bool hasCoursesFilter(PlannerItemDataSource? plannerItemDataSource) {
     if (plannerItemDataSource == null) return false;
 
     final selectedCourses = plannerItemDataSource.selectedCourses;
@@ -51,16 +49,13 @@ class PlannerFilterMenuContent extends StatelessWidget {
     return selectedCourses.values.any((isSelected) => isSelected);
   }
 
-  static bool hasStatusFilters(
-    PlannerItemDataSource? plannerItemDataSource,
-  ) {
+  static bool hasStatusFilters(PlannerItemDataSource? plannerItemDataSource) {
     if (plannerItemDataSource == null) return false;
 
     final categories = plannerItemDataSource.filterCategories;
     final types = plannerItemDataSource.filterTypes;
     final statuses = plannerItemDataSource.filterStatuses;
-    final selectedCalendars =
-        plannerItemDataSource.selectedExternalCalendarIds;
+    final selectedCalendars = plannerItemDataSource.selectedExternalCalendarIds;
 
     if (types.isNotEmpty) return true;
 
@@ -73,9 +68,7 @@ class PlannerFilterMenuContent extends StatelessWidget {
     return false;
   }
 
-  static List<CategoryModel> deduplicateCategoriesByTitle(
-    Iterable<CategoryModel> categories,
-  ) {
+  static List<CategoryModel> deduplicateCategoriesByTitle(Iterable<CategoryModel> categories) {
     final uniqueCategories = <String, CategoryModel>{};
     for (final category in categories) {
       if (!uniqueCategories.containsKey(category.title)) {
@@ -93,50 +86,29 @@ class PlannerFilterMenuContent extends StatelessWidget {
     final isCompleteFilterEnabled =
         statuses.contains(PlannerFilterStatus.complete.value) ||
         statuses.contains(PlannerFilterStatus.incomplete.value);
-    final showCompletedOnly = statuses.contains(
-      PlannerFilterStatus.complete.value,
-    );
+    final showCompletedOnly = statuses.contains(PlannerFilterStatus.complete.value);
     final isGradedFilterEnabled =
-        statuses.contains(PlannerFilterStatus.graded.value) ||
-        statuses.contains(PlannerFilterStatus.ungraded.value);
+        statuses.contains(PlannerFilterStatus.graded.value) || statuses.contains(PlannerFilterStatus.ungraded.value);
     final showGradedOnly = statuses.contains(PlannerFilterStatus.graded.value);
 
-    void setCompleteFilterMode({
-      required bool enabled,
-      required bool completeOnly,
-    }) {
-      final currentStatuses = Set<String>.from(
-        plannerItemDataSource!.filterStatuses,
-      );
+    void setCompleteFilterMode({required bool enabled, required bool completeOnly}) {
+      final currentStatuses = Set<String>.from(plannerItemDataSource!.filterStatuses);
       currentStatuses.remove(PlannerFilterStatus.complete.value);
       currentStatuses.remove(PlannerFilterStatus.incomplete.value);
       if (enabled) {
-        currentStatuses.add(
-          completeOnly
-              ? PlannerFilterStatus.complete.value
-              : PlannerFilterStatus.incomplete.value,
-        );
+        currentStatuses.add(completeOnly ? PlannerFilterStatus.complete.value : PlannerFilterStatus.incomplete.value);
       }
       onFilterApplied('status');
       plannerItemDataSource!.setFilterStatuses(currentStatuses);
       setSheetState(() {});
     }
 
-    void setGradedFilterMode({
-      required bool enabled,
-      required bool gradedOnly,
-    }) {
-      final currentStatuses = Set<String>.from(
-        plannerItemDataSource!.filterStatuses,
-      );
+    void setGradedFilterMode({required bool enabled, required bool gradedOnly}) {
+      final currentStatuses = Set<String>.from(plannerItemDataSource!.filterStatuses);
       currentStatuses.remove(PlannerFilterStatus.graded.value);
       currentStatuses.remove(PlannerFilterStatus.ungraded.value);
       if (enabled) {
-        currentStatuses.add(
-          gradedOnly
-              ? PlannerFilterStatus.graded.value
-              : PlannerFilterStatus.ungraded.value,
-        );
+        currentStatuses.add(gradedOnly ? PlannerFilterStatus.graded.value : PlannerFilterStatus.ungraded.value);
       }
       onFilterApplied('status');
       plannerItemDataSource!.setFilterStatuses(currentStatuses);
@@ -149,9 +121,7 @@ class PlannerFilterMenuContent extends StatelessWidget {
         title: Text(status.label, style: AppStyles.formText(context)),
         value: isChecked,
         onChanged: (value) {
-          final currentStatuses = Set<String>.from(
-            plannerItemDataSource!.filterStatuses,
-          );
+          final currentStatuses = Set<String>.from(plannerItemDataSource!.filterStatuses);
           if (value == true) {
             currentStatuses.add(status.value);
           } else {
@@ -170,19 +140,14 @@ class PlannerFilterMenuContent extends StatelessWidget {
     final hasClasses = displayCourses.isNotEmpty;
     final visibleCategories = _getVisibleCategories();
     final visibleExternalCalendars = _getVisibleExternalCalendars();
-    final selectedExternalCalendarIds =
-        plannerItemDataSource!.selectedExternalCalendarIds;
+    final selectedExternalCalendarIds = plannerItemDataSource!.selectedExternalCalendarIds;
 
     return ConstrainedBox(
       constraints: isMobile
           ? BoxConstraints.tightFor(
-              height:
-                  MediaQuery.of(context).size.height *
-                  AppConstants.bottomSheetMaxHeightFactor,
+              height: MediaQuery.of(context).size.height * AppConstants.bottomSheetMaxHeightFactor,
             )
-          : BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.75,
-            ),
+          : BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
       child: SingleChildScrollView(
         padding: Responsive.sheetContentPadding(context),
         child: Column(
@@ -208,34 +173,18 @@ class PlannerFilterMenuContent extends StatelessWidget {
               HeliumCheckboxListTile(
                 title: Row(
                   children: [
-                    currentView == PlannerView.month &&
-                            Responsive.isMobile(context)
-                        ? const Icon(
-                            AppConstants.assignmentIcon,
-                            size: 18,
-                            color: PlannerTypeColors.homework,
-                          )
-                        : PlannerTypeColors.rainbowIcon(
-                            AppConstants.assignmentIcon,
-                          ),
+                    currentView == PlannerView.month && Responsive.isMobile(context)
+                        ? const Icon(AppConstants.assignmentIcon, size: 18, color: PlannerTypeColors.homework)
+                        : PlannerTypeColors.rainbowIcon(AppConstants.assignmentIcon),
                     const SizedBox(width: 8),
-                    Text(
-                      PlannerFilterType.assignments.label,
-                      style: AppStyles.formText(context),
-                    ),
+                    Text(PlannerFilterType.assignments.label, style: AppStyles.formText(context)),
                   ],
                 ),
-                value: plannerItemDataSource!.filterTypes.contains(
-                  PlannerFilterType.assignments.value,
-                ),
+                value: plannerItemDataSource!.filterTypes.contains(PlannerFilterType.assignments.value),
                 onChanged: (value) {
-                  final currentTypes = List<String>.from(
-                    plannerItemDataSource!.filterTypes,
-                  );
+                  final currentTypes = List<String>.from(plannerItemDataSource!.filterTypes);
                   if (value == true) {
-                    if (!currentTypes.contains(
-                      PlannerFilterType.assignments.value,
-                    )) {
+                    if (!currentTypes.contains(PlannerFilterType.assignments.value)) {
                       currentTypes.add(PlannerFilterType.assignments.value);
                     }
                   } else {
@@ -252,34 +201,18 @@ class PlannerFilterMenuContent extends StatelessWidget {
               HeliumCheckboxListTile(
                 title: Row(
                   children: [
-                    currentView == PlannerView.month &&
-                            Responsive.isMobile(context)
-                        ? const Icon(
-                            AppConstants.courseScheduleIcon,
-                            size: 18,
-                            color: PlannerTypeColors.classSchedules,
-                          )
-                        : PlannerTypeColors.rainbowIcon(
-                            AppConstants.courseScheduleIcon,
-                          ),
+                    currentView == PlannerView.month && Responsive.isMobile(context)
+                        ? const Icon(AppConstants.courseScheduleIcon, size: 18, color: PlannerTypeColors.classSchedules)
+                        : PlannerTypeColors.rainbowIcon(AppConstants.courseScheduleIcon),
                     const SizedBox(width: 8),
-                    Text(
-                      PlannerFilterType.classSchedules.label,
-                      style: AppStyles.formText(context),
-                    ),
+                    Text(PlannerFilterType.classSchedules.label, style: AppStyles.formText(context)),
                   ],
                 ),
-                value: plannerItemDataSource!.filterTypes.contains(
-                  PlannerFilterType.classSchedules.value,
-                ),
+                value: plannerItemDataSource!.filterTypes.contains(PlannerFilterType.classSchedules.value),
                 onChanged: (value) {
-                  final currentTypes = List<String>.from(
-                    plannerItemDataSource!.filterTypes,
-                  );
+                  final currentTypes = List<String>.from(plannerItemDataSource!.filterTypes);
                   if (value == true) {
-                    if (!currentTypes.contains(
-                      PlannerFilterType.classSchedules.value,
-                    )) {
+                    if (!currentTypes.contains(PlannerFilterType.classSchedules.value)) {
                       currentTypes.add(PlannerFilterType.classSchedules.value);
                     }
                   } else {
@@ -296,29 +229,16 @@ class PlannerFilterMenuContent extends StatelessWidget {
               HeliumCheckboxListTile(
                 title: Row(
                   children: [
-                    Icon(
-                      AppConstants.eventIcon,
-                      size: 18,
-                      color: userSettings.eventsColor,
-                    ),
+                    Icon(AppConstants.eventIcon, size: 18, color: userSettings.eventsColor),
                     const SizedBox(width: 8),
-                    Text(
-                      PlannerFilterType.events.label,
-                      style: AppStyles.formText(context),
-                    ),
+                    Text(PlannerFilterType.events.label, style: AppStyles.formText(context)),
                   ],
                 ),
-                value: plannerItemDataSource!.filterTypes.contains(
-                  PlannerFilterType.events.value,
-                ),
+                value: plannerItemDataSource!.filterTypes.contains(PlannerFilterType.events.value),
                 onChanged: (value) {
-                  final currentTypes = List<String>.from(
-                    plannerItemDataSource!.filterTypes,
-                  );
+                  final currentTypes = List<String>.from(plannerItemDataSource!.filterTypes);
                   if (value == true) {
-                    if (!currentTypes.contains(
-                      PlannerFilterType.events.value,
-                    )) {
+                    if (!currentTypes.contains(PlannerFilterType.events.value)) {
                       currentTypes.add(PlannerFilterType.events.value);
                     }
                   } else {
@@ -335,42 +255,26 @@ class PlannerFilterMenuContent extends StatelessWidget {
               HeliumCheckboxListTile(
                 title: Row(
                   children: [
-                    currentView == PlannerView.month &&
-                            Responsive.isMobile(context)
+                    currentView == PlannerView.month && Responsive.isMobile(context)
                         ? const Icon(
                             AppConstants.externalCalendarIcon,
                             size: 18,
                             color: PlannerTypeColors.externalCalendars,
                           )
-                        : PlannerTypeColors.rainbowIcon(
-                            AppConstants.externalCalendarIcon,
-                          ),
+                        : PlannerTypeColors.rainbowIcon(AppConstants.externalCalendarIcon),
                     const SizedBox(width: 8),
-                    Text(
-                      PlannerFilterType.externalCalendars.label,
-                      style: AppStyles.formText(context),
-                    ),
+                    Text(PlannerFilterType.externalCalendars.label, style: AppStyles.formText(context)),
                   ],
                 ),
-                value: plannerItemDataSource!.filterTypes.contains(
-                  PlannerFilterType.externalCalendars.value,
-                ),
+                value: plannerItemDataSource!.filterTypes.contains(PlannerFilterType.externalCalendars.value),
                 onChanged: (value) {
-                  final currentTypes = List<String>.from(
-                    plannerItemDataSource!.filterTypes,
-                  );
+                  final currentTypes = List<String>.from(plannerItemDataSource!.filterTypes);
                   if (value == true) {
-                    if (!currentTypes.contains(
-                      PlannerFilterType.externalCalendars.value,
-                    )) {
-                      currentTypes.add(
-                        PlannerFilterType.externalCalendars.value,
-                      );
+                    if (!currentTypes.contains(PlannerFilterType.externalCalendars.value)) {
+                      currentTypes.add(PlannerFilterType.externalCalendars.value);
                     }
                   } else {
-                    currentTypes.remove(
-                      PlannerFilterType.externalCalendars.value,
-                    );
+                    currentTypes.remove(PlannerFilterType.externalCalendars.value);
                   }
                   onFilterApplied('type');
                   plannerItemDataSource!.setFilterTypes(currentTypes);
@@ -385,26 +289,19 @@ class PlannerFilterMenuContent extends StatelessWidget {
             if (_areCourseItemsVisible() && displayCourses.length > 1) ...[
               HeliumMenuSectionHeader(title: AppLocalizations.of(context).plannerFiltersClassesSection),
               for (int i = 0; i < displayCourses.length; i++) ...[
-                if (i > 0 &&
-                    displayCourses[i].courseGroup !=
-                        displayCourses[i - 1].courseGroup)
+                if (i > 0 && displayCourses[i].courseGroup != displayCourses[i - 1].courseGroup)
                   const Divider(height: 20),
                 Builder(
                   builder: (context) {
                     final course = displayCourses[i];
-                    final isSelected =
-                        plannerItemDataSource!.selectedCourses[course.id] ??
-                        false;
+                    final isSelected = plannerItemDataSource!.selectedCourses[course.id] ?? false;
                     return HeliumCheckboxListTile(
                       title: Row(
                         children: [
                           Container(
                             width: 12,
                             height: 12,
-                            decoration: BoxDecoration(
-                              color: course.color,
-                              shape: BoxShape.circle,
-                            ),
+                            decoration: BoxDecoration(color: course.color, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -419,18 +316,14 @@ class PlannerFilterMenuContent extends StatelessWidget {
                       ),
                       value: isSelected,
                       onChanged: (value) {
-                        final currentFilters = Map<int, bool>.from(
-                          plannerItemDataSource!.selectedCourses,
-                        );
+                        final currentFilters = Map<int, bool>.from(plannerItemDataSource!.selectedCourses);
                         if (value == true) {
                           currentFilters[course.id] = true;
                         } else {
                           currentFilters.remove(course.id);
                         }
                         onFilterApplied('class');
-                        plannerItemDataSource!.setSelectedCourses(
-                          currentFilters,
-                        );
+                        plannerItemDataSource!.setSelectedCourses(currentFilters);
                         setSheetState(() {});
                       },
                       controlAffinity: ListTileControlAffinity.leading,
@@ -451,10 +344,7 @@ class PlannerFilterMenuContent extends StatelessWidget {
                       Container(
                         width: 12,
                         height: 12,
-                        decoration: BoxDecoration(
-                          color: calendar.color,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: BoxDecoration(color: calendar.color, shape: BoxShape.circle),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -476,9 +366,7 @@ class PlannerFilterMenuContent extends StatelessWidget {
                       current.remove(calendar.id);
                     }
                     onFilterApplied('external_calendar');
-                    plannerItemDataSource!.setSelectedExternalCalendarIds(
-                      current,
-                    );
+                    plannerItemDataSource!.setSelectedExternalCalendarIds(current);
                     setSheetState(() {});
                   },
                   controlAffinity: ListTileControlAffinity.leading,
@@ -543,42 +431,33 @@ class PlannerFilterMenuContent extends StatelessWidget {
               buildStatusTile(PlannerFilterStatus.overdue),
             ],
 
-            if (hasClasses &&
-                visibleCategories.length > 1 &&
-                _areAssignmentsVisible()) ...[
+            if (hasClasses && visibleCategories.length > 1 && _areAssignmentsVisible()) ...[
               HeliumMenuSectionHeader(title: AppLocalizations.of(context).plannerFiltersCategoriesSection),
-              ...visibleCategories.expand((category) => [
-                if (category.isUncategorized && visibleCategories.indexOf(category) > 0) const Divider(height: 20),
-                HeliumCheckboxListTile(
-                  title: Text(
-                    category.displayTitle,
-                    style: AppStyles.formText(context),
-                  ),
-                  value: plannerItemDataSource!.filterCategories.contains(
-                    category.title,
-                  ),
-                  onChanged: (value) {
-                    final currentCategories = List<String>.from(
-                      plannerItemDataSource!.filterCategories,
-                    );
-                    if (value == true) {
-                      if (!currentCategories.contains(category.title)) {
-                        currentCategories.add(category.title);
+              ...visibleCategories.expand(
+                (category) => [
+                  if (category.isUncategorized && visibleCategories.indexOf(category) > 0) const Divider(height: 20),
+                  HeliumCheckboxListTile(
+                    title: Text(category.displayTitle, style: AppStyles.formText(context)),
+                    value: plannerItemDataSource!.filterCategories.contains(category.title),
+                    onChanged: (value) {
+                      final currentCategories = List<String>.from(plannerItemDataSource!.filterCategories);
+                      if (value == true) {
+                        if (!currentCategories.contains(category.title)) {
+                          currentCategories.add(category.title);
+                        }
+                      } else {
+                        currentCategories.remove(category.title);
                       }
-                    } else {
-                      currentCategories.remove(category.title);
-                    }
-                    onFilterApplied('category');
-                    plannerItemDataSource!.setFilterCategories(
-                      currentCategories,
-                    );
-                    setSheetState(() {});
-                  },
-                  controlAffinity: ListTileControlAffinity.leading,
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ]),
+                      onFilterApplied('category');
+                      plannerItemDataSource!.setFilterCategories(currentCategories);
+                      setSheetState(() {});
+                    },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ],
+              ),
             ],
           ],
         ),
@@ -596,9 +475,7 @@ class PlannerFilterMenuContent extends StatelessWidget {
         .map((e) => e.key)
         .toSet();
 
-    final filteredCategories = categoriesMap.values.where(
-      (cat) => filteredCourseIds.contains(cat.course),
-    );
+    final filteredCategories = categoriesMap.values.where((cat) => filteredCourseIds.contains(cat.course));
 
     return deduplicateCategoriesByTitle(filteredCategories);
   }
@@ -606,15 +483,12 @@ class PlannerFilterMenuContent extends StatelessWidget {
   List<ExternalCalendarModel> _getVisibleExternalCalendars() {
     if (currentView == PlannerView.todos) return [];
 
-    final enabled = externalCalendarsById.values
-        .where((c) => c.shownOnCalendar == true)
-        .toList();
+    final enabled = externalCalendarsById.values.where((c) => c.shownOnCalendar == true).toList();
     if (enabled.length <= 1) return [];
 
     final filterTypes = plannerItemDataSource!.filterTypes;
     final externalCalendarsVisible =
-        filterTypes.isEmpty ||
-        filterTypes.contains(PlannerFilterType.externalCalendars.value);
+        filterTypes.isEmpty || filterTypes.contains(PlannerFilterType.externalCalendars.value);
     if (!externalCalendarsVisible) return [];
 
     return enabled;
@@ -660,9 +534,7 @@ class _CheckboxToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = isChecked
-        ? (isToggleOn ? toggleOnLabel : toggleOffLabel)
-        : baseLabel;
+    final label = isChecked ? (isToggleOn ? toggleOnLabel : toggleOffLabel) : baseLabel;
 
     return Stack(
       children: [
@@ -688,9 +560,7 @@ class _CheckboxToggle extends StatelessWidget {
             toggled: isToggleOn,
             onTap: _toggleSwitch,
             child: ExcludeSemantics(
-              child: IgnorePointer(
-                child: Opacity(opacity: 0, child: _buildOnlySwitch(context)),
-              ),
+              child: IgnorePointer(child: Opacity(opacity: 0, child: _buildOnlySwitch(context))),
             ),
           ),
         ),
@@ -710,9 +580,7 @@ class _CheckboxToggle extends StatelessWidget {
         children: [
           Text(
             AppLocalizations.of(context).plannerFilterOnlyLabel,
-            style: AppStyles.smallSecondaryTextLight(
-              context,
-            ).copyWith(color: Theme.of(context).colorScheme.onSurface),
+            style: AppStyles.smallSecondaryTextLight(context).copyWith(color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(width: 6),
           Switch(

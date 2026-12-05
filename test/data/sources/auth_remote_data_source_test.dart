@@ -46,14 +46,10 @@ void main() {
     when(() => mockDioClient.cacheService).thenReturn(mockCacheService);
     when(() => mockCacheService.clearAll()).thenAnswer((_) async {});
     when(() => mockDioClient.saveTokens(any(), any())).thenAnswer((_) async {});
-    when(
-      () => mockDioClient.saveSettings(any()),
-    ).thenAnswer((_) async => <void>[]);
+    when(() => mockDioClient.saveSettings(any())).thenAnswer((_) async => <void>[]);
     when(() => mockDioClient.clearStorage()).thenAnswer((_) async => <void>[]);
     when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => null);
-    when(
-      () => mockDioClient.getSettings(forceRefresh: true),
-    ).thenAnswer((_) async => null);
+    when(() => mockDioClient.getSettings(forceRefresh: true)).thenAnswer((_) async => null);
     dataSource = AuthRemoteDataSourceImpl(dioClient: mockDioClient);
   });
 
@@ -95,23 +91,15 @@ void main() {
         );
 
         // WHEN/THEN
-        expect(
-          () => dataSource.register(request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.register(request), throwsA(isA<ValidationException>()));
       });
     });
 
     group('refreshToken', () {
       test('returns TokenResponseModel on 200 response', () async {
         // GIVEN
-        final json = givenTokenResponseJson(
-          access: 'new_access_token',
-          refresh: 'new_refresh_token',
-        );
-        when(
-          () => mockDio.post(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        final json = givenTokenResponseJson(access: 'new_access_token', refresh: 'new_refresh_token');
+        when(() => mockDio.post(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = RefreshTokenRequestModel(refresh: 'old_refresh_token');
 
@@ -120,25 +108,19 @@ void main() {
 
         // THEN
         verifyTokenResponseMatchesJson(result, json);
-        verify(
-          () =>
-              mockDioClient.saveTokens('new_access_token', 'new_refresh_token'),
-        ).called(1);
+        verify(() => mockDioClient.saveTokens('new_access_token', 'new_refresh_token')).called(1);
       });
 
       test('throws UnauthorizedException on 401 response', () async {
         // GIVEN
-        when(() => mockDio.post(any(), data: any(named: 'data'))).thenThrow(
-          givenUnauthorizedException(message: 'Token is blacklisted'),
-        );
+        when(
+          () => mockDio.post(any(), data: any(named: 'data')),
+        ).thenThrow(givenUnauthorizedException(message: 'Token is blacklisted'));
 
         final request = RefreshTokenRequestModel(refresh: 'invalid_token');
 
         // WHEN/THEN
-        expect(
-          () => dataSource.refreshToken(request),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.refreshToken(request), throwsA(isA<UnauthorizedException>()));
       });
     });
 
@@ -146,9 +128,7 @@ void main() {
       test('returns UserModel on 200 response', () async {
         // GIVEN
         final json = givenUserJson(id: 1, email: 'test@heliumedu.com');
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getUser();
@@ -159,14 +139,9 @@ void main() {
 
       test('parses nested settings correctly', () async {
         // GIVEN
-        final settingsJson = givenUserSettingsJson(
-          timeZone: 'Europe/London',
-          colorByCategory: true,
-        );
+        final settingsJson = givenUserSettingsJson(timeZone: 'Europe/London', colorByCategory: true);
         final json = givenUserJson(settings: settingsJson);
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getUser();
@@ -182,19 +157,14 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getUser(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getUser(), throwsA(isA<UnauthorizedException>()));
       });
     });
 
     group('logout', () {
       test('clears storage on logout', () async {
         // GIVEN
-        when(
-          () => mockDioClient.getRefreshToken(),
-        ).thenAnswer((_) async => null);
+        when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => null);
 
         // WHEN
         await dataSource.logout();
@@ -205,21 +175,15 @@ void main() {
 
       test('blacklists refresh token if available', () async {
         // GIVEN
-        when(
-          () => mockDioClient.getRefreshToken(),
-        ).thenAnswer((_) async => 'valid_token');
-        when(
-          () => mockDio.post(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse({}));
+        when(() => mockDioClient.getRefreshToken()).thenAnswer((_) async => 'valid_token');
+        when(() => mockDio.post(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse({}));
 
         // WHEN
         await dataSource.logout();
 
         // THEN
         verify(() => mockDioClient.clearStorage()).called(1);
-        verify(
-          () => mockDio.post(any(), data: {'refresh': 'valid_token'}),
-        ).called(1);
+        verify(() => mockDio.post(any(), data: {'refresh': 'valid_token'})).called(1);
       });
     });
 
@@ -227,9 +191,7 @@ void main() {
       test('returns PrivateFeedModel on 200 response', () async {
         // GIVEN
         final json = givenPrivateFeedJson();
-        when(
-          () => mockDio.put(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.enablePrivateFeeds();
@@ -242,9 +204,7 @@ void main() {
     group('disablePrivateFeeds', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.put(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.put(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.disablePrivateFeeds(), completes);
@@ -255,10 +215,8 @@ void main() {
       test('returns the plaintext token on 201 response', () async {
         // GIVEN
         when(() => mockDio.post(any())).thenAnswer(
-          (_) async => givenSuccessResponse({
-            'token': 'plaintext-token',
-            'created_at': '2026-11-01T15:30:00Z',
-          }, statusCode: 201),
+          (_) async =>
+              givenSuccessResponse({'token': 'plaintext-token', 'created_at': '2026-11-01T15:30:00Z'}, statusCode: 201),
         );
 
         // WHEN
@@ -271,9 +229,7 @@ void main() {
 
       test('throws HeliumException on an unexpected status', () async {
         // GIVEN
-        when(
-          () => mockDio.post(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 200));
+        when(() => mockDio.post(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 200));
 
         // WHEN/THEN
         expect(dataSource.createApiToken(), throwsA(isA<HeliumException>()));
@@ -283,9 +239,7 @@ void main() {
     group('revokeApiToken', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.revokeApiToken(), completes);
@@ -296,13 +250,17 @@ void main() {
       const timezoneChannel = MethodChannel('flutter_timezone');
 
       setUp(() {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(timezoneChannel, (call) async => 'America/Chicago');
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+          timezoneChannel,
+          (call) async => 'America/Chicago',
+        );
       });
 
       tearDown(() {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(timezoneChannel, null);
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+          timezoneChannel,
+          null,
+        );
       });
 
       test('posts the Apple authorization code when given', () async {
@@ -313,19 +271,13 @@ void main() {
 
         // WHEN
         await expectLater(
-          dataSource.loginWithApple(
-            'firebase-id-token',
-            authorizationCode: 'apple-code',
-          ),
+          dataSource.loginWithApple('firebase-id-token', authorizationCode: 'apple-code'),
           throwsA(isA<HeliumException>()),
         );
 
         // THEN
         final data =
-            verify(
-                  () => mockDio.post(any(), data: captureAny(named: 'data')),
-                ).captured.single
-                as Map<String, dynamic>;
+            verify(() => mockDio.post(any(), data: captureAny(named: 'data'))).captured.single as Map<String, dynamic>;
         expect(data['provider'], 'apple');
         expect(data['authorization_code'], 'apple-code');
       });
@@ -337,17 +289,11 @@ void main() {
         ).thenThrow(givenDioException(statusCode: 401, message: 'Unauthorized'));
 
         // WHEN
-        await expectLater(
-          dataSource.loginWithApple('firebase-id-token'),
-          throwsA(isA<HeliumException>()),
-        );
+        await expectLater(dataSource.loginWithApple('firebase-id-token'), throwsA(isA<HeliumException>()));
 
         // THEN
         final data =
-            verify(
-                  () => mockDio.post(any(), data: captureAny(named: 'data')),
-                ).captured.single
-                as Map<String, dynamic>;
+            verify(() => mockDio.post(any(), data: captureAny(named: 'data'))).captured.single as Map<String, dynamic>;
         expect(data.containsKey('authorization_code'), isFalse);
       });
     });
@@ -364,10 +310,7 @@ void main() {
 
         // THEN
         verify(
-          () => mockDio.post(
-            '/auth/user/oauthproviders/sync/',
-            data: {'id_token': 'firebase-id-token'},
-          ),
+          () => mockDio.post('/auth/user/oauthproviders/sync/', data: {'id_token': 'firebase-id-token'}),
         ).called(1);
       });
 
@@ -378,19 +321,13 @@ void main() {
         ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN
-        await dataSource.syncOAuthProviders(
-          'firebase-id-token',
-          authorizationCode: 'apple-code',
-        );
+        await dataSource.syncOAuthProviders('firebase-id-token', authorizationCode: 'apple-code');
 
         // THEN
         verify(
           () => mockDio.post(
             '/auth/user/oauthproviders/sync/',
-            data: {
-              'id_token': 'firebase-id-token',
-              'authorization_code': 'apple-code',
-            },
+            data: {'id_token': 'firebase-id-token', 'authorization_code': 'apple-code'},
           ),
         ).called(1);
       });
@@ -399,52 +336,40 @@ void main() {
     group('removeOAuthProvider', () {
       test('deletes the provider', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN
         await dataSource.removeOAuthProvider('microsoft');
 
         // THEN
-        verify(
-          () => mockDio.delete('/auth/user/oauthproviders/microsoft/'),
-        ).called(1);
+        verify(() => mockDio.delete('/auth/user/oauthproviders/microsoft/')).called(1);
       });
     });
 
     group('deleteAccount', () {
-      test(
-        'returns NoContentResponseModel and clears storage on 204',
-        () async {
-          // GIVEN
-          when(
-            () => mockDio.delete(any(), data: any(named: 'data')),
-          ).thenAnswer(
-            (_) async => givenSuccessResponse(null, statusCode: 204),
-          );
+      test('returns NoContentResponseModel and clears storage on 204', () async {
+        // GIVEN
+        when(
+          () => mockDio.delete(any(), data: any(named: 'data')),
+        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
-          final request = DeleteAccountRequestModel(password: 'password123');
+        final request = DeleteAccountRequestModel(password: 'password123');
 
-          // WHEN
-          final result = await dataSource.deleteAccount(request);
+        // WHEN
+        final result = await dataSource.deleteAccount(request);
 
-          // THEN
-          expect(result.message, contains('deleted'));
-          verify(() => mockDioClient.clearStorage()).called(1);
-        },
-      );
+        // THEN
+        expect(result.message, contains('deleted'));
+        verify(() => mockDioClient.clearStorage()).called(1);
+      });
     });
 
     group('deleteExampleSchedule', () {
-      const message =
-          'The example schedule was cleared, except for anything that changed.';
+      const message = 'The example schedule was cleared, except for anything that changed.';
 
       test('returns null and clears the cache on 204', () async {
         // GIVEN
-        when(() => mockDio.delete(any())).thenAnswer(
-          (_) async => givenSuccessResponse(null, statusCode: 204),
-        );
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN
         final result = await dataSource.deleteExampleSchedule();
@@ -454,38 +379,26 @@ void main() {
         verify(() => mockCacheService.clearAll()).called(1);
       });
 
-      test(
-        'returns the message and clears the cache when anything was kept (200)',
-        () async {
-          // GIVEN
-          when(() => mockDio.delete(any())).thenAnswer(
-            (_) async => givenSuccessResponse({'message': message}),
-          );
+      test('returns the message and clears the cache when anything was kept (200)', () async {
+        // GIVEN
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse({'message': message}));
 
-          // WHEN
-          final result = await dataSource.deleteExampleSchedule();
+        // WHEN
+        final result = await dataSource.deleteExampleSchedule();
 
-          // THEN
-          expect(result, message);
-          verify(() => mockCacheService.clearAll()).called(1);
-        },
-      );
+        // THEN
+        expect(result, message);
+        verify(() => mockCacheService.clearAll()).called(1);
+      });
 
       test('throws and keeps the cache on a 400', () async {
         // GIVEN
-        when(() => mockDio.delete(any())).thenThrow(
-          givenDioException(
-            statusCode: 400,
-            responseData: [message],
-            message: 'Validation error',
-          ),
-        );
+        when(
+          () => mockDio.delete(any()),
+        ).thenThrow(givenDioException(statusCode: 400, responseData: [message], message: 'Validation error'));
 
         // WHEN/THEN
-        await expectLater(
-          dataSource.deleteExampleSchedule(),
-          throwsA(isA<HeliumException>()),
-        );
+        await expectLater(dataSource.deleteExampleSchedule(), throwsA(isA<HeliumException>()));
         verifyNever(() => mockCacheService.clearAll());
       });
 
@@ -494,10 +407,7 @@ void main() {
         when(() => mockDio.delete(any())).thenThrow(givenServerException());
 
         // WHEN/THEN
-        await expectLater(
-          dataSource.deleteExampleSchedule(),
-          throwsA(isA<ServerException>()),
-        );
+        await expectLater(dataSource.deleteExampleSchedule(), throwsA(isA<ServerException>()));
         verifyNever(() => mockCacheService.clearAll());
       });
     });
@@ -506,14 +416,9 @@ void main() {
       test('returns UserModel on 200 response', () async {
         // GIVEN
         final json = givenUserJson();
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
-        final request = ChangePasswordRequestModel(
-          oldPassword: 'old_password',
-          password: 'new_password',
-        );
+        final request = ChangePasswordRequestModel(oldPassword: 'old_password', password: 'new_password');
 
         // WHEN
         final result = await dataSource.changePassword(request);
@@ -530,16 +435,10 @@ void main() {
           }),
         );
 
-        final request = ChangePasswordRequestModel(
-          oldPassword: 'wrong_password',
-          password: 'new_password',
-        );
+        final request = ChangePasswordRequestModel(oldPassword: 'wrong_password', password: 'new_password');
 
         // WHEN/THEN
-        expect(
-          () => dataSource.changePassword(request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.changePassword(request), throwsA(isA<ValidationException>()));
       });
     });
 
@@ -561,34 +460,21 @@ void main() {
     });
 
     group('confirmPasswordReset', () {
-      test('returns TokenResponseModel and saves tokens on 200 response',
-          () async {
+      test('returns TokenResponseModel and saves tokens on 200 response', () async {
         // GIVEN
-        final json = givenTokenResponseJson(
-          access: 'reset_access_token',
-          refresh: 'reset_refresh_token',
-        );
+        final json = givenTokenResponseJson(access: 'reset_access_token', refresh: 'reset_refresh_token');
         when(
           () => mockDio.put(any(), data: any(named: 'data')),
         ).thenAnswer((_) async => givenSuccessResponse(json, statusCode: 200));
 
-        final request = ResetPasswordRequestModel(
-          uid: 'abc123',
-          token: 'valid-token',
-          password: 'newpassword123',
-        );
+        final request = ResetPasswordRequestModel(uid: 'abc123', token: 'valid-token', password: 'newpassword123');
 
         // WHEN
         final result = await dataSource.confirmPasswordReset(request);
 
         // THEN
         verifyTokenResponseMatchesJson(result, json);
-        verify(
-          () => mockDioClient.saveTokens(
-            'reset_access_token',
-            'reset_refresh_token',
-          ),
-        ).called(1);
+        verify(() => mockDioClient.saveTokens('reset_access_token', 'reset_refresh_token')).called(1);
       });
 
       test('throws ValidationException on 400 response', () async {
@@ -599,17 +485,10 @@ void main() {
           }),
         );
 
-        final request = ResetPasswordRequestModel(
-          uid: 'abc123',
-          token: 'expired-token',
-          password: 'newpassword123',
-        );
+        final request = ResetPasswordRequestModel(uid: 'abc123', token: 'expired-token', password: 'newpassword123');
 
         // WHEN/THEN
-        expect(
-          () => dataSource.confirmPasswordReset(request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.confirmPasswordReset(request), throwsA(isA<ValidationException>()));
       });
     });
 
@@ -620,15 +499,15 @@ void main() {
         // GIVEN
         final refreshOptions = Options();
         when(() => mockCacheService.forceRefreshOptions()).thenReturn(refreshOptions);
-        when(
-          () => mockDio.get(any(), options: any(named: 'options')),
-        ).thenAnswer((_) async => givenSuccessResponse({
-              'client_name': 'Claude',
-              'redirect_uri': 'https://claude.ai/api/mcp/auth_callback',
-              'scopes': [
-                {'scope': 'planner:read', 'description': 'Read your classes'},
-              ],
-            }));
+        when(() => mockDio.get(any(), options: any(named: 'options'))).thenAnswer(
+          (_) async => givenSuccessResponse({
+            'client_name': 'Claude',
+            'redirect_uri': 'https://claude.ai/api/mcp/auth_callback',
+            'scopes': [
+              {'scope': 'planner:read', 'description': 'Read your classes'},
+            ],
+          }),
+        );
 
         // WHEN
         final result = await dataSource.describeAuthorization(query);
@@ -643,22 +522,24 @@ void main() {
       test('throws ValidationException carrying the error redirect on 400 response', () async {
         // GIVEN
         when(() => mockCacheService.forceRefreshOptions()).thenReturn(Options());
-        when(
-          () => mockDio.get(any(), options: any(named: 'options')),
-        ).thenThrow(givenValidationException({
-          'error': 'invalid_scope',
-          'error_description': 'Invalid scope.',
-          'redirect_uri': 'https://claude.ai/api/mcp/auth_callback?error=invalid_scope',
-        }));
+        when(() => mockDio.get(any(), options: any(named: 'options'))).thenThrow(
+          givenValidationException({
+            'error': 'invalid_scope',
+            'error_description': 'Invalid scope.',
+            'redirect_uri': 'https://claude.ai/api/mcp/auth_callback?error=invalid_scope',
+          }),
+        );
 
         // WHEN/THEN
         expect(
           () => dataSource.describeAuthorization(query),
-          throwsA(isA<ValidationException>().having(
-            (e) => (e.details as Map)['redirect_uri'],
-            'redirect_uri',
-            'https://claude.ai/api/mcp/auth_callback?error=invalid_scope',
-          )),
+          throwsA(
+            isA<ValidationException>().having(
+              (e) => (e.details as Map)['redirect_uri'],
+              'redirect_uri',
+              'https://claude.ai/api/mcp/auth_callback?error=invalid_scope',
+            ),
+          ),
         );
       });
     });
@@ -666,11 +547,10 @@ void main() {
     group('decideAuthorization', () {
       test('posts the decision and returns the redirect', () async {
         // GIVEN
-        when(
-          () => mockDio.post(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse({
-              'redirect_uri': 'https://claude.ai/api/mcp/auth_callback?code=c&state=xyz',
-            }));
+        when(() => mockDio.post(any(), data: any(named: 'data'))).thenAnswer(
+          (_) async =>
+              givenSuccessResponse({'redirect_uri': 'https://claude.ai/api/mcp/auth_callback?code=c&state=xyz'}),
+        );
 
         // WHEN
         final result = await dataSource.decideAuthorization('state=xyz', allow: true);
@@ -682,24 +562,24 @@ void main() {
 
       test('posts the approved scopes', () async {
         // GIVEN
-        when(
-          () => mockDio.post(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse({
-              'redirect_uri': 'https://claude.ai/api/mcp/auth_callback?code=c&state=xyz',
-            }));
-
-        // WHEN
-        await dataSource.decideAuthorization(
-          'state=xyz',
-          allow: true,
-          scopes: ['planner:read', 'planner:notes:read'],
+        when(() => mockDio.post(any(), data: any(named: 'data'))).thenAnswer(
+          (_) async =>
+              givenSuccessResponse({'redirect_uri': 'https://claude.ai/api/mcp/auth_callback?code=c&state=xyz'}),
         );
 
+        // WHEN
+        await dataSource.decideAuthorization('state=xyz', allow: true, scopes: ['planner:read', 'planner:notes:read']);
+
         // THEN
-        verify(() => mockDio.post('/auth/oauth/authorize/?state=xyz', data: {
+        verify(
+          () => mockDio.post(
+            '/auth/oauth/authorize/?state=xyz',
+            data: {
               'allow': true,
               'scopes': ['planner:read', 'planner:notes:read'],
-            })).called(1);
+            },
+          ),
+        ).called(1);
       });
     });
 

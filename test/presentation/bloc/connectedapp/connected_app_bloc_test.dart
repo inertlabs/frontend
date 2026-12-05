@@ -16,9 +16,7 @@ void main() {
 
   setUp(() {
     mockConnectedAppRepository = MockConnectedAppRepository();
-    connectedAppBloc = ConnectedAppBloc(
-      connectedAppRepository: mockConnectedAppRepository,
-    );
+    connectedAppBloc = ConnectedAppBloc(connectedAppRepository: mockConnectedAppRepository);
   });
 
   tearDown(() {
@@ -35,42 +33,24 @@ void main() {
         'emits [ConnectedAppsLoading, ConnectedAppsFetched] when fetch succeeds',
         build: () {
           when(
-            () => mockConnectedAppRepository.getConnectedApps(
-              forceRefresh: true,
-            ),
-          ).thenAnswer(
-            (_) async => [
-              ConnectedAppModel(id: 7, name: 'Claude', scopes: const []),
-            ],
-          );
+            () => mockConnectedAppRepository.getConnectedApps(forceRefresh: true),
+          ).thenAnswer((_) async => [ConnectedAppModel(id: 7, name: 'Claude', scopes: const [])]);
           return connectedAppBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchConnectedAppsEvent(
-            origin: EventOrigin.screen,
-            forceRefresh: true,
-          ),
-        ),
+        act: (bloc) => bloc.add(FetchConnectedAppsEvent(origin: EventOrigin.screen, forceRefresh: true)),
         expect: () => [
           isA<ConnectedAppsLoading>(),
-          isA<ConnectedAppsFetched>().having(
-            (state) => state.connectedApps.single.id,
-            'id',
-            7,
-          ),
+          isA<ConnectedAppsFetched>().having((state) => state.connectedApps.single.id, 'id', 7),
         ],
       );
 
       blocTest<ConnectedAppBloc, ConnectedAppState>(
         'emits [ConnectedAppsLoading, ConnectedAppsError] when fetch fails',
         build: () {
-          when(
-            () => mockConnectedAppRepository.getConnectedApps(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockConnectedAppRepository.getConnectedApps()).thenThrow(ServerException(message: 'Server error'));
           return connectedAppBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchConnectedAppsEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchConnectedAppsEvent(origin: EventOrigin.screen)),
         expect: () => [isA<ConnectedAppsLoading>(), isA<ConnectedAppsError>()],
       );
     });
@@ -79,35 +59,22 @@ void main() {
       blocTest<ConnectedAppBloc, ConnectedAppState>(
         'emits [ConnectedAppsLoading, ConnectedAppRevoked] when revoke succeeds',
         build: () {
-          when(
-            () => mockConnectedAppRepository.revokeConnectedApp(
-              connectedAppId: 7,
-            ),
-          ).thenAnswer((_) async {});
+          when(() => mockConnectedAppRepository.revokeConnectedApp(connectedAppId: 7)).thenAnswer((_) async {});
           return connectedAppBloc;
         },
-        act: (bloc) => bloc.add(
-          RevokeConnectedAppEvent(origin: EventOrigin.subScreen, id: 7),
-        ),
-        expect: () => [
-          isA<ConnectedAppsLoading>(),
-          isA<ConnectedAppRevoked>().having((state) => state.id, 'id', 7),
-        ],
+        act: (bloc) => bloc.add(RevokeConnectedAppEvent(origin: EventOrigin.subScreen, id: 7)),
+        expect: () => [isA<ConnectedAppsLoading>(), isA<ConnectedAppRevoked>().having((state) => state.id, 'id', 7)],
       );
 
       blocTest<ConnectedAppBloc, ConnectedAppState>(
         'emits [ConnectedAppsLoading, ConnectedAppsError] when revoke fails',
         build: () {
           when(
-            () => mockConnectedAppRepository.revokeConnectedApp(
-              connectedAppId: 7,
-            ),
+            () => mockConnectedAppRepository.revokeConnectedApp(connectedAppId: 7),
           ).thenThrow(ServerException(message: 'Server error'));
           return connectedAppBloc;
         },
-        act: (bloc) => bloc.add(
-          RevokeConnectedAppEvent(origin: EventOrigin.subScreen, id: 7),
-        ),
+        act: (bloc) => bloc.add(RevokeConnectedAppEvent(origin: EventOrigin.subScreen, id: 7)),
         expect: () => [isA<ConnectedAppsLoading>(), isA<ConnectedAppsError>()],
       );
     });

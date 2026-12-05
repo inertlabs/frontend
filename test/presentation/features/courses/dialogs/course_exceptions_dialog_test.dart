@@ -8,10 +8,7 @@ import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 void main() {
   final holidays = [DateTime(2026, 11, 26), DateTime(2026, 11, 27)];
 
-  Future<void> givenDialogIsOpen(
-    WidgetTester tester,
-    Future<Object?> Function(BuildContext context) open,
-  ) async {
+  Future<void> givenDialogIsOpen(WidgetTester tester, Future<Object?> Function(BuildContext context) open) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -19,10 +16,7 @@ void main() {
         theme: AppTheme.light(),
         home: Builder(
           builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => open(context),
-              child: const Text('open'),
-            ),
+            body: TextButton(onPressed: () => open(context), child: const Text('open')),
           ),
         ),
       ),
@@ -32,9 +26,7 @@ void main() {
   }
 
   Future<void> confirm(WidgetTester tester) async {
-    tester
-        .widget<IconButton>(find.byKey(const Key(PageHeader.saveButtonKey)))
-        .onPressed!();
+    tester.widget<IconButton>(find.byKey(const Key(PageHeader.saveButtonKey))).onPressed!();
     await tester.pumpAndSettle();
   }
 
@@ -44,9 +36,7 @@ void main() {
     await confirm(tester);
   }
 
-  testWidgets('confirming without onConfirm returns the edited dates', (
-    tester,
-  ) async {
+  testWidgets('confirming without onConfirm returns the edited dates', (tester) async {
     // GIVEN
     List<DateTime>? result;
     await givenDialogIsOpen(
@@ -77,10 +67,7 @@ void main() {
       tester,
       (context) async => result = await showDialog<List<DateTime>>(
         context: context,
-        builder: (_) => CourseExceptionsDialog(
-          title: 'Holidays',
-          exceptions: holidays,
-        ),
+        builder: (_) => CourseExceptionsDialog(title: 'Holidays', exceptions: holidays),
       ),
     );
 
@@ -91,9 +78,7 @@ void main() {
     expect(result, isNull);
   });
 
-  testWidgets('confirming cancellations saves them through onConfirm', (
-    tester,
-  ) async {
+  testWidgets('confirming cancellations saves them through onConfirm', (tester) async {
     // GIVEN
     List<DateTime>? saved;
     await givenDialogIsOpen(
@@ -116,9 +101,7 @@ void main() {
     expect(find.text('Cancellations'), findsNothing);
   });
 
-  testWidgets('a failed save keeps the dialog open with the error', (
-    tester,
-  ) async {
+  testWidgets('a failed save keeps the dialog open with the error', (tester) async {
     // GIVEN
     await givenDialogIsOpen(
       tester,
@@ -138,9 +121,7 @@ void main() {
     expect(find.byTooltip('Remove'), findsOneWidget);
   });
 
-  testWidgets('with schedules, each date shows its scope and saves to it', (
-    tester,
-  ) async {
+  testWidgets('with schedules, each date shows its scope and saves to it', (tester) async {
     // GIVEN
     Map<int, List<DateTime>>? savedSchedules;
     await givenDialogIsOpen(
@@ -168,9 +149,7 @@ void main() {
     expect(savedSchedules, {1: <DateTime>[], 2: <DateTime>[]});
   });
 
-  testWidgets('with schedules, rows label all-meeting and per-meeting dates', (
-    tester,
-  ) async {
+  testWidgets('with schedules, rows label all-meeting and per-meeting dates', (tester) async {
     // GIVEN
     await givenDialogIsOpen(
       tester,

@@ -16,8 +16,7 @@ class PlannerAgendaPrintList extends StatelessWidget {
   final DateTime today;
   final double itemHeight;
   final List<PlannerItemBaseModel> Function(DateTime day) itemsForDay;
-  final Widget Function(PlannerItemBaseModel item, DateTime day, double width)
-  itemBuilder;
+  final Widget Function(PlannerItemBaseModel item, DateTime day, double width) itemBuilder;
 
   const PlannerAgendaPrintList({
     super.key,
@@ -35,38 +34,22 @@ class PlannerAgendaPrintList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final day in PlannerHelper.agendaDaysOf(
-          firstDay,
-          lastDay,
-          itemsForDay,
-        ))
+        for (final day in PlannerHelper.agendaDaysOf(firstDay, lastDay, itemsForDay))
           PrintPageBreak(child: _buildDay(context, day.date, day.items)),
       ],
     );
   }
 
-  Widget _buildDay(
-    BuildContext context,
-    DateTime date,
-    List<PlannerItemBaseModel> items,
-  ) {
+  Widget _buildDay(BuildContext context, DateTime date, List<PlannerItemBaseModel> items) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: context.colorScheme.outlineVariant.withValues(alpha: 0.5),
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: context.colorScheme.outlineVariant.withValues(alpha: 0.5))),
       ),
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 130,
-            height: itemHeight,
-            child: _buildDayLabel(context, date),
-          ),
+          SizedBox(width: 130, height: itemHeight, child: _buildDayLabel(context, date)),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => Column(
@@ -74,10 +57,7 @@ class PlannerAgendaPrintList extends StatelessWidget {
                   for (final item in items)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: SizedBox(
-                        height: itemHeight,
-                        child: itemBuilder(item, date, constraints.maxWidth),
-                      ),
+                      child: SizedBox(height: itemHeight, child: itemBuilder(item, date, constraints.maxWidth)),
                     ),
                 ],
               ),
@@ -90,9 +70,7 @@ class PlannerAgendaPrintList extends StatelessWidget {
 
   Widget _buildDayLabel(BuildContext context, DateTime date) {
     final isToday = DateUtils.isSameDay(date, today);
-    final dayStyle = AppStyles.smallSecondaryText(
-      context,
-    ).copyWith(color: context.colorScheme.onSurface);
+    final dayStyle = AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.onSurface);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -100,29 +78,16 @@ class PlannerAgendaPrintList extends StatelessWidget {
           width: 28,
           height: 28,
           alignment: Alignment.center,
-          decoration: isToday
-              ? BoxDecoration(
-                  color: context.colorScheme.primary,
-                  shape: BoxShape.circle,
-                )
-              : null,
+          decoration: isToday ? BoxDecoration(color: context.colorScheme.primary, shape: BoxShape.circle) : null,
           child: Text(
             '${date.day}',
-            style: isToday
-                ? dayStyle.copyWith(
-                    color: AppTheme.onPrimaryText(context.colorScheme),
-                  )
-                : dayStyle,
+            style: isToday ? dayStyle.copyWith(color: AppTheme.onPrimaryText(context.colorScheme)) : dayStyle,
           ),
         ),
         const SizedBox(width: 8),
         Text(
           DateFormat('MMM, EEE').format(date).toUpperCase(),
-          style: isToday
-              ? dayStyle.copyWith(
-                  color: AppTheme.primaryText(context.colorScheme),
-                )
-              : dayStyle,
+          style: isToday ? dayStyle.copyWith(color: AppTheme.primaryText(context.colorScheme)) : dayStyle,
         ),
       ],
     );

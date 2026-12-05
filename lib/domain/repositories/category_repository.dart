@@ -9,11 +9,7 @@ abstract class CategoryRepository {
     bool forceRefresh = false,
   });
 
-  Future<CategoryModel> createCategory(
-    int groupId,
-    int courseId,
-    CategoryRequestModel request,
-  );
+  Future<CategoryModel> createCategory(int groupId, int courseId, CategoryRequestModel request);
 
   Future<CategoryModel> updateCategory(
     int groupId,

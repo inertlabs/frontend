@@ -31,13 +31,7 @@ class CreateAttachmentEvent extends AttachmentEvent {
   int? courseId;
   int? resourceId;
 
-  CreateAttachmentEvent({
-    required this.files,
-    this.eventId,
-    this.homeworkId,
-    this.courseId,
-    this.resourceId,
-  });
+  CreateAttachmentEvent({required this.files, this.eventId, this.homeworkId, this.courseId, this.resourceId});
 }
 
 class DeleteAttachmentEvent extends AttachmentEvent {
@@ -47,11 +41,5 @@ class DeleteAttachmentEvent extends AttachmentEvent {
   final int? homeworkId;
   final int? resourceId;
 
-  DeleteAttachmentEvent({
-    required this.id,
-    this.courseId,
-    this.eventId,
-    this.homeworkId,
-    this.resourceId,
-  });
+  DeleteAttachmentEvent({required this.id, this.courseId, this.eventId, this.homeworkId, this.resourceId});
 }

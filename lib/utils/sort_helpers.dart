@@ -34,8 +34,7 @@ class Sort {
 
   static int getTimedEventStartTimeAdjustmentSeconds(int priority, int position) {
     final safePosition = position.clamp(0, _positionsPerPriority - 1);
-    return (3 - priority) * _positionsPerPriority +
-        (_positionsPerPriority - 1 - safePosition);
+    return (3 - priority) * _positionsPerPriority + (_positionsPerPriority - 1 - safePosition);
   }
 
   /// The start SfCalendar orders a timed item by: [time] pulled earlier by its
@@ -105,8 +104,7 @@ class Sort {
     if (priorityCompare != 0) return priorityCompare;
 
     // 5. For homework items with same priority, group by course
-    if (aType == PlannerItemType.homework &&
-        bType == PlannerItemType.homework) {
+    if (aType == PlannerItemType.homework && bType == PlannerItemType.homework) {
       if (aCourseId != null && bCourseId != null) {
         final courseCompare = aCourseId.compareTo(bCourseId);
         if (courseCompare != 0) return courseCompare;
@@ -162,9 +160,7 @@ class Sort {
 
   /// Date-inheriting schedules first, then date-overridden ones, each keeping
   /// their existing order. A new list (stable partition; `List.sort` is not).
-  static List<CourseScheduleModel> courseSchedulesForDisplay(
-    List<CourseScheduleModel> schedules,
-  ) {
+  static List<CourseScheduleModel> courseSchedulesForDisplay(List<CourseScheduleModel> schedules) {
     return [
       ...schedules.where((s) => s.overrideDateRangeLabel() == null),
       ...schedules.where((s) => s.overrideDateRangeLabel() != null),
@@ -196,10 +192,7 @@ class Sort {
 
   /// Sorts planner items for a specific day, treating recurring schedule items
   /// as occurrences on [day] (while preserving their time-of-day).
-  static void byStartThenTitleForDay(
-    List<PlannerItemBaseModel> list,
-    tz.TZDateTime day,
-  ) {
+  static void byStartThenTitleForDay(List<PlannerItemBaseModel> list, tz.TZDateTime day) {
     list.sort((a, b) {
       final aStart = _effectiveDateForDay(a, day, isEnd: false);
       final bStart = _effectiveDateForDay(b, day, isEnd: false);
@@ -225,15 +218,9 @@ class Sort {
 
   /// Recurring items carry the series anchor's date, so they re-date onto [day].
   /// Read the anchor's time in [day]'s zone, not off the raw UTC instant.
-  static DateTime _effectiveDateForDay(
-    PlannerItemBaseModel item,
-    tz.TZDateTime day, {
-    required bool isEnd,
-  }) {
+  static DateTime _effectiveDateForDay(PlannerItemBaseModel item, tz.TZDateTime day, {required bool isEnd}) {
     final source = isEnd ? item.end : item.start;
-    final isRecurringSchedule =
-        item is CourseScheduleEventModel &&
-        item.recurrenceRule != null;
+    final isRecurringSchedule = item is CourseScheduleEventModel && item.recurrenceRule != null;
     if (!isRecurringSchedule) {
       return source;
     }
@@ -257,4 +244,3 @@ class Sort {
     return compareNatural(aTitle, bTitle);
   }
 }
-

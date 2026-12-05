@@ -24,11 +24,9 @@ class MockEventRepository extends Mock implements EventRepository {}
 
 class MockHomeworkRepository extends Mock implements HomeworkRepository {}
 
-class MockCourseScheduleRepository extends Mock
-    implements CourseScheduleRepository {}
+class MockCourseScheduleRepository extends Mock implements CourseScheduleRepository {}
 
-class MockExternalCalendarRepository extends Mock
-    implements ExternalCalendarRepository {}
+class MockExternalCalendarRepository extends Mock implements ExternalCalendarRepository {}
 
 void main() {
   late PlannerItemDataSource dataSource;
@@ -45,9 +43,7 @@ void main() {
   });
 
   tearDownAll(() {
-    PlannerItemDataSource.filterDebounceDuration = const Duration(
-      milliseconds: 16,
-    );
+    PlannerItemDataSource.filterDebounceDuration = const Duration(milliseconds: 16);
   });
 
   setUp(() async {
@@ -84,9 +80,7 @@ void main() {
       ),
     ).thenAnswer((_) async => []);
 
-    userSettings = _createUserSettings(
-      timeZone: tz.getLocation('America/Los_Angeles'),
-    );
+    userSettings = _createUserSettings(timeZone: tz.getLocation('America/Los_Angeles'));
 
     dataSource = PlannerItemDataSource(
       eventRepository: mockEventRepository,
@@ -97,10 +91,7 @@ void main() {
       todosItemsPerPage: 10,
     );
 
-    await dataSource.handleLoadMore(
-      DateTime(2024, 1, 1),
-      DateTime(2026, 12, 31),
-    );
+    await dataSource.handleLoadMore(DateTime(2024, 1, 1), DateTime(2026, 12, 31));
   });
 
   group('PlannerItemDataSource', () {
@@ -117,8 +108,10 @@ void main() {
         final resources = dataSource.visibleResourcesFor(homework);
 
         // THEN
-        expect(resources.map((r) => r.title), ['Lab Manual', 'Textbook'],
-            reason: 'resource 22 is in a hidden group, so the planner never loaded it');
+        expect(resources.map((r) => r.title), [
+          'Lab Manual',
+          'Textbook',
+        ], reason: 'resource 22 is in a hidden group, so the planner never loaded it');
       });
     });
 
@@ -128,7 +121,7 @@ void main() {
           eventRepository: mockEventRepository,
           homeworkRepository: mockHomeworkRepository,
           courseScheduleRepository: mockCourseScheduleRepository,
-              externalCalendarRepository: mockExternalCalendarRepository,
+          externalCalendarRepository: mockExternalCalendarRepository,
           userSettings: userSettings,
           todosItemsPerPage: 10,
         );
@@ -142,7 +135,7 @@ void main() {
           eventRepository: mockEventRepository,
           homeworkRepository: mockHomeworkRepository,
           courseScheduleRepository: mockCourseScheduleRepository,
-              externalCalendarRepository: mockExternalCalendarRepository,
+          externalCalendarRepository: mockExternalCalendarRepository,
           userSettings: userSettings,
           todosItemsPerPage: 10,
         );
@@ -182,30 +175,15 @@ void main() {
 
       test('getStartTime returns DateTime with priority adjustment', () {
         final startTime = dataSource.getStartTime(0);
-        final expectedBase = tz.TZDateTime.from(
-          DateTime.parse('2025-01-15T10:00:00Z'),
-          userSettings.timeZone,
-        );
-        expect(
-          startTime,
-          expectedBase.subtract(const Duration(seconds: 103)),
-        );
+        final expectedBase = tz.TZDateTime.from(DateTime.parse('2025-01-15T10:00:00Z'), userSettings.timeZone);
+        expect(startTime, expectedBase.subtract(const Duration(seconds: 103)));
       });
 
-      test(
-        'getEndTime returns DateTime with priority adjustment for non-allDay events',
-        () {
-          final endTime = dataSource.getEndTime(0);
-          final expectedBase = tz.TZDateTime.from(
-            DateTime.parse('2025-01-15T11:00:00Z'),
-            userSettings.timeZone,
-          );
-          expect(
-            endTime,
-            expectedBase.subtract(const Duration(seconds: 103)),
-          );
-        },
-      );
+      test('getEndTime returns DateTime with priority adjustment for non-allDay events', () {
+        final endTime = dataSource.getEndTime(0);
+        final expectedBase = tz.TZDateTime.from(DateTime.parse('2025-01-15T11:00:00Z'), userSettings.timeZone);
+        expect(endTime, expectedBase.subtract(const Duration(seconds: 103)));
+      });
 
       test('getEndTime subtracts 1 day for allDay events', () {
         final allDayHomework = _createHomeworkModel(
@@ -222,257 +200,212 @@ void main() {
         expect(endTime, expected);
       });
 
-      test(
-        'all-day item at a positive UTC offset anchors on the user-local date',
-        () {
-          final amsterdam = tz.getLocation('Europe/Amsterdam');
-          dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
+      test('all-day item at a positive UTC offset anchors on the user-local date', () {
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
 
-          final allDayHomework = _createHomeworkModel(
-            id: 4,
-            title: 'Amsterdam All Day',
-            start: DateTime.parse('2025-09-03T22:00:00Z'),
-            end: DateTime.parse('2025-09-04T22:00:00Z'),
+        final allDayHomework = _createHomeworkModel(
+          id: 4,
+          title: 'Amsterdam All Day',
+          start: DateTime.parse('2025-09-03T22:00:00Z'),
+          end: DateTime.parse('2025-09-04T22:00:00Z'),
+          allDay: true,
+        );
+        dataSource.appointments!.insert(0, allDayHomework);
+
+        expect(dataSource.getStartTime(0), tz.TZDateTime(amsterdam, 2025, 9, 4));
+        expect(dataSource.getEndTime(0), tz.TZDateTime(amsterdam, 2025, 9, 4));
+        expect(dataSource.isAllDay(0), isTrue);
+
+        DateTime asRendered(DateTime value) {
+          final converted = tz.TZDateTime.from(value, amsterdam);
+          return DateTime(converted.year, converted.month, converted.day);
+        }
+
+        expect(asRendered(dataSource.getStartTime(0)), DateTime(2025, 9, 4));
+        expect(asRendered(dataSource.getEndTime(0)), DateTime(2025, 9, 4));
+      });
+
+      test('a recurring occurrence resolves to the same day the grid renders it', () {
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
+        dataSource.appointments!.clear();
+
+        dataSource.addPlannerItem(
+          CourseScheduleEventModel(
+            id: 900,
+            title: 'Late Seminar',
+            allDay: false,
+            showEndTime: true,
+            start: DateTime.parse('2025-09-10T22:30:00Z'),
+            end: DateTime.parse('2025-09-10T23:30:00Z'),
+            priority: 50,
+            url: null,
+            comments: '',
+            attachments: [],
+            reminders: [],
+            ownerId: '1',
+            color: const Color(0xFFFF5722),
+            recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20251009T000000Z',
+            exceptionDates: const [],
+          ),
+        );
+
+        final onOccurrence = dataSource.getItemsForDay(DateTime(2025, 9, 18));
+        expect(onOccurrence.map((e) => e.id), contains(900), reason: 'the 18th is a local Thursday occurrence');
+
+        final offOccurrence = dataSource.getItemsForDay(DateTime(2025, 9, 19));
+        expect(
+          offOccurrence.map((e) => e.id),
+          isNot(contains(900)),
+          reason: 'the 19th is only an occurrence in the UTC frame',
+        );
+
+        final occurrence = onOccurrence.firstWhere((e) => e.id == 900);
+        final localStart = tz.TZDateTime.from(occurrence.start, amsterdam);
+        expect(localStart.hour, 0);
+        expect(localStart.minute, 30);
+      });
+
+      test('an EXDATE suppresses its occurrence through SfCalendar\'s pipeline', () {
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
+        dataSource.appointments!.clear();
+
+        dataSource.appointments!.insert(
+          0,
+          _createExternalCalendarEventModel(
+            id: 901,
+            start: DateTime.parse('2025-09-04T07:00:00Z'),
+            end: DateTime.parse('2025-09-04T08:00:00Z'),
+            recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20251002T000000Z',
+            exceptionDates: [DateTime.parse('2025-09-18T07:00:00Z')],
+          ),
+        );
+
+        final occurrences = SfCalendar.getRecurrenceDateTimeCollection(
+          dataSource.getRecurrenceRule(0)!,
+          _sfCalendarDateTime(dataSource.getStartTime(0), dataSource.userSettings.timeZone),
+        );
+        final exceptions = dataSource
+            .getRecurrenceExceptionDates(0)!
+            .map((e) => _sfCalendarDateTime(e, dataSource.userSettings.timeZone))
+            .toList();
+
+        final rendered = occurrences
+            .where((o) => !exceptions.any((e) => _isSameDate(o, e)))
+            .map((o) => '${o.year}-${o.month}-${o.day}')
+            .toList();
+
+        expect(rendered, contains('2025-9-11'));
+        expect(rendered, contains('2025-9-25'));
+        expect(rendered, isNot(contains('2025-9-18')), reason: 'the EXDATE must suppress the 18th');
+      });
+
+      test('an all-day date-only EXDATE suppresses its own date west of UTC', () {
+        // GIVEN
+        final la = tz.getLocation('America/Los_Angeles');
+        dataSource.userSettings = _createUserSettings(timeZone: la);
+        dataSource.appointments!.clear();
+        dataSource.appointments!.insert(
+          0,
+          _createExternalCalendarEventModel(
+            id: 902,
             allDay: true,
-          );
-          dataSource.appointments!.insert(0, allDayHomework);
+            start: tz.TZDateTime(la, 2025, 10, 1).toUtc(),
+            end: tz.TZDateTime(la, 2025, 10, 2).toUtc(),
+            recurrenceRule: 'FREQ=DAILY;COUNT=7',
+            exceptionDates: [DateTime.parse('2025-10-05T00:00:00Z')],
+          ),
+        );
 
-          expect(
-            dataSource.getStartTime(0),
-            tz.TZDateTime(amsterdam, 2025, 9, 4),
-          );
-          expect(
-            dataSource.getEndTime(0),
-            tz.TZDateTime(amsterdam, 2025, 9, 4),
-          );
-          expect(dataSource.isAllDay(0), isTrue);
+        // WHEN
+        final occurrences = SfCalendar.getRecurrenceDateTimeCollection(
+          dataSource.getRecurrenceRule(0)!,
+          _sfCalendarDateTime(dataSource.getStartTime(0), dataSource.userSettings.timeZone),
+        );
+        final exceptions = dataSource
+            .getRecurrenceExceptionDates(0)!
+            .map((e) => _sfCalendarDateTime(e, dataSource.userSettings.timeZone))
+            .toList();
+        final rendered = occurrences
+            .where((o) => !exceptions.any((e) => _isSameDate(o, e)))
+            .map((o) => '${o.year}-${o.month}-${o.day}')
+            .toList();
 
-          DateTime asRendered(DateTime value) {
-            final converted = tz.TZDateTime.from(value, amsterdam);
-            return DateTime(converted.year, converted.month, converted.day);
-          }
+        // THEN
+        expect(rendered, isNot(contains('2025-10-5')), reason: 'the date-only EXDATE must suppress the 5th');
+        expect(rendered, contains('2025-10-4'), reason: 'the day before must still show');
+      });
 
-          expect(asRendered(dataSource.getStartTime(0)), DateTime(2025, 9, 4));
-          expect(asRendered(dataSource.getEndTime(0)), DateTime(2025, 9, 4));
-        },
-      );
+      test('an all-day date-only EXDATE suppresses its own date in the day popout west of UTC', () {
+        // GIVEN
+        final la = tz.getLocation('America/Los_Angeles');
+        dataSource.userSettings = _createUserSettings(timeZone: la);
+        dataSource.appointments!.clear();
+        dataSource.appointments!.insert(
+          0,
+          _createExternalCalendarEventModel(
+            id: 903,
+            allDay: true,
+            start: tz.TZDateTime(la, 2025, 10, 1).toUtc(),
+            end: tz.TZDateTime(la, 2025, 10, 2).toUtc(),
+            recurrenceRule: 'FREQ=DAILY;COUNT=7',
+            exceptionDates: [DateTime.parse('2025-10-05T00:00:00Z')],
+          ),
+        );
 
-      test(
-        'a recurring occurrence resolves to the same day the grid renders it',
-        () {
-          final amsterdam = tz.getLocation('Europe/Amsterdam');
-          dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
-          dataSource.appointments!.clear();
+        // WHEN
+        final onException = dataSource.getItemsForDay(DateTime(2025, 10, 5));
+        final dayBefore = dataSource.getItemsForDay(DateTime(2025, 10, 4));
 
-          dataSource.addPlannerItem(
-            CourseScheduleEventModel(
-              id: 900,
-              title: 'Late Seminar',
-              allDay: false,
-              showEndTime: true,
-              start: DateTime.parse('2025-09-10T22:30:00Z'),
-              end: DateTime.parse('2025-09-10T23:30:00Z'),
-              priority: 50,
-              url: null,
-              comments: '',
-              attachments: [],
-              reminders: [],
-              ownerId: '1',
-              color: const Color(0xFFFF5722),
-              recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20251009T000000Z',
-              exceptionDates: const [],
-            ),
-          );
+        // THEN
+        expect(
+          onException.map((e) => e.id),
+          isNot(contains(903)),
+          reason: 'the date-only EXDATE must suppress the 5th',
+        );
+        expect(dayBefore.map((e) => e.id), contains(903), reason: 'the day before must still show');
+      });
 
-          final onOccurrence = dataSource.getItemsForDay(
-            DateTime(2025, 9, 18),
-          );
-          expect(
-            onOccurrence.map((e) => e.id),
-            contains(900),
-            reason: 'the 18th is a local Thursday occurrence',
-          );
+      test('a UTC EXDATE suppresses its occurrence in the day list', () {
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
+        dataSource.appointments!.clear();
+        dataSource.appointments!.insert(
+          0,
+          _createExternalCalendarEventModel(
+            id: 902,
+            start: DateTime.parse('2025-09-10T22:30:00Z'),
+            end: DateTime.parse('2025-09-10T23:30:00Z'),
+            recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20251009T000000Z',
+            exceptionDates: [DateTime.parse('2025-09-17T22:30:00Z')],
+          ),
+        );
 
-          final offOccurrence = dataSource.getItemsForDay(
-            DateTime(2025, 9, 19),
-          );
-          expect(
-            offOccurrence.map((e) => e.id),
-            isNot(contains(900)),
-            reason: 'the 19th is only an occurrence in the UTC frame',
-          );
+        expect(dataSource.getItemsForDay(DateTime(2025, 9, 11)).map((e) => e.id), contains(902));
+        expect(
+          dataSource.getItemsForDay(DateTime(2025, 9, 18)).map((e) => e.id),
+          isNot(contains(902)),
+          reason: 'the EXDATE lands on the 18th once resolved to Amsterdam',
+        );
+      });
 
-          final occurrence = onOccurrence.firstWhere((e) => e.id == 900);
-          final localStart = tz.TZDateTime.from(occurrence.start, amsterdam);
-          expect(localStart.hour, 0);
-          expect(localStart.minute, 30);
-        },
-      );
+      test('an all-day item ending across a DST transition ends at local midnight', () {
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
+        dataSource.appointments!.insert(
+          0,
+          _createHomeworkModel(
+            id: 7,
+            allDay: true,
+            start: DateTime.parse('2025-10-25T22:00:00Z'),
+            end: DateTime.parse('2025-10-26T23:00:00Z'),
+          ),
+        );
 
-      test(
-        'an EXDATE suppresses its occurrence through SfCalendar\'s pipeline',
-        () {
-          final amsterdam = tz.getLocation('Europe/Amsterdam');
-          dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
-          dataSource.appointments!.clear();
-
-          dataSource.appointments!.insert(
-            0,
-            _createExternalCalendarEventModel(
-              id: 901,
-              start: DateTime.parse('2025-09-04T07:00:00Z'),
-              end: DateTime.parse('2025-09-04T08:00:00Z'),
-              recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20251002T000000Z',
-              exceptionDates: [DateTime.parse('2025-09-18T07:00:00Z')],
-            ),
-          );
-
-          final occurrences = SfCalendar.getRecurrenceDateTimeCollection(
-            dataSource.getRecurrenceRule(0)!,
-            _sfCalendarDateTime(dataSource.getStartTime(0), dataSource.userSettings.timeZone),
-          );
-          final exceptions =
-              dataSource.getRecurrenceExceptionDates(0)!
-                  .map((e) => _sfCalendarDateTime(e, dataSource.userSettings.timeZone))
-                  .toList();
-
-          final rendered = occurrences
-              .where((o) => !exceptions.any((e) => _isSameDate(o, e)))
-              .map((o) => '${o.year}-${o.month}-${o.day}')
-              .toList();
-
-          expect(rendered, contains('2025-9-11'));
-          expect(rendered, contains('2025-9-25'));
-          expect(
-            rendered,
-            isNot(contains('2025-9-18')),
-            reason: 'the EXDATE must suppress the 18th',
-          );
-        },
-      );
-
-      test(
-        'an all-day date-only EXDATE suppresses its own date west of UTC',
-        () {
-          // GIVEN
-          final la = tz.getLocation('America/Los_Angeles');
-          dataSource.userSettings = _createUserSettings(timeZone: la);
-          dataSource.appointments!.clear();
-          dataSource.appointments!.insert(
-            0,
-            _createExternalCalendarEventModel(
-              id: 902,
-              allDay: true,
-              start: tz.TZDateTime(la, 2025, 10, 1).toUtc(),
-              end: tz.TZDateTime(la, 2025, 10, 2).toUtc(),
-              recurrenceRule: 'FREQ=DAILY;COUNT=7',
-              exceptionDates: [DateTime.parse('2025-10-05T00:00:00Z')],
-            ),
-          );
-
-          // WHEN
-          final occurrences = SfCalendar.getRecurrenceDateTimeCollection(
-            dataSource.getRecurrenceRule(0)!,
-            _sfCalendarDateTime(dataSource.getStartTime(0), dataSource.userSettings.timeZone),
-          );
-          final exceptions =
-              dataSource.getRecurrenceExceptionDates(0)!
-                  .map((e) => _sfCalendarDateTime(e, dataSource.userSettings.timeZone))
-                  .toList();
-          final rendered = occurrences
-              .where((o) => !exceptions.any((e) => _isSameDate(o, e)))
-              .map((o) => '${o.year}-${o.month}-${o.day}')
-              .toList();
-
-          // THEN
-          expect(rendered, isNot(contains('2025-10-5')),
-              reason: 'the date-only EXDATE must suppress the 5th');
-          expect(rendered, contains('2025-10-4'),
-              reason: 'the day before must still show');
-        },
-      );
-
-      test(
-        'an all-day date-only EXDATE suppresses its own date in the day popout west of UTC',
-        () {
-          // GIVEN
-          final la = tz.getLocation('America/Los_Angeles');
-          dataSource.userSettings = _createUserSettings(timeZone: la);
-          dataSource.appointments!.clear();
-          dataSource.appointments!.insert(
-            0,
-            _createExternalCalendarEventModel(
-              id: 903,
-              allDay: true,
-              start: tz.TZDateTime(la, 2025, 10, 1).toUtc(),
-              end: tz.TZDateTime(la, 2025, 10, 2).toUtc(),
-              recurrenceRule: 'FREQ=DAILY;COUNT=7',
-              exceptionDates: [DateTime.parse('2025-10-05T00:00:00Z')],
-            ),
-          );
-
-          // WHEN
-          final onException = dataSource.getItemsForDay(DateTime(2025, 10, 5));
-          final dayBefore = dataSource.getItemsForDay(DateTime(2025, 10, 4));
-
-          // THEN
-          expect(onException.map((e) => e.id), isNot(contains(903)),
-              reason: 'the date-only EXDATE must suppress the 5th');
-          expect(dayBefore.map((e) => e.id), contains(903),
-              reason: 'the day before must still show');
-        },
-      );
-
-      test(
-        'a UTC EXDATE suppresses its occurrence in the day list',
-        () {
-          final amsterdam = tz.getLocation('Europe/Amsterdam');
-          dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
-          dataSource.appointments!.clear();
-          dataSource.appointments!.insert(
-            0,
-            _createExternalCalendarEventModel(
-              id: 902,
-              start: DateTime.parse('2025-09-10T22:30:00Z'),
-              end: DateTime.parse('2025-09-10T23:30:00Z'),
-              recurrenceRule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20251009T000000Z',
-              exceptionDates: [DateTime.parse('2025-09-17T22:30:00Z')],
-            ),
-          );
-
-          expect(
-            dataSource.getItemsForDay(DateTime(2025, 9, 11)).map((e) => e.id),
-            contains(902),
-          );
-          expect(
-            dataSource.getItemsForDay(DateTime(2025, 9, 18)).map((e) => e.id),
-            isNot(contains(902)),
-            reason: 'the EXDATE lands on the 18th once resolved to Amsterdam',
-          );
-        },
-      );
-
-      test(
-        'an all-day item ending across a DST transition ends at local midnight',
-        () {
-          final amsterdam = tz.getLocation('Europe/Amsterdam');
-          dataSource.userSettings = _createUserSettings(timeZone: amsterdam);
-          dataSource.appointments!.insert(
-            0,
-            _createHomeworkModel(
-              id: 7,
-              allDay: true,
-              start: DateTime.parse('2025-10-25T22:00:00Z'),
-              end: DateTime.parse('2025-10-26T23:00:00Z'),
-            ),
-          );
-
-          expect(
-            dataSource.getEndTime(0),
-            tz.TZDateTime(amsterdam, 2025, 10, 26),
-          );
-        },
-      );
+        expect(dataSource.getEndTime(0), tz.TZDateTime(amsterdam, 2025, 10, 26));
+      });
 
       test('isAllDay returns correct value', () {
         expect(dataSource.isAllDay(0), isFalse);
@@ -554,7 +487,7 @@ void main() {
           eventRepository: mockEventRepository,
           homeworkRepository: mockHomeworkRepository,
           courseScheduleRepository: mockCourseScheduleRepository,
-              externalCalendarRepository: mockExternalCalendarRepository,
+          externalCalendarRepository: mockExternalCalendarRepository,
           userSettings: colorByCategorySettings,
           todosItemsPerPage: 10,
         );
@@ -567,29 +500,22 @@ void main() {
         expect(color, category.color);
       });
 
-      test(
-        'returns course color for HomeworkModel when not colorByCategory',
-        () {
-          final homework = _createHomeworkModel(courseId: 1, categoryId: 1);
+      test('returns course color for HomeworkModel when not colorByCategory', () {
+        final homework = _createHomeworkModel(courseId: 1, categoryId: 1);
 
-          final color = dataSource.getColorForItem(homework);
-          expect(color, course.color);
-        },
-      );
+        final color = dataSource.getColorForItem(homework);
+        expect(color, course.color);
+      });
 
       test('returns item color for CourseScheduleEventModel', () {
-        final scheduleEvent = _createCourseScheduleEventModel(
-          color: const Color(0xFFFFEB3B),
-        );
+        final scheduleEvent = _createCourseScheduleEventModel(color: const Color(0xFFFFEB3B));
 
         final color = dataSource.getColorForItem(scheduleEvent);
         expect(color, const Color(0xFFFFEB3B));
       });
 
       test('returns item color for ExternalCalendarEventModel', () {
-        final externalEvent = _createExternalCalendarEventModel(
-          color: const Color(0xFF00BCD4),
-        );
+        final externalEvent = _createExternalCalendarEventModel(color: const Color(0xFF00BCD4));
 
         final color = dataSource.getColorForItem(externalEvent);
         expect(color, const Color(0xFF00BCD4));
@@ -634,50 +560,35 @@ void main() {
         expect(dataSource.allEvents, hasLength(2));
       });
 
-      test(
-        'allCourseScheduleEvents returns only CourseScheduleEventModels',
-        () {
-          dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 107));
-          dataSource.addPlannerItem(_createEventModel(id: 108));
-          dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 109));
+      test('allCourseScheduleEvents returns only CourseScheduleEventModels', () {
+        dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 107));
+        dataSource.addPlannerItem(_createEventModel(id: 108));
+        dataSource.addPlannerItem(_createCourseScheduleEventModel(id: 109));
 
-          expect(dataSource.allCourseScheduleEvents, hasLength(2));
-        },
-      );
+        expect(dataSource.allCourseScheduleEvents, hasLength(2));
+      });
 
-      test(
-        'allExternalCalendarEvents returns only ExternalCalendarEventModels',
-        () {
-          dataSource.addPlannerItem(_createExternalCalendarEventModel(id: 110, title: 'External Event A'));
-          dataSource.addPlannerItem(_createEventModel(id: 111));
-          dataSource.addPlannerItem(_createExternalCalendarEventModel(id: 112, title: 'External Event B'));
+      test('allExternalCalendarEvents returns only ExternalCalendarEventModels', () {
+        dataSource.addPlannerItem(_createExternalCalendarEventModel(id: 110, title: 'External Event A'));
+        dataSource.addPlannerItem(_createEventModel(id: 111));
+        dataSource.addPlannerItem(_createExternalCalendarEventModel(id: 112, title: 'External Event B'));
 
-          expect(dataSource.allExternalCalendarEvents, hasLength(2));
-        },
-      );
+        expect(dataSource.allExternalCalendarEvents, hasLength(2));
+      });
     });
 
     group('convertAppointmentToObject', () {
       test('returns the custom data unchanged', () {
         final homework = _createHomeworkModel(id: 1);
-        final appointment = Appointment(
-          startTime: DateTime.now(),
-          endTime: DateTime.now(),
-        );
+        final appointment = Appointment(startTime: DateTime.now(), endTime: DateTime.now());
 
-        final result = dataSource.convertAppointmentToObject(
-          homework,
-          appointment,
-        );
+        final result = dataSource.convertAppointmentToObject(homework, appointment);
 
         expect(result, homework);
       });
 
       test('returns null when custom data is null', () {
-        final appointment = Appointment(
-          startTime: DateTime.now(),
-          endTime: DateTime.now(),
-        );
+        final appointment = Appointment(startTime: DateTime.now(), endTime: DateTime.now());
 
         final result = dataSource.convertAppointmentToObject(null, appointment);
 
@@ -723,18 +634,10 @@ UserSettingsModel _createUserSettings({required tz.Location timeZone}) {
 
 DateTime _sfCalendarDateTime(DateTime value, tz.Location calendarZone) {
   final converted = tz.TZDateTime.from(value, calendarZone);
-  return DateTime(
-    converted.year,
-    converted.month,
-    converted.day,
-    converted.hour,
-    converted.minute,
-    converted.second,
-  );
+  return DateTime(converted.year, converted.month, converted.day, converted.hour, converted.minute, converted.second);
 }
 
-bool _isSameDate(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
+bool _isSameDate(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 HomeworkModel _createHomeworkModel({
   int id = 1,
@@ -875,12 +778,5 @@ CategoryModel _createCategoryModel({
   String title = 'Test Category',
   Color color = const Color(0xFFF44336),
 }) {
-  return CategoryModel(
-    id: id,
-    title: title,
-    color: color,
-    course: 1,
-    courseGroup: 1,
-    weight: 100,
-  );
+  return CategoryModel(id: id, title: title, color: color, course: 1, courseGroup: 1, weight: 100);
 }

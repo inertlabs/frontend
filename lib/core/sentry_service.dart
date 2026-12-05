@@ -21,9 +21,7 @@ class SentryService {
 
   static const _dsn = String.fromEnvironment('SENTRY_DSN');
 
-  static const _environmentOverride = String.fromEnvironment(
-    'SENTRY_ENVIRONMENT',
-  );
+  static const _environmentOverride = String.fromEnvironment('SENTRY_ENVIRONMENT');
 
   static const _productionWebHost = 'app.heliumedu.com';
 
@@ -31,10 +29,7 @@ class SentryService {
   static final _clientErrorStatusPattern = RegExp(r'\b4\d\d\b');
 
   /// Polled in the background; a failure here is invisible to the user.
-  static const _backgroundEndpoints = [
-    '/auth/token/refresh/',
-    '/auth/user/pushtoken/',
-  ];
+  static const _backgroundEndpoints = ['/auth/token/refresh/', '/auth/user/pushtoken/'];
 
   /// Matched as text because AOT and dart2js minify the DioException type name.
   static final _dioConnectivityFailurePattern = RegExp(
@@ -49,11 +44,7 @@ class SentryService {
     return _instance._shouldFilter(event);
   }
 
-  bool get isEnabled =>
-      !kDebugMode &&
-      !kProfileMode &&
-      _releaseVersion.isNotEmpty &&
-      _dsn.isNotEmpty;
+  bool get isEnabled => !kDebugMode && !kProfileMode && _releaseVersion.isNotEmpty && _dsn.isNotEmpty;
 
   /// The build's environment when it names one; otherwise the host serving the
   /// app decides it, so one web build serves every environment.
@@ -159,10 +150,7 @@ class SentryService {
       '(?i)failed to fetch dynamically imported module',
     ];
 
-    options.ignoreTransactions = [
-      '(?i)/auth/token/refresh/',
-      '(?i)/auth/user/pushtoken/',
-    ];
+    options.ignoreTransactions = ['(?i)/auth/token/refresh/', '(?i)/auth/user/pushtoken/'];
 
     options.beforeSend = _beforeSend;
   }
@@ -207,8 +195,7 @@ class SentryService {
       return false;
     }
     try {
-      final result =
-          await _nativeChannel.invokeMethod<bool>('isTestFarmDevice');
+      final result = await _nativeChannel.invokeMethod<bool>('isTestFarmDevice');
       return result ?? false;
     } on MissingPluginException {
       return false;
@@ -220,8 +207,7 @@ class SentryService {
 
   /// [hint] is required by `BeforeSendCallback` but carries nothing we act on:
   /// the SDK only populates the well-known `TypeCheckHint` keys.
-  SentryEvent? _beforeSend(SentryEvent event, Hint hint) =>
-      _shouldFilter(event) ? null : event;
+  SentryEvent? _beforeSend(SentryEvent event, Hint hint) => _shouldFilter(event) ? null : event;
 
   bool _shouldFilter(SentryEvent event) {
     // Note: Emulator/test farm detection is handled natively on Android
@@ -241,8 +227,7 @@ class SentryService {
     if (event.exceptions != null) {
       final backgroundEndpoint = _isBackgroundEndpoint(event.request?.url);
       for (final exception in event.exceptions!) {
-        if (_shouldFilterSentryException(exception,
-            backgroundEndpoint: backgroundEndpoint)) {
+        if (_shouldFilterSentryException(exception, backgroundEndpoint: backgroundEndpoint)) {
           _log.fine('Filtered event from Sentry (via SentryException)');
           return true;
         }
@@ -258,8 +243,7 @@ class SentryService {
   }
 
   /// Check SentryException type and value
-  bool _shouldFilterSentryException(SentryException exception,
-      {bool backgroundEndpoint = false}) {
+  bool _shouldFilterSentryException(SentryException exception, {bool backgroundEndpoint = false}) {
     final type = exception.type?.toLowerCase() ?? '';
     final value = exception.value?.toLowerCase() ?? '';
     final combined = '$type $value';
@@ -270,8 +254,7 @@ class SentryService {
     }
 
     // GoException-wrapped redirects can carry a 4xx without HTTP keywords.
-    if (type.contains('goexception') &&
-        _containsClientErrorStatusCode(combined)) {
+    if (type.contains('goexception') && _containsClientErrorStatusCode(combined)) {
       return true;
     }
 
@@ -293,8 +276,7 @@ class SentryService {
     }
 
     // Expected when device goes offline in background
-    if (_looksLikeNetworkError(combined) &&
-        (backgroundEndpoint || _isBackgroundEndpoint(combined))) {
+    if (_looksLikeNetworkError(combined) && (backgroundEndpoint || _isBackgroundEndpoint(combined))) {
       return true;
     }
 
@@ -304,13 +286,11 @@ class SentryService {
   bool _shouldFilterByText(SentryEvent event) {
     final textParts = <String>[
       event.message?.formatted ?? '',
-      if (event.exceptions != null)
-        ...event.exceptions!.map((e) => '${e.type ?? ''} ${e.value ?? ''}'),
+      if (event.exceptions != null) ...event.exceptions!.map((e) => '${e.type ?? ''} ${e.value ?? ''}'),
     ];
     final eventText = textParts.join(' ').toLowerCase();
 
-    if (_containsClientErrorStatusCode(eventText) &&
-        _looksLikeHttpError(eventText)) {
+    if (_containsClientErrorStatusCode(eventText) && _looksLikeHttpError(eventText)) {
       return true;
     }
 

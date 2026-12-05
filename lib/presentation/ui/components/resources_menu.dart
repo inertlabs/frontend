@@ -19,8 +19,7 @@ Future<void> showResourcesMenu(
   return showHeliumMenu(
     context: context,
     anchorContext: anchorContext,
-    builder: (_, _) =>
-        ResourcesMenuContent(resources: resources, userSettings: userSettings),
+    builder: (_, _) => ResourcesMenuContent(resources: resources, userSettings: userSettings),
   );
 }
 
@@ -29,11 +28,7 @@ class ResourcesMenuContent extends StatelessWidget {
   final List<ResourceModel> resources;
   final UserSettingsModel userSettings;
 
-  const ResourcesMenuContent({
-    super.key,
-    required this.resources,
-    required this.userSettings,
-  });
+  const ResourcesMenuContent({super.key, required this.resources, required this.userSettings});
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +49,7 @@ class ResourcesMenuContent extends StatelessWidget {
   Widget _buildResourceRow(BuildContext context, ResourceModel resource) {
     final website = resource.website;
     return HeliumMenuItemRow.label(
-      label: ResourceTitleLabel(
-        title: resource.title,
-        userSettings: userSettings,
-      ),
+      label: ResourceTitleLabel(title: resource.title, userSettings: userSettings),
       action: website == null
           ? null
           : HeliumIconButton(

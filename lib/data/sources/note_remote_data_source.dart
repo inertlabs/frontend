@@ -33,11 +33,7 @@ abstract class NoteRemoteDataSource extends BaseDataSource {
 
   /// Updates a note. Returns the updated note, or null if the note was deleted
   /// (when content is cleared on a note with linked entities).
-  Future<NoteModel?> updateNote({
-    required int noteId,
-    required NoteRequestModel request,
-    String? version,
-  });
+  Future<NoteModel?> updateNote({required int noteId, required NoteRequestModel request, String? version});
 
   Future<void> deleteNote({required int noteId});
 }
@@ -81,9 +77,7 @@ class NoteRemoteDataSourceImpl extends NoteRemoteDataSource {
       final response = await dioClient.dio.get(
         ApiUrl.plannerNotesListUrl,
         queryParameters: queryParameters.isNotEmpty ? queryParameters : null,
-        options: forceRefresh
-            ? dioClient.cacheService.forceRefreshOptions()
-            : null,
+        options: forceRefresh ? dioClient.cacheService.forceRefreshOptions() : null,
       );
 
       if (response.statusCode == 200) {
@@ -93,10 +87,7 @@ class NoteRemoteDataSourceImpl extends NoteRemoteDataSource {
           _log.info('... fetched ${notes.length} Note(s)');
           return notes;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -112,17 +103,12 @@ class NoteRemoteDataSourceImpl extends NoteRemoteDataSource {
   }
 
   @override
-  Future<NoteModel> getNote({
-    required int id,
-    bool forceRefresh = false,
-  }) async {
+  Future<NoteModel> getNote({required int id, bool forceRefresh = false}) async {
     try {
       _log.info('Fetching Note $id ...');
       final response = await dioClient.dio.get(
         ApiUrl.plannerNotesDetailsUrl(id),
-        options: forceRefresh
-            ? dioClient.cacheService.forceRefreshOptions()
-            : null,
+        options: forceRefresh ? dioClient.cacheService.forceRefreshOptions() : null,
       );
 
       if (response.statusCode == 200) {
@@ -145,16 +131,18 @@ class NoteRemoteDataSourceImpl extends NoteRemoteDataSource {
   Future<NoteModel> createNote({required NoteRequestModel request}) async {
     try {
       _log.info('Creating Note ...');
-      final response = await dioClient.dio.post(
-        ApiUrl.plannerNotesListUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.plannerNotesListUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
         final note = NoteModel.fromJson(response.data);
         _log.info('... Note ${note.id} created');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.noteCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.noteCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return note;
       } else {
         throw unexpectedStatus(response);
@@ -170,11 +158,7 @@ class NoteRemoteDataSourceImpl extends NoteRemoteDataSource {
   }
 
   @override
-  Future<NoteModel?> updateNote({
-    required int noteId,
-    required NoteRequestModel request,
-    String? version,
-  }) async {
+  Future<NoteModel?> updateNote({required int noteId, required NoteRequestModel request, String? version}) async {
     try {
       _log.info('Updating Note $noteId ...');
       final response = await dioClient.dio.patch(
@@ -209,9 +193,7 @@ class NoteRemoteDataSourceImpl extends NoteRemoteDataSource {
   Future<void> deleteNote({required int noteId}) async {
     try {
       _log.info('Deleting Note $noteId ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerNotesDetailsUrl(noteId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerNotesDetailsUrl(noteId));
 
       if (response.statusCode == 204) {
         _log.info('... Note $noteId deleted');

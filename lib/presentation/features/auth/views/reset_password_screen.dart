@@ -27,8 +27,7 @@ class ResetPasswordScreen extends StatefulWidget {
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
 }
 
-class _ResetPasswordScreenState
-    extends BasePageScreenState<ResetPasswordScreen> {
+class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen> {
   @override
   String get screenTitle => AppLocalizations.of(context).resetPasswordTitle;
 
@@ -37,8 +36,7 @@ class _ResetPasswordScreenState
 
   final BasicFormController _formController = BasicFormController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
 
   @override
   void initState() {
@@ -68,12 +66,7 @@ class _ResetPasswordScreenState
             if (!context.mounted) return;
             context.go(AppRoute.plannerScreen);
           } else if (state is AuthError) {
-            showSnackBar(
-              context,
-              state.message!,
-              type: SnackType.error,
-              seconds: 4,
-            );
+            showSnackBar(context, state.message!, type: SnackType.error, seconds: 4);
           }
 
           if (state is! AuthLoading) {
@@ -88,9 +81,7 @@ class _ResetPasswordScreenState
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(child: buildMainArea(context));
   }
 
   @override
@@ -105,9 +96,7 @@ class _ResetPasswordScreenState
 
           Text(
             screenTitle,
-            style: AppStyles.featureText(
-              context,
-            ).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
+            style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
           ),
 
           const SizedBox(height: 25),
@@ -122,12 +111,7 @@ class _ResetPasswordScreenState
               ),
               child: Icon(
                 Icons.lock_reset,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 60,
-                  tablet: 64,
-                  desktop: 68,
-                ),
+                size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
                 color: context.colorScheme.primary,
               ),
             ),
@@ -163,10 +147,7 @@ class _ResetPasswordScreenState
               prefixIcon: Icons.lock_outline,
               controller: _confirmPasswordController,
               obscureText: true,
-              validator: (value) => BasicFormController.validateConfirmPassword(
-                _passwordController.text,
-                value,
-              ),
+              validator: (value) => BasicFormController.validateConfirmPassword(_passwordController.text, value),
               onFieldSubmitted: (value) => _onSubmit(),
             ),
 
@@ -195,20 +176,13 @@ class _ResetPasswordScreenState
                 children: [
                   Icon(
                     Icons.arrow_back,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 18,
-                      tablet: 20,
-                      desktop: 22,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                     color: context.colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     AppLocalizations.of(context).authBackToSignInLink,
-                    style: AppStyles.buttonText(
-                      context,
-                    ).copyWith(color: context.colorScheme.primary),
+                    style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
                   ),
                 ],
               ),
@@ -227,11 +201,7 @@ class _ResetPasswordScreenState
       });
 
       context.read<AuthBloc>().add(
-        ResetPasswordEvent(
-          uid: widget.uid!,
-          token: widget.token!,
-          password: _passwordController.text,
-        ),
+        ResetPasswordEvent(uid: widget.uid!, token: widget.token!, password: _passwordController.text),
       );
     }
   }

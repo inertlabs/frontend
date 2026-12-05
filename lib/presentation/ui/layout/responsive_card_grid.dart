@@ -40,9 +40,7 @@ class ResponsiveCardGrid<T> extends StatelessWidget {
             itemCount: items.length,
             itemBuilder: (context, index) {
               final item = itemBuilder(context, items[index]);
-              return printPageBreakAfterRow
-                  ? PrintPageBreak(child: item)
-                  : item;
+              return printPageBreakAfterRow ? PrintPageBreak(child: item) : item;
             },
           );
         }
@@ -60,25 +58,17 @@ class ResponsiveCardGrid<T> extends StatelessWidget {
 
             final row = LayoutBuilder(
               builder: (context, rowConstraints) {
-                final cardWidth = (rowConstraints.maxWidth -
-                        (crossAxisSpacing * (columnsCount - 1))) /
-                    columnsCount;
+                final cardWidth = (rowConstraints.maxWidth - (crossAxisSpacing * (columnsCount - 1))) / columnsCount;
 
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     for (var i = 0; i < rowItems.length; i++) ...[
                       if (i > 0) SizedBox(width: crossAxisSpacing),
-                      SizedBox(
-                        width: cardWidth,
-                        child: itemBuilder(context, rowItems[i]),
-                      ),
+                      SizedBox(width: cardWidth, child: itemBuilder(context, rowItems[i])),
                     ],
                     if (rowItems.length < columnsCount)
-                      ...List.generate(
-                        columnsCount - rowItems.length,
-                        (index) => SizedBox(width: cardWidth),
-                      ),
+                      ...List.generate(columnsCount - rowItems.length, (index) => SizedBox(width: cardWidth)),
                   ],
                 );
               },

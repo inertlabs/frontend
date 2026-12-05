@@ -8,28 +8,21 @@ import 'package:intl/intl.dart';
 /// Applies the user's regional settings to every Material widget that reads
 /// them, such as the first weekday column in date pickers, on top of the
 /// locale's own Material translations.
-class HeliumMaterialLocalizationsDelegate
-    extends LocalizationsDelegate<MaterialLocalizations> {
+class HeliumMaterialLocalizationsDelegate extends LocalizationsDelegate<MaterialLocalizations> {
   final int firstDayOfWeekIndex;
   final int dateFormat;
 
-  const HeliumMaterialLocalizationsDelegate({
-    required this.firstDayOfWeekIndex,
-    required this.dateFormat,
-  });
+  const HeliumMaterialLocalizationsDelegate({required this.firstDayOfWeekIndex, required this.dateFormat});
 
   @override
   bool isSupported(Locale locale) => GlobalMaterialLocalizations.delegate.isSupported(locale);
 
   @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      GlobalMaterialLocalizations.delegate.load(locale).then(
-            (base) => HeliumMaterialLocalizations(
-              base,
-              firstDayOfWeekIndex: firstDayOfWeekIndex,
-              dateFormat: dateFormat,
-            ),
-          );
+  Future<MaterialLocalizations> load(Locale locale) => GlobalMaterialLocalizations.delegate
+      .load(locale)
+      .then(
+        (base) => HeliumMaterialLocalizations(base, firstDayOfWeekIndex: firstDayOfWeekIndex, dateFormat: dateFormat),
+      );
 
   @override
   bool shouldReload(covariant HeliumMaterialLocalizationsDelegate old) =>
@@ -42,11 +35,7 @@ class RegionalFormatScope extends StatelessWidget {
   final bool alwaysUse24HourFormat;
   final Widget child;
 
-  const RegionalFormatScope({
-    super.key,
-    required this.alwaysUse24HourFormat,
-    required this.child,
-  });
+  const RegionalFormatScope({super.key, required this.alwaysUse24HourFormat, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -64,11 +53,7 @@ class HeliumMaterialLocalizations extends ForwardingMaterialLocalizations {
   final int firstDayOfWeekIndex;
   final int dateFormat;
 
-  const HeliumMaterialLocalizations(
-    super.base, {
-    required this.firstDayOfWeekIndex,
-    required this.dateFormat,
-  });
+  const HeliumMaterialLocalizations(super.base, {required this.firstDayOfWeekIndex, required this.dateFormat});
 
   bool get _monthFirst => dateFormat == RegionalFormatConstants.dateFormatMonthDayYear;
 
@@ -87,8 +72,7 @@ class HeliumMaterialLocalizations extends ForwardingMaterialLocalizations {
       HeliumDateTime.asStandaloneLabel(DateFormat(_ordered('EEE, MMM d', 'EEE, d MMM')).format(date));
 
   @override
-  String formatFullDate(DateTime date) =>
-      DateFormat(_ordered('EEEE, MMMM d, yyyy', 'EEEE, d MMMM yyyy')).format(date);
+  String formatFullDate(DateTime date) => DateFormat(_ordered('EEEE, MMMM d, yyyy', 'EEEE, d MMMM yyyy')).format(date);
 
   @override
   String formatShortMonthDay(DateTime date) => DateFormat(_ordered('MMM d', 'd MMM')).format(date);

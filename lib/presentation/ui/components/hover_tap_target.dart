@@ -27,8 +27,7 @@ class HoverTapTarget extends StatefulWidget {
 
   /// The height of an icon button, which the hover shape is at least.
   static double extentOf(BuildContext context) =>
-      HeliumIconButton.defaultIconSize(context) +
-      HeliumIconButton.padding.vertical;
+      HeliumIconButton.defaultIconSize(context) + HeliumIconButton.padding.vertical;
 
   @override
   State<HoverTapTarget> createState() => _HoverTapTargetState();
@@ -40,9 +39,7 @@ class _HoverTapTargetState extends State<HoverTapTarget> {
   @override
   Widget build(BuildContext context) {
     final extent = HoverTapTarget.extentOf(context);
-    final shape =
-        Theme.of(context).iconButtonTheme.style?.shape?.resolve({}) ??
-        const StadiumBorder();
+    final shape = Theme.of(context).iconButtonTheme.style?.shape?.resolve({}) ?? const StadiumBorder();
 
     final target = MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -60,14 +57,8 @@ class _HoverTapTargetState extends State<HoverTapTarget> {
               Positioned.fill(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final width = math.max(
-                      constraints.maxWidth + HeliumIconButton.padding.horizontal,
-                      extent,
-                    );
-                    final height = math.max(
-                      constraints.maxHeight + HeliumIconButton.padding.vertical,
-                      extent,
-                    );
+                    final width = math.max(constraints.maxWidth + HeliumIconButton.padding.horizontal, extent);
+                    final height = math.max(constraints.maxHeight + HeliumIconButton.padding.vertical, extent);
                     return OverflowBox(
                       minWidth: width,
                       maxWidth: width,
@@ -77,9 +68,7 @@ class _HoverTapTargetState extends State<HoverTapTarget> {
                         child: DecoratedBox(
                           decoration: ShapeDecoration(
                             shape: shape,
-                            color: _isHovered
-                                ? widget.color.withValues(alpha: 0.12)
-                                : Colors.transparent,
+                            color: _isHovered ? widget.color.withValues(alpha: 0.12) : Colors.transparent,
                           ),
                         ),
                       ),

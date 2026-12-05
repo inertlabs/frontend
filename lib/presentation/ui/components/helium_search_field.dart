@@ -35,12 +35,7 @@ class HeliumSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: _clearOnEscape,
-      child: _buildField(context),
-    );
+    return Focus(canRequestFocus: false, skipTraversal: true, onKeyEvent: _clearOnEscape, child: _buildField(context));
   }
 
   Widget _buildField(BuildContext context) {
@@ -52,9 +47,7 @@ class HeliumSearchField extends StatelessWidget {
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         onTapOutside: onTapOutside,
-        inputFormatters: [
-          if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter(),
-        ],
+        inputFormatters: [if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter()],
         style: AppStyles.formText(context),
         textAlignVertical: TextAlignVertical.center,
         decoration: AppStyles.formFieldDecoration(context).copyWith(
@@ -63,10 +56,7 @@ class HeliumSearchField extends StatelessWidget {
           isDense: true,
           prefixIcon:
               prefixIcon ??
-              Icon(
-                Icons.search,
-                color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
-              ),
+              Icon(Icons.search, color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha)),
           suffixIconConstraints: BoxConstraints(
             minWidth: _buttonConstraints.maxWidth,
             minHeight: _buttonConstraints.maxHeight,
@@ -74,10 +64,7 @@ class HeliumSearchField extends StatelessWidget {
           ),
           suffixIcon: Padding(
             padding: const EdgeInsetsDirectional.only(end: AppStyles.formFieldBorderWidth),
-            child: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: _buildSuffixButtons,
-            ),
+            child: ValueListenableBuilder<TextEditingValue>(valueListenable: controller, builder: _buildSuffixButtons),
           ),
         ),
       ),
@@ -106,9 +93,7 @@ class HeliumSearchField extends StatelessWidget {
   }
 
   KeyEventResult _clearOnEscape(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        controller.text.isEmpty) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.escape || controller.text.isEmpty) {
       return KeyEventResult.ignored;
     }
     _clear();
@@ -124,9 +109,7 @@ class HeliumSearchField extends StatelessWidget {
 /// A button that sits flush inside [HeliumSearchField]'s outline, after its
 /// clear button; only the corners on the field's edge are rounded.
 class HeliumSearchFieldButton extends StatelessWidget {
-  static const _trailingBorderRadius = BorderRadiusDirectional.horizontal(
-    end: HeliumSearchField._cornerRadius,
-  );
+  static const _trailingBorderRadius = BorderRadiusDirectional.horizontal(end: HeliumSearchField._cornerRadius);
 
   final IconData icon;
   final String tooltip;

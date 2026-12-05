@@ -27,18 +27,17 @@ mixin SortableDataGridSource on DataGridSource {
     if (sortedColumns.isEmpty) return;
 
     final sortColumn = sortedColumns.first;
-    final ascending =
-        sortColumn.sortDirection == DataGridSortDirection.ascending;
+    final ascending = sortColumn.sortDirection == DataGridSortDirection.ascending;
 
     rows.sort((a, b) {
       final cellA = a.getCells().firstWhere(
-            (c) => c.columnName == sortColumn.name,
-            orElse: () => const DataGridCell<String>(columnName: '', value: ''),
-          );
+        (c) => c.columnName == sortColumn.name,
+        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
+      );
       final cellB = b.getCells().firstWhere(
-            (c) => c.columnName == sortColumn.name,
-            orElse: () => const DataGridCell<String>(columnName: '', value: ''),
-          );
+        (c) => c.columnName == sortColumn.name,
+        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
+      );
 
       final valueA = cellA.value;
       final valueB = cellB.value;
@@ -73,10 +72,7 @@ abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
   final DataGridController gridController = DataGridController();
   final GlobalKey gridKey = GlobalKey();
   final ColumnSizer columnSizer = ColumnSizer()
-    ..iconsOuterPadding = const EdgeInsets.only(
-      left: 4,
-      right: AppConstants.tableCellInset - 1,
-    );
+    ..iconsOuterPadding = const EdgeInsets.only(left: 4, right: AppConstants.tableCellInset - 1);
   PrintableAreaScope? printableAreaScope;
 
   @override
@@ -115,15 +111,13 @@ abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
 
   void _onCapturingChanged() => setState(() {});
 
-  List<double> _pdfPageBreakHintsProvider(RenderBox captureBox) =>
-      dataGridPdfPageBreakHints(captureBox, gridKey);
+  List<double> _pdfPageBreakHintsProvider(RenderBox captureBox) => dataGridPdfPageBreakHints(captureBox, gridKey);
 }
 
 /// Base DataGridSource providing shared pagination state and the
 /// [updatePagination], [rows], and [performSorting] implementations.
 /// Subclasses must assign [dataGridRows] in their rebuild methods.
-abstract class BaseDataGridSource extends DataGridSource
-    with SortableDataGridSource {
+abstract class BaseDataGridSource extends DataGridSource with SortableDataGridSource {
   @protected
   List<DataGridRow> dataGridRows = [];
 
@@ -141,7 +135,9 @@ abstract class BaseDataGridSource extends DataGridSource
 
   @override
   Future<void> performSorting(List<DataGridRow> rows) async {
-    _log.fine('performSorting: totalRows=${dataGridRows.length}, currentPage=$_currentPage, itemsPerPage=$_itemsPerPage, sortedColumns=${sortedColumns.map((c) => '${c.name}:${c.sortDirection.name}').join(',')}');
+    _log.fine(
+      'performSorting: totalRows=${dataGridRows.length}, currentPage=$_currentPage, itemsPerPage=$_itemsPerPage, sortedColumns=${sortedColumns.map((c) => '${c.name}:${c.sortDirection.name}').join(',')}',
+    );
     sortDataGridRows(dataGridRows);
     // Syncfusion captures `rows` (_effectiveRows) from our `rows` getter BEFORE
     // calling performSorting, so it holds a pre-sort snapshot. We must repopulate
@@ -152,15 +148,10 @@ abstract class BaseDataGridSource extends DataGridSource
         ..addAll(dataGridRows);
     } else {
       final startIndex = (_currentPage - 1) * _itemsPerPage;
-      final endIndex =
-          (startIndex + _itemsPerPage).clamp(0, dataGridRows.length);
+      final endIndex = (startIndex + _itemsPerPage).clamp(0, dataGridRows.length);
       rows
         ..clear()
-        ..addAll(
-          startIndex < dataGridRows.length
-              ? dataGridRows.sublist(startIndex, endIndex)
-              : [],
-        );
+        ..addAll(startIndex < dataGridRows.length ? dataGridRows.sublist(startIndex, endIndex) : []);
     }
   }
 

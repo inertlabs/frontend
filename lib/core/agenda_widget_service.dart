@@ -66,8 +66,8 @@ class AgendaWidgetService {
     if (!_isSupported) return;
 
     await HomeWidget.setAppGroupId(appGroupId);
-    final supportsInteractivity = Platform.isAndroid ||
-        await _nativeChannel.invokeMethod<bool>('supportsWidgetInteractivity') == true;
+    final supportsInteractivity =
+        Platform.isAndroid || await _nativeChannel.invokeMethod<bool>('supportsWidgetInteractivity') == true;
     if (supportsInteractivity) {
       await HomeWidget.registerInteractivityCallback(agendaWidgetInteraction);
     }
@@ -104,12 +104,14 @@ class AgendaWidgetService {
       final to = HeliumDateTime.addDays(today, _windowDays + 1);
 
       final results = await Future.wait([
-        HomeworkRepositoryImpl(remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: dioClient))
-            .getHomeworks(from: from, to: to, shownOnCalendar: true),
+        HomeworkRepositoryImpl(
+          remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: dioClient),
+        ).getHomeworks(from: from, to: to, shownOnCalendar: true),
         courseRepository.getCourses(shownOnCalendar: true),
         if (settings.colorByCategory)
-          CategoryRepositoryImpl(remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: dioClient))
-              .getCategories(shownOnCalendar: true),
+          CategoryRepositoryImpl(
+            remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: dioClient),
+          ).getCategories(shownOnCalendar: true),
       ]);
 
       final snapshot = buildSnapshot(
@@ -123,9 +125,7 @@ class AgendaWidgetService {
       if (!await dioClient.isAuthenticated()) return;
       await _writeSnapshot(snapshot);
       if ((await HomeWidget.getInstalledWidgets()).isNotEmpty) {
-        unawaited(
-          AnalyticsService().setUserProperty(name: 'uses_agenda_widget', value: 'true'),
-        );
+        unawaited(AnalyticsService().setUserProperty(name: 'uses_agenda_widget', value: 'true'));
       }
     } on HeliumException catch (e, s) {
       _log.warning('Agenda widget refresh failed', e, s);
@@ -195,19 +195,13 @@ class AgendaWidgetService {
       'timeZone': timeZone.name,
       'olderOverdueCount': olderOverdueCount,
       'days': _days(today),
-      'items': [
-        for (final item in items) _itemJson(item, coursesById, categoriesById, settings),
-      ],
+      'items': [for (final item in items) _itemJson(item, coursesById, categoriesById, settings)],
     };
   }
 
   /// The start of the Todos window (the user's visible terms), or [overdueFrom] when that is earlier or there are
   /// none.
-  static DateTime _olderOverdueFrom(
-    List<CourseGroupModel> courseGroups,
-    DateTime overdueFrom,
-    tz.Location timeZone,
-  ) {
+  static DateTime _olderOverdueFrom(List<CourseGroupModel> courseGroups, DateTime overdueFrom, tz.Location timeZone) {
     final window = PlannerHelper.courseGroupDateWindow(courseGroups);
     if (window == null) return overdueFrom;
     final (windowFrom, _) = HeliumDateTime.dayRangeIn(window.from, window.to, timeZone);
@@ -217,12 +211,12 @@ class AgendaWidgetService {
   /// Each day's names, formatted the way the app formats them, for the widgets to label by day without formatting
   /// dates themselves: from the oldest overdue day through two weeks out, so a stale snapshot still names today.
   static Map<String, Map<String, String>> _days(tz.TZDateTime today) => {
-        for (var offset = -_windowDays; offset <= _windowDays * 2; offset++)
-          HeliumDateTime.formatDateForApi(HeliumDateTime.addDays(today, offset)): {
-            'weekday': HeliumDateTime.formatDayName(HeliumDateTime.addDays(today, offset)),
-            'date': HeliumDateTime.formatDateForTodos(HeliumDateTime.addDays(today, offset)),
-          },
-      };
+    for (var offset = -_windowDays; offset <= _windowDays * 2; offset++)
+      HeliumDateTime.formatDateForApi(HeliumDateTime.addDays(today, offset)): {
+        'weekday': HeliumDateTime.formatDayName(HeliumDateTime.addDays(today, offset)),
+        'date': HeliumDateTime.formatDateForTodos(HeliumDateTime.addDays(today, offset)),
+      },
+  };
 
   static Map<String, dynamic> _itemJson(
     HomeworkModel item,
@@ -244,7 +238,9 @@ class AgendaWidgetService {
       'end': item.end.toUtc().toIso8601String(),
       'allDay': item.allDay,
       'day': HeliumDateTime.formatDateForApi(localStart),
-      'timeLabel': item.allDay ? LocaleNotifier().localizations.agendaWidgetAllDay : HeliumDateTime.formatTime(localStart),
+      'timeLabel': item.allDay
+          ? LocaleNotifier().localizations.agendaWidgetAllDay
+          : HeliumDateTime.formatTime(localStart),
       'className': course?.title,
       'color': HeliumColors.colorToHex(
         PlannerHelper.itemColor(item, settings, course: course, category: categoriesById[item.category.id]),

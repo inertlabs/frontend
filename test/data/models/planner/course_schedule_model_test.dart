@@ -9,9 +9,7 @@ void main() {
     group('isDayActive', () {
       test('returns true for active days', () {
         // GIVEN - MWF schedule (daysOfWeek: '0101010')
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0101010'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0101010'));
 
         // THEN
         expect(schedule.isDayActive(0), isFalse); // Sun
@@ -25,9 +23,7 @@ void main() {
 
       test('returns false for all days when no days active', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0000000'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0000000'));
 
         // THEN
         for (int i = 0; i < 7; i++) {
@@ -37,9 +33,7 @@ void main() {
 
       test('returns true for all days when all days active', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '1111111'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '1111111'));
 
         // THEN
         for (int i = 0; i < 7; i++) {
@@ -49,9 +43,7 @@ void main() {
 
       test('returns false for out-of-bounds indices', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '1111111'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '1111111'));
 
         // THEN
         expect(schedule.isDayActive(-1), isFalse);
@@ -63,9 +55,7 @@ void main() {
     group('getActiveDayIndices', () {
       test('returns correct indices for MWF schedule', () {
         // GIVEN - MWF schedule (daysOfWeek: '0101010')
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0101010'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0101010'));
 
         // WHEN
         final indices = schedule.getActiveDayIndices();
@@ -76,9 +66,7 @@ void main() {
 
       test('returns correct indices for TTh schedule', () {
         // GIVEN - TTh schedule (daysOfWeek: '0010100')
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0010100'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0010100'));
 
         // WHEN
         final indices = schedule.getActiveDayIndices();
@@ -89,9 +77,7 @@ void main() {
 
       test('returns empty set when no days active', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0000000'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0000000'));
 
         // WHEN
         final indices = schedule.getActiveDayIndices();
@@ -102,9 +88,7 @@ void main() {
 
       test('returns all indices when all days active', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '1111111'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '1111111'));
 
         // WHEN
         final indices = schedule.getActiveDayIndices();
@@ -130,51 +114,22 @@ void main() {
         );
 
         // THEN
-        expect(
-          schedule.getStartTimeForDayIndex(0),
-          equals(const TimeOfDay(hour: 8, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(1),
-          equals(const TimeOfDay(hour: 9, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(2),
-          equals(const TimeOfDay(hour: 10, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(3),
-          equals(const TimeOfDay(hour: 11, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(4),
-          equals(const TimeOfDay(hour: 12, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(5),
-          equals(const TimeOfDay(hour: 13, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(6),
-          equals(const TimeOfDay(hour: 14, minute: 0)),
-        );
+        expect(schedule.getStartTimeForDayIndex(0), equals(const TimeOfDay(hour: 8, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(1), equals(const TimeOfDay(hour: 9, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(2), equals(const TimeOfDay(hour: 10, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(3), equals(const TimeOfDay(hour: 11, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(4), equals(const TimeOfDay(hour: 12, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(5), equals(const TimeOfDay(hour: 13, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(6), equals(const TimeOfDay(hour: 14, minute: 0)));
       });
 
       test('returns Sunday start time for invalid index', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(sunStartTime: '08:00:00'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(sunStartTime: '08:00:00'));
 
         // THEN - Default is Sunday for invalid indices
-        expect(
-          schedule.getStartTimeForDayIndex(-1),
-          equals(const TimeOfDay(hour: 8, minute: 0)),
-        );
-        expect(
-          schedule.getStartTimeForDayIndex(7),
-          equals(const TimeOfDay(hour: 8, minute: 0)),
-        );
+        expect(schedule.getStartTimeForDayIndex(-1), equals(const TimeOfDay(hour: 8, minute: 0)));
+        expect(schedule.getStartTimeForDayIndex(7), equals(const TimeOfDay(hour: 8, minute: 0)));
       });
     });
 
@@ -194,51 +149,22 @@ void main() {
         );
 
         // THEN
-        expect(
-          schedule.getEndTimeForDayIndex(0),
-          equals(const TimeOfDay(hour: 9, minute: 0)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(1),
-          equals(const TimeOfDay(hour: 10, minute: 0)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(2),
-          equals(const TimeOfDay(hour: 11, minute: 0)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(3),
-          equals(const TimeOfDay(hour: 12, minute: 0)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(4),
-          equals(const TimeOfDay(hour: 13, minute: 0)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(5),
-          equals(const TimeOfDay(hour: 14, minute: 0)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(6),
-          equals(const TimeOfDay(hour: 15, minute: 0)),
-        );
+        expect(schedule.getEndTimeForDayIndex(0), equals(const TimeOfDay(hour: 9, minute: 0)));
+        expect(schedule.getEndTimeForDayIndex(1), equals(const TimeOfDay(hour: 10, minute: 0)));
+        expect(schedule.getEndTimeForDayIndex(2), equals(const TimeOfDay(hour: 11, minute: 0)));
+        expect(schedule.getEndTimeForDayIndex(3), equals(const TimeOfDay(hour: 12, minute: 0)));
+        expect(schedule.getEndTimeForDayIndex(4), equals(const TimeOfDay(hour: 13, minute: 0)));
+        expect(schedule.getEndTimeForDayIndex(5), equals(const TimeOfDay(hour: 14, minute: 0)));
+        expect(schedule.getEndTimeForDayIndex(6), equals(const TimeOfDay(hour: 15, minute: 0)));
       });
 
       test('returns Sunday end time for invalid index', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(sunEndTime: '09:30:00'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(sunEndTime: '09:30:00'));
 
         // THEN - Default is Sunday for invalid indices
-        expect(
-          schedule.getEndTimeForDayIndex(-1),
-          equals(const TimeOfDay(hour: 9, minute: 30)),
-        );
-        expect(
-          schedule.getEndTimeForDayIndex(7),
-          equals(const TimeOfDay(hour: 9, minute: 30)),
-        );
+        expect(schedule.getEndTimeForDayIndex(-1), equals(const TimeOfDay(hour: 9, minute: 30)));
+        expect(schedule.getEndTimeForDayIndex(7), equals(const TimeOfDay(hour: 9, minute: 30)));
       });
     });
 
@@ -281,9 +207,7 @@ void main() {
 
       test('returns true for a single active day', () {
         // GIVEN - Mon only
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0100000'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0100000'));
 
         // THEN
         expect(schedule.allDaysSameTime(), isTrue);
@@ -291,9 +215,7 @@ void main() {
 
       test('returns true when no days are active', () {
         // GIVEN
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0000000'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0000000'));
 
         // THEN - vacuously uniform
         expect(schedule.allDaysSameTime(), isTrue);
@@ -314,14 +236,8 @@ void main() {
         );
 
         // THEN - Monday (first active), never Sunday's 00:00 placeholder
-        expect(
-          schedule.representativeStartTime,
-          equals(const TimeOfDay(hour: 9, minute: 0)),
-        );
-        expect(
-          schedule.representativeEndTime,
-          equals(const TimeOfDay(hour: 10, minute: 30)),
-        );
+        expect(schedule.representativeStartTime, equals(const TimeOfDay(hour: 9, minute: 0)));
+        expect(schedule.representativeEndTime, equals(const TimeOfDay(hour: 10, minute: 30)));
       });
 
       test('reads the first active day when Sunday is inactive on a TTh schedule', () {
@@ -337,21 +253,13 @@ void main() {
         );
 
         // THEN - Tuesday (first active)
-        expect(
-          schedule.representativeStartTime,
-          equals(const TimeOfDay(hour: 13, minute: 30)),
-        );
-        expect(
-          schedule.representativeEndTime,
-          equals(const TimeOfDay(hour: 15, minute: 20)),
-        );
+        expect(schedule.representativeStartTime, equals(const TimeOfDay(hour: 13, minute: 30)));
+        expect(schedule.representativeEndTime, equals(const TimeOfDay(hour: 15, minute: 20)));
       });
 
       test('returns null when no days are active', () {
         // GIVEN - a day-cycle-style row stores 0000000
-        final schedule = CourseScheduleModel.fromJson(
-          givenCourseScheduleJson(daysOfWeek: '0000000'),
-        );
+        final schedule = CourseScheduleModel.fromJson(givenCourseScheduleJson(daysOfWeek: '0000000'));
 
         // THEN
         expect(schedule.representativeStartTime, isNull);

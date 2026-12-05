@@ -16,10 +16,8 @@ InfoLoaded _infoRequiring(String minimumSupportedVersion) => InfoLoaded(
   ),
 );
 
-UpdateGateBloc _gate({
-  String? appVersion = '3.0.0',
-  Duration idle = Duration.zero,
-}) => UpdateGateBloc(appVersion: appVersion, idle: idle);
+UpdateGateBloc _gate({String? appVersion = '3.0.0', Duration idle = Duration.zero}) =>
+    UpdateGateBloc(appVersion: appVersion, idle: idle);
 
 void _requireAfterUserIsActive(UpdateGateBloc gate) => gate
   ..add(UpdateGateUserActiveEvent())
@@ -39,16 +37,14 @@ void main() {
     blocTest<UpdateGateBloc, UpdateGateState>(
       'shows immediately on a cold launch the user has not touched',
       build: _gate,
-      act: (gate) =>
-          gate.add(UpdateGateInfoChangedEvent(_infoRequiring('3.1.0'))),
+      act: (gate) => gate.add(UpdateGateInfoChangedEvent(_infoRequiring('3.1.0'))),
       expect: () => [isA<UpdateGateShown>()],
     );
 
     blocTest<UpdateGateBloc, UpdateGateState>(
       'stays hidden when the running version meets the minimum',
       build: _gate,
-      act: (gate) =>
-          gate.add(UpdateGateInfoChangedEvent(_infoRequiring('3.0.0'))),
+      act: (gate) => gate.add(UpdateGateInfoChangedEvent(_infoRequiring('3.0.0'))),
       expect: () => <UpdateGateState>[],
     );
 
@@ -64,8 +60,7 @@ void main() {
     blocTest<UpdateGateBloc, UpdateGateState>(
       'stays hidden when the app version is unknown',
       build: () => _gate(appVersion: null),
-      act: (gate) =>
-          gate.add(UpdateGateInfoChangedEvent(_infoRequiring('3.1.0'))),
+      act: (gate) => gate.add(UpdateGateInfoChangedEvent(_infoRequiring('3.1.0'))),
       expect: () => <UpdateGateState>[],
     );
 

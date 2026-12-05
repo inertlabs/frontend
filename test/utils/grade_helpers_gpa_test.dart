@@ -161,7 +161,11 @@ void main() {
 
     test('rounds to four places', () {
       // WHEN
-      final gpa = GradeHelper.gpaFor([(credits: 3, gradePoint: 3.7), (credits: 3, gradePoint: 3.3), (credits: 3, gradePoint: 3)]);
+      final gpa = GradeHelper.gpaFor([
+        (credits: 3, gradePoint: 3.7),
+        (credits: 3, gradePoint: 3.3),
+        (credits: 3, gradePoint: 3),
+      ]);
 
       // THEN
       expect(gpa, 3.3333);
@@ -172,8 +176,14 @@ void main() {
     test('graphs only the terms that count toward the cumulative GPA', () {
       // GIVEN
       final groups = [
-        _term(1, 'Example', gpa: 4.0, inCumulativeGpa: false, exampleSchedule: true,
-            classes: [(credits: 3, gradePoint: 4.0)]),
+        _term(
+          1,
+          'Example',
+          gpa: 4.0,
+          inCumulativeGpa: false,
+          exampleSchedule: true,
+          classes: [(credits: 3, gradePoint: 4.0)],
+        ),
         _term(2, 'Fall 2024', gpa: 3.0, inCumulativeGpa: false, classes: [(credits: 3, gradePoint: 3.0)]),
         _term(3, 'Spring 2025', gpa: 4.0, classes: [(credits: 3, gradePoint: 4.0)]),
         _term(4, 'Fall 2025', gpa: 2.0, classes: [(credits: 1, gradePoint: 2.0)]),
@@ -222,12 +232,17 @@ void main() {
       // GIVEN
       final groups = [
         _term(1, 'Fall 2024', gpa: 3.35, classes: [(credits: 3, gradePoint: 3.7), (credits: 3, gradePoint: 3.0)]),
-        _term(2, 'Spring 2025', gpa: 3.2143, classes: [
-          (credits: 4, gradePoint: 3.3),
-          (credits: 3, gradePoint: 3.0),
-          (credits: 0, gradePoint: 4.0),
-          (credits: 3, gradePoint: null),
-        ]),
+        _term(
+          2,
+          'Spring 2025',
+          gpa: 3.2143,
+          classes: [
+            (credits: 4, gradePoint: 3.3),
+            (credits: 3, gradePoint: 3.0),
+            (credits: 0, gradePoint: 4.0),
+            (credits: 3, gradePoint: null),
+          ],
+        ),
       ];
       final cumulativeGpa = GradeHelper.gpaFor([
         (credits: 3, gradePoint: 3.7),
@@ -276,8 +291,11 @@ void main() {
       final points = GradeHelper.gpaAcrossTerms(groups, priorCredits: 60, priorGpa: 3.4, onlyTermsWithGpa: true);
 
       // THEN
-      expect(points.map((point) => point.title), ['Prior', 'Fall 2024', 'Fall 2025'],
-          reason: 'the Prior point stays, as it always has a GPA');
+      expect(points.map((point) => point.title), [
+        'Prior',
+        'Fall 2024',
+        'Fall 2025',
+      ], reason: 'the Prior point stays, as it always has a GPA');
     });
   });
 

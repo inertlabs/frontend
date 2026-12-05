@@ -10,14 +10,10 @@ class TabMovesFocusFormatter extends TextInputFormatter {
   const TabMovesFocusFormatter();
 
   @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     final selection = oldValue.selection;
-    final isTypedTab = selection.isValid &&
-        newValue.text ==
-            oldValue.text.replaceRange(selection.start, selection.end, '\t');
+    final isTypedTab =
+        selection.isValid && newValue.text == oldValue.text.replaceRange(selection.start, selection.end, '\t');
     if (!isTypedTab) return newValue;
     final backward = HardwareKeyboard.instance.isShiftPressed;
     scheduleMicrotask(() {

@@ -22,9 +22,7 @@ class SearchHelper {
   /// Fold typographic double quotes to `"`, then lowercase + fold diacritics
   /// (Latin, Cyrillic, Vietnamese, etc.) via the `diacritic` package. Applied
   /// identically to queries and haystacks, and mirrored by the API.
-  static String normalize(String s) => removeDiacritics(
-        s.replaceAll(_typographicDoubleQuote, '"').toLowerCase(),
-      );
+  static String normalize(String s) => removeDiacritics(s.replaceAll(_typographicDoubleQuote, '"').toLowerCase());
 
   /// True iff every whitespace-delimited token in [query] appears in
   /// [haystack] after normalization. Empty/whitespace-only query → true.
@@ -41,11 +39,7 @@ class SearchHelper {
   static bool matchesAny(Iterable<String?> haystacks, String query) {
     final tokens = _tokenize(query);
     if (tokens.isEmpty) return true;
-    final combined = haystacks
-        .where((h) => h != null && h.isNotEmpty)
-        .cast<String>()
-        .map(normalize)
-        .join(' ');
+    final combined = haystacks.where((h) => h != null && h.isNotEmpty).cast<String>().map(normalize).join(' ');
     return tokens.every(combined.contains);
   }
 
@@ -60,9 +54,7 @@ class SearchHelper {
         .allMatches(normalizeQuery(query))
         .map((m) {
           final phrase = m.group(1);
-          final raw = phrase != null
-              ? phrase.trim().replaceAll(_whitespace, ' ')
-              : m.group(2)!;
+          final raw = phrase != null ? phrase.trim().replaceAll(_whitespace, ' ') : m.group(2)!;
           return raw.replaceAll(_tokenEdgePunct, '');
         })
         .where((t) => t.isNotEmpty)

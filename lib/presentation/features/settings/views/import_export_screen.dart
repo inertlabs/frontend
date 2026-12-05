@@ -97,9 +97,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(
-                  AppConstants.supportImportExportUrl,
-                ),
+                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportImportExportUrl),
               ),
             ),
           ),
@@ -124,7 +122,10 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       children: [
         Text(AppLocalizations.of(context).importExportImportTitle, style: AppStyles.featureText(context)),
         const SizedBox(height: 8),
-        Text(AppLocalizations.of(context).importExportImportDescription, style: AppStyles.standardBodyTextLight(context)),
+        Text(
+          AppLocalizations.of(context).importExportImportDescription,
+          style: AppStyles.standardBodyTextLight(context),
+        ),
         const SizedBox(height: 16),
         IntrinsicHeight(
           child: Row(
@@ -136,36 +137,24 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                   decoration: BoxDecoration(
                     color: context.colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(10.0),
-                    border: Border.all(
-                      color: context.colorScheme.outline.withValues(alpha: 0.2),
-                    ),
+                    border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.insert_drive_file_outlined,
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.5,
-                        ),
-                        size: Responsive.getIconSize(
-                          context,
-                          mobile: 18,
-                          tablet: 20,
-                          desktop: 22,
-                        ),
+                        color: context.colorScheme.onSurface.withValues(alpha: 0.5),
+                        size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _selectedFileName ?? AppLocalizations.of(context).importExportNoFileSelectedLabel,
-                          style: AppStyles.standardBodyTextLight(context)
-                              .copyWith(
-                                color: _selectedFileName != null
-                                    ? context.colorScheme.onSurface
-                                    : context.colorScheme.onSurface.withValues(
-                                        alpha: 0.5,
-                                      ),
-                              ),
+                          style: AppStyles.standardBodyTextLight(context).copyWith(
+                            color: _selectedFileName != null
+                                ? context.colorScheme.onSurface
+                                : context.colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -190,11 +179,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           buttonText: AppLocalizations.of(context).importExportImportButton,
           icon: Icons.upload_outlined,
           isLoading: _isImporting,
-          enabled:
-              _selectedFileBytes != null &&
-              !_isImporting &&
-              !_isLoadingTargets &&
-              _selectedTarget != null,
+          enabled: _selectedFileBytes != null && !_isImporting && !_isLoadingTargets && _selectedTarget != null,
         ),
       ],
     );
@@ -203,9 +188,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   InputDecoration _pickerDecoration(BuildContext context) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(
-        color: context.colorScheme.outline.withValues(alpha: 0.2),
-      ),
+      borderSide: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
     );
     return InputDecoration(
       contentPadding: const EdgeInsets.only(left: 12),
@@ -231,23 +214,14 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             key: ValueKey((_selectedFileName, _isLoadingTargets)),
             initialValue: _selectedTarget,
             isExpanded: true,
-            hint: Text(
-              AppLocalizations.of(context).importExportDestinationHint,
-              style: AppStyles.formText(context),
-            ),
+            hint: Text(AppLocalizations.of(context).importExportDestinationHint, style: AppStyles.formText(context)),
             decoration: _pickerDecoration(context),
             icon: _isLoadingTargets
                 ? const SizedBox.square(
                     dimension: 24,
-                    child: Padding(
-                      padding: EdgeInsets.all(4),
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    child: Padding(padding: EdgeInsets.all(4), child: CircularProgressIndicator(strokeWidth: 2)),
                   )
-                : Icon(
-                    Icons.keyboard_arrow_down,
-                    color: context.colorScheme.primary,
-                  ),
+                : Icon(Icons.keyboard_arrow_down, color: context.colorScheme.primary),
             dropdownColor: context.colorScheme.surface,
             style: AppStyles.formText(context),
             items: _buildTargetItems(context),
@@ -263,9 +237,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     );
   }
 
-  List<DropdownMenuItem<_ImportTarget>> _buildTargetItems(
-    BuildContext context,
-  ) {
+  List<DropdownMenuItem<_ImportTarget>> _buildTargetItems(BuildContext context) {
     if (!_selectedIsIcs) return _buildCourseGroupTargetItems(context);
 
     final items = <DropdownMenuItem<_ImportTarget>>[];
@@ -301,11 +273,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             value: _ImportTarget(_TargetKind.existingCourse, course.id),
             child: Padding(
               padding: const EdgeInsets.only(left: 12),
-              child: Text(
-                course.title,
-                style: AppStyles.formText(context),
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(course.title, style: AppStyles.formText(context), overflow: TextOverflow.ellipsis),
             ),
           ),
         );
@@ -320,11 +288,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         value: const _ImportTarget(_TargetKind.events),
         child: Row(
           children: [
-            Icon(
-              AppConstants.eventIcon,
-              size: 16,
-              color: context.colorScheme.primary,
-            ),
+            Icon(AppConstants.eventIcon, size: 16, color: context.colorScheme.primary),
             const SizedBox(width: 8),
             Text(AppLocalizations.of(context).importExportImportAsEventsOption, style: AppStyles.formText(context)),
           ],
@@ -335,9 +299,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     return items;
   }
 
-  List<DropdownMenuItem<_ImportTarget>> _buildCourseGroupTargetItems(
-    BuildContext context,
-  ) {
+  List<DropdownMenuItem<_ImportTarget>> _buildCourseGroupTargetItems(BuildContext context) {
     final items = <DropdownMenuItem<_ImportTarget>>[
       DropdownMenuItem(
         value: const _ImportTarget(_TargetKind.newCourseGroups),
@@ -357,11 +319,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       items.add(
         DropdownMenuItem(
           value: _ImportTarget(_TargetKind.existingCourseGroup, group.id),
-          child: Text(
-            group.title,
-            style: AppStyles.formText(context),
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(group.title, style: AppStyles.formText(context), overflow: TextOverflow.ellipsis),
         ),
       );
     }
@@ -372,10 +330,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   DropdownMenuItem<_ImportTarget> _dividerItem(BuildContext context) {
     return DropdownMenuItem<_ImportTarget>(
       enabled: false,
-      child: Divider(
-        height: 1,
-        color: context.colorScheme.outline.withValues(alpha: 0.2),
-      ),
+      child: Divider(height: 1, color: context.colorScheme.outline.withValues(alpha: 0.2)),
     );
   }
 
@@ -478,9 +433,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           buttonText: AppLocalizations.of(context).importExportReimportExampleButton,
           icon: Icons.restore_outlined,
           isLoading: _isImportingExample,
-          enabled:
-              !_isImportingExample &&
-              !widget.userSettings.showGettingStarted,
+          enabled: !_isImportingExample && !widget.userSettings.showGettingStarted,
         ),
       ],
     );
@@ -505,14 +458,13 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
     final file = result.files.first;
     final isArchive = file.name.toLowerCase().endsWith('.zip');
-    final importedFileName =
-        isArchive ? _archivedFileName(file.bytes) : file.name;
+    final importedFileName = isArchive ? _archivedFileName(file.bytes) : file.name;
     final isIcs = _isIcsFileName(importedFileName);
     final contentError = isArchive
         ? null
         : isIcs
-            ? _validateIcsFile(file.bytes)
-            : _validateJsonFile(file.bytes);
+        ? _validateIcsFile(file.bytes)
+        : _validateJsonFile(file.bytes);
     if (contentError != null) {
       SnackBarHelper.show(context, contentError, type: SnackType.error);
       return;
@@ -523,9 +475,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       _selectedFileBytes = file.bytes;
       _importedFileName = importedFileName;
       // A JSON file imports its own groups unless another destination is chosen.
-      _selectedTarget = isIcs
-          ? null
-          : const _ImportTarget(_TargetKind.newCourseGroups);
+      _selectedTarget = isIcs ? null : const _ImportTarget(_TargetKind.newCourseGroups);
       _courseGroups = [];
       _courses = [];
     });
@@ -533,8 +483,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     await _loadImportTargets();
   }
 
-  bool _isIcsFileName(String? name) =>
-      name?.toLowerCase().endsWith('.ics') ?? false;
+  bool _isIcsFileName(String? name) => name?.toLowerCase().endsWith('.ics') ?? false;
 
   String? _archivedFileName(Uint8List bytes) {
     final Archive archive;
@@ -546,11 +495,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     final names = archive.files
         .where((entry) => entry.isFile)
         .map((entry) => entry.name)
-        .where(
-          (name) =>
-              !name.startsWith('__MACOSX/') &&
-              !name.split('/').last.startsWith('._'),
-        )
+        .where((name) => !name.startsWith('__MACOSX/') && !name.split('/').last.startsWith('._'))
         .toList();
     return names.length == 1 ? names.single : null;
   }
@@ -608,9 +553,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       final repository = context.read<CourseBloc>().courseRepository;
       final groups = await repository.getCourseGroups(shownOnCalendar: true);
       // Only an `.ics` destination can be a class.
-      final courses = _selectedIsIcs
-          ? await repository.getCourses(shownOnCalendar: true)
-          : <CourseModel>[];
+      final courses = _selectedIsIcs ? await repository.getCourses(shownOnCalendar: true) : <CourseModel>[];
 
       if (!mounted) return;
 
@@ -619,16 +562,12 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         _courses = courses;
         // With no class groups to import into, Events is the only `.ics` destination.
         if (_selectedIsIcs) {
-          _selectedTarget = _courseGroups.isEmpty
-              ? const _ImportTarget(_TargetKind.events)
-              : null;
+          _selectedTarget = _courseGroups.isEmpty ? const _ImportTarget(_TargetKind.events) : null;
         }
         _isLoadingTargets = false;
       });
     } on HeliumException catch (e) {
-      _log.warning(
-        'Failed to load import targets: ${e.runtimeType} code=${e.code}',
-      );
+      _log.warning('Failed to load import targets: ${e.runtimeType} code=${e.code}');
       _failImportTargetsLoad();
     } catch (e) {
       _log.severe('Failed to load import targets.', e);
@@ -661,10 +600,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
     try {
       final formMap = <String, dynamic>{
-        'file[]': MultipartFile.fromBytes(
-          _selectedFileBytes!,
-          filename: _selectedFileName!,
-        ),
+        'file[]': MultipartFile.fromBytes(_selectedFileBytes!, filename: _selectedFileName!),
       };
       if (isIcs) {
         formMap.addAll(_targetFields(target));
@@ -673,9 +609,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       final response = await _dioClient.dio.post(
         isIcs ? ApiUrl.importExportImportIcsUrl : ApiUrl.importExportImportUrl,
         data: FormData.fromMap(formMap),
-        queryParameters: target.kind == _TargetKind.existingCourseGroup
-            ? {'course_group': target.id}
-            : null,
+        queryParameters: target.kind == _TargetKind.existingCourseGroup ? {'course_group': target.id} : null,
       );
 
       if (!mounted) return;
@@ -700,17 +634,10 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           unawaited(
             AnalyticsService().logEvent(
               name: AnalyticsEvent.importComplete,
-              parameters: {
-                'category': AnalyticsCategory.featureInteraction.value,
-              },
+              parameters: {'category': AnalyticsCategory.featureInteraction.value},
             ),
           );
-          SnackBarHelper.show(
-            context,
-            summary.message,
-            seconds: 7,
-            useRootMessenger: true,
-          );
+          SnackBarHelper.show(context, summary.message, seconds: 7, useRootMessenger: true);
           widget.onNavigateRequested?.call(AppRoute.coursesScreen);
         }
       } else {
@@ -771,9 +698,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             : calendar == null
             ? null
             : {'calendar': calendar},
-        options: _dioClient.cacheService.noCacheOptions().copyWith(
-          responseType: ResponseType.bytes,
-        ),
+        options: _dioClient.cacheService.noCacheOptions().copyWith(responseType: ResponseType.bytes),
       );
 
       if (!mounted) return;
@@ -782,15 +707,10 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         unawaited(
           AnalyticsService().logEvent(
             name: AnalyticsEvent.exportTrigger,
-            parameters: {
-              'category': AnalyticsCategory.featureInteraction.value,
-              'format': format.name,
-            },
+            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'format': format.name},
           ),
         );
-        final contentDisposition = response.headers.value(
-          'content-disposition',
-        );
+        final contentDisposition = response.headers.value('content-disposition');
         String filename = isShared
             ? 'Helium_shared.json'
             : calendar == null
@@ -803,10 +723,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           }
         }
 
-        final result = await HeliumStorage.downloadBytes(
-          response.data!,
-          filename,
-        );
+        final result = await HeliumStorage.downloadBytes(response.data!, filename);
 
         if (mounted && !result.cancelled) {
           if (result.saved) {
@@ -820,12 +737,20 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           }
         }
       } else {
-        SnackBarHelper.show(context, AppLocalizations.of(context).importExportExportFailedMessage, type: SnackType.error);
+        SnackBarHelper.show(
+          context,
+          AppLocalizations.of(context).importExportExportFailedMessage,
+          type: SnackType.error,
+        );
       }
     } on DioException catch (e, s) {
       DioErrorMapper.map(e, s);
       if (mounted) {
-        SnackBarHelper.show(context, AppLocalizations.of(context).importExportExportFailedMessage, type: SnackType.error);
+        SnackBarHelper.show(
+          context,
+          AppLocalizations.of(context).importExportExportFailedMessage,
+          type: SnackType.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -844,9 +769,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     widget.onActionStarted?.call();
 
     try {
-      final response = await _dioClient.dio.post(
-        ApiUrl.importExportExampleScheduleUrl,
-      );
+      final response = await _dioClient.dio.post(ApiUrl.importExportExampleScheduleUrl);
 
       if (!mounted) return;
 
@@ -863,12 +786,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               parameters: {'category': AnalyticsCategory.onboarding.value},
             ),
           );
-          unawaited(
-            AnalyticsService().setUserProperty(
-              name: 'onboarding_complete',
-              value: 'false',
-            ),
-          );
+          unawaited(AnalyticsService().setUserProperty(name: 'onboarding_complete', value: 'false'));
           context.read<AuthBloc>().add(FetchProfileEvent());
           context.read<AuthBloc>().add(RefreshScheduleDataEvent());
           SnackBarHelper.show(
@@ -920,14 +838,7 @@ enum _ExportFormat {
 
 /// Where an import lands. An `.ics` goes to a class or Events (`header` is a non-selectable
 /// group label in the picker); a JSON file's classes go to new groups or an existing one.
-enum _TargetKind {
-  header,
-  newCourse,
-  existingCourse,
-  events,
-  newCourseGroups,
-  existingCourseGroup,
-}
+enum _TargetKind { header, newCourse, existingCourse, events, newCourseGroups, existingCourseGroup }
 
 /// A picker destination. `id` is a course-group id for `newCourse`/`header`/
 /// `existingCourseGroup`, a course id for `existingCourse`, and null otherwise.
@@ -938,8 +849,7 @@ class _ImportTarget {
   const _ImportTarget(this.kind, [this.id]);
 
   @override
-  bool operator ==(Object other) =>
-      other is _ImportTarget && other.kind == kind && other.id == id;
+  bool operator ==(Object other) => other is _ImportTarget && other.kind == kind && other.id == id;
 
   @override
   int get hashCode => Object.hash(kind, id);

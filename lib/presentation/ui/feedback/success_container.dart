@@ -13,12 +13,7 @@ class SuccessContainer extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onDismiss;
 
-  const SuccessContainer({
-    super.key,
-    required this.text,
-    this.icon,
-    this.onDismiss,
-  });
+  const SuccessContainer({super.key, required this.text, this.icon, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -40,21 +35,11 @@ class SuccessContainer extends StatelessWidget {
                 Icon(
                   icon ?? Icons.check_circle_outline,
                   color: successColor,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 18,
-                    tablet: 20,
-                    desktop: 22,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                 ),
                 const SizedBox(width: _iconTextSpacing),
                 Expanded(
-                  child: SelectableText(
-                    text,
-                    style: AppStyles.standardBodyText(
-                      context,
-                    ).copyWith(color: successColor),
-                  ),
+                  child: SelectableText(text, style: AppStyles.standardBodyText(context).copyWith(color: successColor)),
                 ),
               ],
             ),
@@ -68,15 +53,8 @@ class SuccessContainer extends StatelessWidget {
                 color: successColor,
                 semanticLabel: AppLocalizations.of(context).commonDismissLabel,
               ),
-              iconSize: Responsive.getIconSize(
-                context,
-                mobile: 16,
-                tablet: 18,
-                desktop: 20,
-              ),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              iconSize: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             ),
           ],
         ],

@@ -56,16 +56,14 @@ Future<void> showPlannerItemAdd(
   int initialStep = 0,
 }) {
   final isHomework = homeworkId != null || eventId == null;
-  final entityPath =
-      isHomework ? plannerItemHomeworkPath : plannerItemEventPath;
+  final entityPath = isHomework ? plannerItemHomeworkPath : plannerItemEventPath;
   final id = (homeworkId ?? eventId)?.toString() ?? 'new';
   final stepName = initialStep >= 0 && initialStep < plannerItemDialogSteps.length
       ? plannerItemDialogSteps[initialStep]
       : plannerItemDialogSteps.first;
   final shellPath = _resolveShellPath();
   final target = '$shellPath/$entityPath/$id/$stepName';
-  final currentPath =
-      router.routerDelegate.currentConfiguration.uri.path;
+  final currentPath = router.routerDelegate.currentConfiguration.uri.path;
   if (currentPath == target) {
     // Already on this exact route; avoid duplicate push that would stack
     // a second dialog page with the same shared key.
@@ -143,10 +141,7 @@ class PlannerItemAddScreen extends MultiStepContainer {
     this.initialDate,
     this.isFromMonthView = false,
     this.occurrenceStart,
-  }) : super(
-          isEdit: !isNew,
-          initialStep: _resolveStepIndex(initialStepName),
-        );
+  }) : super(isEdit: !isNew, initialStep: _resolveStepIndex(initialStepName));
 
   static int _resolveStepIndex(String name) {
     final idx = plannerItemDialogSteps.indexOf(name);
@@ -157,8 +152,7 @@ class PlannerItemAddScreen extends MultiStepContainer {
   State<PlannerItemAddScreen> createState() => _PlannerItemAddScreenState();
 }
 
-class _PlannerItemAddScreenState
-    extends MultiStepContainerState<PlannerItemAddScreen> {
+class _PlannerItemAddScreenState extends MultiStepContainerState<PlannerItemAddScreen> {
   final _detailsKey = GlobalKey<PlannerItemDetailsState>();
   bool _dataLoaded = false;
   bool _deleted = false;
@@ -185,12 +179,8 @@ class _PlannerItemAddScreenState
     router.routerDelegate.addListener(_syncFromUrl);
     if (!widget.isNew && widget.isHomework && widget.initialStep != 0) {
       context.read<PlannerItemBloc>().add(
-            FetchPlannerItemScreenDataEvent(
-              origin: EventOrigin.dialog,
-              homeworkId: _currentEntityId,
-              forceRefresh: true,
-            ),
-          );
+        FetchPlannerItemScreenDataEvent(origin: EventOrigin.dialog, homeworkId: _currentEntityId, forceRefresh: true),
+      );
     }
   }
 
@@ -216,17 +206,13 @@ class _PlannerItemAddScreenState
   /// the dialog is moving to when it re-registers under a new entity path.
   void _registerDirtyGuard({String? fullPath}) {
     final entityPath = _activeEntityPath;
-    final prefix =
-        '${widget.shellPath}/$entityPath/${_currentEntityId?.toString() ?? 'new'}';
-    final routerPath =
-        router.routerDelegate.currentConfiguration.uri.path;
+    final prefix = '${widget.shellPath}/$entityPath/${_currentEntityId?.toString() ?? 'new'}';
+    final routerPath = router.routerDelegate.currentConfiguration.uri.path;
     // Prefer the routerDelegate's settled path if it already matches our
     // dialog; otherwise fall back to the URL the pageBuilder matched on,
     // which is authoritative for the active route even when the
     // routerDelegate hasn't caught up yet.
-    fullPath ??= DirtyDialogRegistry.isWithin(routerPath, prefix)
-        ? routerPath
-        : widget.initialFullPath;
+    fullPath ??= DirtyDialogRegistry.isWithin(routerPath, prefix) ? routerPath : widget.initialFullPath;
     DirtyDialogRegistry.register(
       prefix: prefix,
       fullPath: fullPath,
@@ -271,9 +257,7 @@ class _PlannerItemAddScreenState
     // Find our entity segment in the URL — look for either homework or event
     // matching our shell. The dialog can swap entity type without unmounting
     // (FAB create flow toggle), so accept whichever one is present.
-    final entityIdx = segments.indexWhere(
-      (s) => s == plannerItemHomeworkPath || s == plannerItemEventPath,
-    );
+    final entityIdx = segments.indexWhere((s) => s == plannerItemHomeworkPath || s == plannerItemEventPath);
     if (entityIdx < 0 || segments.length < entityIdx + 3) return;
     final stepName = segments[entityIdx + 2];
     final newStep = plannerItemDialogSteps.indexOf(stepName);
@@ -302,13 +286,10 @@ class _PlannerItemAddScreenState
   /// without changing the step or losing the dialog's extra payload.
   void _swapEntityVariant(bool isEvent) {
     if (!mounted) return;
-    final newEntityPath =
-        isEvent ? plannerItemEventPath : plannerItemHomeworkPath;
+    final newEntityPath = isEvent ? plannerItemEventPath : plannerItemHomeworkPath;
     final id = _currentEntityId?.toString() ?? 'new';
     _currentIsEvent = isEvent;
-    _replaceEntityRoute(
-      '${widget.shellPath}/$newEntityPath/$id/${plannerItemDialogSteps[currentStep]}',
-    );
+    _replaceEntityRoute('${widget.shellPath}/$newEntityPath/$id/${plannerItemDialogSteps[currentStep]}');
   }
 
   @override
@@ -351,8 +332,7 @@ class _PlannerItemAddScreenState
   IconData? get icon => _currentIsEvent == null ? null : Icons.calendar_month;
 
   @override
-  bool get deferDismissal =>
-      _attachmentsKey.currentState?.isSubmitting ?? false;
+  bool get deferDismissal => _attachmentsKey.currentState?.isSubmitting ?? false;
 
   @override
   bool get isDirty {
@@ -384,7 +364,9 @@ class _PlannerItemAddScreenState
         enabled: !isSubmitting,
         onPressed: () => _detailsKey.currentState?.onClone(),
         icon: Icons.copy_outlined,
-        label: _itemRepeats ? AppLocalizations.of(context).plannerCloneOccurrenceLabel : AppLocalizations.of(context).plannerCloneLabel,
+        label: _itemRepeats
+            ? AppLocalizations.of(context).plannerCloneOccurrenceLabel
+            : AppLocalizations.of(context).plannerCloneLabel,
       ),
     ];
   }
@@ -410,11 +392,7 @@ class _PlannerItemAddScreenState
     };
   }
 
-  void _resolveConflict({
-    PlannerItemBaseModel? savedItem,
-    String? latestVersion,
-    LinkedNoteSave? linkedNoteSave,
-  }) {
+  void _resolveConflict({PlannerItemBaseModel? savedItem, String? latestVersion, LinkedNoteSave? linkedNoteSave}) {
     setState(() => isSubmitting = false);
     resolveLinkedNoteConflict(
       context,
@@ -425,36 +403,21 @@ class _PlannerItemAddScreenState
     );
   }
 
-  (PlannerItemBaseModel, LinkedNoteSave)? _savedWithUnsavedNote(
-    PlannerItemState state,
-  ) =>
-      switch (state) {
-        EventCreated(
-          origin: EventOrigin.subScreen,
-          :final event,
-          :final linkedNoteSave?,
-        ) ||
-        EventUpdated(
-          origin: EventOrigin.subScreen,
-          :final event,
-          :final linkedNoteSave?,
-        )
-            when !linkedNoteSave.isSaved =>
-          (event, linkedNoteSave),
-        HomeworkCreated(
-          origin: EventOrigin.subScreen,
-          :final homework,
-          :final linkedNoteSave?,
-        ) ||
-        HomeworkUpdated(
-          origin: EventOrigin.subScreen,
-          :final homework,
-          :final linkedNoteSave?,
-        )
-            when !linkedNoteSave.isSaved =>
-          (homework, linkedNoteSave),
-        _ => null,
-      };
+  (PlannerItemBaseModel, LinkedNoteSave)? _savedWithUnsavedNote(PlannerItemState state) => switch (state) {
+    EventCreated(origin: EventOrigin.subScreen, :final event, :final linkedNoteSave?) ||
+    EventUpdated(
+      origin: EventOrigin.subScreen,
+      :final event,
+      :final linkedNoteSave?,
+    ) when !linkedNoteSave.isSaved => (event, linkedNoteSave),
+    HomeworkCreated(origin: EventOrigin.subScreen, :final homework, :final linkedNoteSave?) ||
+    HomeworkUpdated(
+      origin: EventOrigin.subScreen,
+      :final homework,
+      :final linkedNoteSave?,
+    ) when !linkedNoteSave.isSaved => (homework, linkedNoteSave),
+    _ => null,
+  };
 
   @override
   List<BlocListener<dynamic, dynamic>> buildListeners(BuildContext context) {
@@ -475,77 +438,53 @@ class _PlannerItemAddScreenState
               return;
             }
             _dataLoaded = true;
-            if (state.plannerItem case final item?
-                when item.id == _currentEntityId) {
+            if (state.plannerItem case final item? when item.id == _currentEntityId) {
               setState(() => _itemRepeats = PlannerHelper.isRepeatingItem(item));
             }
-            if (state.plannerItem case final HomeworkModel homework
-                when homework.id == _currentEntityId) {
+            if (state.plannerItem case final HomeworkModel homework when homework.id == _currentEntityId) {
               setState(() => _savedHomework = homework);
             }
           }
-          if (state case HomeworkCreated(:final homework) ||
-              HomeworkUpdated(:final homework)
-              when state.origin == EventOrigin.subScreen ||
-                  homework.id == _currentEntityId) {
+          if (state case HomeworkCreated(:final homework) || HomeworkUpdated(:final homework)
+              when state.origin == EventOrigin.subScreen || homework.id == _currentEntityId) {
             setState(() => _savedHomework = homework);
           }
-          if (state case EventCreated(event: final PlannerItemBaseModel item) ||
-              EventUpdated(event: final PlannerItemBaseModel item) ||
-              HomeworkCreated(homework: final PlannerItemBaseModel item) ||
-              HomeworkUpdated(homework: final PlannerItemBaseModel item)
-              when item.id == _currentEntityId) {
+          if (state
+              case EventCreated(event: final PlannerItemBaseModel item) ||
+                  EventUpdated(event: final PlannerItemBaseModel item) ||
+                  HomeworkCreated(homework: final PlannerItemBaseModel item) ||
+                  HomeworkUpdated(homework: final PlannerItemBaseModel item) when item.id == _currentEntityId) {
             setState(() => _itemRepeats = PlannerHelper.isRepeatingItem(item));
           }
 
-          if (state is PlannerItemScreenDataFailed &&
-              state.origin == EventOrigin.dialog) {
+          if (state is PlannerItemScreenDataFailed && state.origin == EventOrigin.dialog) {
             return;
           }
           if (state is PlannerItemsError) {
             if (!_dataLoaded) {
-              showSnackBar(
-                context,
-                state.message!,
-                type: SnackType.error,
-                useRootMessenger: true,
-              );
+              showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
               closeWithoutPrompt();
               return;
             }
             if (!isShowingErrorCard) {
               showSnackBar(context, state.message!, type: SnackType.error);
             }
-            if (state.linkedNoteSave case final linkedNoteSave?
-                when state.origin == EventOrigin.subScreen) {
-              _detailsKey.currentState?.linkedNoteFields.applyLinkedNoteSave(
-                linkedNoteSave,
-              );
+            if (state.linkedNoteSave case final linkedNoteSave? when state.origin == EventOrigin.subScreen) {
+              _detailsKey.currentState?.linkedNoteFields.applyLinkedNoteSave(linkedNoteSave);
             }
             _detailsKey.currentState?.resetSubmitting();
             setState(() => isSubmitting = false);
-          } else if (state is PlannerItemConflict &&
-              state.origin == EventOrigin.subScreen) {
-            _resolveConflict(
-              latestVersion: state.latestVersion,
-              linkedNoteSave: state.linkedNoteSave,
-            );
-          } else if (_savedWithUnsavedNote(state)
-              case (final savedItem, final linkedNoteSave)) {
+          } else if (state is PlannerItemConflict && state.origin == EventOrigin.subScreen) {
+            _resolveConflict(latestVersion: state.latestVersion, linkedNoteSave: state.linkedNoteSave);
+          } else if (_savedWithUnsavedNote(state) case (final savedItem, final linkedNoteSave)) {
             if (state is EventCreated || state is HomeworkCreated) {
               setState(() {
                 _currentEntityId = savedItem.id;
                 _currentIsEvent = state is EventCreated;
               });
-              _useCreatedEntityRoute(
-                isEvent: state is EventCreated,
-                entityId: savedItem.id,
-              );
+              _useCreatedEntityRoute(isEvent: state is EventCreated, entityId: savedItem.id);
             }
-            _resolveConflict(
-              savedItem: savedItem,
-              linkedNoteSave: linkedNoteSave,
-            );
+            _resolveConflict(savedItem: savedItem, linkedNoteSave: linkedNoteSave);
           } else if (state is EventDeleted || state is HomeworkDeleted) {
             // Always closes after delete, show on root
             showSnackBar(
@@ -565,22 +504,12 @@ class _PlannerItemAddScreenState
             state as BaseEntityState;
 
             if (state
-                case EventUpdated(
-                      linkedNoteSave: LinkedNoteSave(isRecreated: true),
-                    ) ||
-                    HomeworkUpdated(
-                      linkedNoteSave: LinkedNoteSave(isRecreated: true),
-                    )) {
-              showSnackBar(
-                context,
-                noteRecreatedMessage,
-                useRootMessenger: true,
-              );
+                case EventUpdated(linkedNoteSave: LinkedNoteSave(isRecreated: true)) ||
+                    HomeworkUpdated(linkedNoteSave: LinkedNoteSave(isRecreated: true))) {
+              showSnackBar(context, noteRecreatedMessage, useRootMessenger: true);
             }
 
-            final isClone =
-                (state is EventCreated && state.isClone) ||
-                (state is HomeworkCreated && state.isClone);
+            final isClone = (state is EventCreated && state.isClone) || (state is HomeworkCreated && state.isClone);
 
             // Check for notebook redirect from state
             final redirectToNotebook =
@@ -590,9 +519,7 @@ class _PlannerItemAddScreenState
                 (state is HomeworkUpdated && state.redirectToNotebook);
 
             if (isClone) {
-              _log.info(
-                'Planner item cloned (entityId=${state.entityId}, isEvent=${state.isEvent})',
-              );
+              _log.info('Planner item cloned (entityId=${state.entityId}, isEvent=${state.isEvent})');
               showSnackBar(
                 context,
                 state.isEvent
@@ -611,10 +538,7 @@ class _PlannerItemAddScreenState
                 eventId: state.isEvent ? state.entityId : null,
                 homeworkId: !state.isEvent ? state.entityId : null,
               );
-              _useCreatedEntityRoute(
-                isEvent: state.isEvent,
-                entityId: state.entityId,
-              );
+              _useCreatedEntityRoute(isEvent: state.isEvent, entityId: state.entityId);
             } else if (redirectToNotebook) {
               _log.info(
                 'Planner item saved with notebook redirect (entityId=${state.entityId}, isEvent=${state.isEvent})',
@@ -640,8 +564,7 @@ class _PlannerItemAddScreenState
               _log.info(
                 'Planner item saved normally (entityId=${state.entityId}, isEvent=${state.isEvent}, isNew=${state is HomeworkCreated || state is EventCreated})',
               );
-              final outsideTodos =
-                  _detailsKey.currentState?.isOutsideTodosWindow ?? false;
+              final outsideTodos = _detailsKey.currentState?.isOutsideTodosWindow ?? false;
               if (state is HomeworkCreated || state is EventCreated) {
                 showSnackBar(
                   context,
@@ -660,8 +583,7 @@ class _PlannerItemAddScreenState
                 );
               }
 
-              final wasCreate =
-                  state is HomeworkCreated || state is EventCreated;
+              final wasCreate = state is HomeworkCreated || state is EventCreated;
 
               setState(() {
                 _currentEntityId = state.entityId;
@@ -670,10 +592,7 @@ class _PlannerItemAddScreenState
               });
 
               if (wasCreate) {
-                _useCreatedEntityRoute(
-                  isEvent: state.isEvent,
-                  entityId: state.entityId,
-                );
+                _useCreatedEntityRoute(isEvent: state.isEvent, entityId: state.entityId);
               }
 
               _navigateAfterSave();
@@ -687,11 +606,8 @@ class _PlannerItemAddScreenState
   /// Moves the screen to a just-created (or cloned) entity's own path.
   void _useCreatedEntityRoute({required bool isEvent, required int entityId}) {
     if (!mounted) return;
-    final entityPath =
-        isEvent ? plannerItemEventPath : plannerItemHomeworkPath;
-    _replaceEntityRoute(
-      '${widget.shellPath}/$entityPath/$entityId/${plannerItemDialogSteps[currentStep]}',
-    );
+    final entityPath = isEvent ? plannerItemEventPath : plannerItemHomeworkPath;
+    _replaceEntityRoute('${widget.shellPath}/$entityPath/$entityId/${plannerItemDialogSteps[currentStep]}');
   }
 
   /// Replaces the URL with [route], a new path for this dialog, without a
@@ -712,12 +628,10 @@ class _PlannerItemAddScreenState
     );
   }
 
-  List<AttachmentGroup> Function(List<AttachmentModel>)?
-      _pulledThroughGroupsFrom() {
+  List<AttachmentGroup> Function(List<AttachmentModel>)? _pulledThroughGroupsFrom() {
     final homework = _savedHomework;
     if (_currentIsEvent != false || homework == null) return null;
-    return (attachments) =>
-        AttachmentGroups.pulledThroughForHomework(homework, attachments);
+    return (attachments) => AttachmentGroups.pulledThroughForHomework(homework, attachments);
   }
 
   bool _willCloseAfterSave() {

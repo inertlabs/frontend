@@ -40,11 +40,9 @@ class NotificationReconciler {
       _channel = _nativeChannel;
 
   @visibleForTesting
-  NotificationReconciler.forTesting({
-    required ReminderRepository reminderRepository,
-    required MethodChannel channel,
-  }) : _reminderRepository = reminderRepository,
-       _channel = channel;
+  NotificationReconciler.forTesting({required ReminderRepository reminderRepository, required MethodChannel channel})
+    : _reminderRepository = reminderRepository,
+      _channel = channel;
 
   /// Removes any delivered reminder notification whose reminder is no longer
   /// active. No-op on web.
@@ -77,8 +75,7 @@ class NotificationReconciler {
   /// `reminder_<id>` identifiers the backend assigns (iOS apns-collapse-id,
   /// Android notification tag).
   Future<Set<int>> _deliveredReminderIds() async {
-    final identifiers =
-        await _channel.invokeListMethod<String>('getDeliveredReminderIdentifiers');
+    final identifiers = await _channel.invokeListMethod<String>('getDeliveredReminderIdentifiers');
     if (identifiers == null) return {};
 
     final ids = <int>{};

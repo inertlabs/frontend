@@ -33,9 +33,7 @@ class SharedScheduleModel {
       courseGroupGradeScaleTemplate: courseGroup == null || (courseGroup['grade_scale'] as List<dynamic>).isEmpty
           ? null
           : courseGroup['grade_scale_template'] ?? GradeScaleTemplate.custom,
-      courses: (schedule['courses'] as List<dynamic>)
-          .map((course) => SharedCourseModel.fromJson(course))
-          .toList(),
+      courses: (schedule['courses'] as List<dynamic>).map((course) => SharedCourseModel.fromJson(course)).toList(),
       homeworkCount: (schedule['homework'] as List<dynamic>).length,
       resourceCount: (schedule['resources'] as List<dynamic>).length,
     );

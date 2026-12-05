@@ -22,11 +22,7 @@ class NoteRequestModel {
 
     if (title != null) json['title'] = title;
     if (content != null) json['content'] = content;
-    if (clearLinks ||
-        homeworkId != null ||
-        eventId != null ||
-        resourceId != null ||
-        courseId != null) {
+    if (clearLinks || homeworkId != null || eventId != null || resourceId != null || courseId != null) {
       json['homework'] = homeworkId != null ? [homeworkId] : [];
       json['events'] = eventId != null ? [eventId] : [];
       json['resources'] = resourceId != null ? [resourceId] : [];

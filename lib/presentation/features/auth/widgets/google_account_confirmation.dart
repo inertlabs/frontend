@@ -33,15 +33,11 @@ class _GoogleAccountConfirmContent extends StatelessWidget {
                 CircleAvatar(
                   radius: 28,
                   backgroundColor: context.colorScheme.primary,
-                  backgroundImage: photoUrl != null
-                      ? NetworkImage(photoUrl)
-                      : null,
+                  backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
                   child: photoUrl == null
                       ? Text(
                           initial,
-                          style: AppStyles.pageTitle(
-                            context,
-                          ).copyWith(color: context.colorScheme.onPrimary),
+                          style: AppStyles.pageTitle(context).copyWith(color: context.colorScheme.onPrimary),
                         )
                       : null,
                 ),
@@ -51,26 +47,15 @@ class _GoogleAccountConfirmContent extends StatelessWidget {
                   bottom: -2,
                   child: Container(
                     padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: context.colorScheme.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Image.asset(
-                      'assets/logos/google_light.png',
-                      package: 'sign_in_button',
-                      height: 18,
-                    ),
+                    decoration: BoxDecoration(color: context.colorScheme.surface, shape: BoxShape.circle),
+                    child: Image.asset('assets/logos/google_light.png', package: 'sign_in_button', height: 18),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(label, style: AppStyles.pageTitle(context)),
-            if (hasName)
-              Text(
-                account.email,
-                style: AppStyles.smallSecondaryText(context),
-              ),
+            if (hasName) Text(account.email, style: AppStyles.smallSecondaryText(context)),
             const SizedBox(height: 16),
             HeliumElevatedButton(
               buttonText: AppLocalizations.of(context).googleAccountContinueButton(label),
@@ -111,10 +96,7 @@ Future<bool?> showGoogleAccountConfirmation({
   return _showConfirmDialog(parentContext, account);
 }
 
-Future<bool?> _showConfirmDialog(
-  BuildContext parentContext,
-  RememberedGoogleAccount account,
-) {
+Future<bool?> _showConfirmDialog(BuildContext parentContext, RememberedGoogleAccount account) {
   return showDialog<bool>(
     context: parentContext,
     useRootNavigator: true,
@@ -129,17 +111,11 @@ Future<bool?> _showConfirmDialog(
   );
 }
 
-Future<bool?> _showConfirmSheet(
-  BuildContext parentContext,
-  RememberedGoogleAccount account,
-) {
+Future<bool?> _showConfirmSheet(BuildContext parentContext, RememberedGoogleAccount account) {
   return showHeliumBottomSheet<bool>(
     context: parentContext,
     builder: (BuildContext sheetContext) {
-      return SafeArea(
-        top: false,
-        child: _GoogleAccountConfirmContent(account: account),
-      );
+      return SafeArea(top: false, child: _GoogleAccountConfirmContent(account: account));
     },
   );
 }

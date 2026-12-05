@@ -76,9 +76,7 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
     for (final item in widget.ungradedAssignments) {
       final pp = item.pointsPossible ?? 0;
       if (pp <= 0) continue;
-      final categoryAverage = _hasWeightedGrading
-          ? _categoryFor(item.categoryId)?.overallGrade ?? -1.0
-          : -1.0;
+      final categoryAverage = _hasWeightedGrading ? _categoryFor(item.categoryId)?.overallGrade ?? -1.0 : -1.0;
       final grade = categoryAverage >= 0 ? categoryAverage : widget.currentOverallGrade;
       result[GradeHelper.projectionKey(item)] = grade >= 0 ? grade.clamp(0, 100) : 100.0;
     }
@@ -115,9 +113,7 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
         .map((a) => a.categoryId)
         .toSet();
 
-    final orderedCategories = widget.categories
-        .where((c) => validIds.contains(c.id))
-        .toList();
+    final orderedCategories = widget.categories.where((c) => validIds.contains(c.id)).toList();
     Sort.byGradeCategoryTitle(orderedCategories);
     return orderedCategories.map((c) => c.id).toList();
   }
@@ -173,19 +169,13 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final categoryId in categoryIds)
-                    _buildCategorySection(context, categoryId),
-                ],
+                children: [for (final categoryId in categoryIds) _buildCategorySection(context, categoryId)],
               ),
             ),
           ),
 
         const SizedBox(height: 12),
-        if (_projectedGrade >= 0) ...[
-          _buildProjectedGradeStatus(context),
-          const SizedBox(height: 12),
-        ],
+        if (_projectedGrade >= 0) ...[_buildProjectedGradeStatus(context), const SizedBox(height: 12)],
 
         HeliumElevatedButton(
           buttonText: AppLocalizations.of(context).gradeProjectionResetButton,
@@ -199,9 +189,7 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
 
   Widget _buildCategorySection(BuildContext context, int categoryId) {
     final category = _categoryFor(categoryId);
-    final assignments = widget.ungradedAssignments
-        .where((a) => a.categoryId == categoryId)
-        .toList()
+    final assignments = widget.ungradedAssignments.where((a) => a.categoryId == categoryId).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
 
     return Column(
@@ -210,11 +198,7 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 4),
           child: category != null
-              ? CategoryTitleLabel(
-                  title: category.displayTitle,
-                  color: category.color,
-                  compact: true,
-                )
+              ? CategoryTitleLabel(title: category.displayTitle, color: category.color, compact: true)
               : Text(AppLocalizations.of(context).gradeCalculatorCategoryLabel, style: AppStyles.formLabel(context)),
         ),
         const SizedBox(height: 4),
@@ -237,20 +221,12 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  item.title,
-                  style: AppStyles.smallSecondaryText(context),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(item.title, style: AppStyles.smallSecondaryText(context), overflow: TextOverflow.ellipsis),
               ),
               const SizedBox(width: 8),
               Text(
-                HeliumDateTime.formatDateForTodos(
-                  HeliumDateTime.toLocal(item.start, widget.userSettings.timeZone),
-                ),
-                style: AppStyles.smallSecondaryText(context).copyWith(
-                  color: context.colorScheme.outline,
-                ),
+                HeliumDateTime.formatDateForTodos(HeliumDateTime.toLocal(item.start, widget.userSettings.timeZone)),
+                style: AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.outline),
               ),
             ],
           ),
@@ -303,22 +279,14 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
     final threshold = widget.userSettings.atRiskThreshold.toDouble();
     final text = AppLocalizations.of(context).gradeProjectionGradeStatus(GradeHelper.gradeForDisplay(grade));
 
-    return grade >= threshold
-        ? SuccessContainer(text: text)
-        : WarningContainer(text: text);
+    return grade >= threshold ? SuccessContainer(text: text) : WarningContainer(text: text);
   }
 
-  Widget _buildProjectedGpaStatus(
-    BuildContext context,
-    GradeCalculatorGpa gpa,
-    double grade,
-  ) {
+  Widget _buildProjectedGpaStatus(BuildContext context, GradeCalculatorGpa gpa, double grade) {
     final band = GradeHelper.gradeBandFor(grade, gpa.gradeScale)!;
     final gradePoint = band.gradePoint;
     final termGpa = gpa.termGpaWith(gradePoint)!;
-    final cumulativeGpa = Responsive.isNarrowMobile(context)
-        ? null
-        : gpa.cumulativeGpaWith(gradePoint);
+    final cumulativeGpa = Responsive.isNarrowMobile(context) ? null : gpa.cumulativeGpaWith(gradePoint);
 
     final l10n = AppLocalizations.of(context);
     final termText = GradeHelper.gradePointForDisplay(termGpa);
@@ -352,11 +320,9 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
     }
 
     final currentGpa = gpa.termGpa;
-    final holdsOrImproves = currentGpa == null ||
-        gpa.holdsOrImproves(
-          GradeHelper.displayedGpa(currentGpa),
-          GradeHelper.displayedGpa(termGpa),
-        );
+    final holdsOrImproves =
+        currentGpa == null ||
+        gpa.holdsOrImproves(GradeHelper.displayedGpa(currentGpa), GradeHelper.displayedGpa(termGpa));
     return holdsOrImproves ? SuccessContainer(text: text) : WarningContainer(text: text);
   }
 }

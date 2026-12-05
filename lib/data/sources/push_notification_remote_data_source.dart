@@ -23,16 +23,11 @@ class PushTokenRemoteDataSourceImpl extends PushNotificationRemoteDataSource {
   PushTokenRemoteDataSourceImpl({required this.dioClient});
 
   @override
-  Future<PushTokenModel> registerPushToken(
-    PushTokenRequestModel request,
-  ) async {
+  Future<PushTokenModel> registerPushToken(PushTokenRequestModel request) async {
     try {
       _log.info('Registering PushToken ...');
 
-      final response = await dioClient.dio.post(
-        ApiUrl.authUserPushTokenUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.authUserPushTokenUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
         final pushToken = PushTokenModel.fromJson(response.data);
@@ -55,9 +50,7 @@ class PushTokenRemoteDataSourceImpl extends PushNotificationRemoteDataSource {
   Future<void> deletePushTokenById(int tokenId) async {
     try {
       _log.info('Deleting PushToken $tokenId ...');
-      final response = await dioClient.dio.delete(
-        '${ApiUrl.authUserPushTokenUrl}$tokenId/',
-      );
+      final response = await dioClient.dio.delete('${ApiUrl.authUserPushTokenUrl}$tokenId/');
 
       if (response.statusCode == 204) {
         _log.info('... PushToken $tokenId deleted');
@@ -83,8 +76,7 @@ class PushTokenRemoteDataSourceImpl extends PushNotificationRemoteDataSource {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        final tokens =
-            data.map((json) => PushTokenModel.fromJson(json)).toList();
+        final tokens = data.map((json) => PushTokenModel.fromJson(json)).toList();
         _log.info('... fetched ${tokens.length} PushToken(s)');
         return tokens;
       } else {

@@ -24,11 +24,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
-  Future<CategoryModel> createCategory(
-    int groupId,
-    int courseId,
-    CategoryRequestModel request,
-  ) async {
+  Future<CategoryModel> createCategory(int groupId, int courseId, CategoryRequestModel request) async {
     return remoteDataSource.createCategory(groupId, courseId, request);
   }
 
@@ -40,13 +36,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
     CategoryRequestModel request, {
     String? version,
   }) async {
-    return remoteDataSource.updateCategory(
-      groupId,
-      courseId,
-      categoryId,
-      request,
-      version: version,
-    );
+    return remoteDataSource.updateCategory(groupId, courseId, categoryId, request, version: version);
   }
 
   @override

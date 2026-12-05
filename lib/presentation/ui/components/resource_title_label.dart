@@ -29,52 +29,25 @@ class ResourceTitleLabel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: Responsive.getResponsiveValue(
-                context,
-                mobile: 6,
-                desktop: 5,
-              ),
-            ),
+            padding: EdgeInsets.symmetric(horizontal: Responsive.getResponsiveValue(context, mobile: 6, desktop: 5)),
             decoration: BoxDecoration(
               color: userSettings.resourceColor,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(8),
-                bottomLeft: Radius.circular(8),
-              ),
+              borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), bottomLeft: Radius.circular(8)),
             ),
             child: Center(
               child: Icon(
                 Icons.book_outlined,
-                color: HeliumColors.contrastingTextColor(
-                  userSettings.resourceColor,
-                ),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 14,
-                  tablet: 16,
-                  desktop: 18,
-                ),
+                color: HeliumColors.contrastingTextColor(userSettings.resourceColor),
+                size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18),
               ),
             ),
           ),
           Flexible(
             child: Container(
               decoration: BoxDecoration(
-                color: BadgeColors.background(
-                  context,
-                  userSettings.resourceColor,
-                ),
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(10),
-                  bottomRight: Radius.circular(10),
-                ),
-                border: Border.all(
-                  color: BadgeColors.border(
-                    context,
-                    userSettings.resourceColor,
-                  ),
-                ),
+                color: BadgeColors.background(context, userSettings.resourceColor),
+                borderRadius: const BorderRadius.only(topRight: Radius.circular(10), bottomRight: Radius.circular(10)),
+                border: Border.all(color: BadgeColors.border(context, userSettings.resourceColor)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -82,40 +55,23 @@ class ResourceTitleLabel extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 6 : 10,
-                        vertical: compact ? 2 : 6,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: compact ? 2 : 6),
                       child: Text(
                         title,
-                        style:
-                            (compact
-                                    ? AppStyles.smallSecondaryText(context)
-                                    : AppStyles.standardBodyText(context))
-                                .copyWith(
-                                  color: BadgeColors.foreground(
-                                    context,
-                                    userSettings.resourceColor,
-                                  ),
-                                  decoration: textDecoration,
-                                  decorationColor: BadgeColors.foreground(
-                                    context,
-                                    userSettings.resourceColor,
-                                  ),
-                                  decorationThickness: textDecoration != null
-                                      ? 2.0
-                                      : null,
-                                ),
+                        style: (compact ? AppStyles.smallSecondaryText(context) : AppStyles.standardBodyText(context))
+                            .copyWith(
+                              color: BadgeColors.foreground(context, userSettings.resourceColor),
+                              decoration: textDecoration,
+                              decorationColor: BadgeColors.foreground(context, userSettings.resourceColor),
+                              decorationThickness: textDecoration != null ? 2.0 : null,
+                            ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                   if (deleteAction case final deleteAction?) ...[
-                    Container(
-                      width: 1,
-                      color: BadgeColors.border(context, userSettings.resourceColor),
-                    ),
+                    Container(width: 1, color: BadgeColors.border(context, userSettings.resourceColor)),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: deleteAction.onPressed,
@@ -131,16 +87,8 @@ class ResourceTitleLabel extends StatelessWidget {
                               child: Center(
                                 child: Icon(
                                   Icons.close,
-                                  size: Responsive.getIconSize(
-                                    context,
-                                    mobile: 16,
-                                    tablet: 18,
-                                    desktop: 20,
-                                  ),
-                                  color: BadgeColors.foreground(
-                                    context,
-                                    userSettings.resourceColor,
-                                  ),
+                                  size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
+                                  color: BadgeColors.foreground(context, userSettings.resourceColor),
                                 ),
                               ),
                             ),

@@ -56,69 +56,53 @@ void initializeRouter({String? initialLocation}) {
     initialLocation: initialLocation ?? AppRoute.landingScreen,
     redirect: _authRedirect,
     observers: [AnalyticsService().observer, SentryNavigatorObserver()],
-    errorBuilder: (context, state) =>
-        const _RouteRedirect(redirectTo: AppRoute.plannerScreen),
+    errorBuilder: (context, state) => const _RouteRedirect(redirectTo: AppRoute.plannerScreen),
     routes: [
       // Public routes (no shell)
       GoRoute(
         path: AppRoute.landingScreen,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: LandingScreen()),
+        pageBuilder: (context, state) => const MaterialPage(child: LandingScreen()),
       ),
       GoRoute(
         path: AppRoute.signinScreen,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: LoginScreen()),
+        pageBuilder: (context, state) => const MaterialPage(child: LoginScreen()),
       ),
       GoRoute(
         path: AppRoute.signupScreen,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: SignupScreen()),
+        pageBuilder: (context, state) => const MaterialPage(child: SignupScreen()),
       ),
       // Alias paths, redirected to their current routes
-      GoRoute(
-        path: AppRoute.loginScreen,
-        redirect: (_, _) => AppRoute.signinScreen,
-      ),
-      GoRoute(
-        path: AppRoute.registerScreen,
-        redirect: (_, _) => AppRoute.signupScreen,
-      ),
+      GoRoute(path: AppRoute.loginScreen, redirect: (_, _) => AppRoute.signinScreen),
+      GoRoute(path: AppRoute.registerScreen, redirect: (_, _) => AppRoute.signupScreen),
       // External redirects
       GoRoute(
         path: AppRoute.statusRedirect,
-        pageBuilder: (context, state) => const MaterialPage(
-          child: _ExternalRedirect(destination: 'https://status.heliumedu.com'),
-        ),
+        pageBuilder: (context, state) =>
+            const MaterialPage(child: _ExternalRedirect(destination: 'https://status.heliumedu.com')),
       ),
       GoRoute(
         path: AppRoute.supportRedirect,
-        pageBuilder: (context, state) => const MaterialPage(
-          child: _ExternalRedirect(destination: 'https://www.heliumedu.com/support/'),
-        ),
+        pageBuilder: (context, state) =>
+            const MaterialPage(child: _ExternalRedirect(destination: 'https://www.heliumedu.com/support/')),
       ),
       GoRoute(
         path: AppRoute.contactRedirect,
-        pageBuilder: (context, state) => const MaterialPage(
-          child: _ExternalRedirect(destination: 'https://www.heliumedu.com/contact'),
-        ),
+        pageBuilder: (context, state) =>
+            const MaterialPage(child: _ExternalRedirect(destination: 'https://www.heliumedu.com/contact')),
       ),
       GoRoute(
         path: AppRoute.docsRedirect,
-        pageBuilder: (context, state) => const MaterialPage(
-          child: _ExternalRedirect(destination: 'https://api.heliumedu.com/docs/'),
-        ),
+        pageBuilder: (context, state) =>
+            const MaterialPage(child: _ExternalRedirect(destination: 'https://api.heliumedu.com/docs/')),
       ),
       GoRoute(
         path: AppRoute.apiRedirect,
-        pageBuilder: (context, state) => const MaterialPage(
-          child: _ExternalRedirect(destination: 'https://api.heliumedu.com'),
-        ),
+        pageBuilder: (context, state) =>
+            const MaterialPage(child: _ExternalRedirect(destination: 'https://api.heliumedu.com')),
       ),
       GoRoute(
         path: AppRoute.forgotPasswordScreen,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: ForgotPasswordScreen()),
+        pageBuilder: (context, state) => const MaterialPage(child: ForgotPasswordScreen()),
       ),
       GoRoute(
         path: AppRoute.resetPasswordScreen,
@@ -145,28 +129,22 @@ void initializeRouter({String? initialLocation}) {
         path: AppRoute.setupAccountScreen,
         pageBuilder: (context, state) {
           final next = NextRoute.read(state.uri.queryParameters);
-          return MaterialPage(
-            child: SetupAccountScreen(next: next),
-          );
+          return MaterialPage(child: SetupAccountScreen(next: next));
         },
       ),
       GoRoute(
         path: AppRoute.connectScreen,
-        pageBuilder: (context, state) => MaterialPage(
-          child: ConnectScreen(query: state.uri.query),
-        ),
+        pageBuilder: (context, state) => MaterialPage(child: ConnectScreen(query: state.uri.query)),
       ),
       GoRoute(
         path: '${AppRoute.shareScreen}/:shareToken',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ShareScreen(shareToken: state.pathParameters['shareToken']!),
-        ),
+        pageBuilder: (context, state) =>
+            MaterialPage(child: ShareScreen(shareToken: state.pathParameters['shareToken']!)),
       ),
       GoRoute(
         path: AppRoute.mobileWebScreen,
         pageBuilder: (context, state) {
-          final nextRoute =
-              NextRoute.read(state.uri.queryParameters) ?? AppRoute.landingScreen;
+          final nextRoute = NextRoute.read(state.uri.queryParameters) ?? AppRoute.landingScreen;
           return MaterialPage(child: MobileWebScreen(nextRoute: nextRoute));
         },
       ),
@@ -175,7 +153,8 @@ void initializeRouter({String? initialLocation}) {
       // shell underneath when entering /settings or /notifications directly.
       GoRoute(
         path: AppRoute.settingScreen,
-        redirect: (context, state) => '${AppRoute.plannerScreen}'
+        redirect: (context, state) =>
+            '${AppRoute.plannerScreen}'
             '${AppRoute.settingScreen}',
       ),
       GoRoute(
@@ -186,7 +165,8 @@ void initializeRouter({String? initialLocation}) {
       ),
       GoRoute(
         path: AppRoute.notificationsScreen,
-        redirect: (context, state) => '${AppRoute.plannerScreen}'
+        redirect: (context, state) =>
+            '${AppRoute.plannerScreen}'
             '${AppRoute.notificationsScreen}',
       ),
 
@@ -201,9 +181,7 @@ void initializeRouter({String? initialLocation}) {
       // transient UI state (filter menus, scroll position) resets. Data
       // persistence is the DAO/HTTP cache's job, not the UI layer.
       StatefulShellRoute(
-        builder: (context, state, navigationShell) => NavigationShell(
-          navigationShell: navigationShell,
-        ),
+        builder: (context, state, navigationShell) => NavigationShell(navigationShell: navigationShell),
         navigatorContainerBuilder: (context, navigationShell, children) {
           return children[navigationShell.currentIndex];
         },
@@ -212,13 +190,8 @@ void initializeRouter({String? initialLocation}) {
             routes: [
               GoRoute(
                 path: AppRoute.plannerScreen,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ReloadScope(child: PlannerScreen()),
-                ),
-                routes: [
-                  ..._shellOverlayRoutes(),
-                  ..._plannerItemEntityRoutes(),
-                ],
+                pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: PlannerScreen())),
+                routes: [..._shellOverlayRoutes(), ..._plannerItemEntityRoutes()],
               ),
             ],
           ),
@@ -226,14 +199,8 @@ void initializeRouter({String? initialLocation}) {
             routes: [
               GoRoute(
                 path: AppRoute.notebookScreen,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ReloadScope(child: NotebookScreen()),
-                ),
-                routes: [
-                  ..._shellOverlayRoutes(),
-                  ..._noteEntityRoutes(),
-                  ..._plannerItemEntityRoutes(),
-                ],
+                pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: NotebookScreen())),
+                routes: [..._shellOverlayRoutes(), ..._noteEntityRoutes(), ..._plannerItemEntityRoutes()],
               ),
             ],
           ),
@@ -241,14 +208,8 @@ void initializeRouter({String? initialLocation}) {
             routes: [
               GoRoute(
                 path: AppRoute.coursesScreen,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ReloadScope(child: CoursesScreen()),
-                ),
-                routes: [
-                  ..._shellOverlayRoutes(),
-                  ..._courseEntityRoutes(),
-                  ..._plannerItemEntityRoutes(),
-                ],
+                pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: CoursesScreen())),
+                routes: [..._shellOverlayRoutes(), ..._courseEntityRoutes(), ..._plannerItemEntityRoutes()],
               ),
             ],
           ),
@@ -256,14 +217,8 @@ void initializeRouter({String? initialLocation}) {
             routes: [
               GoRoute(
                 path: AppRoute.resourcesScreen,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ReloadScope(child: ResourcesScreen()),
-                ),
-                routes: [
-                  ..._shellOverlayRoutes(),
-                  ..._resourceEntityRoutes(),
-                  ..._plannerItemEntityRoutes(),
-                ],
+                pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: ResourcesScreen())),
+                routes: [..._shellOverlayRoutes(), ..._resourceEntityRoutes(), ..._plannerItemEntityRoutes()],
               ),
             ],
           ),
@@ -271,13 +226,8 @@ void initializeRouter({String? initialLocation}) {
             routes: [
               GoRoute(
                 path: AppRoute.gradesScreen,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ReloadScope(child: GradesScreen()),
-                ),
-                routes: [
-                  ..._shellOverlayRoutes(),
-                  ..._plannerItemEntityRoutes(),
-                ],
+                pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: GradesScreen())),
+                routes: [..._shellOverlayRoutes(), ..._plannerItemEntityRoutes()],
               ),
             ],
           ),
@@ -293,65 +243,47 @@ void initializeRouter({String? initialLocation}) {
 /// stack. Switching between home and sub-screens swaps the page in place
 /// via the shared [_settingsPageKey].
 List<RouteBase> _shellOverlayRoutes() => [
-      GoRoute(
-        path: 'settings',
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) =>
-            _settingsDialogPage(context, state, initialTab: null),
-      ),
-      GoRoute(
-        path: 'settings/:subScreen',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final subScreen = state.pathParameters['subScreen'];
-          if (subScreen == null ||
-              !_validSettingsSubScreens.contains(subScreen)) {
-            // Walk up to the parent settings home for unknown sub-screens.
-            final base = state.matchedLocation;
-            return base.substring(0, base.lastIndexOf('/'));
-          }
-          return null;
-        },
-        pageBuilder: (context, state) => _settingsDialogPage(
-          context,
-          state,
-          initialTab: state.pathParameters['subScreen'],
-        ),
-      ),
-      GoRoute(
-        path: 'notifications',
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          // Derive the originating shell from `matchedLocation` so the
-          // homework/event open-from-notification flow lands on the same
-          // shell the user opened notifications from.
-          final matched = state.matchedLocation;
-          final notificationsIdx =
-              matched.indexOf(AppRoute.notificationsScreen);
-          final shellPath = notificationsIdx > 0
-              ? matched.substring(0, notificationsIdx)
-              : AppRoute.plannerScreen;
-          final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
-          return responsiveDialogPage(
-            context,
-            state,
-            child: NotificationsScreen(shellPath: shellPath),
-            width: useCompact
-                ? double.infinity
-                : AppConstants.notificationsDialogWidth,
-            alignment: useCompact ? Alignment.center : Alignment.centerRight,
-            insetPadding: useCompact
-                ? EdgeInsets.zero
-                : const EdgeInsets.only(
-                    top: 16,
-                    bottom: 16,
-                    right: 16,
-                    left: 100,
-                  ),
-          );
-        },
-      ),
-    ];
+  GoRoute(
+    path: 'settings',
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) => _settingsDialogPage(context, state, initialTab: null),
+  ),
+  GoRoute(
+    path: 'settings/:subScreen',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final subScreen = state.pathParameters['subScreen'];
+      if (subScreen == null || !_validSettingsSubScreens.contains(subScreen)) {
+        // Walk up to the parent settings home for unknown sub-screens.
+        final base = state.matchedLocation;
+        return base.substring(0, base.lastIndexOf('/'));
+      }
+      return null;
+    },
+    pageBuilder: (context, state) => _settingsDialogPage(context, state, initialTab: state.pathParameters['subScreen']),
+  ),
+  GoRoute(
+    path: 'notifications',
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) {
+      // Derive the originating shell from `matchedLocation` so the
+      // homework/event open-from-notification flow lands on the same
+      // shell the user opened notifications from.
+      final matched = state.matchedLocation;
+      final notificationsIdx = matched.indexOf(AppRoute.notificationsScreen);
+      final shellPath = notificationsIdx > 0 ? matched.substring(0, notificationsIdx) : AppRoute.plannerScreen;
+      final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
+      return responsiveDialogPage(
+        context,
+        state,
+        child: NotificationsScreen(shellPath: shellPath),
+        width: useCompact ? double.infinity : AppConstants.notificationsDialogWidth,
+        alignment: useCompact ? Alignment.center : Alignment.centerRight,
+        insetPadding: useCompact ? EdgeInsets.zero : const EdgeInsets.only(top: 16, bottom: 16, right: 16, left: 100),
+      );
+    },
+  ),
+];
 
 const _validSettingsSubScreens = {
   'preferences',
@@ -369,47 +301,28 @@ const _validSettingsSubScreens = {
 /// would result from a fresh push/pop on every sub-screen tap.
 const _settingsPageKey = ValueKey('settings-dialog');
 
-Page<dynamic> _settingsDialogPage(
-  BuildContext context,
-  GoRouterState state, {
-  required String? initialTab,
-}) {
+Page<dynamic> _settingsDialogPage(BuildContext context, GoRouterState state, {required String? initialTab}) {
   // Strip the trailing `/settings[/sub]` to get the underlying shell path
   // (e.g. `/planner`, `/notebook`). The pageBuilder's state is authoritative
   // for the active route; the global router config can lag for overlay routes.
   final matched = state.matchedLocation;
   final settingsIdx = matched.indexOf(AppRoute.settingScreen);
-  final shellPath = settingsIdx > 0
-      ? matched.substring(0, settingsIdx)
-      : AppRoute.plannerScreen;
+  final shellPath = settingsIdx > 0 ? matched.substring(0, settingsIdx) : AppRoute.plannerScreen;
   final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
   return responsiveDialogPage(
     context,
     state,
     key: _settingsPageKey,
-    child: SettingsScreen(
-      initialTab: initialTab,
-      shellPath: shellPath,
-    ),
-    width: useCompact
-        ? double.infinity
-        : AppConstants.leftPanelDialogWidth,
+    child: SettingsScreen(initialTab: initialTab, shellPath: shellPath),
+    width: useCompact ? double.infinity : AppConstants.leftPanelDialogWidth,
     alignment: useCompact ? Alignment.center : Alignment.centerLeft,
-    insetPadding: useCompact
-        ? EdgeInsets.zero
-        : const EdgeInsets.only(top: 16, bottom: 16, left: 16, right: 100),
+    insetPadding: useCompact ? EdgeInsets.zero : const EdgeInsets.only(top: 16, bottom: 16, left: 16, right: 100),
   );
 }
 
 /// Step segments for the course editor dialog. URL position 0 is the
 /// landing step; an unknown step segment redirects to the landing step.
-const List<String> courseDialogSteps = [
-  'details',
-  'schedule',
-  'reminders',
-  'categories',
-  'attachments',
-];
+const List<String> courseDialogSteps = ['details', 'schedule', 'reminders', 'categories', 'attachments'];
 
 /// Single key shared across every variant of the course editor route so
 /// step transitions update the existing dialog in place rather than
@@ -422,34 +335,31 @@ const _courseDialogPageKey = ValueKey('course-dialog');
 /// sentinel; for the create flow, the originating shell must supply the
 /// course group via the `group` query parameter.
 List<RouteBase> _courseEntityRoutes() => [
-      GoRoute(
-        path: ':id',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final id = state.pathParameters['id'];
-          if (id == null) return AppRoute.coursesScreen;
-          return '${AppRoute.coursesScreen}/$id/${courseDialogSteps.first}';
-        },
-      ),
-      GoRoute(
-        path: ':id/:step',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final step = state.pathParameters['step'];
-          if (step == null || !courseDialogSteps.contains(step)) {
-            final id = state.pathParameters['id'] ?? 'new';
-            return '${AppRoute.coursesScreen}/$id/${courseDialogSteps.first}';
-          }
-          return null;
-        },
-        pageBuilder: (context, state) => _courseDialogPage(context, state),
-      ),
-    ];
+  GoRoute(
+    path: ':id',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final id = state.pathParameters['id'];
+      if (id == null) return AppRoute.coursesScreen;
+      return '${AppRoute.coursesScreen}/$id/${courseDialogSteps.first}';
+    },
+  ),
+  GoRoute(
+    path: ':id/:step',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final step = state.pathParameters['step'];
+      if (step == null || !courseDialogSteps.contains(step)) {
+        final id = state.pathParameters['id'] ?? 'new';
+        return '${AppRoute.coursesScreen}/$id/${courseDialogSteps.first}';
+      }
+      return null;
+    },
+    pageBuilder: (context, state) => _courseDialogPage(context, state),
+  ),
+];
 
-Page<dynamic> _courseDialogPage(
-  BuildContext context,
-  GoRouterState state,
-) {
+Page<dynamic> _courseDialogPage(BuildContext context, GoRouterState state) {
   final idParam = state.pathParameters['id'] ?? 'new';
   final stepParam = state.pathParameters['step'] ?? courseDialogSteps.first;
   final parsedId = DeepLinkParam.parseId(idParam);
@@ -457,8 +367,7 @@ Page<dynamic> _courseDialogPage(
   // For the create flow the originating shell rides the course group in via
   // GoRouter's `extra`. For edit, the dialog resolves the group from
   // CourseBloc state and this stays null.
-  final courseGroupId =
-      (extra is CourseDialogExtra) ? extra.courseGroupId : null;
+  final courseGroupId = (extra is CourseDialogExtra) ? extra.courseGroupId : null;
   final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
   return responsiveDialogPage(
     context,
@@ -473,11 +382,8 @@ Page<dynamic> _courseDialogPage(
       initialFullPath: state.uri.toString(),
       openedFromReminder: DeepLinkParam.isFromReminder(state.uri),
     ),
-    width: useCompact
-        ? double.infinity
-        : AppConstants.centeredDialogWidth,
-    insetPadding:
-        useCompact ? EdgeInsets.zero : const EdgeInsets.all(16),
+    width: useCompact ? double.infinity : AppConstants.centeredDialogWidth,
+    insetPadding: useCompact ? EdgeInsets.zero : const EdgeInsets.all(16),
     alignment: Alignment.center,
   );
 }
@@ -504,28 +410,23 @@ const _noteDialogPageKey = ValueKey('note-dialog');
 /// rides as GoRouter `extra` since it's only meaningful for the in-app
 /// create flow.
 List<RouteBase> _noteEntityRoutes() => [
-      GoRoute(
-        path: ':id',
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => _noteDialogPage(context, state),
-      ),
-    ];
+  GoRoute(
+    path: ':id',
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) => _noteDialogPage(context, state),
+  ),
+];
 
-Page<dynamic> _noteDialogPage(
-  BuildContext context,
-  GoRouterState state,
-) {
+Page<dynamic> _noteDialogPage(BuildContext context, GoRouterState state) {
   final idParam = state.pathParameters['id'] ?? 'new';
   final parsedId = DeepLinkParam.parseId(idParam);
   // Linked-entity context for the create flow rides as query params so the
   // link survives browser refresh / sharing. Deep-link edits don't need
   // them — the note's own model carries the relation.
   final query = state.uri.queryParameters;
-  final linkHomeworkId =
-      int.tryParse(query[DeepLinkParam.linkHomeworkId] ?? '');
+  final linkHomeworkId = int.tryParse(query[DeepLinkParam.linkHomeworkId] ?? '');
   final linkEventId = int.tryParse(query[DeepLinkParam.linkEventId] ?? '');
-  final linkResourceId =
-      int.tryParse(query[DeepLinkParam.linkResourceId] ?? '');
+  final linkResourceId = int.tryParse(query[DeepLinkParam.linkResourceId] ?? '');
   final linkCourseId = int.tryParse(query[DeepLinkParam.linkCourseId] ?? '');
   return responsiveDialogPage(
     context,
@@ -547,10 +448,7 @@ Page<dynamic> _noteDialogPage(
 
 /// Step segments for the resource editor dialog. URL position 0 is the
 /// landing step; an unknown step segment redirects to the landing step.
-const List<String> resourceDialogSteps = [
-  'details',
-  'attachments',
-];
+const List<String> resourceDialogSteps = ['details', 'attachments'];
 
 /// Single key shared across every variant of the resource editor route so
 /// in-dialog navigation updates the existing page in place rather than
@@ -563,40 +461,34 @@ const _resourceDialogPageKey = ValueKey('resource-dialog');
 /// integer or the `'new'` sentinel; for the create flow, the originating
 /// shell must supply the resource group via GoRouter `extra`.
 List<RouteBase> _resourceEntityRoutes() => [
-      GoRoute(
-        path: ':id',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final id = state.pathParameters['id'];
-          if (id == null) return AppRoute.resourcesScreen;
-          return '${AppRoute.resourcesScreen}/$id/'
-              '${resourceDialogSteps.first}';
-        },
-      ),
-      GoRoute(
-        path: ':id/:step',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final step = state.pathParameters['step'];
-          final id = state.pathParameters['id'] ?? 'new';
-          final isUnsavedResourcePastDetails =
-              id == 'new' && step != resourceDialogSteps.first;
-          if (step == null ||
-              !resourceDialogSteps.contains(step) ||
-              isUnsavedResourcePastDetails) {
-            return '${AppRoute.resourcesScreen}/$id/'
-                '${resourceDialogSteps.first}';
-          }
-          return null;
-        },
-        pageBuilder: (context, state) => _resourceDialogPage(context, state),
-      ),
-    ];
+  GoRoute(
+    path: ':id',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final id = state.pathParameters['id'];
+      if (id == null) return AppRoute.resourcesScreen;
+      return '${AppRoute.resourcesScreen}/$id/'
+          '${resourceDialogSteps.first}';
+    },
+  ),
+  GoRoute(
+    path: ':id/:step',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final step = state.pathParameters['step'];
+      final id = state.pathParameters['id'] ?? 'new';
+      final isUnsavedResourcePastDetails = id == 'new' && step != resourceDialogSteps.first;
+      if (step == null || !resourceDialogSteps.contains(step) || isUnsavedResourcePastDetails) {
+        return '${AppRoute.resourcesScreen}/$id/'
+            '${resourceDialogSteps.first}';
+      }
+      return null;
+    },
+    pageBuilder: (context, state) => _resourceDialogPage(context, state),
+  ),
+];
 
-Page<dynamic> _resourceDialogPage(
-  BuildContext context,
-  GoRouterState state,
-) {
+Page<dynamic> _resourceDialogPage(BuildContext context, GoRouterState state) {
   final idParam = state.pathParameters['id'] ?? 'new';
   final stepParam = state.pathParameters['step'] ?? resourceDialogSteps.first;
   final parsedId = DeepLinkParam.parseId(idParam);
@@ -604,8 +496,7 @@ Page<dynamic> _resourceDialogPage(
   // The originating shell rides the resource group in via `extra` for the
   // create flow. For edit, the dialog resolves the group from ResourceBloc
   // state and this stays null.
-  final resourceGroupId =
-      (extra is ResourceDialogExtra) ? extra.resourceGroupId : null;
+  final resourceGroupId = (extra is ResourceDialogExtra) ? extra.resourceGroupId : null;
   final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
   return responsiveDialogPage(
     context,
@@ -620,8 +511,7 @@ Page<dynamic> _resourceDialogPage(
       initialFullPath: state.uri.toString(),
     ),
     width: useCompact ? double.infinity : AppConstants.centeredDialogWidth,
-    insetPadding:
-        useCompact ? EdgeInsets.zero : const EdgeInsets.all(16),
+    insetPadding: useCompact ? EdgeInsets.zero : const EdgeInsets.all(16),
     alignment: Alignment.center,
   );
 }
@@ -641,11 +531,7 @@ class ResourceDialogExtra {
 /// Step segments for the planner item (homework / event) editor dialog. URL
 /// position 0 is the landing step; an unknown step segment redirects to the
 /// landing step.
-const List<String> plannerItemDialogSteps = [
-  'details',
-  'reminders',
-  'attachments',
-];
+const List<String> plannerItemDialogSteps = ['details', 'reminders', 'attachments'];
 
 /// URL segment identifying the assignment (homework) variant of the planner
 /// item dialog.
@@ -670,8 +556,7 @@ String? reminderEntityRoute({
     return '${AppRoute.coursesScreen}/$courseId/${courseDialogSteps.first}';
   }
   if (homeworkId != null || eventId != null) {
-    final entityPath =
-        homeworkId != null ? plannerItemHomeworkPath : plannerItemEventPath;
+    final entityPath = homeworkId != null ? plannerItemHomeworkPath : plannerItemEventPath;
     final entityId = homeworkId ?? eventId!;
     return Uri(
       path: '$shellPath/$entityPath/$entityId/${plannerItemDialogSteps.first}',
@@ -694,79 +579,59 @@ const _plannerItemDialogPageKey = ValueKey('planner-item-dialog');
 /// shell path from [GoRouterState.matchedLocation] rather than hardcoding
 /// `/planner` so the same helper works for all five branches.
 List<RouteBase> _plannerItemEntityRoutes() => [
-      GoRoute(
-        path: '$plannerItemHomeworkPath/:id',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final id = state.pathParameters['id'];
-          final shellPath = _plannerItemShellPath(
-            state.matchedLocation,
-            plannerItemHomeworkPath,
-          );
-          if (id == null) return shellPath;
-          return '$shellPath/$plannerItemHomeworkPath/$id/'
-              '${plannerItemDialogSteps.first}';
-        },
-      ),
-      GoRoute(
-        path: '$plannerItemHomeworkPath/:id/:step',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final step = state.pathParameters['step'];
-          if (step == null || !plannerItemDialogSteps.contains(step)) {
-            final id = state.pathParameters['id'] ?? 'new';
-            final shellPath = _plannerItemShellPath(
-              state.matchedLocation,
-              plannerItemHomeworkPath,
-            );
-            return '$shellPath/$plannerItemHomeworkPath/$id/'
-                '${plannerItemDialogSteps.first}';
-          }
-          return null;
-        },
-        pageBuilder: (context, state) => _plannerItemDialogPage(
-          context,
-          state,
-          isHomework: true,
-        ),
-      ),
-      GoRoute(
-        path: '$plannerItemEventPath/:id',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final id = state.pathParameters['id'];
-          final shellPath = _plannerItemShellPath(
-            state.matchedLocation,
-            plannerItemEventPath,
-          );
-          if (id == null) return shellPath;
-          return '$shellPath/$plannerItemEventPath/$id/'
-              '${plannerItemDialogSteps.first}';
-        },
-      ),
-      GoRoute(
-        path: '$plannerItemEventPath/:id/:step',
-        parentNavigatorKey: rootNavigatorKey,
-        redirect: (context, state) {
-          final step = state.pathParameters['step'];
-          if (step == null || !plannerItemDialogSteps.contains(step)) {
-            final id = state.pathParameters['id'] ?? 'new';
-            final shellPath = _plannerItemShellPath(
-              state.matchedLocation,
-              plannerItemEventPath,
-            );
-            return '$shellPath/$plannerItemEventPath/$id/'
-                '${plannerItemDialogSteps.first}';
-          }
-          return null;
-        },
-        pageBuilder: (context, state) => _plannerItemDialogPage(
-          context,
-          state,
-          isHomework: false,
-        ),
-      ),
-    ];
+  GoRoute(
+    path: '$plannerItemHomeworkPath/:id',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final id = state.pathParameters['id'];
+      final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemHomeworkPath);
+      if (id == null) return shellPath;
+      return '$shellPath/$plannerItemHomeworkPath/$id/'
+          '${plannerItemDialogSteps.first}';
+    },
+  ),
+  GoRoute(
+    path: '$plannerItemHomeworkPath/:id/:step',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final step = state.pathParameters['step'];
+      if (step == null || !plannerItemDialogSteps.contains(step)) {
+        final id = state.pathParameters['id'] ?? 'new';
+        final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemHomeworkPath);
+        return '$shellPath/$plannerItemHomeworkPath/$id/'
+            '${plannerItemDialogSteps.first}';
+      }
+      return null;
+    },
+    pageBuilder: (context, state) => _plannerItemDialogPage(context, state, isHomework: true),
+  ),
+  GoRoute(
+    path: '$plannerItemEventPath/:id',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final id = state.pathParameters['id'];
+      final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemEventPath);
+      if (id == null) return shellPath;
+      return '$shellPath/$plannerItemEventPath/$id/'
+          '${plannerItemDialogSteps.first}';
+    },
+  ),
+  GoRoute(
+    path: '$plannerItemEventPath/:id/:step',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      final step = state.pathParameters['step'];
+      if (step == null || !plannerItemDialogSteps.contains(step)) {
+        final id = state.pathParameters['id'] ?? 'new';
+        final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemEventPath);
+        return '$shellPath/$plannerItemEventPath/$id/'
+            '${plannerItemDialogSteps.first}';
+      }
+      return null;
+    },
+    pageBuilder: (context, state) => _plannerItemDialogPage(context, state, isHomework: false),
+  ),
+];
 
 /// Strips the trailing `/<entityPath>[/...]` off [matched] to recover the
 /// underlying shell path (e.g. `/planner`, `/notebook`). The pageBuilder's
@@ -779,20 +644,13 @@ String _plannerItemShellPath(String matched, String entityPath) {
   return AppRoute.plannerScreen;
 }
 
-Page<dynamic> _plannerItemDialogPage(
-  BuildContext context,
-  GoRouterState state, {
-  required bool isHomework,
-}) {
-  final entityPath =
-      isHomework ? plannerItemHomeworkPath : plannerItemEventPath;
+Page<dynamic> _plannerItemDialogPage(BuildContext context, GoRouterState state, {required bool isHomework}) {
+  final entityPath = isHomework ? plannerItemHomeworkPath : plannerItemEventPath;
   final idParam = state.pathParameters['id'] ?? 'new';
-  final stepParam =
-      state.pathParameters['step'] ?? plannerItemDialogSteps.first;
+  final stepParam = state.pathParameters['step'] ?? plannerItemDialogSteps.first;
   final parsedId = DeepLinkParam.parseId(idParam);
   final extra = state.extra;
-  final dialogExtra =
-      extra is PlannerItemDialogExtra ? extra : null;
+  final dialogExtra = extra is PlannerItemDialogExtra ? extra : null;
   final shellPath = _plannerItemShellPath(state.matchedLocation, entityPath);
   final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
 
@@ -829,11 +687,7 @@ class PlannerItemDialogExtra {
 
   final DateTime? occurrenceStart;
 
-  const PlannerItemDialogExtra({
-    this.initialDate,
-    this.isFromMonthView = false,
-    this.occurrenceStart,
-  });
+  const PlannerItemDialogExtra({this.initialDate, this.isFromMonthView = false, this.occurrenceStart});
 }
 
 /// Auth redirect logic for go_router
@@ -925,8 +779,18 @@ Future<String?> _authRedirect(BuildContext context, GoRouterState state) async {
         'Setup completion flag unavailable during auth redirect '
         '(location=$matchedLocation), skipping setup-based redirect',
       );
-      unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.debugAuthNoSetupState, parameters: {'category': AnalyticsCategory.edgeCase.value}));
-      unawaited(Sentry.captureMessage('Auth redirect skipped setup-based redirect: setup state unavailable at location=$matchedLocation', level: SentryLevel.error));
+      unawaited(
+        AnalyticsService().logEvent(
+          name: AnalyticsEvent.debugAuthNoSetupState,
+          parameters: {'category': AnalyticsCategory.edgeCase.value},
+        ),
+      );
+      unawaited(
+        Sentry.captureMessage(
+          'Auth redirect skipped setup-based redirect: setup state unavailable at location=$matchedLocation',
+          level: SentryLevel.error,
+        ),
+      );
       return null;
     }
 
@@ -935,8 +799,7 @@ Future<String?> _authRedirect(BuildContext context, GoRouterState state) async {
     // A link opened before signing in or finishing setup still names where it
     // meant to go. Path-only, so it cannot redirect off-origin.
     final next = NextRoute.read(state.uri.queryParameters);
-    final followsNext =
-        next != null && !publicRoutes.contains(Uri.parse(next).path);
+    final followsNext = next != null && !publicRoutes.contains(Uri.parse(next).path);
 
     // On public routes: redirect to setup or planner based on setup status
     // Exception: verify screen should always be accessible (for email change verification)
@@ -944,17 +807,13 @@ Future<String?> _authRedirect(BuildContext context, GoRouterState state) async {
         matchedLocation != AppRoute.verifyEmailScreen &&
         matchedLocation != AppRoute.resetPasswordScreen) {
       if (!isSetupComplete) {
-        return followsNext
-            ? NextRoute.carry(AppRoute.setupAccountScreen, next)
-            : AppRoute.setupAccountScreen;
+        return followsNext ? NextRoute.carry(AppRoute.setupAccountScreen, next) : AppRoute.setupAccountScreen;
       }
 
       return followsNext ? next : AppRoute.plannerScreen;
     }
 
-    if (!isSetupComplete &&
-        !publicRoutes.contains(matchedLocation) &&
-        matchedLocation != AppRoute.setupAccountScreen) {
+    if (!isSetupComplete && !publicRoutes.contains(matchedLocation) && matchedLocation != AppRoute.setupAccountScreen) {
       return NextRoute.carry(AppRoute.setupAccountScreen, state.uri.toString());
     }
 
@@ -962,7 +821,6 @@ Future<String?> _authRedirect(BuildContext context, GoRouterState state) async {
     if (matchedLocation == AppRoute.setupAccountScreen && isSetupComplete) {
       return followsNext ? next : AppRoute.plannerScreen;
     }
-
   }
 
   return null;
@@ -974,8 +832,7 @@ bool _shouldShowMobileWebPrompt(BuildContext context, GoRouterState state) {
   // Connecting an app happens in the browser it started in, then returns there
   if (_isConnectFlow(state)) return false;
 
-  final hasBypassedPrompt =
-      PrefService().getBool('mobile_web_continue') ?? false;
+  final hasBypassedPrompt = PrefService().getBool('mobile_web_continue') ?? false;
   if (hasBypassedPrompt) return false;
 
   return kDebugMode

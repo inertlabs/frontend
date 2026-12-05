@@ -90,7 +90,8 @@ void main() {
       expect(
         find.text('Projected: B- in this class, GPA 2.85'),
         findsOneWidget,
-        reason: 'the final starts at the class\'s current 80%, so the class stays a B- (2.7), shown with its letter, '
+        reason:
+            'the final starts at the class\'s current 80%, so the class stays a B- (2.7), shown with its letter, '
             'and the term GPA stays (2.7 + 3.0) / 2 = 2.85, with no change shown',
       );
       expect(
@@ -100,9 +101,7 @@ void main() {
       );
     });
 
-    testWidgets('renders an all-day due date on the user\'s calendar day at a positive offset', (
-      tester,
-    ) async {
+    testWidgets('renders an all-day due date on the user\'s calendar day at a positive offset', (tester) async {
       // GIVEN
       final amsterdamMidnight = DateTime.parse('2026-09-24T22:00:00Z');
 
@@ -114,9 +113,7 @@ void main() {
       expect(find.text('Thu, Sep 24'), findsNothing);
     });
 
-    testWidgets('renders an all-day due date unchanged at a negative offset', (
-      tester,
-    ) async {
+    testWidgets('renders an all-day due date unchanged at a negative offset', (tester) async {
       // GIVEN
       final losAngelesMidnight = DateTime.parse('2026-09-25T07:00:00Z');
 

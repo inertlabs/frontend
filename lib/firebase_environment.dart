@@ -23,7 +23,5 @@ String get firebaseAuthDomain {
 }
 
 FirebaseOptions firebaseOptionsWithOverrides() {
-  return DefaultFirebaseOptions.currentPlatform.copyWith(
-    authDomain: firebaseAuthDomain,
-  );
+  return DefaultFirebaseOptions.currentPlatform.copyWith(authDomain: firebaseAuthDomain);
 }

@@ -12,11 +12,7 @@ class SupportHeliumCard extends StatelessWidget {
   static const _iconGap = 12.0;
   static const _arrowIconSize = 16.0;
 
-  const SupportHeliumCard({
-    super.key,
-    this.compact = false,
-    this.showRating = false,
-  });
+  const SupportHeliumCard({super.key, this.compact = false, this.showRating = false});
 
   final bool compact;
 
@@ -35,9 +31,7 @@ class SupportHeliumCard extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(_cardBorderRadius),
-        border: Border.all(
-          color: context.colorScheme.primary.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: context.colorScheme.primary.withValues(alpha: 0.2)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -93,12 +87,7 @@ class SupportHeliumCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: AppStyles.menuItem(
-                      context,
-                    ).copyWith(color: context.colorScheme.primary),
-                  ),
+                  Text(title, style: AppStyles.menuItem(context).copyWith(color: context.colorScheme.primary)),
                   const SizedBox(height: 4),
                   Text(hint, style: AppStyles.menuItemHint(context)),
                 ],

@@ -31,13 +31,11 @@ class ExternalCalendarsScreen extends StatefulWidget {
   const ExternalCalendarsScreen({super.key});
 
   @override
-  State<ExternalCalendarsScreen> createState() =>
-      ExternalCalendarsScreenState();
+  State<ExternalCalendarsScreen> createState() => ExternalCalendarsScreenState();
 }
 
 class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
-  final ExternalCalendarFormController _formController =
-      ExternalCalendarFormController();
+  final ExternalCalendarFormController _formController = ExternalCalendarFormController();
 
   List<ExternalCalendarModel> _externalCalendars = [];
   final Set<int> _updatingCalendarIds = {};
@@ -70,19 +68,14 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
           });
         } else if (state is ExternalCalendarUpdated) {
           setState(() {
-            _externalCalendars[_externalCalendars.indexWhere(
-                  (g) => g.id == state.externalCalendar.id,
-                )] =
+            _externalCalendars[_externalCalendars.indexWhere((g) => g.id == state.externalCalendar.id)] =
                 state.externalCalendar;
             Sort.byTitle(_externalCalendars);
             _updatingCalendarIds.remove(state.externalCalendar.id);
           });
         } else if (state is ExternalCalendarConflict) {
           setState(() {
-            _externalCalendars[_externalCalendars.indexWhere(
-                  (g) => g.id == state.latest.id,
-                )] =
-                state.latest;
+            _externalCalendars[_externalCalendars.indexWhere((g) => g.id == state.latest.id)] = state.latest;
             Sort.byTitle(_externalCalendars);
           });
         } else if (state is ExternalCalendarDeleted) {
@@ -90,13 +83,9 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
           setState(() {
             _externalCalendars.removeWhere((g) => g.id == state.id);
           });
-        } else if (state is ExternalCalendarsError &&
-            state.origin == EventOrigin.screen) {
-          setState(
-            () => _error = state.message ?? HeliumException.unexpectedErrorMessage,
-          );
-        } else if (state is ExternalCalendarsError &&
-            state.origin == EventOrigin.subScreen) {
+        } else if (state is ExternalCalendarsError && state.origin == EventOrigin.screen) {
+          setState(() => _error = state.message ?? HeliumException.unexpectedErrorMessage);
+        } else if (state is ExternalCalendarsError && state.origin == EventOrigin.subScreen) {
           SnackBarHelper.show(context, state.message!, type: SnackType.error);
           setState(() {
             _updatingCalendarIds.clear();
@@ -114,9 +103,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(
-                  AppConstants.supportExternalCalendarsUrl,
-                ),
+                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportExternalCalendarsUrl),
               ),
             ),
           ),
@@ -138,11 +125,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
           BlocBuilder<ExternalCalendarBloc, ExternalCalendarState>(
             builder: (context, state) {
               if (_error != null) {
-                return ErrorCard(
-                  message: _error!,
-                  source: 'external_calendars_screen',
-                  onReload: _fetchScreenData,
-                );
+                return ErrorCard(message: _error!, source: 'external_calendars_screen', onReload: _fetchScreenData);
               }
 
               if (state is ExternalCalendarsLoading) {
@@ -172,10 +155,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
   void _fetchScreenData() {
     setState(() => _error = null);
     context.read<ExternalCalendarBloc>().add(
-      FetchExternalCalendarsEvent(
-        origin: EventOrigin.screen,
-        forceRefresh: true,
-      ),
+      FetchExternalCalendarsEvent(origin: EventOrigin.screen, forceRefresh: true),
     );
   }
 
@@ -189,9 +169,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
 
   Widget _buildExternalCalendarsList() {
     return ListView.builder(
-      padding: EdgeInsets.only(
-        bottom: HeliumFullScreenScrollView.insetOf(context),
-      ),
+      padding: EdgeInsets.only(bottom: HeliumFullScreenScrollView.insetOf(context)),
       itemCount: _externalCalendars.length,
       itemBuilder: (context, index) {
         return _buildExternalCalendarCard(_externalCalendars[index]);
@@ -199,10 +177,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
     );
   }
 
-  void _toggleShownOnCalendar(
-    ExternalCalendarModel externalCalendar,
-    bool value,
-  ) {
+  void _toggleShownOnCalendar(ExternalCalendarModel externalCalendar, bool value) {
     if (_updatingCalendarIds.contains(externalCalendar.id)) {
       return;
     }
@@ -214,11 +189,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
     final request = ExternalCalendarRequestModel(shownOnCalendar: value);
 
     context.read<ExternalCalendarBloc>().add(
-      UpdateExternalCalendarEvent(
-        origin: EventOrigin.subScreen,
-        id: externalCalendar.id,
-        request: request,
-      ),
+      UpdateExternalCalendarEvent(origin: EventOrigin.subScreen, id: externalCalendar.id, request: request),
     );
   }
 
@@ -233,28 +204,20 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
               Container(
                 width: 12.0,
                 height: 12.0,
-                decoration: BoxDecoration(
-                  color: externalCalendar.color,
-                  borderRadius: BorderRadius.circular(3.0),
-                ),
+                decoration: BoxDecoration(color: externalCalendar.color, borderRadius: BorderRadius.circular(3.0)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      externalCalendar.title,
-                      style: AppStyles.standardBodyText(context),
-                    ),
+                    Text(externalCalendar.title, style: AppStyles.standardBodyText(context)),
                     const SizedBox(height: 4),
                     SelectableText(
                       externalCalendar.url.toString(),
-                      style: AppStyles.standardBodyTextLight(context).copyWith(
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.6,
-                        ),
-                      ),
+                      style: AppStyles.standardBodyTextLight(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
                       maxLines: 1,
                     ),
                   ],
@@ -293,10 +256,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
                     label: externalCalendar.title,
                     onDelete: (ec) {
                       context.read<ExternalCalendarBloc>().add(
-                        DeleteExternalCalendarEvent(
-                          origin: EventOrigin.subScreen,
-                          id: ec.id,
-                        ),
+                        DeleteExternalCalendarEvent(origin: EventOrigin.subScreen, id: ec.id),
                       );
                     },
                   );
@@ -314,10 +274,6 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
   }
 
   void _onEdit(ExternalCalendarModel externalCalendar) {
-    showExternalCalendarDialog(
-      parentContext: context,
-      isEdit: true,
-      externalCalendar: externalCalendar,
-    );
+    showExternalCalendarDialog(parentContext: context, isEdit: true, externalCalendar: externalCalendar);
   }
 }

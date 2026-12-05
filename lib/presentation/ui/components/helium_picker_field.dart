@@ -13,13 +13,7 @@ class HeliumDateField extends StatelessWidget {
   final VoidCallback onTap;
   final Color? backgroundColor;
 
-  const HeliumDateField({
-    super.key,
-    required this.onTap,
-    this.label,
-    this.date,
-    this.backgroundColor,
-  });
+  const HeliumDateField({super.key, required this.onTap, this.label, this.date, this.backgroundColor});
 
   @override
   Widget build(BuildContext context) {
@@ -89,13 +83,7 @@ class HeliumTimeField extends StatelessWidget {
   final VoidCallback onTap;
   final Color? backgroundColor;
 
-  const HeliumTimeField({
-    super.key,
-    required this.onTap,
-    this.label,
-    this.time,
-    this.backgroundColor,
-  });
+  const HeliumTimeField({super.key, required this.onTap, this.label, this.time, this.backgroundColor});
 
   @override
   Widget build(BuildContext context) {
@@ -144,12 +132,7 @@ class _PickerFieldBox extends StatelessWidget {
               Icon(
                 icon,
                 color: context.colorScheme.primary,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 18,
-                  tablet: 20,
-                  desktop: 22,
-                ),
+                size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
               ),
             ],
           ),
@@ -162,9 +145,7 @@ class _PickerFieldBox extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExcludeSemantics(
-          child: Text(label!, style: AppStyles.formLabel(context)),
-        ),
+        ExcludeSemantics(child: Text(label!, style: AppStyles.formLabel(context))),
         const SizedBox(height: 9),
         field,
       ],

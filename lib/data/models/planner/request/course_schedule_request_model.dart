@@ -74,13 +74,9 @@ class CourseScheduleRequestModel {
       'fri_end_time': HeliumTime.formatForApi(friEndTime),
       'sat_start_time': HeliumTime.formatForApi(satStartTime),
       'sat_end_time': HeliumTime.formatForApi(satEndTime),
-      'start_date':
-          startDate != null ? HeliumDateTime.formatDateForApi(startDate!) : null,
-      'end_date':
-          endDate != null ? HeliumDateTime.formatDateForApi(endDate!) : null,
-      'anchor_date': anchorDate != null
-          ? HeliumDateTime.formatDateForApi(anchorDate!)
-          : null,
+      'start_date': startDate != null ? HeliumDateTime.formatDateForApi(startDate!) : null,
+      'end_date': endDate != null ? HeliumDateTime.formatDateForApi(endDate!) : null,
+      'anchor_date': anchorDate != null ? HeliumDateTime.formatDateForApi(anchorDate!) : null,
       'cycle_slots': cycleSlots?.map((slot) => slot.toJson()).toList(),
       'week_offset': weekOffset,
     };

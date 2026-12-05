@@ -99,19 +99,10 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             if (!context.mounted) return;
             context.go(NextRoute.carry(AppRoute.setupAccountScreen, widget.next));
           } else if (state is AuthVerificationResent) {
-            showSnackBar(
-              context,
-              AppLocalizations.of(context).authVerificationEmailSentMessage,
-              seconds: 4,
-            );
+            showSnackBar(context, AppLocalizations.of(context).authVerificationEmailSentMessage, seconds: 4);
             _startResendCountdown();
           } else if (state is AuthError) {
-            showSnackBar(
-              context,
-              state.message!,
-              type: SnackType.error,
-              seconds: 4,
-            );
+            showSnackBar(context, state.message!, type: SnackType.error, seconds: 4);
             setState(() {
               _isResending = false;
             });
@@ -129,9 +120,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(child: buildMainArea(context));
   }
 
   @override
@@ -144,9 +133,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
 
           Text(
             screenTitle,
-            style: AppStyles.featureText(
-              context,
-            ).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
+            style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
           ),
 
           const SizedBox(height: 25),
@@ -161,12 +148,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
               ),
               child: Icon(
                 Icons.mark_email_read_outlined,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 60,
-                  tablet: 64,
-                  desktop: 68,
-                ),
+                size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
                 color: context.colorScheme.primary,
               ),
             ),
@@ -203,10 +185,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             validator: _validateCode,
             onFieldSubmitted: (value) => _onSubmit(),
             keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-            ],
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
           ),
 
           const SizedBox(height: 25),
@@ -240,17 +219,10 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
                       children: [
                         Icon(
                           Icons.refresh,
-                          size: Responsive.getIconSize(
-                            context,
-                            mobile: 18,
-                            tablet: 20,
-                            desktop: 22,
-                          ),
+                          size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                           color: _canResend
                               ? context.colorScheme.primary
-                              : context.colorScheme.onSurface.withValues(
-                                  alpha: 0.38,
-                                ),
+                              : context.colorScheme.onSurface.withValues(alpha: 0.38),
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -258,20 +230,16 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
                           style: AppStyles.buttonText(context).copyWith(
                             color: _canResend
                                 ? context.colorScheme.primary
-                                : context.colorScheme.onSurface.withValues(
-                                    alpha: 0.38,
-                                  ),
+                                : context.colorScheme.onSurface.withValues(alpha: 0.38),
                           ),
                         ),
                         if (_resendCountdown > 0) ...[
                           const SizedBox(width: 8),
                           Text(
                             '($_resendCountdown)',
-                            style: AppStyles.buttonText(context).copyWith(
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.38,
-                              ),
-                            ),
+                            style: AppStyles.buttonText(
+                              context,
+                            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38)),
                           ),
                         ],
                       ],
@@ -291,20 +259,13 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
                 children: [
                   Icon(
                     Icons.arrow_back,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 18,
-                      tablet: 20,
-                      desktop: 22,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                     color: context.colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     AppLocalizations.of(context).authBackToSignInLink,
-                    style: AppStyles.buttonText(
-                      context,
-                    ).copyWith(color: context.colorScheme.primary),
+                    style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
                   ),
                 ],
               ),
@@ -333,18 +294,12 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
       });
 
       context.read<AuthBloc>().add(
-        VerifyEmailEvent(
-          email: _emailController.text.trim(),
-          code: _codeController.text.trim(),
-        ),
+        VerifyEmailEvent(email: _emailController.text.trim(), code: _codeController.text.trim()),
       );
     }
   }
 
-  bool get _canResend =>
-      _resendCountdown == 0 &&
-      !_isResending &&
-      _emailController.text.trim().isNotEmpty;
+  bool get _canResend => _resendCountdown == 0 && !_isResending && _emailController.text.trim().isNotEmpty;
 
   void _onResend() {
     if (!_canResend) return;
@@ -353,15 +308,11 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
       _isResending = true;
     });
 
-    context.read<AuthBloc>().add(
-      ResendVerificationEvent(email: _emailController.text.trim()),
-    );
+    context.read<AuthBloc>().add(ResendVerificationEvent(email: _emailController.text.trim()));
   }
 
   void _startResendCountdown() {
-    _resendEndsAt = DateTime.now().add(
-      const Duration(seconds: _resendCooldownSeconds + 1),
-    );
+    _resendEndsAt = DateTime.now().add(const Duration(seconds: _resendCooldownSeconds + 1));
 
     setState(() {
       _isResending = false;
@@ -379,13 +330,10 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
           return;
         }
 
-        final int remainingMs = _resendEndsAt!
-            .difference(DateTime.now())
-            .inMilliseconds;
+        final int remainingMs = _resendEndsAt!.difference(DateTime.now()).inMilliseconds;
 
         setState(() {
-          _resendCountdown = (remainingMs / Duration.millisecondsPerSecond)
-              .ceil();
+          _resendCountdown = (remainingMs / Duration.millisecondsPerSecond).ceil();
           if (_resendCountdown <= 0) {
             _resendCountdown = 0;
             timer.cancel();

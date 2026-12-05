@@ -14,12 +14,11 @@ void main() {
   setUp(() {
     stored = {};
     final sharedStorage = MockSharedPreferencesWithCache();
-    when(() => sharedStorage.getString(any())).thenAnswer(
-      (invocation) => stored[invocation.positionalArguments.first as String],
-    );
+    when(
+      () => sharedStorage.getString(any()),
+    ).thenAnswer((invocation) => stored[invocation.positionalArguments.first as String]);
     when(() => sharedStorage.setString(any(), any())).thenAnswer((invocation) {
-      stored[invocation.positionalArguments[0] as String] =
-          invocation.positionalArguments[1] as String;
+      stored[invocation.positionalArguments[0] as String] = invocation.positionalArguments[1] as String;
       return Future.value();
     });
     when(() => sharedStorage.remove(any())).thenAnswer((invocation) {
@@ -27,10 +26,7 @@ void main() {
       return Future.value();
     });
     store = NoteDraftStore.forTesting(
-      prefService: PrefService.forTesting(
-        secureStorage: MockFlutterSecureStorage(),
-        sharedStorage: sharedStorage,
-      ),
+      prefService: PrefService.forTesting(secureStorage: MockFlutterSecureStorage(), sharedStorage: sharedStorage),
     );
   });
 
@@ -114,14 +110,8 @@ void main() {
 
   test('drafts older than 90 days are dropped on the next save', () {
     // GIVEN
-    givenStoredDraft(
-      1,
-      savedAt: DateTime.now().subtract(const Duration(days: 91)),
-    );
-    givenStoredDraft(
-      2,
-      savedAt: DateTime.now().subtract(const Duration(days: 89)),
-    );
+    givenStoredDraft(1, savedAt: DateTime.now().subtract(const Duration(days: 91)));
+    givenStoredDraft(2, savedAt: DateTime.now().subtract(const Duration(days: 89)));
 
     // WHEN
     store.save(NoteDraftStore.keyForNote(7), givenDraft('Lecture 4'));

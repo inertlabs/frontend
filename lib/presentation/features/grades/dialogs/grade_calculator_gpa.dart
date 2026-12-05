@@ -48,10 +48,10 @@ class GradeCalculatorGpa {
     required double priorCredits,
     required double priorGpa,
   }) {
-    final countsTowardCumulative = courseGroup.inCumulativeGpa &&
+    final countsTowardCumulative =
+        courseGroup.inCumulativeGpa &&
         cumulativeGpa != null &&
-        (courseGroups.where((group) => group.inCumulativeGpa).length > 1 ||
-            priorCredits > 0);
+        (courseGroups.where((group) => group.inCumulativeGpa).length > 1 || priorCredits > 0);
     return GradeCalculatorGpa(
       course: course,
       termCourses: courseGroup.courses,
@@ -72,8 +72,7 @@ class GradeCalculatorGpa {
 
   bool get isHigherBetter => GradeHelper.isHigherGradePointBetter(gradeScale);
 
-  double? termGpaWith(double? gradePoint) =>
-      GradeHelper.gpaFor(_classesWith(termCourses, gradePoint));
+  double? termGpaWith(double? gradePoint) => GradeHelper.gpaFor(_classesWith(termCourses, gradePoint));
 
   double? cumulativeGpaWith(double? gradePoint) => cumulativeCourses == null
       ? null
@@ -82,17 +81,10 @@ class GradeCalculatorGpa {
           (credits: priorCredits, gradePoint: priorGpa),
         ]);
 
-  bool holdsOrImproves(double from, double to) =>
-      isHigherBetter ? to >= from : to <= from;
+  bool holdsOrImproves(double from, double to) => isHigherBetter ? to >= from : to <= from;
 
-  List<({double credits, double? gradePoint})> _classesWith(
-    List<GradeCourseModel> courses,
-    double? gradePoint,
-  ) => [
+  List<({double credits, double? gradePoint})> _classesWith(List<GradeCourseModel> courses, double? gradePoint) => [
     for (final other in courses)
-      (
-        credits: other.credits,
-        gradePoint: other.id == course.id ? gradePoint : other.gradePoint,
-      ),
+      (credits: other.credits, gradePoint: other.id == course.id ? gradePoint : other.gradePoint),
   ];
 }

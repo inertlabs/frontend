@@ -6,8 +6,8 @@ import '../../../helpers/planner_helper.dart';
 void main() {
   group('ReminderModel', () {
     ReminderModel givenReminder({required int offset, required int offsetType}) => ReminderModel.fromJson(
-          givenReminderJson(startOfRange: '2026-11-23T14:45:00Z', offset: offset, offsetType: offsetType),
-        );
+      givenReminderJson(startOfRange: '2026-11-23T14:45:00Z', offset: offset, offsetType: offsetType),
+    );
 
     test('test_occurrence_start_adds_the_offset_back_to_the_start_of_range', () {
       // THEN

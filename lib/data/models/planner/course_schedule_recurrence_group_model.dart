@@ -15,9 +15,7 @@ class CourseScheduleRecurrenceGroupModel {
     required this.exceptionDates,
   });
 
-  factory CourseScheduleRecurrenceGroupModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory CourseScheduleRecurrenceGroupModel.fromJson(Map<String, dynamic> json) {
     return CourseScheduleRecurrenceGroupModel(
       start: DateTime.parse(json['start'] as String),
       end: DateTime.parse(json['end'] as String),

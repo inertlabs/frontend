@@ -231,7 +231,10 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
         unawaited(
           AnalyticsService().logEvent(
             name: AnalyticsEvent.shareLinkEnable,
-            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'scope': scope.queryParameters.keys.single},
+            parameters: {
+              'category': AnalyticsCategory.featureInteraction.value,
+              'scope': scope.queryParameters.keys.single,
+            },
           ),
         );
       }

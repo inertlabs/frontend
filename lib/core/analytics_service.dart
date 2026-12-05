@@ -5,13 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('analytics');
+
 class AnalyticsService {
   FirebaseAnalytics? _analytics;
 
   bool _isStaff = false;
 
-  bool get isEnabled =>
-      !kDebugMode && !kProfileMode && !_isStaff && Firebase.apps.isNotEmpty;
+  bool get isEnabled => !kDebugMode && !kProfileMode && !_isStaff && Firebase.apps.isNotEmpty;
 
   bool _isInitialized = false;
 
@@ -50,10 +50,7 @@ class AnalyticsService {
     }
   }
 
-  Future<void> logEvent({
-    required String name,
-    Map<String, Object>? parameters,
-  }) async {
+  Future<void> logEvent({required String name, Map<String, Object>? parameters}) async {
     if (!isEnabled) return;
     try {
       await analytics.logEvent(name: name, parameters: parameters);
@@ -89,10 +86,7 @@ class AnalyticsService {
     }
   }
 
-  Future<void> setUserProperty({
-    required String name,
-    required String? value,
-  }) async {
+  Future<void> setUserProperty({required String name, required String? value}) async {
     if (!isEnabled) return;
     try {
       await analytics.setUserProperty(name: name, value: value);
@@ -105,8 +99,7 @@ class AnalyticsService {
 
   Future<void> setStaffStatus(String email) async {
     final lowerEmail = email.toLowerCase();
-    if (lowerEmail.endsWith('@heliumedu.com') ||
-        lowerEmail.endsWith('@heliumedu.dev')) {
+    if (lowerEmail.endsWith('@heliumedu.com') || lowerEmail.endsWith('@heliumedu.dev')) {
       _isStaff = true;
       try {
         await analytics.setAnalyticsCollectionEnabled(false);

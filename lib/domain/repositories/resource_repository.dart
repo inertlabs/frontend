@@ -6,9 +6,7 @@ import 'package:heliumapp/data/models/planner/request/resource_request_model.dar
 abstract class ResourceRepository {
   Future<List<ResourceGroupModel>> getResourceGroups({bool forceRefresh = false});
 
-  Future<ResourceGroupModel> createResourceGroup({
-    required ResourceGroupRequestModel request,
-  });
+  Future<ResourceGroupModel> createResourceGroup({required ResourceGroupRequestModel request});
 
   Future<ResourceGroupModel> updateResourceGroup({
     required int id,
@@ -18,23 +16,11 @@ abstract class ResourceRepository {
 
   Future<void> deleteResourceGroup({required int id});
 
-  Future<List<ResourceModel>> getResources({
-    int? id,
-    int? groupId,
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  });
+  Future<List<ResourceModel>> getResources({int? id, int? groupId, bool? shownOnCalendar, bool forceRefresh = false});
 
-  Future<ResourceModel> getResource({
-    required int groupId,
-    required int resourceId,
-    bool forceRefresh = false,
-  });
+  Future<ResourceModel> getResource({required int groupId, required int resourceId, bool forceRefresh = false});
 
-  Future<ResourceModel> createResource({
-    required int groupId,
-    required ResourceRequestModel request,
-  });
+  Future<ResourceModel> createResource({required int groupId, required ResourceRequestModel request});
 
   Future<ResourceModel> updateResource({
     required int groupId,
@@ -43,8 +29,5 @@ abstract class ResourceRepository {
     String? version,
   });
 
-  Future<void> deleteResource({
-    required int groupId,
-    required int resourceId,
-  });
+  Future<void> deleteResource({required int groupId, required int resourceId});
 }

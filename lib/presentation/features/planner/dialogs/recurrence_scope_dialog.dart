@@ -19,12 +19,8 @@ Future<RecurrenceScope?> showRecurrenceScopeDialog({
 }) {
   return showDialog<RecurrenceScope>(
     context: context,
-    builder: (dialogContext) => _RecurrenceScopeDialog(
-      action: action,
-      isEvent: isEvent,
-      thisDetail: thisDetail,
-      allDetail: allDetail,
-    ),
+    builder: (dialogContext) =>
+        _RecurrenceScopeDialog(action: action, isEvent: isEvent, thisDetail: thisDetail, allDetail: allDetail),
   );
 }
 
@@ -34,12 +30,7 @@ class _RecurrenceScopeDialog extends StatefulWidget {
   final String? thisDetail;
   final String? allDetail;
 
-  const _RecurrenceScopeDialog({
-    required this.action,
-    required this.isEvent,
-    this.thisDetail,
-    this.allDetail,
-  });
+  const _RecurrenceScopeDialog({required this.action, required this.isEvent, this.thisDetail, this.allDetail});
 
   @override
   State<_RecurrenceScopeDialog> createState() => _RecurrenceScopeDialogState();
@@ -60,8 +51,18 @@ class _RecurrenceScopeDialogState extends State<_RecurrenceScopeDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildOption(context, RecurrenceScope.thisOccurrence, AppLocalizations.of(context).recurrenceScopeThisOption, widget.thisDetail),
-              _buildOption(context, RecurrenceScope.all, AppLocalizations.of(context).recurrenceScopeAllOption, widget.allDetail),
+              _buildOption(
+                context,
+                RecurrenceScope.thisOccurrence,
+                AppLocalizations.of(context).recurrenceScopeThisOption,
+                widget.thisDetail,
+              ),
+              _buildOption(
+                context,
+                RecurrenceScope.all,
+                AppLocalizations.of(context).recurrenceScopeAllOption,
+                widget.allDetail,
+              ),
             ],
           ),
         ),
@@ -86,9 +87,7 @@ class _RecurrenceScopeDialogState extends State<_RecurrenceScopeDialog> {
                     RecurrenceScopeAction.move => AppLocalizations.of(context).recurrenceScopeMoveButton,
                     RecurrenceScopeAction.delete => MaterialLocalizations.of(context).deleteButtonTooltip,
                   },
-                  backgroundColor: widget.action == RecurrenceScopeAction.delete
-                      ? context.colorScheme.error
-                      : null,
+                  backgroundColor: widget.action == RecurrenceScopeAction.delete ? context.colorScheme.error : null,
                   onPressed: _confirm,
                 ),
               ),
@@ -120,9 +119,7 @@ class _RecurrenceScopeDialogState extends State<_RecurrenceScopeDialog> {
       value: scope,
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: AppStyles.formLabel(context)),
-      subtitle: detail == null
-          ? null
-          : Text(detail, style: AppStyles.standardBodyTextLight(context)),
+      subtitle: detail == null ? null : Text(detail, style: AppStyles.standardBodyTextLight(context)),
     );
   }
 

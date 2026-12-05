@@ -73,13 +73,8 @@ void main() {
   group('RegionalFormatScope', () {
     Widget buildScope(bool alwaysUse24HourFormat) {
       return MaterialApp(
-        builder: (context, child) => RegionalFormatScope(
-          alwaysUse24HourFormat: alwaysUse24HourFormat,
-          child: child!,
-        ),
-        home: Builder(
-          builder: (context) => Text(const TimeOfDay(hour: 15, minute: 0).format(context)),
-        ),
+        builder: (context, child) => RegionalFormatScope(alwaysUse24HourFormat: alwaysUse24HourFormat, child: child!),
+        home: Builder(builder: (context) => Text(const TimeOfDay(hour: 15, minute: 0).format(context))),
       );
     }
 
@@ -102,8 +97,11 @@ void main() {
 
   group('HeliumMaterialLocalizations', () {
     final date = DateTime(2026, 9, 4);
-    HeliumMaterialLocalizations forOrder(int dateFormat) =>
-        HeliumMaterialLocalizations(const DefaultMaterialLocalizations(), firstDayOfWeekIndex: 0, dateFormat: dateFormat);
+    HeliumMaterialLocalizations forOrder(int dateFormat) => HeliumMaterialLocalizations(
+      const DefaultMaterialLocalizations(),
+      firstDayOfWeekIndex: 0,
+      dateFormat: dateFormat,
+    );
 
     test('month/day/year keeps Material defaults', () {
       final localizations = forOrder(RegionalFormatConstants.dateFormatMonthDayYear);
@@ -126,25 +124,27 @@ void main() {
 
     testWidgets('date picker header follows the regional order', (tester) async {
       // GIVEN
-      await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: const [
-          HeliumMaterialLocalizationsDelegate(
-            firstDayOfWeekIndex: 1,
-            dateFormat: RegionalFormatConstants.dateFormatDayMonthYear,
-          ),
-        ],
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showDatePicker(
-              context: context,
-              initialDate: DateTime(2026, 9, 4),
-              firstDate: DateTime(2026),
-              lastDate: DateTime(2027),
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [
+            HeliumMaterialLocalizationsDelegate(
+              firstDayOfWeekIndex: 1,
+              dateFormat: RegionalFormatConstants.dateFormatDayMonthYear,
             ),
-            child: const Text('Open'),
+          ],
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 9, 4),
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2027),
+              ),
+              child: const Text('Open'),
+            ),
           ),
         ),
-      ));
+      );
 
       // WHEN
       await tester.tap(find.text('Open'));

@@ -2,8 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/linked_note_form_fields.dart';
 
-class ResourceFormController extends BasicFormController
-    with LinkedNoteFormFields {
+class ResourceFormController extends BasicFormController with LinkedNoteFormFields {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController urlController = TextEditingController();
   final TextEditingController priceController = TextEditingController();

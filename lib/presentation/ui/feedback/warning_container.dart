@@ -13,12 +13,7 @@ class WarningContainer extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onDismiss;
 
-  const WarningContainer({
-    super.key,
-    required this.text,
-    this.icon,
-    this.onDismiss,
-  });
+  const WarningContainer({super.key, required this.text, this.icon, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -40,20 +35,10 @@ class WarningContainer extends StatelessWidget {
                 Icon(
                   icon ?? Icons.warning_amber,
                   color: warningColor,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 18,
-                    tablet: 20,
-                    desktop: 22,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                 ),
                 const SizedBox(width: _iconTextSpacing),
-                Expanded(
-                  child: SelectableText(
-                    text,
-                    style: AppStyles.standardBodyText(context),
-                  ),
-                ),
+                Expanded(child: SelectableText(text, style: AppStyles.standardBodyText(context))),
               ],
             ),
           ),
@@ -66,15 +51,8 @@ class WarningContainer extends StatelessWidget {
                 color: warningColor,
                 semanticLabel: AppLocalizations.of(context).commonDismissLabel,
               ),
-              iconSize: Responsive.getIconSize(
-                context,
-                mobile: 16,
-                tablet: 18,
-                desktop: 20,
-              ),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              iconSize: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             ),
           ],
         ],

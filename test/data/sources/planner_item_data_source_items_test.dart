@@ -26,11 +26,9 @@ class MockEventRepository extends Mock implements EventRepository {}
 
 class MockHomeworkRepository extends Mock implements HomeworkRepository {}
 
-class MockCourseScheduleRepository extends Mock
-    implements CourseScheduleRepository {}
+class MockCourseScheduleRepository extends Mock implements CourseScheduleRepository {}
 
-class MockExternalCalendarRepository extends Mock
-    implements ExternalCalendarRepository {}
+class MockExternalCalendarRepository extends Mock implements ExternalCalendarRepository {}
 
 void main() {
   late PlannerItemDataSource dataSource;
@@ -47,9 +45,7 @@ void main() {
   });
 
   tearDownAll(() {
-    PlannerItemDataSource.filterDebounceDuration = const Duration(
-      milliseconds: 16,
-    );
+    PlannerItemDataSource.filterDebounceDuration = const Duration(milliseconds: 16);
   });
 
   setUp(() async {
@@ -86,9 +82,7 @@ void main() {
       ),
     ).thenAnswer((_) async => []);
 
-    userSettings = _createUserSettings(
-      timeZone: tz.getLocation('America/Los_Angeles'),
-    );
+    userSettings = _createUserSettings(timeZone: tz.getLocation('America/Los_Angeles'));
 
     dataSource = PlannerItemDataSource(
       eventRepository: mockEventRepository,
@@ -99,10 +93,7 @@ void main() {
       todosItemsPerPage: 10,
     );
 
-    await dataSource.handleLoadMore(
-      DateTime(2024, 1, 1),
-      DateTime(2026, 12, 31),
-    );
+    await dataSource.handleLoadMore(DateTime(2024, 1, 1), DateTime(2026, 12, 31));
   });
 
   group('PlannerItemDataSource', () {
@@ -223,10 +214,7 @@ void main() {
         dataSource.setCompletedOverride(1, false);
 
         // WHEN
-        dataSource.updatePlannerItem(
-          _createHomeworkModel(id: 1, completed: true),
-          hasPendingCompletionWrite: true,
-        );
+        dataSource.updatePlannerItem(_createHomeworkModel(id: 1, completed: true), hasPendingCompletionWrite: true);
 
         // THEN
         expect(dataSource.appointments, hasLength(1));
@@ -253,7 +241,10 @@ void main() {
         dataSource.updatePlannerItem(_createHomeworkModel(id: 7, title: 'Assignment 7 saved'));
 
         // THEN
-        expect(dataSource.allPlannerItems.map((item) => item.title), unorderedEquals(['Event 7', 'Assignment 7 saved']));
+        expect(
+          dataSource.allPlannerItems.map((item) => item.title),
+          unorderedEquals(['Event 7', 'Assignment 7 saved']),
+        );
         expect(dataSource.appointments, hasLength(2));
       });
 
@@ -355,11 +346,7 @@ void main() {
       });
 
       test('getStartTime uses override when present', () {
-        dataSource.setTimeOverride(
-          homework,
-          '2025-01-20T09:00:00Z',
-          '2025-01-20T10:00:00Z',
-        );
+        dataSource.setTimeOverride(homework, '2025-01-20T09:00:00Z', '2025-01-20T10:00:00Z');
 
         final adjustment = Sort.getTimedEventStartTimeAdjustmentSeconds(0, 0);
         final expected = tz.TZDateTime.from(
@@ -370,11 +357,7 @@ void main() {
       });
 
       test('getEndTime uses override when present', () {
-        dataSource.setTimeOverride(
-          homework,
-          '2025-01-20T09:00:00Z',
-          '2025-01-20T10:00:00Z',
-        );
+        dataSource.setTimeOverride(homework, '2025-01-20T09:00:00Z', '2025-01-20T10:00:00Z');
 
         final adjustment = Sort.getTimedEventStartTimeAdjustmentSeconds(0, 0);
         final expected = tz.TZDateTime.from(
@@ -386,31 +369,24 @@ void main() {
 
       test('setTimeOverride moves only the dragged item when an event shares its id', () {
         // GIVEN
-        dataSource.addPlannerItem(_createEventModel(
-          id: 1,
-          start: DateTime.parse('2025-01-15T12:00:00Z'),
-          end: DateTime.parse('2025-01-15T13:00:00Z'),
-        ));
-        final eventStart = dataSource.getStartTime(
-          dataSource.appointments!.indexWhere((a) => a is EventModel),
+        dataSource.addPlannerItem(
+          _createEventModel(
+            id: 1,
+            start: DateTime.parse('2025-01-15T12:00:00Z'),
+            end: DateTime.parse('2025-01-15T13:00:00Z'),
+          ),
         );
+        final eventStart = dataSource.getStartTime(dataSource.appointments!.indexWhere((a) => a is EventModel));
 
         // WHEN
         dataSource.setTimeOverride(homework, '2025-01-20T09:00:00Z', '2025-01-20T10:00:00Z');
 
         // THEN
-        expect(
-          dataSource.getStartTime(dataSource.appointments!.indexWhere((a) => a is EventModel)),
-          eventStart,
-        );
+        expect(dataSource.getStartTime(dataSource.appointments!.indexWhere((a) => a is EventModel)), eventStart);
       });
 
       test('updatePlannerItem clears time override', () {
-        dataSource.setTimeOverride(
-          homework,
-          '2025-01-20T09:00:00Z',
-          '2025-01-20T10:00:00Z',
-        );
+        dataSource.setTimeOverride(homework, '2025-01-20T09:00:00Z', '2025-01-20T10:00:00Z');
 
         final updated = _createHomeworkModel(
           id: 1,
@@ -424,9 +400,7 @@ void main() {
           DateTime.parse('2025-01-16T14:00:00Z'),
           userSettings.timeZone,
         ).subtract(Duration(seconds: adjustment));
-        final index = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 1,
-        );
+        final index = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 1);
         expect(dataSource.getStartTime(index), expected);
       });
     });
@@ -442,17 +416,11 @@ void main() {
         dataSource.addPlannerItem(schedule);
         dataSource.addPlannerItem(homework);
 
-        final hwIndex = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 2,
-        );
-        final schedIndex = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 1,
-        );
+        final hwIndex = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 2);
+        final schedIndex = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 1);
 
         expect(
-          dataSource.getStartTime(hwIndex).isBefore(
-            dataSource.getStartTime(schedIndex),
-          ),
+          dataSource.getStartTime(hwIndex).isBefore(dataSource.getStartTime(schedIndex)),
           isTrue,
           reason: 'homework (priority 0) must sort before courseSchedule (priority 1)',
         );
@@ -472,17 +440,11 @@ void main() {
         dataSource.addPlannerItem(event);
         dataSource.addPlannerItem(homework);
 
-        final hwIndex = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 2,
-        );
-        final eventIndex = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 1,
-        );
+        final hwIndex = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 2);
+        final eventIndex = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 1);
 
         expect(
-          dataSource.getStartTime(hwIndex).isBefore(
-            dataSource.getStartTime(eventIndex),
-          ),
+          dataSource.getStartTime(hwIndex).isBefore(dataSource.getStartTime(eventIndex)),
           isTrue,
           reason: 'homework (priority 0) must sort before event (priority 2)',
         );
@@ -508,9 +470,7 @@ void main() {
         dataSource.addPlannerItem(homework);
 
         DateTime startFor(int id) {
-          final index = dataSource.appointments!.indexWhere(
-            (a) => (a as PlannerItemBaseModel).id == id,
-          );
+          final index = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == id);
           return dataSource.getStartTime(index);
         }
 
@@ -556,17 +516,11 @@ void main() {
         dataSource.addPlannerItem(hw2);
         dataSource.addPlannerItem(hw1);
 
-        final hw1Index = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 1,
-        );
-        final hw2Index = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 2,
-        );
+        final hw1Index = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 1);
+        final hw2Index = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 2);
 
         expect(
-          dataSource.getStartTime(hw1Index).isBefore(
-            dataSource.getStartTime(hw2Index),
-          ),
+          dataSource.getStartTime(hw1Index).isBefore(dataSource.getStartTime(hw2Index)),
           isTrue,
           reason: 'Quiz 4 must appear before Quiz 5',
         );
@@ -588,12 +542,8 @@ void main() {
         dataSource.addPlannerItem(hw1);
         dataSource.addPlannerItem(hw2);
 
-        final hw1Index = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 1,
-        );
-        final hw2Index = dataSource.appointments!.indexWhere(
-          (a) => (a as PlannerItemBaseModel).id == 2,
-        );
+        final hw1Index = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 1);
+        final hw2Index = dataSource.appointments!.indexWhere((a) => (a as PlannerItemBaseModel).id == 2);
 
         final hw1Start = dataSource.getStartTime(hw1Index);
         final hw2Start = dataSource.getStartTime(hw2Index);

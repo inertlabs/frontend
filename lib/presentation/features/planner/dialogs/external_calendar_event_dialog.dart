@@ -13,10 +13,7 @@ class ExternalCalendarEventActions {
   /// If non-null, an "Open event link" option is shown
   final String? eventUrl;
 
-  const ExternalCalendarEventActions({
-    required this.onManageCalendars,
-    this.eventUrl,
-  });
+  const ExternalCalendarEventActions({required this.onManageCalendars, this.eventUrl});
 }
 
 /// Shows an adaptive action menu for an external calendar event.

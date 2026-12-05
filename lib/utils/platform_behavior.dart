@@ -35,12 +35,8 @@ class PlatformBehavior {
   static TargetPlatform get hostPlatform => support.hostPlatform;
 
   static bool get isDesktopHost => switch (hostPlatform) {
-    TargetPlatform.macOS ||
-    TargetPlatform.windows ||
-    TargetPlatform.linux => true,
-    TargetPlatform.iOS ||
-    TargetPlatform.android ||
-    TargetPlatform.fuchsia => false,
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux => true,
+    TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia => false,
   };
 
   static bool get reservesStatusBarSpace => !isDesktopHost;
@@ -48,9 +44,7 @@ class PlatformBehavior {
   /// Whether the app can send the user to its App Store or Google Play page
   /// to rate it: phones and tablets, not web or the iPad app on a Mac.
   static bool get hasStoreListing =>
-      !kIsWeb &&
-      (hostPlatform == TargetPlatform.iOS ||
-          hostPlatform == TargetPlatform.android);
+      !kIsWeb && (hostPlatform == TargetPlatform.iOS || hostPlatform == TargetPlatform.android);
 
   static bool get usesTouchInteractions => support.hasTouchInput;
 
@@ -60,8 +54,7 @@ class PlatformBehavior {
   /// Whether an item carries its own action buttons rather than opening when
   /// the item itself is tapped. A finger gets the tap experience at any size;
   /// a pointer needs the room for buttons.
-  static bool showItemActions(BuildContext context) =>
-      !support.hasTouchInput && !Responsive.isMobile(context);
+  static bool showItemActions(BuildContext context) => !support.hasTouchInput && !Responsive.isMobile(context);
 
   static bool get showsHoverTooltips => !support.hasTouchInput;
 
@@ -69,17 +62,15 @@ class PlatformBehavior {
   /// scrolling.
   static bool get allowsDragAndDropByDefault => !support.hasTouchInput;
 
-  static TimePickerEntryMode get timePickerEntryMode => support.hasTouchInput
-      ? TimePickerEntryMode.dial
-      : TimePickerEntryMode.input;
+  static TimePickerEntryMode get timePickerEntryMode =>
+      support.hasTouchInput ? TimePickerEntryMode.dial : TimePickerEntryMode.input;
 
   static bool get dismissesDialogOnBarrierTap => !support.hasTouchInput;
 
   /// Whether screens opened as dialogs take the whole screen instead: on a
   /// phone, or on a tablet held upright.
   static bool showsDialogsFullScreen(BuildContext context) =>
-      Responsive.useCompactLayout(context) ||
-      (!isDesktopHost && Responsive.isPortraitTablet(context));
+      Responsive.useCompactLayout(context) || (!isDesktopHost && Responsive.isPortraitTablet(context));
 
   /// Focusing a field on open raises the on-screen keyboard on native touch
   /// devices, covering the form before the user has chosen to type.
@@ -113,22 +104,18 @@ class PlatformBehavior {
 
   /// Apple keyboards format notes with Cmd, where flutter_quill binds its
   /// shortcuts to Ctrl on every platform but macOS.
-  static bool get usesCommandForNoteShortcuts =>
-      defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get usesCommandForNoteShortcuts => defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Dragging a scrolling form hides the on-screen keyboard; without touch
   /// there's none, and a trackpad scroll shouldn't take focus from a field.
   static ScrollViewKeyboardDismissBehavior get keyboardDismissBehavior =>
-      support.hasTouchInput
-      ? ScrollViewKeyboardDismissBehavior.onDrag
-      : ScrollViewKeyboardDismissBehavior.manual;
+      support.hasTouchInput ? ScrollViewKeyboardDismissBehavior.onDrag : ScrollViewKeyboardDismissBehavior.manual;
 
   /// Links to the native apps, offered to pointer users of the web build.
   static bool get showsAppStoreLinks => kIsWeb && !support.hasTouchInput;
 
   static bool get _isIPadAppOnMac =>
-      hostPlatform == TargetPlatform.macOS &&
-      defaultTargetPlatform == TargetPlatform.iOS;
+      hostPlatform == TargetPlatform.macOS && defaultTargetPlatform == TargetPlatform.iOS;
 }
 
 /// Scrollbars and scroll physics follow the host platform, so an iPad build on
@@ -137,6 +124,5 @@ class HeliumScrollBehavior extends MaterialScrollBehavior {
   const HeliumScrollBehavior();
 
   @override
-  TargetPlatform getPlatform(BuildContext context) =>
-      PlatformBehavior.hostPlatform;
+  TargetPlatform getPlatform(BuildContext context) => PlatformBehavior.hostPlatform;
 }

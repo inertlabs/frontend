@@ -31,21 +31,14 @@ class UpdateRequiredCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.containerContentInset,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppConstants.containerContentInset),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.system_update_outlined,
               color: context.colorScheme.primary,
-              size: Responsive.getIconSize(
-                context,
-                mobile: 60,
-                tablet: 64,
-                desktop: 68,
-              ),
+              size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
             ),
             const SizedBox(height: 16),
             Text(
@@ -71,8 +64,7 @@ class UpdateRequiredCard extends StatelessWidget {
                 buttonText: AppLocalizations.of(context).commonSupportPortalButton,
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
-                onPressed: () =>
-                    UrlHelpers.launchWebUrl(AppConstants.supportPortalUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportPortalUrl),
               ),
             ),
           ],

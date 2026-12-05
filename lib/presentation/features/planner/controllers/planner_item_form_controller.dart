@@ -4,8 +4,7 @@ import 'package:heliumapp/presentation/features/shared/controllers/linked_note_f
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 
-class PlannerItemFormController extends BasicFormController
-    with LinkedNoteFormFields {
+class PlannerItemFormController extends BasicFormController with LinkedNoteFormFields {
   // Field name constants for integration testing
   static const String titleField = 'planner_item_title';
   static const String gradeField = 'planner_item_grade';

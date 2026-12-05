@@ -30,33 +30,18 @@ class ResponsiveCenterCard extends StatelessWidget {
     final isMobile = Responsive.isMobile(context);
 
     final content = isMobile
-        ? Padding(
-            padding: const EdgeInsets.all(AppConstants.centerCardContentInset),
-            child: child,
-          )
+        ? Padding(padding: const EdgeInsets.all(AppConstants.centerCardContentInset), child: child)
         : Container(
             constraints: BoxConstraints(maxWidth: maxWidth),
             margin: const EdgeInsets.symmetric(vertical: 25),
             child: showCard
                 ? Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(
-                        AppConstants.containerContentInset,
-                      ),
-                      child: child,
-                    ),
+                    child: Padding(padding: const EdgeInsets.all(AppConstants.containerContentInset), child: child),
                   )
-                : Padding(
-                    padding: const EdgeInsets.all(
-                      AppConstants.centerCardContentInset,
-                    ),
-                    child: child,
-                  ),
+                : Padding(padding: const EdgeInsets.all(AppConstants.centerCardContentInset), child: child),
           );
 
-    final inset = flowIntoBottomInset
-        ? Responsive.bottomSafeAreaInset(context)
-        : 0.0;
+    final inset = flowIntoBottomInset ? Responsive.bottomSafeAreaInset(context) : 0.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {

@@ -46,12 +46,7 @@ class _ShareDialogState extends BaseDialogState<_ShareDialog> {
 
   @override
   Widget buildDialogHeader() {
-    return PageHeader(
-      title: dialogTitle,
-      screenType: ScreenType.subPage,
-      isDialog: true,
-      cancelAction: handleClose,
-    );
+    return PageHeader(title: dialogTitle, screenType: ScreenType.subPage, isDialog: true, cancelAction: handleClose);
   }
 
   @override

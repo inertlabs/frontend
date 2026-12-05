@@ -38,17 +38,13 @@ class NoteDraftStore {
   NoteDraftStore._internal();
 
   @visibleForTesting
-  NoteDraftStore.forTesting({required PrefService prefService})
-    : _prefServiceOverride = prefService;
+  NoteDraftStore.forTesting({required PrefService prefService}) : _prefServiceOverride = prefService;
 
   static String keyForNote(int noteId) => '$noteId';
 
   NoteDraft? draftFor(String key) {
     final draft = _readAll()[key];
-    if (draft case {
-      'title': final String title,
-      'ops': final List<dynamic> ops,
-    }) {
+    if (draft case {'title': final String title, 'ops': final List<dynamic> ops}) {
       return (
         title: title,
         ops: ops,
@@ -98,11 +94,7 @@ class NoteDraftStore {
 
   Map<String, dynamic> _withoutExpired(Map<String, dynamic> drafts) {
     final cutoff = DateTime.now().subtract(_maxAge);
-    return Map.fromEntries(
-      drafts.entries.where(
-        (entry) => _savedAt(entry.value)?.isAfter(cutoff) ?? false,
-      ),
-    );
+    return Map.fromEntries(drafts.entries.where((entry) => _savedAt(entry.value)?.isAfter(cutoff) ?? false));
   }
 
   DateTime? _savedAt(dynamic draft) => switch (draft) {

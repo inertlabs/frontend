@@ -37,10 +37,7 @@ class _SignInMethodsMenuContent extends StatelessWidget {
   final List<OAuthProvider> providers;
   final void Function(OAuthProvider provider) onRemove;
 
-  const _SignInMethodsMenuContent({
-    required this.providers,
-    required this.onRemove,
-  });
+  const _SignInMethodsMenuContent({required this.providers, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +49,7 @@ class _SignInMethodsMenuContent extends StatelessWidget {
         children: [
           HeliumMenuTitle(title: AppLocalizations.of(context).signInMethodsMenuTitle),
           const SizedBox(height: 8),
-          for (final provider in providers)
-            _buildProviderRow(context, provider),
+          for (final provider in providers) _buildProviderRow(context, provider),
         ],
       ),
     );
@@ -85,16 +81,8 @@ class _SignInMethodsMenuContent extends StatelessWidget {
         width: 20,
         height: 20,
       ),
-      OAuthProvider.apple => FaIcon(
-        FontAwesomeIcons.apple,
-        size: 20,
-        color: context.colorScheme.onSurface,
-      ),
-      OAuthProvider.microsoft => FaIcon(
-        FontAwesomeIcons.microsoft,
-        size: 20,
-        color: context.colorScheme.onSurface,
-      ),
+      OAuthProvider.apple => FaIcon(FontAwesomeIcons.apple, size: 20, color: context.colorScheme.onSurface),
+      OAuthProvider.microsoft => FaIcon(FontAwesomeIcons.microsoft, size: 20, color: context.colorScheme.onSurface),
     };
   }
 }

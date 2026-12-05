@@ -61,31 +61,23 @@ class _FakeLoginRequestModel extends Fake implements LoginRequestModel {}
 
 class _FakeRegisterRequestModel extends Fake implements RegisterRequestModel {}
 
-class _FakeRefreshTokenRequestModel extends Fake
-    implements RefreshTokenRequestModel {}
+class _FakeRefreshTokenRequestModel extends Fake implements RefreshTokenRequestModel {}
 
-class _FakeChangePasswordRequestModel extends Fake
-    implements ChangePasswordRequestModel {}
+class _FakeChangePasswordRequestModel extends Fake implements ChangePasswordRequestModel {}
 
-class _FakeForgotPasswordRequestModel extends Fake
-    implements ForgotPasswordRequestModel {}
+class _FakeForgotPasswordRequestModel extends Fake implements ForgotPasswordRequestModel {}
 
-class _FakeResetPasswordRequestModel extends Fake
-    implements ResetPasswordRequestModel {}
+class _FakeResetPasswordRequestModel extends Fake implements ResetPasswordRequestModel {}
 
-class _FakeDeleteAccountRequestModel extends Fake
-    implements DeleteAccountRequestModel {}
+class _FakeDeleteAccountRequestModel extends Fake implements DeleteAccountRequestModel {}
 
-class _FakeUpdateSettingsRequestModel extends Fake
-    implements UpdateSettingsRequestModel {}
+class _FakeUpdateSettingsRequestModel extends Fake implements UpdateSettingsRequestModel {}
 
-class _FakeCourseGroupRequestModel extends Fake
-    implements CourseGroupRequestModel {}
+class _FakeCourseGroupRequestModel extends Fake implements CourseGroupRequestModel {}
 
 class _FakeCourseRequestModel extends Fake implements CourseRequestModel {}
 
-class _FakeCourseScheduleRequestModel extends Fake
-    implements CourseScheduleRequestModel {}
+class _FakeCourseScheduleRequestModel extends Fake implements CourseScheduleRequestModel {}
 
 class _FakeCategoryRequestModel extends Fake implements CategoryRequestModel {}
 
@@ -93,18 +85,15 @@ class _FakeEventRequestModel extends Fake implements EventRequestModel {}
 
 class _FakeHomeworkRequestModel extends Fake implements HomeworkRequestModel {}
 
-class _FakeBasicHomeworkRequestModel extends Fake
-    implements HomeworkRequestModel {}
+class _FakeBasicHomeworkRequestModel extends Fake implements HomeworkRequestModel {}
 
 class _FakeResourceRequestModel extends Fake implements ResourceRequestModel {}
 
-class _FakeResourceGroupRequestModel extends Fake
-    implements ResourceGroupRequestModel {}
+class _FakeResourceGroupRequestModel extends Fake implements ResourceGroupRequestModel {}
 
 class _FakeReminderRequestModel extends Fake implements ReminderRequestModel {}
 
-class _FakeExternalCalendarRequestModel extends Fake
-    implements ExternalCalendarRequestModel {}
+class _FakeExternalCalendarRequestModel extends Fake implements ExternalCalendarRequestModel {}
 
 class _FakeUserSettingsModel extends Fake implements UserSettingsModel {}
 

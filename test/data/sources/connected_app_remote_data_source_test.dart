@@ -31,9 +31,7 @@ void main() {
     group('getConnectedApps', () {
       test('returns the connected apps on 200 response', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any(), options: any(named: 'options')),
-        ).thenAnswer(
+        when(() => mockDio.get(any(), options: any(named: 'options'))).thenAnswer(
           (_) async => givenSuccessResponse([
             {
               'id': 7,
@@ -62,24 +60,17 @@ void main() {
         // GIVEN
         when(
           () => mockDio.get(any(), options: any(named: 'options')),
-        ).thenThrow(
-          givenDioException(type: DioExceptionType.connectionError),
-        );
+        ).thenThrow(givenDioException(type: DioExceptionType.connectionError));
 
         // WHEN/THEN
-        expect(
-          dataSource.getConnectedApps(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(dataSource.getConnectedApps(), throwsA(isA<NetworkException>()));
       });
     });
 
     group('revokeConnectedApp', () {
       test('deletes the connected app on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN
         await dataSource.revokeConnectedApp(connectedAppId: 7);

@@ -45,10 +45,7 @@ void main() {
         try {
           throw original;
         } catch (e) {
-          throw HeliumException(
-            message: 'An unexpected error occurred.',
-            cause: e,
-          );
+          throw HeliumException(message: 'An unexpected error occurred.', cause: e);
         }
       } on HeliumException catch (e) {
         expect(e.message, equals('An unexpected error occurred.'));

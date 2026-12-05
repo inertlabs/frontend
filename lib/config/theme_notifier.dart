@@ -16,12 +16,15 @@ class ThemeNotifier extends ChangeNotifier {
   factory ThemeNotifier() => _instance;
 
   ThemeNotifier._internal() {
-    _prefService.init().then((_) {
-      _loadFromPrefs();
-      notifyListeners();
-    }).catchError((Object e) {
-      _log.warning('Preferences unavailable, keeping default theme: ${e.runtimeType}');
-    });
+    _prefService
+        .init()
+        .then((_) {
+          _loadFromPrefs();
+          notifyListeners();
+        })
+        .catchError((Object e) {
+          _log.warning('Preferences unavailable, keeping default theme: ${e.runtimeType}');
+        });
   }
 
   ThemeMode _themeMode = ThemeMode.system;
@@ -30,8 +33,7 @@ class ThemeNotifier extends ChangeNotifier {
 
   bool get isDarkMode {
     if (_themeMode == ThemeMode.system) {
-      return WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-          Brightness.dark;
+      return WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
     }
     return _themeMode == ThemeMode.dark;
   }
@@ -54,13 +56,12 @@ class ThemeNotifier extends ChangeNotifier {
     };
     await _prefService.setInt(SettingsPrefKey.colorSchemeTheme.key, index);
     if (logAnalytics) {
-      unawaited(AnalyticsService().logEvent(
-        name: AnalyticsEvent.themeSelect,
-        parameters: {
-          'category': AnalyticsCategory.featureInteraction.value,
-          'theme': mode.name,
-        },
-      ));
+      unawaited(
+        AnalyticsService().logEvent(
+          name: AnalyticsEvent.themeSelect,
+          parameters: {'category': AnalyticsCategory.featureInteraction.value, 'theme': mode.name},
+        ),
+      );
     }
     notifyListeners();
   }

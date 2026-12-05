@@ -24,20 +24,15 @@ class CourseCardDetail extends StatelessWidget {
       children: [
         Icon(
           icon,
-          size: Responsive.getIconSize(
-            context,
-            mobile: 14,
-            tablet: 16,
-            desktop: 16,
-          ),
+          size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 16),
           color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
         ),
         const SizedBox(width: 4),
         Text(
           text,
-          style: AppStyles.smallSecondaryText(context).copyWith(
-            color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-          ),
+          style: AppStyles.smallSecondaryText(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
         ),
       ],
     );

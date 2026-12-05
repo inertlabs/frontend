@@ -102,8 +102,9 @@ void main() {
 
     test('names every translated language in itself', () {
       // WHEN
-      final unnamed = HeliumLocale.languagesIn(AppLocalizations.supportedLocales)
-          .where((language) => !HeliumLocale.nativeNames.containsKey(language));
+      final unnamed = HeliumLocale.languagesIn(
+        AppLocalizations.supportedLocales,
+      ).where((language) => !HeliumLocale.nativeNames.containsKey(language));
 
       // THEN
       expect(unnamed, isEmpty, reason: 'Add each new language to HeliumLocale.nativeNames');

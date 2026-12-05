@@ -55,10 +55,7 @@ class _ErrorCardState extends State<ErrorCard> {
     }
     AnalyticsService().logEvent(
       name: AnalyticsEvent.debugErrorDisplay,
-      parameters: {
-        'category': AnalyticsCategory.edgeCase.value,
-        'error_source': widget.source,
-      },
+      parameters: {'category': AnalyticsCategory.edgeCase.value, 'error_source': widget.source},
     );
   }
 
@@ -66,29 +63,20 @@ class _ErrorCardState extends State<ErrorCard> {
   Widget build(BuildContext context) {
     final content = Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.containerContentInset,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppConstants.containerContentInset),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.cloud_off,
               color: context.colorScheme.error.withValues(alpha: 0.9),
-              size: Responsive.getIconSize(
-                context,
-                mobile: 60,
-                tablet: 64,
-                desktop: 68,
-              ),
+              size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
             ),
             const SizedBox(height: 16),
             Text(
               widget.message,
               textAlign: TextAlign.center,
-              style: AppStyles.headingText(context).copyWith(
-                color: context.colorScheme.error.withValues(alpha: 0.9),
-              ),
+              style: AppStyles.headingText(context).copyWith(color: context.colorScheme.error.withValues(alpha: 0.9)),
             ),
             const SizedBox(height: 16),
             ConstrainedBox(
@@ -105,8 +93,7 @@ class _ErrorCardState extends State<ErrorCard> {
                 buttonText: AppLocalizations.of(context).commonSupportPortalButton,
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
-                onPressed: () =>
-                    UrlHelpers.launchWebUrl(widget.supportUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(widget.supportUrl),
               ),
             ),
           ],

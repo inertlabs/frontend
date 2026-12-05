@@ -24,9 +24,11 @@ class LocaleNotifier extends ChangeNotifier {
   factory LocaleNotifier() => _instance;
 
   LocaleNotifier._internal() {
-    unawaited(init().catchError((Object e) {
-      _log.warning('Preferences unavailable, keeping default locale settings: ${e.runtimeType}');
-    }));
+    unawaited(
+      init().catchError((Object e) {
+        _log.warning('Preferences unavailable, keeping default locale settings: ${e.runtimeType}');
+      }),
+    );
   }
 
   bool _isInitialized = false;
@@ -110,7 +112,8 @@ class LocaleNotifier extends ChangeNotifier {
     required String language,
     required String timeZone,
   }) async {
-    final changed = _weekStartsOn != weekStartsOn ||
+    final changed =
+        _weekStartsOn != weekStartsOn ||
         _dateFormat != dateFormat ||
         _timeFormat != timeFormat ||
         _numberFormat != numberFormat ||
@@ -138,14 +141,10 @@ class LocaleNotifier extends ChangeNotifier {
   AppLocalizations get localizations => lookupAppLocalizations(Locale(displayedLanguage));
 
   void _loadFromPrefs() {
-    _weekStartsOn = _prefService.getInt(SettingsPrefKey.weekStartsOn.key) ??
-        _weekStartsOn;
-    _dateFormat =
-        _prefService.getInt(SettingsPrefKey.dateFormat.key) ?? _dateFormat;
-    _timeFormat =
-        _prefService.getInt(SettingsPrefKey.timeFormat.key) ?? _timeFormat;
-    _numberFormat =
-        _prefService.getInt(SettingsPrefKey.numberFormat.key) ?? _numberFormat;
+    _weekStartsOn = _prefService.getInt(SettingsPrefKey.weekStartsOn.key) ?? _weekStartsOn;
+    _dateFormat = _prefService.getInt(SettingsPrefKey.dateFormat.key) ?? _dateFormat;
+    _timeFormat = _prefService.getInt(SettingsPrefKey.timeFormat.key) ?? _timeFormat;
+    _numberFormat = _prefService.getInt(SettingsPrefKey.numberFormat.key) ?? _numberFormat;
     _language = _prefService.getString(SettingsPrefKey.language.key);
     _timeZone = _prefService.getString(SettingsPrefKey.timeZone.key);
   }

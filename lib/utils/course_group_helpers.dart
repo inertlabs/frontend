@@ -59,8 +59,7 @@ class CourseGroupHelpers {
       }
     }
 
-    if (nearestUpcoming != null &&
-        (nearestPast == null || nearestUpcomingDays! <= nearestPastDays!)) {
+    if (nearestUpcoming != null && (nearestPast == null || nearestUpcomingDays! <= nearestPastDays!)) {
       return nearestUpcoming.id;
     }
 
@@ -75,9 +74,7 @@ class CourseGroupHelpers {
 
     return ownGroups.reduce((latest, group) {
       final byStart = group.startDate.compareTo(latest.startDate);
-      return byStart > 0 || (byStart == 0 && group.id > latest.id)
-          ? group
-          : latest;
+      return byStart > 0 || (byStart == 0 && group.id > latest.id) ? group : latest;
     });
   }
 }

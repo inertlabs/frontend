@@ -23,10 +23,7 @@ const _testCalendarUrl =
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final config = TestConfig();
-  initializeTestLogging(
-    environment: config.environment,
-    apiHost: config.projectApiHost,
-  );
+  initializeTestLogging(environment: config.environment, apiHost: config.projectApiHost);
 
   group('External Calendar Tests', () {
     final testEmail = config.testEmail;
@@ -49,15 +46,8 @@ void main() {
       canProceed = true;
 
       _log.info('Creating $_testCalendarTitle via API ...');
-      externalCalendarId = await apiHelper.createExternalCalendar(
-        title: _testCalendarTitle,
-        url: _testCalendarUrl,
-      );
-      expect(
-        externalCalendarId,
-        isNotNull,
-        reason: 'External calendar should be created',
-      );
+      externalCalendarId = await apiHelper.createExternalCalendar(title: _testCalendarTitle, url: _testCalendarUrl);
+      expect(externalCalendarId, isNotNull, reason: 'External calendar should be created');
     });
 
     tearDownAll(() async {
@@ -68,143 +58,101 @@ void main() {
       await endSuite();
     });
 
-    namedTestWidgets(
-      '1. External calendar events render and are filterable by Type',
-      (tester) async {
-        if (!canProceed) {
-          _log.warning('Skipping: user does not exist');
-          skipTest('user does not exist (run signup_user_test first)');
-          return;
-        }
+    namedTestWidgets('1. External calendar events render and are filterable by Type', (tester) async {
+      if (!canProceed) {
+        _log.warning('Skipping: user does not exist');
+        skipTest('user does not exist (run signup_user_test first)');
+        return;
+      }
 
-        await initializeTestApp(tester);
-        final loggedIn = await loginAndNavigateToPlanner(
-          tester,
-          testEmail,
-          testPassword,
-        );
-        expect(loggedIn, isTrue, reason: 'Should be logged in');
+      await initializeTestApp(tester);
+      final loggedIn = await loginAndNavigateToPlanner(tester, testEmail, testPassword);
+      expect(loggedIn, isTrue, reason: 'Should be logged in');
 
-        _log.info('Navigating to test calendar month (2023-10-15) ...');
-        router.go(
-          '${AppRoute.plannerScreen}?${DeepLinkParam.date}=2023-10-15',
-        );
-        await tester.pumpAndSettle();
+      _log.info('Navigating to test calendar month (2023-10-15) ...');
+      router.go('${AppRoute.plannerScreen}?${DeepLinkParam.date}=2023-10-15');
+      await tester.pumpAndSettle();
 
-        // External-calendar items render in the parent calendar's color
-        // without the hub icon (icon only appears in the tooltip), so match
-        // by title.
-        const knownEventTitle = 'Some Timed Event at 9am CT Inside DST';
-        final externalEvent = findRichTextContaining(knownEventTitle);
+      // External-calendar items render in the parent calendar's color
+      // without the hub icon (icon only appears in the tooltip), so match
+      // by title.
+      const knownEventTitle = 'Some Timed Event at 9am CT Inside DST';
+      final externalEvent = findRichTextContaining(knownEventTitle);
 
-        _log.info('Waiting for external calendar event to render ...');
-        final eventAppeared = await waitForWidget(
-          tester,
-          externalEvent,
-          timeout: config.apiTimeout,
-        );
-        expect(
-          eventAppeared,
-          isTrue,
-          reason:
-              'External calendar event "$knownEventTitle" should render after '
-              'the calendar is added',
-        );
+      _log.info('Waiting for external calendar event to render ...');
+      final eventAppeared = await waitForWidget(tester, externalEvent, timeout: config.apiTimeout);
+      expect(
+        eventAppeared,
+        isTrue,
+        reason:
+            'External calendar event "$knownEventTitle" should render after '
+            'the calendar is added',
+      );
 
-        _log.info('Filtering to Assignments only ...');
-        final filterButton = find.byKey(
-          const Key(PlannerScreen.filterButtonKey),
-        );
-        await tester.tap(filterButton);
-        await waitForWidget(
-          tester,
-          find.byType(CheckboxListTile),
-          timeout: const Duration(seconds: 5),
-        );
+      _log.info('Filtering to Assignments only ...');
+      final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
+      await tester.tap(filterButton);
+      await waitForWidget(tester, find.byType(CheckboxListTile), timeout: const Duration(seconds: 5));
 
-        final assignmentsTile = find.ancestor(
-          of: find.text(PlannerFilterType.assignments.value),
-          matching: find.byType(CheckboxListTile),
-        );
-        await tester.ensureVisible(assignmentsTile);
-        await tester.pumpAndSettle();
-        await tester.tap(assignmentsTile);
-        await tester.pumpAndSettle();
+      final assignmentsTile = find.ancestor(
+        of: find.text(PlannerFilterType.assignments.value),
+        matching: find.byType(CheckboxListTile),
+      );
+      await tester.ensureVisible(assignmentsTile);
+      await tester.pumpAndSettle();
+      await tester.tap(assignmentsTile);
+      await tester.pumpAndSettle();
 
-        await tester.tapAt(const Offset(10, 10));
-        await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
 
-        expect(
-          externalEvent,
-          findsNothing,
-          reason:
-              'External calendar event should disappear after filtering to '
-              'Assignments only',
-        );
+      expect(
+        externalEvent,
+        findsNothing,
+        reason:
+            'External calendar event should disappear after filtering to '
+            'Assignments only',
+      );
 
-        _log.info('Clearing Assignments filter ...');
-        await clearPlannerFilters(tester);
-      },
-    );
+      _log.info('Clearing Assignments filter ...');
+      await clearPlannerFilters(tester);
+    });
 
-    namedTestWidgets(
-      '2. U.S. Holidays calendar from example schedule appears in settings list',
-      (tester) async {
-        if (!canProceed) {
-          _log.warning('Skipping: user does not exist');
-          skipTest('user does not exist (run signup_user_test first)');
-          return;
-        }
+    namedTestWidgets('2. U.S. Holidays calendar from example schedule appears in settings list', (tester) async {
+      if (!canProceed) {
+        _log.warning('Skipping: user does not exist');
+        skipTest('user does not exist (run signup_user_test first)');
+        return;
+      }
 
-        await initializeTestApp(tester);
-        final loggedIn = await loginAndNavigateToPlanner(
-          tester,
-          testEmail,
-          testPassword,
-        );
-        expect(loggedIn, isTrue, reason: 'Should be logged in');
+      await initializeTestApp(tester);
+      final loggedIn = await loginAndNavigateToPlanner(tester, testEmail, testPassword);
+      expect(loggedIn, isTrue, reason: 'Should be logged in');
 
-        _log.info('Opening settings ...');
-        final settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
-        final settingsFound = await waitForWidget(
-          tester,
-          settingsButton,
-          timeout: config.apiTimeout,
-        );
-        expect(
-          settingsFound,
-          isTrue,
-          reason: 'Settings button should be visible',
-        );
-        await tester.tap(settingsButton);
-        await tester.pumpAndSettle(const Duration(seconds: 2));
+      _log.info('Opening settings ...');
+      final settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
+      final settingsFound = await waitForWidget(tester, settingsButton, timeout: config.apiTimeout);
+      expect(settingsFound, isTrue, reason: 'Settings button should be visible');
+      await tester.tap(settingsButton);
+      await tester.pumpAndSettle(const Duration(seconds: 2));
 
-        _log.info('Navigating to External Calendars ...');
-        final externalCalendarsItem = find.text('External Calendars');
-        await scrollUntilVisible(tester, externalCalendarsItem);
-        expect(
-          externalCalendarsItem,
-          findsOneWidget,
-          reason: 'External Calendars settings entry should exist',
-        );
-        await tester.tap(externalCalendarsItem);
-        await tester.pumpAndSettle(const Duration(seconds: 2));
+      _log.info('Navigating to External Calendars ...');
+      final externalCalendarsItem = find.text('External Calendars');
+      await scrollUntilVisible(tester, externalCalendarsItem);
+      expect(externalCalendarsItem, findsOneWidget, reason: 'External Calendars settings entry should exist');
+      await tester.tap(externalCalendarsItem);
+      await tester.pumpAndSettle(const Duration(seconds: 2));
 
-        _log.info('Verifying U.S. Holidays is listed ...');
-        final usHolidays = find.text('U.S. Holidays');
-        final usHolidaysFound = await waitForWidget(
-          tester,
-          usHolidays,
-          timeout: config.apiTimeout,
-        );
-        expect(
-          usHolidaysFound,
-          isTrue,
-          reason:
-              'U.S. Holidays should be seeded as part of the example schedule '
-              'on signup',
-        );
-      },
-    );
+      _log.info('Verifying U.S. Holidays is listed ...');
+      final usHolidays = find.text('U.S. Holidays');
+      final usHolidaysFound = await waitForWidget(tester, usHolidays, timeout: config.apiTimeout);
+      expect(
+        usHolidaysFound,
+        isTrue,
+        reason:
+            'U.S. Holidays should be seeded as part of the example schedule '
+            'on signup',
+      );
+    });
   });
 }

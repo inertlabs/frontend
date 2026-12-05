@@ -71,9 +71,7 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
       final response = await dioClient.dio.get(
         ApiUrl.plannerEventsListUrl,
         queryParameters: queryParameters.isNotEmpty ? queryParameters : null,
-        options: forceRefresh
-            ? dioClient.cacheService.forceRefreshOptions()
-            : null,
+        options: forceRefresh ? dioClient.cacheService.forceRefreshOptions() : null,
       );
 
       if (response.statusCode == 200) {
@@ -83,10 +81,7 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
           _log.info('... fetched ${events.length} Event(s)');
           return events;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -102,17 +97,12 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
   }
 
   @override
-  Future<EventModel> getEvent({
-    required int id,
-    bool forceRefresh = false,
-  }) async {
+  Future<EventModel> getEvent({required int id, bool forceRefresh = false}) async {
     try {
       _log.info('Fetching Event $id ...');
       final response = await dioClient.dio.get(
         ApiUrl.plannerEventsDetailsUrl(id),
-        options: forceRefresh
-            ? dioClient.cacheService.forceRefreshOptions()
-            : null,
+        options: forceRefresh ? dioClient.cacheService.forceRefreshOptions() : null,
       );
 
       if (response.statusCode == 200) {
@@ -135,16 +125,18 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
   Future<EventModel> createEvent({required EventRequestModel request}) async {
     try {
       _log.info('Creating Event ...');
-      final response = await dioClient.dio.post(
-        ApiUrl.plannerEventsListUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.plannerEventsListUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
         final event = EventModel.fromJson(response.data);
         _log.info('... Event ${event.id} created');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.eventCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'new'}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.eventCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'new'},
+          ),
+        );
         return event;
       } else {
         throw unexpectedStatus(response);
@@ -160,10 +152,7 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
   }
 
   @override
-  Future<EventModel> cloneEvent({
-    required int eventId,
-    DateTime? occurrenceStart,
-  }) async {
+  Future<EventModel> cloneEvent({required int eventId, DateTime? occurrenceStart}) async {
     try {
       _log.info('Cloning Event $eventId ...');
       final response = await dioClient.dio.post(
@@ -175,7 +164,12 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
         final event = EventModel.fromJson(response.data);
         _log.info('... Event $eventId cloned to ${event.id}');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.eventCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'clone'}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.eventCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'clone'},
+          ),
+        );
         return event;
       } else {
         throw unexpectedStatus(response);
@@ -253,9 +247,7 @@ class EventRemoteDataSourceImpl extends EventRemoteDataSource {
   Future<void> deleteAllEvents() async {
     try {
       _log.info('Deleting all Events ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerEventsDeleteAll,
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerEventsDeleteAll);
 
       if (response.statusCode == 204) {
         _log.info('... all Events deleted');

@@ -16,8 +16,7 @@ extension AppStyles on BuildContext {
   /// [alpha] by default; opaque when the OS asks for increased contrast, since
   /// a translucent foreground can't hold WCAG AA on an arbitrary background
   /// such as a course color.
-  static double increasedContrastAlpha(double alpha) =>
-      ContrastService().increaseContrast ? 1.0 : alpha;
+  static double increasedContrastAlpha(double alpha) => ContrastService().increaseContrast ? 1.0 : alpha;
 
   /// The height every single-line form field shares, its border included.
   static const double formFieldHeight = kMinInteractiveDimension;
@@ -37,17 +36,9 @@ extension AppStyles on BuildContext {
   // google_fonts names faces by family+variant (`Poppins_regular`), so the
   // pubspec family goes first: a failed registration keeps the same typeface.
   static const poppinsFallbackFonts = ['Poppins', ...fallbackFonts];
-  static const dmSerifDisplayFallbackFonts = [
-    'DM Serif Display',
-    ...fallbackFonts,
-  ];
+  static const dmSerifDisplayFallbackFonts = ['DM Serif Display', ...fallbackFonts];
 
-  static TextStyle poppins({
-    FontWeight? fontWeight,
-    double? fontSize,
-    Color? color,
-    List<FontFeature>? fontFeatures,
-  }) {
+  static TextStyle poppins({FontWeight? fontWeight, double? fontSize, Color? color, List<FontFeature>? fontFeatures}) {
     return GoogleFonts.poppins(
       fontWeight: fontWeight,
       fontSize: fontSize,
@@ -69,12 +60,7 @@ extension AppStyles on BuildContext {
   // Used for body text, descriptions, secondary info
   static TextStyle standardBodyText(BuildContext context) => poppins(
     fontWeight: FontWeight.w500,
-    fontSize: Responsive.getFontSize(
-      context,
-      mobile: 13,
-      tablet: 14,
-      desktop: 15,
-    ),
+    fontSize: Responsive.getFontSize(context, mobile: 13, tablet: 14, desktop: 15),
     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
     fontFeatures: [const FontFeature.tabularFigures()],
   );
@@ -103,13 +89,12 @@ extension AppStyles on BuildContext {
   );
 
   // Used for large featured text (prominent numbers, key metrics, callouts)
-  static TextStyle featureText(BuildContext context) =>
-      GoogleFonts.dmSerifDisplay(
-        fontWeight: FontWeight.w400,
-        fontSize: Responsive.getFontSize(context, mobile: 18, desktop: 19),
-        color: Theme.of(context).colorScheme.onSurface,
-        fontFeatures: [const FontFeature.tabularFigures()],
-      ).copyWith(fontFamilyFallback: dmSerifDisplayFallbackFonts);
+  static TextStyle featureText(BuildContext context) => GoogleFonts.dmSerifDisplay(
+    fontWeight: FontWeight.w400,
+    fontSize: Responsive.getFontSize(context, mobile: 18, desktop: 19),
+    color: Theme.of(context).colorScheme.onSurface,
+    fontFeatures: [const FontFeature.tabularFigures()],
+  ).copyWith(fontFamilyFallback: dmSerifDisplayFallbackFonts);
 
   // Used for smaller labels, counts, tertiary info
   static TextStyle smallSecondaryText(BuildContext context) => poppins(
@@ -137,29 +122,18 @@ extension AppStyles on BuildContext {
   // Used for responsive button text
   static TextStyle buttonText(BuildContext context) => poppins(
     fontWeight: FontWeight.w600,
-    fontSize: Responsive.getFontSize(
-      context,
-      slimMobile: 14,
-      mobile: 15,
-      desktop: 16,
-    ),
+    fontSize: Responsive.getFontSize(context, slimMobile: 14, mobile: 15, desktop: 16),
     color: AppTheme.onPrimaryText(Theme.of(context).colorScheme),
     fontFeatures: [const FontFeature.tabularFigures()],
   );
 
   // Used for page and dialog titles
-  static TextStyle pageTitle(BuildContext context) =>
-      GoogleFonts.dmSerifDisplay(
-        fontWeight: FontWeight.w400,
-        fontSize: Responsive.getFontSize(
-          context,
-          mobile: 18,
-          tablet: 20,
-          desktop: 22,
-        ),
-        color: Theme.of(context).colorScheme.onSurface,
-        fontFeatures: [const FontFeature.tabularFigures()],
-      ).copyWith(fontFamilyFallback: dmSerifDisplayFallbackFonts);
+  static TextStyle pageTitle(BuildContext context) => GoogleFonts.dmSerifDisplay(
+    fontWeight: FontWeight.w400,
+    fontSize: Responsive.getFontSize(context, mobile: 18, tablet: 20, desktop: 22),
+    color: Theme.of(context).colorScheme.onSurface,
+    fontFeatures: [const FontFeature.tabularFigures()],
+  ).copyWith(fontFamilyFallback: dmSerifDisplayFallbackFonts);
 
   // Used for dropdowns, text fields, and form elements
   static TextStyle formText(BuildContext context) => poppins(
@@ -171,19 +145,15 @@ extension AppStyles on BuildContext {
 
   // Used for form field labels
   static TextStyle formLabel(BuildContext context) =>
-      formText(context).copyWith(
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-      );
+      formText(context).copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7));
 
   // Used for form field placeholder/hint text
-  static TextStyle formHint(BuildContext context) => formText(context).copyWith(
-    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: mutedTextAlpha),
-  );
+  static TextStyle formHint(BuildContext context) =>
+      formText(context).copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: mutedTextAlpha));
 
   // Used for form validation error messages
-  static TextStyle formErrorStyle(BuildContext context) => formText(
-    context,
-  ).copyWith(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.9));
+  static TextStyle formErrorStyle(BuildContext context) =>
+      formText(context).copyWith(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.9));
 
   // Used for text fields and spinners. The outline has to live in the
   // decoration: with InputBorder.none the decorator lays single-line text out
@@ -191,10 +161,7 @@ extension AppStyles on BuildContext {
   static InputDecoration formFieldDecoration(BuildContext context, {bool readOnly = false}) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(formFieldBorderRadius),
-      borderSide: BorderSide(
-        color: context.colorScheme.outline.withValues(alpha: 0.2),
-        width: formFieldBorderWidth,
-      ),
+      borderSide: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2), width: formFieldBorderWidth),
     );
     return InputDecoration(
       contentPadding: const EdgeInsets.symmetric(horizontal: formFieldContentPadding),
@@ -219,11 +186,10 @@ extension AppStyles on BuildContext {
   );
 
   // Used for menu item hints
-  static TextStyle menuItemHint(BuildContext context) =>
-      menuItem(context).copyWith(
-        fontSize: Responsive.getFontSize(context, mobile: 12, desktop: 13),
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: mutedTextAlpha),
-      );
+  static TextStyle menuItemHint(BuildContext context) => menuItem(context).copyWith(
+    fontSize: Responsive.getFontSize(context, mobile: 12, desktop: 13),
+    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: mutedTextAlpha),
+  );
 
   // Used for timeline calendar item text size
   static TextStyle calendarItemText(BuildContext context) {

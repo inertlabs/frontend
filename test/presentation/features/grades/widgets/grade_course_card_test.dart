@@ -106,20 +106,35 @@ void main() {
 
             // THEN
             expect(tester.takeException(), isNull, reason: 'nothing should overflow at $width px');
-            expect(rowRight, lessThanOrEqualTo(tester.getRect(find.byType(GradeExpandButton)).left),
-                reason: 'the grade row should end before the expand button at $width px');
+            expect(
+              rowRight,
+              lessThanOrEqualTo(tester.getRect(find.byType(GradeExpandButton)).left),
+              reason: 'the grade row should end before the expand button at $width px',
+            );
             expect(rowTops, hasLength(1), reason: 'the grade row should stay on one line at $width px');
-            expect(isShown(find.byType(GradeLabel)) && isShown(find.byIcon(Icons.trending_up)), isTrue,
-                reason: 'the grade and trend always show');
-            expect(isShown(gradePointFinder) || isShown(letterOnlyFinder), isTrue,
-                reason: 'the letter grade always shows');
+            expect(
+              isShown(find.byType(GradeLabel)) && isShown(find.byIcon(Icons.trending_up)),
+              isTrue,
+              reason: 'the grade and trend always show',
+            );
+            expect(
+              isShown(gradePointFinder) || isShown(letterOnlyFinder),
+              isTrue,
+              reason: 'the letter grade always shows',
+            );
             if (isShown(weightedFinder)) {
-              expect(isShown(gradedFinder), isTrue,
-                  reason: 'the weighted icon drops before the graded count at $width px');
+              expect(
+                isShown(gradedFinder),
+                isTrue,
+                reason: 'the weighted icon drops before the graded count at $width px',
+              );
             }
             if (isShown(gradedFinder)) {
-              expect(isShown(gradePointFinder), isTrue,
-                  reason: 'the graded count drops before the grade point at $width px');
+              expect(
+                isShown(gradePointFinder),
+                isTrue,
+                reason: 'the graded count drops before the grade point at $width px',
+              );
             }
           }
         });
@@ -143,7 +158,11 @@ void main() {
       // THEN
       expect(isShown(find.byIcon(Icons.balance)), isFalse);
       expect(isShown(find.text('99 graded')), isFalse);
-      expect(isShown(find.text(defaultLetterGrade)), isTrue, reason: 'the letter grade stays once the grade point drops');
+      expect(
+        isShown(find.text(defaultLetterGrade)),
+        isTrue,
+        reason: 'the letter grade stays once the grade point drops',
+      );
     });
   });
 }

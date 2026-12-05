@@ -121,8 +121,11 @@ void main() {
           final text = renderedTextOf(tester, field.shownText);
 
           // THEN
-          expect(text.center.dy, closeTo(box.center.dy, 1),
-              reason: 'the rendered text should sit at the vertical center of the field box');
+          expect(
+            text.center.dy,
+            closeTo(box.center.dy, 1),
+            reason: 'the rendered text should sit at the vertical center of the field box',
+          );
         });
       }
     }
@@ -155,8 +158,11 @@ void main() {
       ]) {
         expect(border, shared.enabledBorder, reason: 'every field state should use the shared outline');
       }
-      expect(decoration.contentPadding?.horizontal, shared.contentPadding?.horizontal,
-          reason: 'text should start at the shared content inset');
+      expect(
+        decoration.contentPadding?.horizontal,
+        shared.contentPadding?.horizontal,
+        reason: 'text should start at the shared content inset',
+      );
     });
   }
 }

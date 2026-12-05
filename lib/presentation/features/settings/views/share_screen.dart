@@ -151,10 +151,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         ),
       ];
     } else if (user == null || schedule == null) {
-      return [
-        const LoadingIndicator(expanded: false),
-        const SizedBox(height: 25 - AppConstants.containerContentInset),
-      ];
+      return [const LoadingIndicator(expanded: false), const SizedBox(height: 25 - AppConstants.containerContentInset)];
     }
     return _buildPreview(context, user, schedule);
   }
@@ -331,7 +328,9 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
     VoidCallback? onSkip,
   }) {
     final createItem = DropDownItem<T>(id: -1, label: createLabel, iconData: Icons.add);
-    final skipItem = skipLabel == null ? null : DropDownItem<T>(id: -2, label: skipLabel, iconData: Icons.block_outlined);
+    final skipItem = skipLabel == null
+        ? null
+        : DropDownItem<T>(id: -2, label: skipLabel, iconData: Icons.block_outlined);
     final items = [
       createItem,
       ?skipItem,
