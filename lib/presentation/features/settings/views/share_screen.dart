@@ -46,7 +46,7 @@ final _log = Logger('presentation.settings');
 /// Where a signed-in user previews a share link and copies what it shares into
 /// their account.
 class ShareScreen extends StatefulWidget {
-  static const double stateAreaMinHeight = 430;
+  static const double stateAreaMinHeight = 400;
 
   final String shareToken;
 
