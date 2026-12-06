@@ -26,10 +26,9 @@ import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_bloc.dart';
 import 'package:heliumapp/presentation/features/resources/bloc/resource_bloc.dart';
 import 'package:heliumapp/presentation/features/settings/import_summary.dart';
-import 'package:heliumapp/presentation/features/settings/widgets/share_counts.dart';
-import 'package:heliumapp/presentation/features/settings/widgets/share_details.dart';
+import 'package:heliumapp/presentation/features/settings/share_summary.dart';
+import 'package:heliumapp/presentation/features/settings/widgets/share_summary_card.dart';
 import 'package:heliumapp/presentation/ui/components/account_email_field.dart';
-import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
@@ -38,7 +37,6 @@ import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
 import 'package:heliumapp/utils/app_assets.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
-import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:logging/logging.dart';
@@ -73,6 +71,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
   ResourceGroupModel? _selectedResourceGroup;
   bool _skipResources = false;
   bool _isUnavailable = false;
+  bool _isPreviewOpenLogged = false;
 
   @override
   void initState() {
@@ -194,14 +193,17 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
 
       const SizedBox(height: 16),
 
-      _buildDetails(context, schedule),
+      SizedBox(
+        width: double.infinity,
+        child: ShareSummaryCard(summary: ShareSummary.fromShared(schedule)),
+      ),
 
       if (!schedule.sharesCourseGroup) ...[
         const SizedBox(height: 16),
         _buildDestinationPicker(context, schedule.courses.first),
       ],
 
-      if (schedule.resourceCount > 0) ...[
+      if (schedule.numResources > 0) ...[
         SizedBox(height: schedule.sharesCourseGroup ? 16 : 12),
         _buildResourceGroupPicker(context),
       ],
@@ -229,47 +231,6 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         ),
       ),
     ];
-  }
-
-  Widget _buildDetails(BuildContext context, SharedScheduleModel schedule) {
-    final course = schedule.courses.firstOrNull;
-
-    return Column(
-      children: [
-        if (schedule.sharesCourseGroup)
-          CourseTitleLabel(title: schedule.courseGroupTitle!, color: context.colorScheme.primary, showIcon: false)
-        else if (course != null) ...[
-          CourseTitleLabel(title: course.title, color: course.color),
-          if (course.teacherName.isNotEmpty || course.teacherEmail.isNotEmpty) const SizedBox(height: 6),
-          if (course.teacherName.isNotEmpty) Text(course.teacherName, style: AppStyles.standardBodyTextLight(context)),
-          if (course.teacherEmail.isNotEmpty)
-            Text(course.teacherEmail, style: AppStyles.standardBodyTextLight(context)),
-        ],
-        if (schedule.sharesCourseGroup)
-          ShareDetails(
-            gradeScaleLabel: schedule.courseGroupGradeScaleTemplate == null
-                ? null
-                : GradeScaleTemplate.labelFor(schedule.courseGroupGradeScaleTemplate!),
-            alignment: WrapAlignment.center,
-          )
-        else if (course != null)
-          ShareDetails(
-            isOnline: course.isOnline,
-            room: course.room,
-            credits: course.credits,
-            gradeScaleLabel: course.gradeScaleTemplate == null
-                ? null
-                : GradeScaleTemplate.labelFor(course.gradeScaleTemplate!),
-            alignment: WrapAlignment.center,
-          ),
-        const SizedBox(height: 8),
-        ShareCounts(
-          classCount: schedule.sharesCourseGroup ? schedule.courses.length : null,
-          assignmentCount: schedule.homeworkCount,
-          alignment: WrapAlignment.center,
-        ),
-      ],
-    );
   }
 
   Widget _buildDestinationPicker(BuildContext context, SharedCourseModel course) {
@@ -375,12 +336,14 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
       ]);
       if (!mounted) return;
 
+      final schedule = SharedScheduleModel.fromJson((results[3] as Response).data);
       setState(() {
         _user = results[0] as UserModel;
         _courseGroups = results[1] as List<CourseGroupModel>;
         _resourceGroups = results[2] as List<ResourceGroupModel>;
-        _schedule = SharedScheduleModel.fromJson((results[3] as Response).data);
+        _schedule = schedule;
       });
+      _logPreviewOpen(schedule.scope);
     } on DioException catch (e, s) {
       final error = DioErrorMapper.map(e, s);
       if (!mounted) return;
@@ -396,6 +359,17 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
       if (!mounted) return;
       setState(() => screenError = e.displayMessage);
     }
+  }
+
+  void _logPreviewOpen(String scope) {
+    if (_isPreviewOpenLogged) return;
+    _isPreviewOpenLogged = true;
+    unawaited(
+      AnalyticsService().logEvent(
+        name: AnalyticsEvent.sharePreviewOpen,
+        parameters: {'category': AnalyticsCategory.featureInteraction.value, 'scope': scope},
+      ),
+    );
   }
 
   Future<void> _import() async {

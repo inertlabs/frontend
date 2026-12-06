@@ -45,6 +45,7 @@ import 'package:logging/logging.dart';
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 late final GoRouter router;
 final _log = Logger('config.router');
+String? _lastViewedPath;
 
 void initializeRouter({String? initialLocation}) {
   // Enable URL updates for push/pop on web. Direct URL access to sub-sub pages
@@ -55,7 +56,7 @@ void initializeRouter({String? initialLocation}) {
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation ?? AppRoute.landingScreen,
     redirect: _authRedirect,
-    observers: [AnalyticsService().observer, SentryNavigatorObserver()],
+    observers: [SentryNavigatorObserver()],
     errorBuilder: (context, state) => const _RouteRedirect(redirectTo: AppRoute.plannerScreen),
     routes: [
       // Public routes (no shell)
@@ -235,6 +236,20 @@ void initializeRouter({String? initialLocation}) {
       ),
     ],
   );
+  router.routerDelegate.addListener(_logRouteView);
+}
+
+void _logRouteView() {
+  final top = _topMatchList(router.routerDelegate.currentConfiguration);
+  final path = top.uri.path;
+  if (top.isEmpty || path == _lastViewedPath) return;
+  _lastViewedPath = path;
+  unawaited(AnalyticsService().logRouteView(top.fullPath));
+}
+
+RouteMatchList _topMatchList(RouteMatchList configuration) {
+  final last = configuration.matches.lastOrNull;
+  return last is ImperativeRouteMatch ? _topMatchList(last.matches) : configuration;
 }
 
 /// Overlay routes (settings, notifications) nested under each shell branch.

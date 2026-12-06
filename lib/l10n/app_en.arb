@@ -3276,7 +3276,7 @@
   "setupAccountPreparingMessage": "Getting things ready ...",
   "setupAccountTimedOutMessage": "Please sign in again to continue.",
   "shareCourseGroupLabel": "Add class to",
-  "shareEnabledLabel": "Sharing",
+  "shareEnabledLabel": "Share",
   "@shareEnabledLabel": {
     "description": "Label of the switch that turns a share link on or off."
   },

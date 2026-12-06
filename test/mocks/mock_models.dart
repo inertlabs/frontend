@@ -181,6 +181,7 @@ class MockModels {
       gradeScale: gradeScale,
       gradeScaleTemplate: gradeScaleTemplate,
       exampleSchedule: false,
+      numResources: 0,
     );
   }
 
@@ -203,12 +204,10 @@ class MockModels {
     TimeOfDay? satStartTime,
     TimeOfDay? satEndTime,
     int course = 1,
-    int courseGroup = 1,
     List<DateTime> exceptions = const [],
   }) {
     return CourseScheduleModel(
       id: id,
-      courseGroup: courseGroup,
       daysOfWeek: daysOfWeek,
       sunStartTime: sunStartTime ?? const TimeOfDay(hour: 0, minute: 0),
       sunEndTime: sunEndTime ?? const TimeOfDay(hour: 0, minute: 0),

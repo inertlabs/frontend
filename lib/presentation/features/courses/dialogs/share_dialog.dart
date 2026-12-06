@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
+import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
+import 'package:heliumapp/presentation/features/courses/bloc/category_bloc.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_bloc.dart';
 import 'package:heliumapp/presentation/features/settings/share_scope.dart';
 import 'package:heliumapp/presentation/features/courses/widgets/share_links_section.dart';
@@ -27,6 +29,7 @@ class _ShareDialogState extends BaseDialogState<_ShareDialog> {
   final BasicFormController _formController = BasicFormController();
 
   ShareableSchedule? _schedule;
+  List<CategoryModel> _categories = [];
 
   @override
   String get dialogTitle => MaterialLocalizations.of(context).shareButtonLabel;
@@ -53,6 +56,7 @@ class _ShareDialogState extends BaseDialogState<_ShareDialog> {
   Widget buildMainArea(BuildContext context) {
     return ShareLinksSection(
       schedule: _schedule,
+      categories: _categories,
       initialScope: ShareScope.courseGroup(widget.courseGroupId),
       onSharingChanged: widget.onSharingChanged,
     );
@@ -64,10 +68,14 @@ class _ShareDialogState extends BaseDialogState<_ShareDialog> {
 
   Future<void> _loadShareData() async {
     try {
-      final schedule = await ShareableSchedule.load(context, courseGroupId: widget.courseGroupId);
+      final results = await Future.wait([
+        ShareableSchedule.load(context, courseGroupId: widget.courseGroupId),
+        context.read<CategoryBloc>().categoryRepository.getCategories(),
+      ]);
       if (!mounted) return;
       setState(() {
-        _schedule = schedule;
+        _schedule = results[0] as ShareableSchedule;
+        _categories = results[1] as List<CategoryModel>;
         isLoading = false;
       });
     } on HeliumException {

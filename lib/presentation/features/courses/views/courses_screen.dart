@@ -15,11 +15,9 @@ import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/feedback_service.dart';
-import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
-import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
@@ -28,7 +26,7 @@ import 'package:heliumapp/presentation/features/courses/bloc/category_state.dart
 import 'package:heliumapp/presentation/features/courses/bloc/course_bloc.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_event.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_state.dart';
-import 'package:heliumapp/presentation/features/courses/widgets/schedule_summary.dart';
+import 'package:heliumapp/presentation/features/courses/widgets/course_schedule_list.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/attachment_bloc.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/attachment_state.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/reminder_bloc.dart';
@@ -39,6 +37,8 @@ import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
 import 'package:heliumapp/presentation/features/courses/views/course_add_screen.dart';
 import 'package:heliumapp/presentation/ui/components/attachments_menu.dart';
 import 'package:heliumapp/presentation/ui/components/course_card_detail.dart';
+import 'package:heliumapp/presentation/ui/components/course_card_links.dart';
+import 'package:heliumapp/presentation/ui/components/course_category_count.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
@@ -573,32 +573,7 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                   Expanded(
                     child: CourseTitleLabel(title: course.title, color: course.color),
                   ),
-                  if (course.teacherEmail.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    PrintHidden(
-                      child: HeliumIconButton(
-                        onPressed: () {
-                          UrlHelpers.launchMailUrl(course.teacherEmail);
-                        },
-                        icon: Icons.email_outlined,
-                        label: AppLocalizations.of(context).plannerEmailTeacherLabel,
-                        color: context.semanticColors.info,
-                      ),
-                    ),
-                  ],
-                  if (course.website != null) ...[
-                    const SizedBox(width: 8),
-                    PrintHidden(
-                      child: HeliumIconButton(
-                        onPressed: () {
-                          UrlHelpers.launchWebUrl(course.website.toString());
-                        },
-                        icon: Icons.launch_outlined,
-                        label: AppLocalizations.of(context).plannerLaunchClassWebsiteLabel,
-                        color: context.semanticColors.success,
-                      ),
-                    ),
-                  ],
+                  CourseCardLinks(teacherEmail: course.teacherEmail, website: course.website),
                   if (PlatformBehavior.showItemActions(context)) ...[
                     const SizedBox(width: 8),
                     PrintHidden(
@@ -627,41 +602,13 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                           const SizedBox(height: 6),
                         ],
                         if (course.isOnline)
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.language,
-                                size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
-                                color: context.colorScheme.onSurface.withValues(alpha: 0.4),
-                              ),
-                              const SizedBox(width: 4),
-                              SelectableText(
-                                AppLocalizations.of(context).plannerOnlineLabel,
-                                style: AppStyles.standardBodyText(context).copyWith(
-                                  color: context.colorScheme.onSurface.withValues(alpha: 0.5),
-                                  fontSize: Responsive.getFontSize(context, mobile: 13, tablet: 14, desktop: 15),
-                                ),
-                              ),
-                            ],
+                          CourseCardDetail(
+                            icon: Icons.language,
+                            text: AppLocalizations.of(context).plannerOnlineLabel,
+                            selectable: true,
                           )
                         else if (course.room.isNotEmpty)
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.pin_drop_outlined,
-                                size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
-                                color: context.colorScheme.onSurface.withValues(alpha: 0.4),
-                              ),
-                              const SizedBox(width: 4),
-                              SelectableText(
-                                course.room,
-                                style: AppStyles.standardBodyText(context).copyWith(
-                                  color: context.colorScheme.onSurface.withValues(alpha: 0.5),
-                                  fontSize: Responsive.getFontSize(context, mobile: 13, tablet: 14, desktop: 15),
-                                ),
-                              ),
-                            ],
-                          ),
+                          CourseCardDetail(icon: Icons.pin_drop_outlined, text: course.room, selectable: true),
                       ],
                     ),
                   ),
@@ -669,36 +616,11 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      if (categoryCount > 0) ...[
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.category_outlined,
-                              size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 16),
-                              color: context.colorScheme.onSurface.withValues(alpha: 0.5),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              AppLocalizations.of(context).coursesCategoryCount(categoryCount),
-                              style: AppStyles.smallSecondaryText(
-                                context,
-                              ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
-                            ),
-                            if (course.hasWeightedGrading == true) ...[
-                              const SizedBox(width: 6),
-                              Tooltip(
-                                message: AppLocalizations.of(context).coursesWeightedGradingTooltip,
-                                child: Icon(
-                                  Icons.balance,
-                                  size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 16),
-                                  color: context.colorScheme.onSurface.withValues(alpha: 0.6),
-                                ),
-                              ),
-                            ],
-                          ],
+                      if (categoryCount > 0)
+                        CourseCategoryCount(
+                          count: categoryCount,
+                          hasWeightedGrading: course.hasWeightedGrading == true,
                         ),
-                      ],
                       if (course.credits > 0) ...[
                         const SizedBox(height: 6),
                         CourseCardDetail(
@@ -737,18 +659,13 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
 
               Row(
                 children: [
-                  Icon(
-                    Icons.date_range_outlined,
-                    size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
-                    color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
-                  ),
-                  const SizedBox(width: 4),
                   Expanded(
-                    child: SelectableText(
-                      HeliumDateTime.formatDateRange(course.startDate, course.endDate),
-                      style: AppStyles.standardBodyText(context).copyWith(
-                        color: context.colorScheme.onSurface.withValues(alpha: 0.5),
-                        fontSize: Responsive.getFontSize(context, mobile: 13, tablet: 14, desktop: 15),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: CourseCardDetail(
+                        icon: Icons.date_range_outlined,
+                        text: HeliumDateTime.formatDateRange(course.startDate, course.endDate),
+                        selectable: true,
                       ),
                     ),
                   ),
@@ -769,11 +686,7 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                 ],
               ),
 
-              if (course.schedules.any((schedule) => schedule.daysOfWeek != '0000000' || schedule.isRotating)) ...[
-                const SizedBox(height: 12),
-
-                Column(children: _buildCourseScheduleContainers(course)),
-              ],
+              CourseScheduleList(schedules: course.schedules, color: course.color),
 
               if (_notesMap[course.id] case final note? when !isNotesEmpty(note.content)) ...[
                 const SizedBox(height: 12),
@@ -807,36 +720,6 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
     } else if (note != null) {
       setState(() => _upsertNoteForCourse(courseId, note));
     }
-  }
-
-  List<Container> _buildCourseScheduleContainers(CourseModel course) {
-    final List<Container> containers = [];
-
-    final renderable = course.schedules.where((s) => s.daysOfWeek != '0000000' || s.isRotating).toList();
-    final ordered = Sort.courseSchedulesForDisplay(renderable);
-
-    for (final schedule in ordered) {
-      if (schedule.groupsByTime().isEmpty) {
-        continue;
-      }
-
-      containers.add(_buildScheduleContainer(schedule, course.color));
-    }
-
-    return containers;
-  }
-
-  Container _buildScheduleContainer(CourseScheduleModel schedule, Color color) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: BadgeColors.background(context, color),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: BadgeColors.border(context, color)),
-      ),
-      child: ScheduleSummary(schedule: schedule, color: color, selectable: true),
-    );
   }
 
   void _onEdit(CourseModel course) {

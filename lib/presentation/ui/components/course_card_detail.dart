@@ -9,8 +9,9 @@ class CourseCardDetail extends StatelessWidget {
   final IconData icon;
   final String text;
   final String? tooltip;
+  final bool selectable;
 
-  const CourseCardDetail({super.key, required this.icon, required this.text, this.tooltip});
+  const CourseCardDetail({super.key, required this.icon, required this.text, this.tooltip, this.selectable = false});
 
   static String formatCredits(BuildContext context, double credits) {
     final formatted = HeliumNumber.format(credits, fractionDigits: 1, trimZeros: true);
@@ -19,6 +20,9 @@ class CourseCardDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = AppStyles.smallSecondaryText(
+      context,
+    ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha));
     final detail = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -28,12 +32,7 @@ class CourseCardDetail extends StatelessWidget {
           color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
         ),
         const SizedBox(width: 4),
-        Text(
-          text,
-          style: AppStyles.smallSecondaryText(
-            context,
-          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
-        ),
+        if (selectable) SelectableText(text, style: style) else Text(text, style: style),
       ],
     );
     return tooltip == null ? detail : Tooltip(message: tooltip, child: detail);

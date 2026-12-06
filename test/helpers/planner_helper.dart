@@ -47,6 +47,7 @@ Map<String, dynamic> givenCourseGroupJson({
     'example_schedule': exampleSchedule,
     'share_token': '0123456789abcdef0123456789abcdef',
     'share_enabled': false,
+    'num_resources': 0,
   };
 }
 

@@ -13,6 +13,7 @@ class CourseGroupModel extends BaseTitledModel {
   final bool exampleSchedule;
   final String shareToken;
   final bool shareEnabled;
+  final int numResources;
 
   CourseGroupModel({
     required super.id,
@@ -28,6 +29,7 @@ class CourseGroupModel extends BaseTitledModel {
     required this.exampleSchedule,
     required this.shareToken,
     required this.shareEnabled,
+    required this.numResources,
   });
 
   factory CourseGroupModel.fromJson(Map<String, dynamic> json) {
@@ -45,6 +47,7 @@ class CourseGroupModel extends BaseTitledModel {
       exampleSchedule: json['example_schedule'],
       shareToken: json['share_token'],
       shareEnabled: json['share_enabled'],
+      numResources: json['num_resources'],
     );
   }
 }

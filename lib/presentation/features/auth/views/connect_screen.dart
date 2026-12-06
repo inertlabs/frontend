@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heliumapp/config/analytics_event.dart';
+import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -54,6 +58,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
   OAuthAuthorizationModel? _authorization;
   String? _invalidMessage;
   bool _isReturning = false;
+  bool _isOpenLogged = false;
   bool _isAllowing = false;
   final Set<String> _approvedOptionalScopes = {};
 
@@ -83,6 +88,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
             setState(() {
               _authorization = state.authorization;
             });
+            _logOpen();
           } else if (state is AuthLoggedOut) {
             context.go(NextRoute.carry(AppRoute.signinScreen, '${AppRoute.connectScreen}?${widget.query}'));
           } else if (state is AuthAuthorizationDecided) {
@@ -336,6 +342,17 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
     });
 
     context.read<AuthBloc>().add(DescribeAuthorizationEvent(query: widget.query));
+  }
+
+  void _logOpen() {
+    if (_isOpenLogged) return;
+    _isOpenLogged = true;
+    unawaited(
+      AnalyticsService().logEvent(
+        name: AnalyticsEvent.connectOpen,
+        parameters: {'category': AnalyticsCategory.featureInteraction.value},
+      ),
+    );
   }
 
   void _decide({required bool allow}) {

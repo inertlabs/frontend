@@ -469,6 +469,7 @@ CourseGroupModel _createCourseGroup({required int id, required DateTime startDat
     exceptions: const [],
     gradeScale: const [],
     exampleSchedule: false,
+    numResources: 0,
   );
 }
 

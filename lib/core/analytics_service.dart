@@ -1,7 +1,6 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('analytics');
@@ -22,15 +21,15 @@ class AnalyticsService {
   AnalyticsService._internal();
 
   FirebaseAnalytics get analytics {
-    _analytics ??= FirebaseAnalytics.instance;
+    _analytics ??= kIsWeb
+        ? FirebaseAnalytics.instanceFor(
+            app: Firebase.app(),
+            webOptions: {
+              'config': {'send_page_view': false},
+            },
+          )
+        : FirebaseAnalytics.instance;
     return _analytics!;
-  }
-
-  NavigatorObserver get observer {
-    if (!isEnabled) {
-      return _NoOpNavigatorObserver();
-    }
-    return FirebaseAnalyticsObserver(analytics: analytics);
   }
 
   Future<void> init() async {
@@ -47,6 +46,15 @@ class AnalyticsService {
       await analytics.logScreenView(screenName: screenName);
     } catch (e) {
       _log.warning('Failed to log screen view: $screenName', e);
+    }
+  }
+
+  /// Logs a view of [route], a route template such as `/share/:shareToken`, never a resolved location.
+  Future<void> logRouteView(String route) async {
+    if (kIsWeb) {
+      await logEvent(name: 'page_view', parameters: {'page_location': '${Uri.base.origin}$route', 'page_path': route});
+    } else {
+      await logScreenView(screenName: route);
     }
   }
 
@@ -110,6 +118,3 @@ class AnalyticsService {
     }
   }
 }
-
-/// A no-op navigator observer for use when analytics is disabled
-class _NoOpNavigatorObserver extends NavigatorObserver {}
