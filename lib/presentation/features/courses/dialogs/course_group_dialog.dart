@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/data/models/base_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
@@ -29,6 +30,7 @@ import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 
 class _CourseGroupProvidedWidget extends StatefulWidget {
   final bool isEdit;
@@ -203,6 +205,7 @@ class _CourseGroupWidgetState extends BaseDialogState<_CourseGroupProvidedWidget
           label: AppLocalizations.of(context).courseGroupTitleLabel,
           autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
           controller: _formController.titleController,
+          inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
           validator: BasicFormController.validateRequiredField,
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => handleSubmit(),

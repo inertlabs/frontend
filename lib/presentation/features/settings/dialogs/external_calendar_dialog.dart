@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/base_model.dart';
@@ -20,6 +21,7 @@ import 'package:heliumapp/presentation/ui/components/color_selector.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 
 class _ExternalCalendarProvidedWidget extends StatefulWidget {
@@ -127,6 +129,7 @@ class _ExternalCalendarWidgetState extends BaseDialogState<_ExternalCalendarProv
           label: AppLocalizations.of(context).externalCalendarNameLabel,
           autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
           controller: _formController.titleController,
+          inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
           validator: BasicFormController.validateRequiredField,
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => handleSubmit(),

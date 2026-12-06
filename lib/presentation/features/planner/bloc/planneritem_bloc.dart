@@ -8,6 +8,7 @@ import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/homework_model.dart';
+import 'package:heliumapp/data/models/planner/request/homework_request_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/planner_item_base_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
@@ -320,6 +321,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
           redirectToNotebook: event.redirectToNotebook,
           linkedNoteId: linkedNoteSave.noteId,
           linkedNoteSave: linkedNoteSave,
+          startedSeries: _startedSeries(event.request, homework),
         ),
       );
     } on HeliumException catch (e) {
@@ -408,6 +410,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
           linkedNoteId: linkedNoteId,
           linkedNoteSave: saved.note,
           previousHomework: event.previousHomework,
+          startedSeries: _startedSeries(event.request, homework),
         ),
       );
     } on HeliumException catch (e) {
@@ -416,6 +419,9 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
       emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
+
+  bool _startedSeries(HomeworkRequestModel request, HomeworkModel saved) =>
+      request.recurrenceRule != null && saved.recurrenceRule == null;
 
   Future<void> _onDeleteHomework(DeleteHomeworkEvent event, Emitter<PlannerItemState> emit) async {
     if (!_deletingHomeworkIds.add(event.homeworkId)) return;
@@ -480,7 +486,16 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
       occurrenceStart: event.occurrenceStart,
       onlyThisOccurrence: true,
     );
-    final series = await _unlessNotFound(homeworkRepository.getHomework(id: event.homeworkId, forceRefresh: true));
+    var series = await _unlessNotFound(homeworkRepository.getHomework(id: event.homeworkId, forceRefresh: true));
+    if (series != null && event.seriesRecurrenceRule != null) {
+      series = await homeworkRepository.updateHomework(
+        groupId: event.courseGroupId,
+        courseId: event.courseId,
+        homeworkId: event.homeworkId,
+        request: HomeworkRequestModel(recurrenceRule: event.seriesRecurrenceRule),
+        version: series.version,
+      );
+    }
     final saved = await _linkedNoteSaver.saveWithEntity(
       Future.value(detached),
       event.linkedNote,

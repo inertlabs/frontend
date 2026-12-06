@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -11,6 +12,7 @@ import 'package:heliumapp/presentation/features/shared/controllers/linked_note_f
 import 'package:heliumapp/presentation/features/shared/widgets/core/linked_note_form.dart';
 import 'package:heliumapp/presentation/ui/components/notes_editor.dart';
 import 'package:heliumapp/presentation/ui/dialogs/date_picker_dialog.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/presentation/ui/feedback/conflict_dialog.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_bloc.dart';
@@ -34,6 +36,7 @@ import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/components/spinner_field.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart' show HeliumColors;
+import 'package:heliumapp/utils/course_exception_helpers.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:logging/logging.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
@@ -181,6 +184,7 @@ class CourseDetailsState extends State<CourseDetails>
                     label: AppLocalizations.of(context).courseTitleLabel,
                     autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
                     controller: formController.titleController,
+                    inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                     validator: BasicFormController.validateRequiredField,
                     fieldKey: formController.getFieldKey('title'),
                     onChanged: (_) => formController.markChanged(),
@@ -218,6 +222,7 @@ class CourseDetailsState extends State<CourseDetails>
                         child: HeliumTextFormField(
                           label: AppLocalizations.of(context).courseTeacherLabel,
                           controller: formController.teacherNameController,
+                          inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                           onChanged: (_) => formController.markChanged(),
                         ),
                       ),
@@ -270,6 +275,7 @@ class CourseDetailsState extends State<CourseDetails>
                             child: HeliumTextFormField(
                               label: AppLocalizations.of(context).courseLocationLabel,
                               controller: formController.roomController,
+                              inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                               onChanged: (_) => formController.markChanged(),
                             ),
                           ),
@@ -310,7 +316,7 @@ class CourseDetailsState extends State<CourseDetails>
                               child: SpinnerField(
                                 label: AppLocalizations.of(context).courseCreditsLabel,
                                 controller: formController.creditsController,
-                                maxValue: 99,
+                                maxValue: PlatformLimits.maxCredits.toDouble(),
                                 step: 0.5,
                                 allowDecimal: true,
                                 onChanged: (_) => formController.markChanged(),
@@ -421,6 +427,12 @@ class CourseDetailsState extends State<CourseDetails>
       setState(() => _isSubmitting = true);
       widget.onActionStarted?.call();
 
+      final exceptions = _course?.exceptions ?? const <DateTime>[];
+      final keptExceptions = CourseExceptionHelpers.withinRange(
+        exceptions,
+        formController.startDate!,
+        formController.endDate!,
+      );
       final request = CourseRequestModel(
         title: formController.titleController.text.trim(),
         room: formController.isOnline ? '' : formController.roomController.text.trim(),
@@ -436,6 +448,7 @@ class CourseDetailsState extends State<CourseDetails>
         startDate: HeliumDateTime.formatDateForApi(formController.startDate!),
         endDate: HeliumDateTime.formatDateForApi(formController.endDate!),
         courseGroup: widget.courseGroupId,
+        exceptions: keptExceptions.length == exceptions.length ? null : keptExceptions,
       );
 
       if (widget.isEdit && widget.courseId != null) {

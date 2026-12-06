@@ -35,6 +35,7 @@ import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/locale_helpers.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/time_zone_constants.dart';
 import 'package:logging/logging.dart';
@@ -379,7 +380,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               maxSpinnerWidth: 120,
               controller: _atRiskThresholdController,
               minValue: 0,
-              maxValue: 100,
+              maxValue: PlatformLimits.maxAtRiskThreshold.toDouble(),
             ),
             const SizedBox(height: 14),
             SpinnerField(
@@ -388,7 +389,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               maxSpinnerWidth: 120,
               controller: _onTrackToleranceController,
               minValue: 0,
-              maxValue: 100,
+              maxValue: PlatformLimits.maxOnTrackTolerance.toDouble(),
             ),
             const SizedBox(height: 14),
             SpinnerField(
@@ -397,7 +398,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               maxSpinnerWidth: 120,
               controller: _priorCreditsController,
               minValue: 0,
-              maxValue: 999.99,
+              maxValue: PlatformLimits.maxPriorCredits,
               allowDecimal: true,
             ),
             const SizedBox(height: 14),
@@ -407,7 +408,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               maxSpinnerWidth: 120,
               controller: _priorGpaController,
               minValue: 0,
-              maxValue: 100,
+              maxValue: PlatformLimits.maxPriorGpa.toDouble(),
               step: 0.1,
               allowDecimal: true,
             ),
@@ -433,7 +434,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
             SpinnerField(
               label: AppLocalizations.of(context).preferencesRemindBeforeLabel,
               controller: _reminderOffsetController,
-              maxValue: 100,
+              maxValue: PlatformLimits.maxReminderOffset.toDouble(),
               maxSpinnerWidth: 120,
               trailing: HeliumDropdown(
                 initialValue: ReminderConstants.offsetTypeItems.firstWhere(

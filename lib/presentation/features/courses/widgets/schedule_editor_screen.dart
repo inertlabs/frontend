@@ -27,6 +27,7 @@ import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/schedule_week_resolver.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
@@ -112,7 +113,10 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     if (ScheduleTemplate.isDayCyclePreset(_template)) {
       return ScheduleTemplate.presetCycleLength[_template]!;
     }
-    return (int.tryParse(_cycleLengthController.text) ?? 2).clamp(2, ScheduleTemplate.maxCycleLength);
+    return (int.tryParse(_cycleLengthController.text) ?? PlatformLimits.minCycleLength).clamp(
+      PlatformLimits.minCycleLength,
+      PlatformLimits.maxCycleLength,
+    );
   }
 
   // Week rotations only ever repeat every other week (Week A/B).
@@ -499,8 +503,8 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
             child: SpinnerField(
               label: AppLocalizations.of(context).scheduleCycleLengthLabel,
               controller: _cycleLengthController,
-              minValue: 2,
-              maxValue: ScheduleTemplate.maxCycleLength.toDouble(),
+              minValue: PlatformLimits.minCycleLength.toDouble(),
+              maxValue: PlatformLimits.maxCycleLength.toDouble(),
               onChanged: (_) {
                 _formController.markChanged();
                 setState(_normalizeCycleSelection);

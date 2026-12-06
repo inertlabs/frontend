@@ -171,6 +171,7 @@ class HomeworkCreated extends HomeworkEntityState {
   final bool redirectToNotebook;
   final int? linkedNoteId;
   final LinkedNoteSave? linkedNoteSave;
+  final bool startedSeries;
 
   HomeworkCreated({
     required super.origin,
@@ -182,6 +183,7 @@ class HomeworkCreated extends HomeworkEntityState {
     this.redirectToNotebook = false,
     this.linkedNoteId,
     this.linkedNoteSave,
+    this.startedSeries = false,
   });
 }
 
@@ -196,6 +198,7 @@ class HomeworkUpdated extends HomeworkEntityState {
 
   final int? seriesId;
   final HomeworkModel? series;
+  final bool startedSeries;
 
   HomeworkUpdated({
     required super.origin,
@@ -209,6 +212,7 @@ class HomeworkUpdated extends HomeworkEntityState {
     this.previousHomework,
     this.seriesId,
     this.series,
+    this.startedSeries = false,
   });
 }
 

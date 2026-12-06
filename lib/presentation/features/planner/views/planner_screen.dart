@@ -616,6 +616,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
             unawaited(_refreshExternalCalendarsMap());
           } else if (state is HomeworkCreated) {
             _plannerItemDataSource!.addPlannerItem(state.homework);
+            if (state.startedSeries) _refreshVisibleCalendarSources();
           } else if (state is PlannerItemScreenDataFetched && state.plannerItem != null) {
             final plannerItem = state.plannerItem!;
             _plannerItemDataSource!.updatePlannerItem(
@@ -650,6 +651,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
               );
             }
             _executeDeferredOpen(state.homework);
+            if (state.startedSeries) _refreshVisibleCalendarSources();
             if (state.homework.completed && previousHomework?.completed == false) {
               if (!_isAwaitingConflictResolution(state)) {
                 FeedbackService().scheduleReviewRequest();
@@ -2418,6 +2420,13 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
   (int, int) _occurrenceKey(HomeworkModel occurrence) => (occurrence.id, occurrence.start.millisecondsSinceEpoch);
 
   bool _isAwaitingConflictResolution(HomeworkUpdated state) => state.linkedNoteSave?.isConflict ?? false;
+
+  void _refreshVisibleCalendarSources() {
+    _plannerItemDataSource!.refreshCalendarSources(
+      visibleStart: _visibleDates.isNotEmpty ? _visibleDates.first : null,
+      visibleEnd: _visibleDates.isNotEmpty ? _visibleDates.last : null,
+    );
+  }
 
   bool _hasPendingCompletionWrite(int homeworkId) =>
       _pendingToggleTimers.containsKey(homeworkId) || _inFlightCompletionCounts.containsKey(homeworkId);

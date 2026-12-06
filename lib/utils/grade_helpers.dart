@@ -21,6 +21,7 @@ import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 
 typedef GpaAcrossTermsPoint = ({String title, double? termGpa, double? cumulativeGpa});
 
@@ -109,6 +110,16 @@ class GradeHelper {
 
   /// Normalizes each side of the `/` on its own, so both read as decimals.
   static String normalizeFraction(String text) => text.split('/').map(HeliumNumber.normalize).join('/');
+
+  static String? validateGrade(String? text) {
+    if (text == null || text.trim().isEmpty) return null;
+    final l10n = LocaleNotifier().localizations;
+    final percent = parseGrade(text.trim());
+    if (percent == null || !percent.isFinite || percent.abs() > PlatformLimits.maxGradePercent) {
+      return l10n.plannerItemGradeInvalidError;
+    }
+    return null;
+  }
 
   /// Parses a grade value from various formats (strings like "X/Y", numbers, etc.)
   /// Returns the grade as a percentage (0-100) or null if invalid/not graded

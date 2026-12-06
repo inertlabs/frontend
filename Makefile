@@ -256,6 +256,7 @@ check: install
 	$(FLUTTER_DART) format --output=none --set-exit-if-changed $(DART_SOURCES)
 	flutter gen-l10n
 	python3 bin/check-ui-literals.py
+	python3 bin/check-unused-messages.py
 	python3 bin/check-untranslated-messages.py
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart .dart_tool/forwarding_localizations.dart
 	@diff -u lib/utils/forwarding_localizations.dart .dart_tool/forwarding_localizations.dart || \

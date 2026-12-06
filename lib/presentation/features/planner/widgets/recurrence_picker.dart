@@ -11,6 +11,7 @@ import 'package:heliumapp/presentation/ui/components/weekday_selector.dart';
 import 'package:heliumapp/presentation/ui/dialogs/date_picker_dialog.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 
 /// Edits how a planner item repeats. A null [draft] is a repeat the picker
 /// can't represent (e.g. one imported from another calendar), shown as Custom
@@ -294,7 +295,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
                   label: AppLocalizations.of(context).recurrenceOccurrencesLabel,
                   controller: _countController,
                   minValue: 1,
-                  maxValue: 366,
+                  maxValue: PlatformLimits.maxOccurrences.toDouble(),
                   onChanged: _onCountChanged,
                 ),
               ),
@@ -369,7 +370,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
       context: context,
       initialDate: current.isBefore(start) ? start : current,
       firstDate: start,
-      lastDate: DateTime(start.year + 5, start.month, start.day),
+      lastDate: DateTime(start.year + PlatformLimits.recurrenceHorizonYears, start.month, start.day),
     );
     if (picked == null || !mounted) return;
     widget.onChanged(_current.copyWith(until: picked));

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -25,6 +26,7 @@ import 'package:heliumapp/presentation/features/resources/controllers/resource_f
 import 'package:heliumapp/presentation/ui/components/select_field.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/resource_constants.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
@@ -174,6 +176,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                     autofocus: PlatformBehavior.autofocusesOnOpen,
                     focusNode: _titleFocusNode,
                     controller: formController.titleController,
+                    inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                     validator: BasicFormController.validateRequiredField,
                     fieldKey: formController.getFieldKey('title'),
                     onChanged: (_) => formController.markChanged(),

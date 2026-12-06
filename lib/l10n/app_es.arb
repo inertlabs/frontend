@@ -2267,6 +2267,7 @@
   "plannerItemEventTooltip": "Evento",
   "plannerItemFixFieldsMessage": "Corrige los campos resaltados y vuelve a intentarlo.",
   "plannerItemGradeHint": "Calificación",
+  "plannerItemGradeInvalidError": "Introduce una calificación como 85 o 17/20.",
   "plannerItemNoClassesInfo": "Cuando hayas creado al menos una clase que aparezca en el Planificador, también podrás agregar tareas desde aquí.",
   "plannerItemPriorityLabel": "Prioridad",
   "plannerItemResourcesLabel": "Recursos",
@@ -2720,6 +2721,8 @@
   "recurrenceScopeMoveButton": "Mover",
   "recurrenceScopeMoveEventTitle": "Mover evento recurrente",
   "recurrenceScopeThisOption": "Esta repetición",
+  "recurrenceStopRepeatingMessage": "{item, select, assignment{Se eliminarán las demás repeticiones de esta tarea. Se conservarán las que hayas completado o modificado por separado.} event{Se eliminarán las demás repeticiones de este evento. Se conservarán las que hayas modificado por separado.} other{Se eliminarán las demás repeticiones. Se conservarán las que hayas modificado por separado.}}",
+  "recurrenceStopRepeatingTitle": "Dejar de repetir",
   "recurrenceTimes": "{schedule}, {count, plural, =1{una vez} other{{count} veces}}",
   "@recurrenceTimes": {
     "description": "Adds how many times an item repeats before stopping.",
@@ -3085,7 +3088,7 @@
     }
   },
   "scheduleWeeklyOption": "Semanal",
-  "scheduleWhichWeekDescription": "La semana en que se da esta clase: el patrón de semanas A/B o pares/impares, cada dos semanas.",
+  "scheduleWhichWeekDescription": "Elige la semana en que se da esta clase.",
   "scheduleWhichWeekLabel": "Qué semana",
   "securityAccessRevokedMessage": "Acceso revocado.",
   "securityApiDocsLabel": "Documentación de la API",
@@ -3546,7 +3549,7 @@
   },
   "whatsNewLetterGradesDescription": "Elige la escala de calificaciones de tu escuela para ver calificaciones con letras y luego agrega créditos a tus clases para seguir tu promedio",
   "whatsNewLetterGradesTitle": "Calificaciones con letras y promedio",
-  "whatsNewSharingDescription": "Comparte una clase o un grupo completo con un enlace, y cualquiera podrá agregar una copia a su propio Helium, sin datos confidenciales (calificaciones, completado, prioridades, notas, recordatorios, archivos adjuntos)",
+  "whatsNewSharingDescription": "Envía a tus compañeros de clase un enlace a tu horario y podrán agregarlo a su propio Helium (tus datos privados seguirán siendo tuyos)",
   "whatsNewSharingTitle": "Compartir clases",
   "whatsNewTitle": "¿Qué hay de nuevo?"
 }

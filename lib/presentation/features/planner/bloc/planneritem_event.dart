@@ -130,6 +130,7 @@ class UpdateHomeworkEvent extends PlannerItemEvent {
 
   final DateTime? occurrenceStart;
   final bool onlyThisOccurrence;
+  final String? seriesRecurrenceRule;
 
   UpdateHomeworkEvent({
     required super.origin,
@@ -144,6 +145,7 @@ class UpdateHomeworkEvent extends PlannerItemEvent {
     this.previousHomework,
     this.occurrenceStart,
     this.onlyThisOccurrence = false,
+    this.seriesRecurrenceRule,
   });
 }
 

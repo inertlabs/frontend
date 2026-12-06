@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
@@ -53,6 +54,7 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/note_pdf_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
 import 'package:heliumapp/utils/print_service.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
@@ -1171,6 +1173,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
                 child: HeliumTextFormField(
                   hintText: AppLocalizations.of(context).noteTitleHint,
                   controller: _titleController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                   focusNode: _titleFocusNode,
                   autofocus: PlatformBehavior.autofocusesOnOpen,
                   validator: null,

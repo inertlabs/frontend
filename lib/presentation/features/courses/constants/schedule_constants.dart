@@ -17,10 +17,6 @@ class ScheduleTemplate {
   /// UI-only sentinel: a Custom rotation sends raw fields with no `template`.
   static const int custom = -1;
 
-  /// UX cap for a Custom day cycle: generous headroom over real cycles while
-  /// keeping the editor's day rows bounded.
-  static const int maxCycleLength = 20;
-
   /// Cycle length per day-cycle preset, to render the right number of day rows.
   static const Map<int, int> presetCycleLength = {
     abDay: 2,

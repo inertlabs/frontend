@@ -36,6 +36,7 @@ import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/ui/feedback/conflict_dialog.dart';
+import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/presentation/features/shared/widgets/flow/multi_step_container.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
@@ -56,6 +57,7 @@ import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:logging/logging.dart';
@@ -312,6 +314,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                     autofocus: PlatformBehavior.autofocusesOnOpen,
                     focusNode: _titleFocusNode,
                     controller: formController.titleController,
+                    inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                     validator: BasicFormController.validateRequiredField,
                     fieldKey: formController.getFieldKey('title'),
                     onChanged: (_) => formController.markChanged(),
@@ -590,6 +593,8 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                     hintText: AppLocalizations.of(context).plannerItemGradeHint,
                     controller: formController.gradeController,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,/]'))],
+                    validator: GradeHelper.validateGrade,
+                    fieldKey: formController.getFieldKey('grade'),
                     focusNode: formController.gradeFocusNode,
                     onChanged: (_) => formController.markChanged(),
                     onFieldSubmitted: _onGradeFieldSubmitted,
@@ -731,7 +736,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
   Future<_SeriesSave?> _resolveSeriesSave() async {
     if (!widget.isEdit || !_isRecurringItem) return _SeriesSave.single;
-    if (!(_recurrence?.repeats ?? true)) return _SeriesSave.single;
+    if (!(_recurrence?.repeats ?? true)) return await _confirmStopRepeating() ? _SeriesSave.single : null;
     if (!_isEvent && formController.isCompleted) return _SeriesSave.thisOccurrence;
     if (_recurrenceChanged || !_changesSeriesFields) return _SeriesSave.all;
 
@@ -743,6 +748,17 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     );
     if (scope == null) return null;
     return scope == RecurrenceScope.thisOccurrence ? _SeriesSave.thisOccurrence : _SeriesSave.all;
+  }
+
+  Future<bool> _confirmStopRepeating() {
+    final l10n = AppLocalizations.of(context);
+    return showConfirmActionDialog(
+      context: context,
+      title: l10n.recurrenceStopRepeatingTitle,
+      message: l10n.recurrenceStopRepeatingMessage(conflictItem),
+      actionText: l10n.recurrenceStopRepeatingTitle,
+      cancelText: MaterialLocalizations.of(context).cancelButtonLabel,
+    );
   }
 
   ({String? rule, bool clearRule, DateTime? occurrenceStart}) _recurrenceChange(_SeriesSave seriesSave, String start) {
@@ -864,6 +880,9 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           previousHomework: homework,
           occurrenceStart: recurrence.occurrenceStart,
           onlyThisOccurrence: seriesSave == _SeriesSave.thisOccurrence,
+          seriesRecurrenceRule: seriesSave == _SeriesSave.thisOccurrence && _recurrenceChanged
+              ? _composeRule(homework.start.toIso8601String())
+              : null,
         ),
       );
     } else {
