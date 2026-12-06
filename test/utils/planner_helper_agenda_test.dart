@@ -195,6 +195,21 @@ void main() {
       expect(last.toString(), '2026-11-22 00:00:00.000+0100');
     });
 
+    test("is today's occurrence when the device's date is still yesterday", () {
+      // GIVEN
+      final daily = givenHomework(4, '2026-12-03T23:18:00Z', showEndTime: false, rule: 'FREQ=DAILY;COUNT=7');
+
+      // WHEN
+      final last = PlannerHelper.lastOverdueOccurrence(daily, DateTime.utc(2026, 12, 6, 23, 19), amsterdam);
+
+      // THEN
+      expect(
+        last.toString(),
+        '2026-12-07 00:18:00.000+0100',
+        reason: "Dec 7's 12:18 AM is a minute overdue in Amsterdam while UTC is still Dec 6",
+      );
+    });
+
     test('is null for a series not yet due', () {
       // WHEN
       final last = PlannerHelper.lastOverdueOccurrence(series, tz.TZDateTime(amsterdam, 2026, 11, 2, 15), amsterdam);
@@ -241,6 +256,17 @@ void main() {
 
       // THEN
       expect(next!.isAtSameMomentAs(DateTime.utc(2030, 5, 20, 15)), isTrue);
+    });
+
+    test('test_is_the_first_occurrence_when_it_starts_on_a_later_day_in_utc', () {
+      // GIVEN
+      final series = givenHomework(1, '2026-12-11T02:00:00Z', rule: 'FREQ=DAILY;COUNT=3');
+
+      // WHEN
+      final next = PlannerHelper.nextDueOccurrence(series, DateTime.utc(2026, 12, 6, 20), losAngeles);
+
+      // THEN
+      expect(next.toString(), '2026-12-10 18:00:00.000-0800', reason: 'the first occurrence is Dec 11 in UTC');
     });
 
     test('test_is_the_last_occurrence_once_every_occurrence_is_overdue', () {

@@ -688,7 +688,13 @@ class PlannerHelper {
     DateTime from,
     DateTime to,
   ) sync* {
-    for (final occurrence in occurrencesIn(item.recurrenceRule!, item.start, timeZone, from: from, to: to)) {
+    for (final occurrence in occurrencesIn(
+      item.recurrenceRule!,
+      item.start,
+      timeZone,
+      from: tz.TZDateTime.from(from, timeZone),
+      to: tz.TZDateTime.from(to, timeZone),
+    )) {
       final start = HeliumDateTime.wallClockIn(occurrence, timeZone);
       if (!start.isBefore(from) && start.isBefore(to) && !isExceptionOn(item, start, timeZone)) yield start;
     }
