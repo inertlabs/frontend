@@ -236,9 +236,9 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
   Widget _buildDestinationPicker(BuildContext context, SharedCourseModel course) {
     final l10n = AppLocalizations.of(context);
     final selected = _selectedCourseGroup;
-    final template = course.gradeScaleTemplate;
+    final gradeScale = course.gradeScale;
     final usesGroupGradeScale =
-        selected != null && template != null && !GradeHelper.compatiblePresets(selected.gradeScale).contains(template);
+        selected != null && gradeScale != null && !GradeHelper.isCompatibleGradeScale(gradeScale, selected.gradeScale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

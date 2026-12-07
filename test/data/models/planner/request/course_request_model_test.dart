@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/data/models/planner/request/course_request_model.dart';
 
-CourseRequestModel _givenCourseRequestModel({int? gradeScaleTemplate}) {
+CourseRequestModel _givenCourseRequestModel({int? gradeScaleTemplate, bool keepsCustomGradeScale = false}) {
   return CourseRequestModel(
     title: 'Biology',
     room: '',
     credits: '3',
     gradeScaleTemplate: gradeScaleTemplate,
+    keepsCustomGradeScale: keepsCustomGradeScale,
     color: '#4CAF50',
     website: '',
     isOnline: false,
@@ -29,6 +30,7 @@ void main() {
 
       // THEN
       expect(json['grade_scale_template'], 1);
+      expect(json.containsKey('grade_scale'), isFalse);
     });
 
     test('sends no class grade scale as null, using the group\'s', () {
@@ -41,6 +43,20 @@ void main() {
       // THEN
       expect(json.containsKey('grade_scale_template'), isTrue);
       expect(json['grade_scale_template'], isNull);
+      expect(json.containsKey('grade_scale'), isTrue);
+      expect(json['grade_scale'], isNull);
+    });
+
+    test('leaves a custom class grade scale as it is', () {
+      // GIVEN
+      final request = _givenCourseRequestModel(keepsCustomGradeScale: true);
+
+      // WHEN
+      final json = request.toJson();
+
+      // THEN
+      expect(json['grade_scale_template'], isNull);
+      expect(json.containsKey('grade_scale'), isFalse);
     });
   });
 }

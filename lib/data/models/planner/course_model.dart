@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:heliumapp/data/models/base_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
+import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/conversion_helpers.dart';
 import 'package:heliumapp/utils/course_exception_helpers.dart';
@@ -11,6 +12,7 @@ class CourseModel extends BaseTitledModel {
   final DateTime endDate;
   final String room;
   final double credits;
+  final List<GradeScaleBandModel>? gradeScale;
   final int? gradeScaleTemplate;
   final Color color;
   final Uri? website;
@@ -39,6 +41,7 @@ class CourseModel extends BaseTitledModel {
     required this.endDate,
     required this.room,
     required this.credits,
+    this.gradeScale,
     this.gradeScaleTemplate,
     required this.color,
     this.website,
@@ -61,6 +64,8 @@ class CourseModel extends BaseTitledModel {
     required this.shareEnabled,
   });
 
+  bool get hasCustomGradeScale => gradeScale != null && gradeScaleTemplate == null;
+
   factory CourseModel.fromJson(Map<String, dynamic> json) {
     return CourseModel(
       id: json['id'],
@@ -71,6 +76,7 @@ class CourseModel extends BaseTitledModel {
       endDate: DateTime.parse(json['end_date']),
       room: json['room'],
       credits: toDouble(json['credits'])!,
+      gradeScale: json['grade_scale'] == null ? null : GradeScaleBandModel.listFromJson(json['grade_scale']),
       gradeScaleTemplate: json['grade_scale_template'],
       color: HeliumColors.hexToColor(json['color']),
       website: toUri(json['website']),
@@ -104,6 +110,7 @@ class CourseModel extends BaseTitledModel {
     DateTime? endDate,
     String? room,
     double? credits,
+    List<GradeScaleBandModel>? gradeScale,
     int? gradeScaleTemplate,
     Color? color,
     Uri? website,
@@ -133,6 +140,7 @@ class CourseModel extends BaseTitledModel {
       endDate: endDate ?? this.endDate,
       room: room ?? this.room,
       credits: credits ?? this.credits,
+      gradeScale: gradeScale ?? this.gradeScale,
       gradeScaleTemplate: gradeScaleTemplate ?? this.gradeScaleTemplate,
       color: color ?? this.color,
       website: website ?? this.website,

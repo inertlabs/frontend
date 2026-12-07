@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/linked_note_form_fields.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
@@ -14,6 +15,7 @@ class CourseFormController extends BasicFormController with LinkedNoteFormFields
   Color selectedColor = HeliumColors.getRandomColor();
   bool isOnline = false;
   int? gradeScaleTemplate;
+  List<GradeScaleBandModel> customGradeScale = const [];
   DateTime? startDate;
   DateTime? endDate;
 

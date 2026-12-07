@@ -269,6 +269,7 @@ class MockModels {
     double? currentGrade = 85.5,
     List<CourseScheduleModel>? schedules,
     List<int> notes = const [],
+    List<GradeScaleBandModel>? gradeScale,
     int? gradeScaleTemplate,
   }) {
     return CourseModel(
@@ -290,6 +291,7 @@ class MockModels {
       schedules: schedules ?? [createCourseSchedule(course: id)],
       exceptions: const [],
       notes: notes,
+      gradeScale: gradeScale,
       gradeScaleTemplate: gradeScaleTemplate,
     );
   }

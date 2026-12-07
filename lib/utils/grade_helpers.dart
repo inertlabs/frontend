@@ -169,15 +169,25 @@ class GradeHelper {
     ];
   }
 
-  /// The name of the grade scale [course] is graded on: its own preset, else
-  /// [group]'s (Custom when that matches no preset), or null when the group
-  /// has none.
+  /// The name of the grade scale [course] is graded on: its own (Custom when
+  /// that matches no preset), else [group]'s (likewise), or null when the
+  /// group has none.
   static String? gradeScaleLabelFor(CourseModel course, CourseGroupModel? group) {
     if (group == null || group.gradeScale.isEmpty) return null;
+    if (course.hasCustomGradeScale) return GradeScaleTemplate.labelFor(GradeScaleTemplate.custom);
     return GradeScaleTemplate.labelFor(
       course.gradeScaleTemplate ?? group.gradeScaleTemplate ?? GradeScaleTemplate.custom,
     );
   }
+
+  /// Whether a class graded on [courseScale] fits a group graded on
+  /// [groupScale]: every grade (grade point and label) it awards, the group's
+  /// scale awards too.
+  /// Mirrors `gradeutils.is_compatible_grade_scale` on the platform.
+  static bool isCompatibleGradeScale(List<GradeScaleBandModel> courseScale, List<GradeScaleBandModel> groupScale) =>
+      courseScale.isNotEmpty &&
+      groupScale.isNotEmpty &&
+      _gradesAwarded(groupScale).containsAll(_gradesAwarded(courseScale));
 
   static Set<(double, String)> _gradesAwarded(List<GradeScaleBandModel> scale) => {
     for (final band in scale) ((band.gradePoint * 100).round() / 100, band.label),

@@ -377,7 +377,9 @@ class CourseDetailsState extends State<CourseDetails>
       for (final preset in GradeHelper.compatiblePresets(group.gradeScale))
         if (preset != group.gradeScaleTemplate || preset == template) preset,
     ];
-    final isUnknownPreset = template != null && !GradeScaleTemplate.scales.containsKey(template);
+    final customGradeScale = formController.customGradeScale;
+    final isUnknownPreset =
+        template != null && template != GradeScaleTemplate.custom && !GradeScaleTemplate.scales.containsKey(template);
     return GradeScaleField(
       items: [
         GradeScaleField.option(
@@ -391,13 +393,23 @@ class CourseDetailsState extends State<CourseDetails>
             label: GradeScaleTemplate.labels[preset]!,
             bands: GradeScaleTemplate.scales[preset]!,
           ),
+        if (customGradeScale.isNotEmpty)
+          GradeScaleField.option(
+            id: GradeScaleTemplate.custom,
+            label: GradeScaleTemplate.labelFor(GradeScaleTemplate.custom),
+            bands: customGradeScale,
+          ),
         if (isUnknownPreset)
           GradeScaleField.option(id: template, label: GradeScaleTemplate.labelFor(template), bands: const []),
       ],
       selected: template ?? _sameAsGroup,
-      enabled: presets.isNotEmpty,
-      hint: _gradeScaleHint(group, groupLabel, presets),
-      bands: template == null ? group.gradeScale : GradeScaleTemplate.scales[template] ?? const [],
+      enabled: presets.isNotEmpty || customGradeScale.isNotEmpty,
+      hint: customGradeScale.isEmpty ? _gradeScaleHint(group, groupLabel, presets) : null,
+      bands: switch (template) {
+        null => group.gradeScale,
+        GradeScaleTemplate.custom => customGradeScale,
+        _ => GradeScaleTemplate.scales[template] ?? const [],
+      },
       bandsTitle: template == null ? groupLabel : GradeScaleTemplate.labelFor(template),
       onChanged: _onGradeScaleChanged,
     );
@@ -418,6 +430,11 @@ class CourseDetailsState extends State<CourseDetails>
     setState(() {
       formController.gradeScaleTemplate = selected == _sameAsGroup ? null : selected;
     });
+  }
+
+  int? get _selectedPresetToSend {
+    final selected = formController.gradeScaleTemplate;
+    return selected == GradeScaleTemplate.custom ? null : selected;
   }
 
   /// Submit the form. Called by parent screen when header save is pressed.
@@ -442,7 +459,8 @@ class CourseDetailsState extends State<CourseDetails>
         credits: formController.creditsController.text.trim().isEmpty
             ? '0'
             : HeliumNumber.normalize(formController.creditsController.text),
-        gradeScaleTemplate: formController.gradeScaleTemplate,
+        gradeScaleTemplate: _selectedPresetToSend,
+        keepsCustomGradeScale: formController.gradeScaleTemplate == GradeScaleTemplate.custom,
         color: HeliumColors.colorToHex(formController.selectedColor),
         website: formController.urlController.text.trim(),
         isOnline: formController.isOnline,
@@ -504,7 +522,10 @@ class CourseDetailsState extends State<CourseDetails>
         formController.teacherEmailController.text = state.course!.teacherEmail;
         final credits = state.course!.credits;
         formController.creditsController.text = credits == 0 ? '' : HeliumNumber.format(credits, trimZeros: true);
-        formController.gradeScaleTemplate = state.course!.gradeScaleTemplate;
+        formController.customGradeScale = state.course!.hasCustomGradeScale ? state.course!.gradeScale! : const [];
+        formController.gradeScaleTemplate = state.course!.hasCustomGradeScale
+            ? GradeScaleTemplate.custom
+            : state.course!.gradeScaleTemplate;
 
         formController.startDate = state.course!.startDate;
         formController.endDate = state.course!.endDate;
