@@ -20,9 +20,7 @@ mixin LinkedNoteFormFields on BasicFormController {
   /// Whether overwriting the newer note with this form's would delete it,
   /// leaving it with no content and no title.
   bool get overwriteDeletesNote =>
-      _conflictingNote != null &&
-      _conflictingNote!.title.trim().isEmpty &&
-      buildNotesDelta(notesController) == null;
+      _conflictingNote != null && _conflictingNote!.title.trim().isEmpty && buildNotesDelta(notesController) == null;
 
   void loadLinkedNote(NoteModel? note) {
     linkedNoteId = note?.id;
@@ -31,8 +29,7 @@ mixin LinkedNoteFormFields on BasicFormController {
     _conflictingNote = null;
     notesController.dispose();
     final loaded = notesDocumentFor(note?.content);
-    notesController = heliumQuillController(document: loaded.document)
-      ..readOnly = !loaded.isRenderable;
+    notesController = heliumQuillController(document: loaded.document)..readOnly = !loaded.isRenderable;
   }
 
   void listenForNoteEdits() {
@@ -62,9 +59,7 @@ mixin LinkedNoteFormFields on BasicFormController {
 
   LinkedNoteEdit linkedNoteEdit({required bool overwrite}) => LinkedNoteEdit(
     noteId: overwrite ? noteIdToOpen : linkedNoteId,
-    version: overwrite
-        ? _conflictingNote?.version ?? linkedNoteVersion
-        : linkedNoteVersion,
+    version: overwrite ? _conflictingNote?.version ?? linkedNoteVersion : linkedNoteVersion,
     edited: notesEdited,
     content: buildNotesDelta(notesController),
   );

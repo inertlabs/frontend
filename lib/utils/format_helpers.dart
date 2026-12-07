@@ -52,8 +52,7 @@ class HeliumNumber {
   /// regional decimal separator and no grouping, so [normalize] reads it back.
   static String localize(String canonical) => _usesCommaDecimal ? canonical.replaceAll('.', ',') : canonical;
 
-  static bool get _usesCommaDecimal =>
-      LocaleNotifier().numberFormat == RegionalFormatConstants.numberFormatComma;
+  static bool get _usesCommaDecimal => LocaleNotifier().numberFormat == RegionalFormatConstants.numberFormatComma;
 
   /// A locale whose decimal and grouping separators match the number format
   /// setting, so every number renders through the same intl rules.
@@ -82,9 +81,7 @@ class HeliumNumber {
     } on ArgumentError {
       return RegionalFormatConstants.numberFormatPoint;
     }
-    return separator == ','
-        ? RegionalFormatConstants.numberFormatComma
-        : RegionalFormatConstants.numberFormatPoint;
+    return separator == ',' ? RegionalFormatConstants.numberFormatComma : RegionalFormatConstants.numberFormatPoint;
   }
 
   /// A recognisable sample for the settings control; the app itself never

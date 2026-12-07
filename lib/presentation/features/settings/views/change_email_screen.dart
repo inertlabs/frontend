@@ -20,13 +20,7 @@ class ChangeEmailScreen extends StatefulWidget {
   final VoidCallback? onCompleted;
   final VoidCallback? onFailed;
 
-  const ChangeEmailScreen({
-    super.key,
-    required this.user,
-    this.onActionStarted,
-    this.onCompleted,
-    this.onFailed,
-  });
+  const ChangeEmailScreen({super.key, required this.user, this.onActionStarted, this.onCompleted, this.onFailed});
 
   @override
   State<ChangeEmailScreen> createState() => ChangeEmailScreenState();
@@ -92,10 +86,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
             _initialOldPassword = _formController.oldPasswordController.text;
             _formController.isChanged = false;
           });
-          SnackBarHelper.show(
-            context,
-            AppLocalizations.of(context).changeEmailSentMessage(state.newEmail),
-          );
+          SnackBarHelper.show(context, AppLocalizations.of(context).changeEmailSentMessage(state.newEmail));
           widget.onCompleted?.call();
         } else if (state is AuthEmailChangeCancelled) {
           _formController.clearForm();
@@ -104,11 +95,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
             _initialOldPassword = _formController.oldPasswordController.text;
             _formController.isChanged = false;
           });
-          SnackBarHelper.show(
-            context,
-            AppLocalizations.of(context).changeEmailCancelledMessage,
-            type: SnackType.info,
-          );
+          SnackBarHelper.show(context, AppLocalizations.of(context).changeEmailCancelledMessage, type: SnackType.info);
           widget.onCompleted?.call();
         }
       },
@@ -122,9 +109,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
               children: [
                 if (widget.user.emailChanging?.isNotEmpty ?? false) ...[
                   WarningContainer(
-                    text: AppLocalizations.of(context).settingsEmailChangePendingMessage(
-                      widget.user.emailChanging!,
-                    ),
+                    text: AppLocalizations.of(context).settingsEmailChangePendingMessage(widget.user.emailChanging!),
                     icon: Icons.schedule,
                   ),
                   const SizedBox(height: 16),
@@ -184,8 +169,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
     }
 
     // Allow submitting current email only if there's a pending change (to cancel it)
-    final isCurrentEmail =
-        value?.toLowerCase().trim() == widget.user.email.toLowerCase();
+    final isCurrentEmail = value?.toLowerCase().trim() == widget.user.email.toLowerCase();
     final hasPendingChange = widget.user.emailChanging?.isNotEmpty ?? false;
     if (isCurrentEmail && !hasPendingChange) {
       return AppLocalizations.of(context).changeEmailMustDifferError;

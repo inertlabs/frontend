@@ -36,10 +36,7 @@ class PlannerBloc extends Bloc<PlannerEvent, PlannerState> {
     on<SkipCourseScheduleOccurrenceEvent>(_onSkipCourseScheduleOccurrence);
   }
 
-  Future<void> _onSkipCourseOccurrence(
-    SkipCourseOccurrenceEvent event,
-    Emitter<PlannerState> emit,
-  ) async {
+  Future<void> _onSkipCourseOccurrence(SkipCourseOccurrenceEvent event, Emitter<PlannerState> emit) async {
     try {
       final exceptions = [...event.course.exceptions, event.date]..sort();
       final updatedCourse = await courseRepository.updateCourseExceptions(
@@ -47,21 +44,11 @@ class PlannerBloc extends Bloc<PlannerEvent, PlannerState> {
         event.course.id,
         exceptions,
       );
-      emit(
-        CourseOccurrenceSkipped(
-          origin: event.origin,
-          updatedCourse: updatedCourse,
-        ),
-      );
+      emit(CourseOccurrenceSkipped(origin: event.origin, updatedCourse: updatedCourse));
     } on HeliumException catch (e) {
       emit(PlannerError(origin: event.origin, message: e.displayMessage));
     } catch (e) {
-      emit(
-        PlannerError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
@@ -91,38 +78,18 @@ class PlannerBloc extends Bloc<PlannerEvent, PlannerState> {
     } on HeliumException catch (e) {
       emit(PlannerError(origin: event.origin, message: e.displayMessage));
     } catch (e) {
-      emit(
-        PlannerError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onFetchPlannerScreenDataEvent(
-    FetchPlannerScreenDataEvent event,
-    Emitter<PlannerState> emit,
-  ) async {
+  Future<void> _onFetchPlannerScreenDataEvent(FetchPlannerScreenDataEvent event, Emitter<PlannerState> emit) async {
     if (!event.background) emit(PlannerLoading(origin: event.origin));
     try {
       final results = await Future.wait([
-        courseRepository.getCourseGroups(
-          shownOnCalendar: true,
-          forceRefresh: event.forceRefresh,
-        ),
-        courseRepository.getCourses(
-          shownOnCalendar: true,
-          forceRefresh: event.forceRefresh,
-        ),
-        categoryRepository.getCategories(
-          shownOnCalendar: true,
-          forceRefresh: event.forceRefresh,
-        ),
-        resourceRepository.getResources(
-          shownOnCalendar: true,
-          forceRefresh: event.forceRefresh,
-        ),
+        courseRepository.getCourseGroups(shownOnCalendar: true, forceRefresh: event.forceRefresh),
+        courseRepository.getCourses(shownOnCalendar: true, forceRefresh: event.forceRefresh),
+        categoryRepository.getCategories(shownOnCalendar: true, forceRefresh: event.forceRefresh),
+        resourceRepository.getResources(shownOnCalendar: true, forceRefresh: event.forceRefresh),
         _getAttachmentsOrNone(event.forceRefresh),
       ]);
       final courseGroups = results[0] as List<CourseGroupModel>;
@@ -144,11 +111,7 @@ class PlannerBloc extends Bloc<PlannerEvent, PlannerState> {
         ),
       );
     } on HeliumException catch (e) {
-      emit(PlannerError(
-        origin: event.origin,
-        message: e.message,
-        background: event.background,
-      ));
+      emit(PlannerError(origin: event.origin, message: e.message, background: event.background));
     } catch (e) {
       emit(
         PlannerError(
@@ -162,9 +125,7 @@ class PlannerBloc extends Bloc<PlannerEvent, PlannerState> {
 
   Future<List<AttachmentModel>> _getAttachmentsOrNone(bool forceRefresh) async {
     try {
-      return await attachmentRepository.getAttachments(
-        forceRefresh: forceRefresh,
-      );
+      return await attachmentRepository.getAttachments(forceRefresh: forceRefresh);
     } on HeliumException catch (e) {
       _log.warning('Failed to load attachment counts: ${e.code}');
     } catch (e) {

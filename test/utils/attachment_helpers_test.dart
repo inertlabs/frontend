@@ -4,11 +4,7 @@ import 'package:heliumapp/utils/attachment_helpers.dart';
 import '../mocks/mock_models.dart';
 
 void main() {
-  final homework = MockModels.createHomework(
-    id: 1,
-    courseId: 10,
-    resourceIds: [20, 21],
-  );
+  final homework = MockModels.createHomework(id: 1, courseId: 10, resourceIds: [20, 21]);
 
   final ownRubric = MockModels.createAttachment(id: 100, title: 'rubric.pdf', homework: 1);
   final ownBrief = MockModels.createAttachment(id: 105, title: 'brief.pdf', homework: 1);
@@ -38,8 +34,10 @@ void main() {
       expect(groups.map((g) => g.title), [null, 'Class', 'Resource']);
       expect(groups[0].attachments, [ownBrief, ownRubric]);
       expect(groups[1].attachments, [syllabus]);
-      expect(groups[2].attachments, [labSheet, textbookChapter],
-          reason: 'every resource on the assignment shares one Resource group');
+      expect(groups[2].attachments, [
+        labSheet,
+        textbookChapter,
+      ], reason: 'every resource on the assignment shares one Resource group');
     });
 
     test('pulled-through groups leave out the assignment\'s own', () {

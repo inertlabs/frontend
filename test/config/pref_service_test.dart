@@ -16,10 +16,7 @@ void main() {
     mockSecureStorage = MockFlutterSecureStorage();
     mockSharedStorage = MockSharedPreferencesWithCache();
 
-    prefService = PrefService.forTesting(
-      secureStorage: mockSecureStorage,
-      sharedStorage: mockSharedStorage,
-    );
+    prefService = PrefService.forTesting(secureStorage: mockSecureStorage, sharedStorage: mockSharedStorage);
   });
 
   tearDown(() {
@@ -30,9 +27,9 @@ void main() {
     group('isSecureStorageLocked', () {
       test('the keychain refusing reads while the device is locked counts as locked', () async {
         // GIVEN
-        when(() => mockSecureStorage.read(key: 'access_token')).thenThrow(
-          PlatformException(code: 'Unexpected security result code', message: 'Code: -25308'),
-        );
+        when(
+          () => mockSecureStorage.read(key: 'access_token'),
+        ).thenThrow(PlatformException(code: 'Unexpected security result code', message: 'Code: -25308'));
 
         // WHEN
         final locked = await prefService.isSecureStorageLocked();
@@ -54,9 +51,9 @@ void main() {
 
       test('other keychain errors are not mistaken for a locked device', () async {
         // GIVEN
-        when(() => mockSecureStorage.read(key: 'access_token')).thenThrow(
-          PlatformException(code: 'Unexpected security result code', message: 'Code: -34018'),
-        );
+        when(
+          () => mockSecureStorage.read(key: 'access_token'),
+        ).thenThrow(PlatformException(code: 'Unexpected security result code', message: 'Code: -34018'));
 
         // WHEN
         final locked = await prefService.isSecureStorageLocked();
@@ -85,12 +82,8 @@ void main() {
       test('access_token can be stored and retrieved', () async {
         // GIVEN
         const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test';
-        when(
-          () => mockSecureStorage.write(key: 'access_token', value: token),
-        ).thenAnswer((_) async {});
-        when(
-          () => mockSecureStorage.read(key: 'access_token'),
-        ).thenAnswer((_) async => token);
+        when(() => mockSecureStorage.write(key: 'access_token', value: token)).thenAnswer((_) async {});
+        when(() => mockSecureStorage.read(key: 'access_token')).thenAnswer((_) async => token);
 
         // WHEN
         await prefService.setSecure('access_token', token);
@@ -98,12 +91,9 @@ void main() {
 
         // THEN
         expect(result, equals(token));
-        verify(
-          () => mockSecureStorage.write(key: 'access_token', value: token),
-        ).called(1);
+        verify(() => mockSecureStorage.write(key: 'access_token', value: token)).called(1);
         verify(() => mockSecureStorage.read(key: 'access_token')).called(1);
       });
-
     });
   });
 }

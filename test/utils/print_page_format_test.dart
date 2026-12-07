@@ -9,8 +9,7 @@ import 'package:pdf/pdf.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final platformDispatcher =
-      TestWidgetsFlutterBinding.instance.platformDispatcher;
+  final platformDispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
 
   tearDown(platformDispatcher.clearLocaleTestValue);
 
@@ -56,27 +55,17 @@ void main() {
 
     test('lays the note out on the paper it is given', () async {
       // WHEN
-      final letter = await NotePdfHelpers.buildNotePdf(
-        delta,
-        PdfPageFormat.letter,
-      );
+      final letter = await NotePdfHelpers.buildNotePdf(delta, PdfPageFormat.letter);
       final a4 = await NotePdfHelpers.buildNotePdf(delta, PdfPageFormat.a4);
 
       // THEN
       expect(_mediaBox(letter), ['0', '0', '612', '792']);
-      expect(_mediaBox(a4).map((value) => double.parse(value).round()), [
-        0,
-        0,
-        595,
-        842,
-      ]);
+      expect(_mediaBox(a4).map((value) => double.parse(value).round()), [0, 0, 595, 842]);
     });
   });
 }
 
 List<String> _mediaBox(List<int> pdf) {
-  final match = RegExp(
-    r'/MediaBox\s*\[([^\]]*)\]',
-  ).firstMatch(latin1.decode(pdf))!;
+  final match = RegExp(r'/MediaBox\s*\[([^\]]*)\]').firstMatch(latin1.decode(pdf))!;
   return match.group(1)!.trim().split(RegExp(r'\s+'));
 }

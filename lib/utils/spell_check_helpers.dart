@@ -22,13 +22,9 @@ import 'package:flutter/services.dart';
 /// only regional dictionaries (`en_US`, `es_MX`), answering nothing for a bare
 /// language. A check asks in the device's own region for that language instead.
 SpellCheckConfiguration? get proseSpellCheck =>
-    WidgetsBinding.instance.platformDispatcher.nativeSpellCheckServiceDefined
-    ? _proseSpellCheck
-    : null;
+    WidgetsBinding.instance.platformDispatcher.nativeSpellCheckServiceDefined ? _proseSpellCheck : null;
 
-final _proseSpellCheck = SpellCheckConfiguration(
-  spellCheckService: _DebouncedSpellCheckService(),
-);
+final _proseSpellCheck = SpellCheckConfiguration(spellCheckService: _DebouncedSpellCheckService());
 
 class _DebouncedSpellCheckService implements SpellCheckService {
   static const _quietPeriod = Duration(milliseconds: 1500);
@@ -38,24 +34,16 @@ class _DebouncedSpellCheckService implements SpellCheckService {
   Completer<List<SuggestionSpan>?>? _waiting;
 
   @override
-  Future<List<SuggestionSpan>?> fetchSpellCheckSuggestions(
-    Locale locale,
-    String text,
-  ) {
+  Future<List<SuggestionSpan>?> fetchSpellCheckSuggestions(Locale locale, String text) {
     _timer?.cancel();
     _waiting?.complete(null);
     final waiting = _waiting = Completer<List<SuggestionSpan>?>();
     _timer = Timer(_quietPeriod, () {
       _waiting = null;
-      final regionalLocale = WidgetsBinding.instance.platformDispatcher.locales
-          .firstWhereOrNull(
-            (device) =>
-                device.languageCode == locale.languageCode &&
-                device.countryCode != null,
-          );
-      waiting.complete(
-        _system.fetchSpellCheckSuggestions(regionalLocale ?? locale, text),
+      final regionalLocale = WidgetsBinding.instance.platformDispatcher.locales.firstWhereOrNull(
+        (device) => device.languageCode == locale.languageCode && device.countryCode != null,
       );
+      waiting.complete(_system.fetchSpellCheckSuggestions(regionalLocale ?? locale, text));
     });
     return waiting.future;
   }

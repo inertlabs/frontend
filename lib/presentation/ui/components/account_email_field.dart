@@ -14,12 +14,7 @@ class AccountEmailField extends StatelessWidget {
   final List<String> oauthProviders;
   final void Function(BuildContext anchorContext)? onManageProviders;
 
-  const AccountEmailField({
-    super.key,
-    required this.email,
-    this.oauthProviders = const [],
-    this.onManageProviders,
-  });
+  const AccountEmailField({super.key, required this.email, this.oauthProviders = const [], this.onManageProviders});
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +31,7 @@ class AccountEmailField extends StatelessWidget {
         children: [
           Expanded(child: _buildEmail(context)),
           if (oauthProviders.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: _buildBadges(context),
-            ),
+            Padding(padding: const EdgeInsets.only(right: 6), child: _buildBadges(context)),
         ],
       ),
     );
@@ -47,9 +39,7 @@ class AccountEmailField extends StatelessWidget {
 
   Widget _buildEmail(BuildContext context) {
     final edge = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppStyles.formFieldBorderRadius - AppStyles.formFieldBorderWidth,
-      ),
+      borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius - AppStyles.formFieldBorderWidth),
       borderSide: BorderSide.none,
     );
     return TextFormField(
@@ -58,27 +48,22 @@ class AccountEmailField extends StatelessWidget {
       keyboardType: TextInputType.emailAddress,
       style: AppStyles.formText(context),
       textAlignVertical: TextAlignVertical.center,
-      decoration: AppStyles.formFieldDecoration(context, readOnly: true)
-          .copyWith(
-            prefixIcon: Icon(
-              Icons.email_outlined,
-              color: context.colorScheme.onSurface.withValues(
-                alpha: AppStyles.mutedIconAlpha,
-              ),
-            ),
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: kMinInteractiveDimension,
-              minHeight: AppStyles.formFieldInnerHeight,
-              maxHeight: AppStyles.formFieldInnerHeight,
-            ),
-            constraints: const BoxConstraints.tightFor(
-              height: AppStyles.formFieldInnerHeight,
-            ),
-            border: edge,
-            enabledBorder: edge,
-            focusedBorder: edge,
-            disabledBorder: edge,
-          ),
+      decoration: AppStyles.formFieldDecoration(context, readOnly: true).copyWith(
+        prefixIcon: Icon(
+          Icons.email_outlined,
+          color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
+        ),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: kMinInteractiveDimension,
+          minHeight: AppStyles.formFieldInnerHeight,
+          maxHeight: AppStyles.formFieldInnerHeight,
+        ),
+        constraints: const BoxConstraints.tightFor(height: AppStyles.formFieldInnerHeight),
+        border: edge,
+        enabledBorder: edge,
+        focusedBorder: edge,
+        disabledBorder: edge,
+      ),
     );
   }
 
@@ -125,9 +110,7 @@ class _OAuthProviderBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: Theme.of(
-        context,
-      ).copyWith(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      data: Theme.of(context).copyWith(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
       child: IgnorePointer(child: _buildButton()),
     );
   }
@@ -142,22 +125,10 @@ class _OAuthProviderBadge extends StatelessWidget {
         mini: true,
         backgroundColor: Colors.white,
         onPressed: () {},
-        image: Image.asset(
-          'assets/logos/google_light.png',
-          package: 'sign_in_button',
-          height: 24,
-        ),
+        image: Image.asset('assets/logos/google_light.png', package: 'sign_in_button', height: 24),
       ),
-      OAuthProvider.apple => SignInButton(
-        Buttons.apple,
-        mini: true,
-        onPressed: () {},
-      ),
-      OAuthProvider.microsoft => SignInButton(
-        Buttons.microsoft,
-        mini: true,
-        onPressed: () {},
-      ),
+      OAuthProvider.apple => SignInButton(Buttons.apple, mini: true, onPressed: () {}),
+      OAuthProvider.microsoft => SignInButton(Buttons.microsoft, mini: true, onPressed: () {}),
     };
   }
 }

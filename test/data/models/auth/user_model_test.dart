@@ -10,8 +10,7 @@ void main() {
   group('UserModel', () {
     test('parses when the API token was created', () {
       // GIVEN
-      final json = givenUserJson()
-        ..['api_token_created_at'] = '2026-11-01T15:30:00Z';
+      final json = givenUserJson()..['api_token_created_at'] = '2026-11-01T15:30:00Z';
 
       // WHEN
       final user = UserModel.fromJson(json);

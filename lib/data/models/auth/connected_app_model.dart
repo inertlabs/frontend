@@ -6,23 +6,14 @@ class ConnectedAppModel extends BaseModel {
   final List<OAuthScopeModel> scopes;
   final DateTime? lastUsedAt;
 
-  ConnectedAppModel({
-    required super.id,
-    required this.name,
-    required this.scopes,
-    this.lastUsedAt,
-  });
+  ConnectedAppModel({required super.id, required this.name, required this.scopes, this.lastUsedAt});
 
   factory ConnectedAppModel.fromJson(Map<String, dynamic> json) {
     return ConnectedAppModel(
       id: json['id'],
       name: json['name'],
-      scopes: (json['scopes'] as List<dynamic>)
-          .map((scope) => OAuthScopeModel.fromJson(scope))
-          .toList(),
-      lastUsedAt: json['last_used_at'] != null
-          ? DateTime.parse(json['last_used_at'])
-          : null,
+      scopes: (json['scopes'] as List<dynamic>).map((scope) => OAuthScopeModel.fromJson(scope)).toList(),
+      lastUsedAt: json['last_used_at'] != null ? DateTime.parse(json['last_used_at']) : null,
     );
   }
 }

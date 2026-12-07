@@ -40,18 +40,9 @@ class PlannerItemCalendarTile extends StatelessWidget {
   final PlannerView currentView;
   final tz.Location timeZone;
   final List<CourseModel> courses;
-  final bool Function(
-    PlannerItemBaseModel plannerItem, {
-    DateTime? occurrenceDate,
-    bool? hideWebsiteLink,
-  })
+  final bool Function(PlannerItemBaseModel plannerItem, {DateTime? occurrenceDate, bool? hideWebsiteLink})
   onOpenPlannerItem;
-  final void Function(
-    HomeworkModel homework,
-    bool value, {
-    DateTime? occurrenceDate,
-  })
-  onToggleCompleted;
+  final void Function(HomeworkModel homework, bool value, {DateTime? occurrenceDate}) onToggleCompleted;
 
   const PlannerItemCalendarTile({
     super.key,
@@ -70,9 +61,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
   });
 
   static bool isRecurring(PlannerItemBaseModel plannerItem) {
-    return (plannerItem is CourseScheduleEventModel ||
-            plannerItem is EventModel ||
-            plannerItem is HomeworkModel) &&
+    return (plannerItem is CourseScheduleEventModel || plannerItem is EventModel || plannerItem is HomeworkModel) &&
         plannerItem.recurrenceRule != null;
   }
 
@@ -117,28 +106,12 @@ class PlannerItemCalendarTile extends StatelessWidget {
         backgroundColor: backgroundColor,
         handlesTaps: checkboxHandlesTaps,
       );
-    } else if (PlannerHelper.shouldShowSchoolIcon(
-      context,
-      plannerItem,
-      currentView,
-    )) {
-      return _buildPrefixIconWidget(
-        context,
-        AppConstants.courseScheduleIcon,
-        backgroundColor: backgroundColor,
-      );
+    } else if (PlannerHelper.shouldShowSchoolIcon(context, plannerItem, currentView)) {
+      return _buildPrefixIconWidget(context, AppConstants.courseScheduleIcon, backgroundColor: backgroundColor);
     } else if (isInAgenda && plannerItem is ExternalCalendarEventModel) {
-      return _buildPrefixIconWidget(
-        context,
-        AppConstants.externalCalendarIcon,
-        backgroundColor: backgroundColor,
-      );
+      return _buildPrefixIconWidget(context, AppConstants.externalCalendarIcon, backgroundColor: backgroundColor);
     } else if (isInAgenda && plannerItem is EventModel) {
-      return _buildPrefixIconWidget(
-        context,
-        AppConstants.eventIcon,
-        backgroundColor: backgroundColor,
-      );
+      return _buildPrefixIconWidget(context, AppConstants.eventIcon, backgroundColor: backgroundColor);
     }
     return null;
   }
@@ -162,44 +135,17 @@ class PlannerItemCalendarTile extends StatelessWidget {
           completedOverride: completedOverride,
           backgroundColor: backgroundColor,
         ),
-        if (PlannerHelper.shouldShowTimeBelowTitle(
-          context,
-          plannerItem,
-          true,
-          currentView,
-        ))
-          _buildCalendarItemTimeBelowTitleRow(
-            context,
-            plannerItem,
-            isInAgenda: true,
-            backgroundColor: backgroundColor,
-          ),
-        if (PlannerHelper.shouldShowLocationBelowTitle(
-          context,
-          plannerItem,
-          true,
-          currentView,
-        ))
+        if (PlannerHelper.shouldShowTimeBelowTitle(context, plannerItem, true, currentView))
+          _buildCalendarItemTimeBelowTitleRow(context, plannerItem, isInAgenda: true, backgroundColor: backgroundColor),
+        if (PlannerHelper.shouldShowLocationBelowTitle(context, plannerItem, true, currentView))
           if (isOnline)
-            _buildCalendarItemOnlineRow(
-              context,
-              isInAgenda: true,
-              backgroundColor: backgroundColor,
-            )
+            _buildCalendarItemOnlineRow(context, isInAgenda: true, backgroundColor: backgroundColor)
           else if (location != null && location.isNotEmpty)
-            _buildCalendarItemLocationRow(
-              context,
-              location,
-              isInAgenda: true,
-              backgroundColor: backgroundColor,
-            ),
+            _buildCalendarItemLocationRow(context, location, isInAgenda: true, backgroundColor: backgroundColor),
       ],
     );
 
-    final paddedContent = Padding(
-      padding: _recurringContentPadding(plannerItem),
-      child: contentColumn,
-    );
+    final paddedContent = Padding(padding: _recurringContentPadding(plannerItem), child: contentColumn);
 
     if (wrapInExpanded) {
       return Expanded(child: paddedContent);
@@ -216,12 +162,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     bool? completedOverride,
     required Color backgroundColor,
   }) {
-    final showTimeBeforeTitle = PlannerHelper.shouldShowTimeBeforeTitle(
-      context,
-      plannerItem,
-      false,
-      currentView,
-    );
+    final showTimeBeforeTitle = PlannerHelper.shouldShowTimeBeforeTitle(context, plannerItem, false, currentView);
 
     final foregroundColor = backgroundColor.contrasting;
 
@@ -239,10 +180,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
-                padding: EdgeInsets.only(
-                  top: currentView == PlannerView.month ? 0 : 1,
-                  right: 4,
-                ),
+                padding: EdgeInsets.only(top: currentView == PlannerView.month ? 0 : 1, right: 4),
                 child: inlineIcon,
               ),
             ),
@@ -250,13 +188,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
         }
 
         if (showTimeBeforeTitle) {
-          spans.add(
-            _buildCalendarItemTimeSpan(
-              context,
-              plannerItem,
-              backgroundColor: backgroundColor,
-            ),
-          );
+          spans.add(_buildCalendarItemTimeSpan(context, plannerItem, backgroundColor: backgroundColor));
           spans.add(const TextSpan(text: ' ', semanticsLabel: ''));
         }
 
@@ -268,9 +200,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
             semanticsLabel: plannerItem.title,
             style: AppStyles.calendarItemText(context).copyWith(
               color: foregroundColor,
-              decoration: isCompleted
-                  ? TextDecoration.lineThrough
-                  : TextDecoration.none,
+              decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
               decorationColor: foregroundColor,
             ),
           ),
@@ -278,15 +208,9 @@ class PlannerItemCalendarTile extends StatelessWidget {
 
         return Text.rich(
           TextSpan(children: spans),
-          style: AppStyles.calendarItemText(
-            context,
-          ).copyWith(color: foregroundColor),
-          maxLines: currentView == PlannerView.month || plannerItem.allDay
-              ? 1
-              : null,
-          overflow: currentView == PlannerView.month || plannerItem.allDay
-              ? TextOverflow.ellipsis
-              : null,
+          style: AppStyles.calendarItemText(context).copyWith(color: foregroundColor),
+          maxLines: currentView == PlannerView.month || plannerItem.allDay ? 1 : null,
+          overflow: currentView == PlannerView.month || plannerItem.allDay ? TextOverflow.ellipsis : null,
         );
       }
 
@@ -294,13 +218,10 @@ class PlannerItemCalendarTile extends StatelessWidget {
         final dataSource = plannerItemDataSource!;
         titleRowWidget = ListenableBuilder(
           listenable: dataSource.changeNotifier,
-          builder: (context, _) =>
-              buildTitleRich(dataSource.isHomeworkCompleted(plannerItem)),
+          builder: (context, _) => buildTitleRich(dataSource.isHomeworkCompleted(plannerItem)),
         );
       } else {
-        final isCompleted =
-            completedOverride ??
-            (plannerItem is HomeworkModel && plannerItem.completed);
+        final isCompleted = completedOverride ?? (plannerItem is HomeworkModel && plannerItem.completed);
         titleRowWidget = buildTitleRich(isCompleted);
       }
     } else {
@@ -317,46 +238,24 @@ class PlannerItemCalendarTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         titleRowWidget,
-        if (PlannerHelper.shouldShowTimeBelowTitle(
-          context,
-          plannerItem,
-          false,
-          currentView,
-        ))
+        if (PlannerHelper.shouldShowTimeBelowTitle(context, plannerItem, false, currentView))
           _buildCalendarItemTimeBelowTitleRow(
             context,
             plannerItem,
             isInAgenda: false,
             backgroundColor: backgroundColor,
           ),
-        if (PlannerHelper.shouldShowLocationBelowTitle(
-          context,
-          plannerItem,
-          false,
-          currentView,
-        ))
+        if (PlannerHelper.shouldShowLocationBelowTitle(context, plannerItem, false, currentView))
           if (isOnline)
-            _buildCalendarItemOnlineRow(
-              context,
-              isInAgenda: false,
-              backgroundColor: backgroundColor,
-            )
+            _buildCalendarItemOnlineRow(context, isInAgenda: false, backgroundColor: backgroundColor)
           else if (location != null && location.isNotEmpty)
-            _buildCalendarItemLocationRow(
-              context,
-              location,
-              isInAgenda: false,
-              backgroundColor: backgroundColor,
-            ),
+            _buildCalendarItemLocationRow(context, location, isInAgenda: false, backgroundColor: backgroundColor),
       ],
     );
 
     return Align(
       alignment: Alignment.topLeft,
-      child: Padding(
-        padding: _recurringContentPadding(plannerItem),
-        child: contentColumn,
-      ),
+      child: Padding(padding: _recurringContentPadding(plannerItem), child: contentColumn),
     );
   }
 
@@ -396,15 +295,10 @@ class PlannerItemCalendarTile extends StatelessWidget {
       );
     }
 
-    if (plannerItem is CourseScheduleEventModel &&
-        PlatformBehavior.showItemActions(context)) {
+    if (plannerItem is CourseScheduleEventModel && PlatformBehavior.showItemActions(context)) {
       buttons.add(
         HeliumIconButton(
-          onPressed: () => onOpenPlannerItem(
-            plannerItem,
-            occurrenceDate: occurrenceDate,
-            hideWebsiteLink: true,
-          ),
+          onPressed: () => onOpenPlannerItem(plannerItem, occurrenceDate: occurrenceDate, hideWebsiteLink: true),
           icon: Icons.more_vert,
           showTooltip: false,
           label: MaterialLocalizations.of(context).moreButtonTooltip,
@@ -413,10 +307,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
       );
     }
 
-    if (PlannerHelper.shouldShowEditButtonForPlannerItem(
-      context,
-      plannerItem,
-    )) {
+    if (PlannerHelper.shouldShowEditButtonForPlannerItem(context, plannerItem)) {
       buttons.add(
         HeliumIconButton(
           onPressed: () => onOpenPlannerItem(plannerItem),
@@ -436,10 +327,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        for (int i = 0; i < buttons.length; i++) ...[
-          buttons[i],
-          if (i < buttons.length - 1) const SizedBox(width: 8),
-        ],
+        for (int i = 0; i < buttons.length; i++) ...[buttons[i], if (i < buttons.length - 1) const SizedBox(width: 8)],
       ],
     );
   }
@@ -517,13 +405,9 @@ class PlannerItemCalendarTile extends StatelessWidget {
       ),
     );
 
-    final agendaHeight = Responsive.isMobile(context)
-        ? agendaHeightMobile
-        : agendaHeightDesktop;
+    final agendaHeight = Responsive.isMobile(context) ? agendaHeightMobile : agendaHeightDesktop;
 
-    final isCheckbox =
-        plannerItem is HomeworkModel &&
-        PlannerHelper.shouldShowCheckbox(plannerItem, width);
+    final isCheckbox = plannerItem is HomeworkModel && PlannerHelper.shouldShowCheckbox(plannerItem, width);
     final useTouchTargets = PlatformBehavior.usesTouchTargets;
 
     final Widget leftColumn;
@@ -538,14 +422,8 @@ class PlannerItemCalendarTile extends StatelessWidget {
         onTap: () {
           // Fetch current value at tap time, not build time, to avoid
           // stale closures on rapid taps
-          final currentValue = plannerItemDataSource!.isHomeworkCompleted(
-            plannerItem,
-          );
-          onToggleCompleted(
-            plannerItem,
-            !currentValue,
-            occurrenceDate: occurrenceDate,
-          );
+          final currentValue = plannerItemDataSource!.isHomeworkCompleted(plannerItem);
+          onToggleCompleted(plannerItem, !currentValue, occurrenceDate: occurrenceDate);
         },
       );
     } else if (PlannerHelper.shouldOpenOnItemTap(context)) {
@@ -593,10 +471,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     return Container(
       width: width,
       constraints: BoxConstraints(minHeight: agendaHeight),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
-      ),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
       clipBehavior: Clip.hardEdge,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -624,9 +499,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
 
     // On touch the item's own detector owns checkbox taps, so the recognizer
     // survives the SfCalendar rebuild that a toggle triggers.
-    final usesCheckboxZone =
-        PlatformBehavior.usesTouchTargets &&
-        PlannerHelper.shouldShowCheckbox(plannerItem, width);
+    final usesCheckboxZone = PlatformBehavior.usesTouchTargets && PlannerHelper.shouldShowCheckbox(plannerItem, width);
 
     final inlineIcon = _buildItemIcon(
       context,
@@ -653,9 +526,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: usesCheckboxZone ? (_) => timelineTapPosition = null : null,
-      onTapUp: usesCheckboxZone
-          ? (details) => timelineTapPosition = details.localPosition
-          : null,
+      onTapUp: usesCheckboxZone ? (details) => timelineTapPosition = details.localPosition : null,
       onTapCancel: usesCheckboxZone ? () => timelineTapPosition = null : null,
       onTap: () => _onTimelineItemTap(
         context,
@@ -667,26 +538,16 @@ class PlannerItemCalendarTile extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(4),
-        ),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
         clipBehavior: Clip.hardEdge,
         child: _buildRecurringIndicatorOverlay(
           plannerItem: plannerItem,
           backgroundColor: color,
           child: UnconstrainedBox(
             constrainedAxis: Axis.horizontal,
-            alignment: PlannerHelper.getAlignmentForView(
-              context,
-              false,
-              currentView,
-            ),
+            alignment: PlannerHelper.getAlignmentForView(context, false, currentView),
             clipBehavior: Clip.hardEdge,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: centerWidget,
-            ),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: centerWidget),
           ),
         ),
       ),
@@ -713,11 +574,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     if (usesCheckboxZone && _isCheckboxZoneTap(position)) {
       final homework = plannerItem as HomeworkModel;
       final currentValue = plannerItemDataSource!.isHomeworkCompleted(homework);
-      onToggleCompleted(
-        homework,
-        !currentValue,
-        occurrenceDate: occurrenceDate,
-      );
+      onToggleCompleted(homework, !currentValue, occurrenceDate: occurrenceDate);
       return;
     }
 
@@ -729,9 +586,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     if (plannerItem is HomeworkModel) {
       return courses.firstWhereOrNull((c) => c.id == plannerItem.course.id);
     } else if (plannerItem is CourseScheduleEventModel) {
-      return courses.firstWhereOrNull(
-        (c) => c.id.toString() == plannerItem.ownerId,
-      );
+      return courses.firstWhereOrNull((c) => c.id.toString() == plannerItem.ownerId);
     }
     return null;
   }
@@ -745,32 +600,18 @@ class PlannerItemCalendarTile extends StatelessWidget {
   }) {
     Widget buildTitle(bool isCompleted) {
       final foregroundColor = backgroundColor.contrasting;
-      final baseStyle = isInAgenda
-          ? AppStyles.smallSecondaryTextLight(context)
-          : AppStyles.calendarItemText(context);
+      final baseStyle = isInAgenda ? AppStyles.smallSecondaryTextLight(context) : AppStyles.calendarItemText(context);
       final titleStyle = baseStyle.copyWith(
         color: foregroundColor,
-        decoration: isCompleted
-            ? TextDecoration.lineThrough
-            : TextDecoration.none,
+        decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
         decorationColor: foregroundColor,
       );
 
       return Text(
-        isInAgenda
-            ? plannerItem.title
-            : plannerItem.title.characters.join('\u200B'),
+        isInAgenda ? plannerItem.title : plannerItem.title.characters.join('\u200B'),
         style: titleStyle,
-        maxLines:
-            currentView == PlannerView.month ||
-                currentView == PlannerView.agenda
-            ? 1
-            : null,
-        overflow:
-            currentView == PlannerView.month ||
-                currentView == PlannerView.agenda
-            ? TextOverflow.ellipsis
-            : null,
+        maxLines: currentView == PlannerView.month || currentView == PlannerView.agenda ? 1 : null,
+        overflow: currentView == PlannerView.month || currentView == PlannerView.agenda ? TextOverflow.ellipsis : null,
         semanticsLabel: isInAgenda ? null : plannerItem.title,
       );
     }
@@ -781,16 +622,11 @@ class PlannerItemCalendarTile extends StatelessWidget {
       final dataSource = plannerItemDataSource!;
       return ListenableBuilder(
         listenable: dataSource.changeNotifier,
-        builder: (context, _) =>
-            buildTitle(dataSource.isHomeworkCompleted(plannerItem)),
+        builder: (context, _) => buildTitle(dataSource.isHomeworkCompleted(plannerItem)),
       );
     }
 
-    return buildTitle(
-      plannerItem is HomeworkModel
-          ? (completedOverride ?? plannerItem.completed)
-          : false,
-    );
+    return buildTitle(plannerItem is HomeworkModel ? (completedOverride ?? plannerItem.completed) : false);
   }
 
   Widget _buildRecurringIndicatorIcon({required Color backgroundColor}) {
@@ -798,9 +634,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     return Icon(
       Icons.repeat,
       size: 12,
-      color: foregroundColor.withValues(
-        alpha: AppStyles.increasedContrastAlpha(0.75),
-      ),
+      color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.75)),
     );
   }
 
@@ -825,11 +659,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Padding(
               padding: const EdgeInsets.only(right: 3),
-              child: IgnorePointer(
-                child: _buildRecurringIndicatorIcon(
-                  backgroundColor: backgroundColor,
-                ),
-              ),
+              child: IgnorePointer(child: _buildRecurringIndicatorIcon(backgroundColor: backgroundColor)),
             ),
           ),
         ),
@@ -842,9 +672,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
       return EdgeInsets.zero;
     }
 
-    if (currentView == PlannerView.agenda ||
-        currentView == PlannerView.week ||
-        currentView == PlannerView.day) {
+    if (currentView == PlannerView.agenda || currentView == PlannerView.week || currentView == PlannerView.day) {
       return EdgeInsets.zero;
     }
 
@@ -871,11 +699,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
         container: true,
         checked: isCompleted,
         label: AppLocalizations.of(context).plannerCompleteItemLabel(homework.title),
-        onTap: () => _toggleHomeworkCompleted(
-          homework,
-          completedOverride,
-          occurrenceDate,
-        ),
+        onTap: () => _toggleHomeworkCompleted(homework, completedOverride, occurrenceDate),
         child: SizedBox(
           width: PlannerHelper.checkboxWidth,
           height: PlannerHelper.checkboxWidth,
@@ -887,9 +711,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
                 border: Border.all(
                   color: isCompleted
                       ? primary
-                      : foregroundColor.withValues(
-                          alpha: AppStyles.increasedContrastAlpha(0.7),
-                        ),
+                      : foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.7)),
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(2),
@@ -898,12 +720,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
                   ? Center(
                       child: Transform.translate(
                         offset: const Offset(-1.5, -1.5),
-                        child: Icon(
-                          Icons.check,
-                          size: 17,
-                          weight: 700,
-                          color: onPrimary,
-                        ),
+                        child: Icon(Icons.check, size: 17, weight: 700, color: onPrimary),
                       ),
                     )
                   : null,
@@ -919,13 +736,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTap: handlesTaps
-            ? () => _toggleHomeworkCompleted(
-                homework,
-                completedOverride,
-                occurrenceDate,
-              )
-            : null,
+        onTap: handlesTaps ? () => _toggleHomeworkCompleted(homework, completedOverride, occurrenceDate) : null,
         child: dataSource != null
             ? ListenableBuilder(
                 listenable: dataSource.changeNotifier,
@@ -939,23 +750,12 @@ class PlannerItemCalendarTile extends StatelessWidget {
     );
   }
 
-  void _toggleHomeworkCompleted(
-    HomeworkModel homework,
-    bool? completedOverride,
-    DateTime? occurrenceDate,
-  ) {
-    final current =
-        plannerItemDataSource?.isHomeworkCompleted(homework) ??
-        completedOverride ??
-        homework.completed;
+  void _toggleHomeworkCompleted(HomeworkModel homework, bool? completedOverride, DateTime? occurrenceDate) {
+    final current = plannerItemDataSource?.isHomeworkCompleted(homework) ?? completedOverride ?? homework.completed;
     onToggleCompleted(homework, !current, occurrenceDate: occurrenceDate);
   }
 
-  Widget _buildPrefixIconWidget(
-    BuildContext context,
-    IconData icon, {
-    required Color backgroundColor,
-  }) {
+  Widget _buildPrefixIconWidget(BuildContext context, IconData icon, {required Color backgroundColor}) {
     final foregroundColor = backgroundColor.contrasting;
     return SizedBox(
       width: PlannerHelper.checkboxWidth,
@@ -965,9 +765,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
         child: Icon(
           icon,
           size: PlannerHelper.checkboxWidth,
-          color: foregroundColor.withValues(
-            alpha: AppStyles.increasedContrastAlpha(0.7),
-          ),
+          color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.7)),
         ),
       ),
     );
@@ -984,15 +782,11 @@ class PlannerItemCalendarTile extends StatelessWidget {
     required Color backgroundColor,
   }) {
     final foregroundColor = backgroundColor.contrasting;
-    final timeStyle = AppStyles.calendarItemTextLight(context).copyWith(
-      color: foregroundColor.withValues(
-        alpha: AppStyles.increasedContrastAlpha(0.7),
-      ),
-    );
+    final timeStyle = AppStyles.calendarItemTextLight(
+      context,
+    ).copyWith(color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.7)));
     final timeSpan = TextSpan(
-      text: HeliumDateTime.formatTime(
-        HeliumDateTime.toLocal(plannerItem.start, timeZone),
-      ),
+      text: HeliumDateTime.formatTime(HeliumDateTime.toLocal(plannerItem.start, timeZone)),
       semanticsLabel: '',
       style: timeStyle,
     );
@@ -1005,9 +799,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
       children: [
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
-          child: _buildRecurringTimePrefixIcon(
-            backgroundColor: backgroundColor,
-          ),
+          child: _buildRecurringTimePrefixIcon(backgroundColor: backgroundColor),
         ),
         const TextSpan(text: ' ', semanticsLabel: ''),
         timeSpan,
@@ -1024,10 +816,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
     final foregroundColor = backgroundColor.contrasting;
     return Row(
       children: [
-        if (_shouldShowRecurringIconWithTime(
-          plannerItem,
-          isInAgenda: isInAgenda,
-        )) ...[
+        if (_shouldShowRecurringIconWithTime(plannerItem, isInAgenda: isInAgenda)) ...[
           _buildRecurringTimePrefixIcon(backgroundColor: backgroundColor),
           const SizedBox(width: 2),
         ],
@@ -1038,15 +827,8 @@ class PlannerItemCalendarTile extends StatelessWidget {
               HeliumDateTime.toLocal(plannerItem.end, timeZone),
               plannerItem.showEndTime,
             ),
-            style:
-                (isInAgenda
-                        ? AppStyles.smallSecondaryTextLight(context)
-                        : AppStyles.calendarItemTextLight(context))
-                    .copyWith(
-                      color: foregroundColor.withValues(
-                        alpha: AppStyles.increasedContrastAlpha(0.7),
-                      ),
-                    ),
+            style: (isInAgenda ? AppStyles.smallSecondaryTextLight(context) : AppStyles.calendarItemTextLight(context))
+                .copyWith(color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.7))),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1055,14 +837,9 @@ class PlannerItemCalendarTile extends StatelessWidget {
     );
   }
 
-  bool _shouldShowRecurringIconWithTime(
-    PlannerItemBaseModel plannerItem, {
-    bool isInAgenda = false,
-  }) {
+  bool _shouldShowRecurringIconWithTime(PlannerItemBaseModel plannerItem, {bool isInAgenda = false}) {
     return isRecurring(plannerItem) &&
-        (isInAgenda ||
-            currentView == PlannerView.week ||
-            currentView == PlannerView.day);
+        (isInAgenda || currentView == PlannerView.week || currentView == PlannerView.day);
   }
 
   Widget _buildRecurringTimePrefixIcon({required Color backgroundColor}) {
@@ -1070,17 +847,11 @@ class PlannerItemCalendarTile extends StatelessWidget {
     return Icon(
       Icons.repeat,
       size: _calendarItemIconSize,
-      color: foregroundColor.withValues(
-        alpha: AppStyles.increasedContrastAlpha(0.4),
-      ),
+      color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.4)),
     );
   }
 
-  Widget _buildCalendarItemOnlineRow(
-    BuildContext context, {
-    required bool isInAgenda,
-    required Color backgroundColor,
-  }) {
+  Widget _buildCalendarItemOnlineRow(BuildContext context, {required bool isInAgenda, required Color backgroundColor}) {
     return _buildCalendarItemIconRow(
       context,
       Icons.language,
@@ -1116,22 +887,14 @@ class PlannerItemCalendarTile extends StatelessWidget {
     final foregroundColor = backgroundColor.contrasting;
     final label = Text(
       text,
-      style:
-          (isInAgenda
-                  ? AppStyles.smallSecondaryTextLight(context)
-                  : AppStyles.calendarItemTextLight(context))
-              .copyWith(
-                color: foregroundColor.withValues(
-                  alpha: AppStyles.increasedContrastAlpha(0.7),
-                ),
-              ),
+      style: (isInAgenda ? AppStyles.smallSecondaryTextLight(context) : AppStyles.calendarItemTextLight(context))
+          .copyWith(color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.7))),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth <
-            _calendarItemIconSize + _calendarItemIconGap) {
+        if (constraints.maxWidth < _calendarItemIconSize + _calendarItemIconGap) {
           return label;
         }
         return Row(
@@ -1139,9 +902,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
             Icon(
               icon,
               size: _calendarItemIconSize,
-              color: foregroundColor.withValues(
-                alpha: AppStyles.increasedContrastAlpha(0.4),
-              ),
+              color: foregroundColor.withValues(alpha: AppStyles.increasedContrastAlpha(0.4)),
             ),
             const SizedBox(width: _calendarItemIconGap),
             Expanded(child: label),
@@ -1157,12 +918,7 @@ class PlannerMoreIndicator extends StatelessWidget {
   final int displayCount;
   final void Function(DateTime? date) onOpenDay;
 
-  const PlannerMoreIndicator({
-    super.key,
-    required this.details,
-    required this.displayCount,
-    required this.onOpenDay,
-  });
+  const PlannerMoreIndicator({super.key, required this.details, required this.displayCount, required this.onOpenDay});
 
   @override
   Widget build(BuildContext context) {
@@ -1185,11 +941,9 @@ class PlannerMoreIndicator extends StatelessWidget {
           ),
           child: Text(
             AppLocalizations.of(context).plannerMoreItemsLabel(details.appointments.length - (displayCount - 1)),
-            style: AppStyles.calendarItemTextLight(context).copyWith(
-              color: context.colorScheme.onPrimaryContainer.withValues(
-                alpha: 0.9,
-              ),
-            ),
+            style: AppStyles.calendarItemTextLight(
+              context,
+            ).copyWith(color: context.colorScheme.onPrimaryContainer.withValues(alpha: 0.9)),
             overflow: TextOverflow.ellipsis,
           ),
         ),

@@ -11,17 +11,13 @@ class GradeBloc extends Bloc<GradeEvent, GradeState> {
   final GradeRepository gradeRepository;
   final CourseRepository courseRepository;
 
-  GradeBloc({required this.gradeRepository, required this.courseRepository})
-    : super(GradeInitial()) {
+  GradeBloc({required this.gradeRepository, required this.courseRepository}) : super(GradeInitial()) {
     on<FetchGradeScreenDataEvent>(_onFetchGrades);
     on<CalculateNeededGradeEvent>(_onCalculateNeededGrade);
     on<ResetGradesEvent>((event, emit) => emit(GradeInitial()));
   }
 
-  Future<void> _onFetchGrades(
-    FetchGradeScreenDataEvent event,
-    Emitter<GradeState> emit,
-  ) async {
+  Future<void> _onFetchGrades(FetchGradeScreenDataEvent event, Emitter<GradeState> emit) async {
     if (!event.background) emit(GradesLoading());
 
     try {
@@ -42,17 +38,11 @@ class GradeBloc extends Bloc<GradeEvent, GradeState> {
     } on HeliumException catch (e) {
       emit(GradesError(message: e.message, background: event.background));
     } catch (e) {
-      emit(GradesError(
-        message: HeliumException.unexpectedErrorMessage,
-        background: event.background,
-      ));
+      emit(GradesError(message: HeliumException.unexpectedErrorMessage, background: event.background));
     }
   }
 
-  Future<void> _onCalculateNeededGrade(
-    CalculateNeededGradeEvent event,
-    Emitter<GradeState> emit,
-  ) async {
+  Future<void> _onCalculateNeededGrade(CalculateNeededGradeEvent event, Emitter<GradeState> emit) async {
     emit(NeededGradeCalculating());
 
     try {
@@ -62,29 +52,35 @@ class GradeBloc extends Bloc<GradeEvent, GradeState> {
         desiredGrade: event.desiredGrade,
         desiredGpa: event.desiredGpa,
       );
-      emit(NeededGradeCalculated(
-        courseId: event.courseId,
-        targetId: event.targetId,
-        desiredGrade: event.desiredGrade,
-        desiredGpa: event.desiredGpa,
-        result: result,
-      ));
+      emit(
+        NeededGradeCalculated(
+          courseId: event.courseId,
+          targetId: event.targetId,
+          desiredGrade: event.desiredGrade,
+          desiredGpa: event.desiredGpa,
+          result: result,
+        ),
+      );
     } on HeliumException catch (e) {
-      emit(NeededGradeError(
-        courseId: event.courseId,
-        targetId: event.targetId,
-        desiredGrade: event.desiredGrade,
-        desiredGpa: event.desiredGpa,
-        message: e.message,
-      ));
+      emit(
+        NeededGradeError(
+          courseId: event.courseId,
+          targetId: event.targetId,
+          desiredGrade: event.desiredGrade,
+          desiredGpa: event.desiredGpa,
+          message: e.message,
+        ),
+      );
     } catch (e) {
-      emit(NeededGradeError(
-        courseId: event.courseId,
-        targetId: event.targetId,
-        desiredGrade: event.desiredGrade,
-        desiredGpa: event.desiredGpa,
-        message: HeliumException.unexpectedErrorMessage,
-      ));
+      emit(
+        NeededGradeError(
+          courseId: event.courseId,
+          targetId: event.targetId,
+          desiredGrade: event.desiredGrade,
+          desiredGpa: event.desiredGpa,
+          message: HeliumException.unexpectedErrorMessage,
+        ),
+      );
     }
   }
 }

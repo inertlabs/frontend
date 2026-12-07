@@ -26,6 +26,7 @@ class CourseModel extends BaseTitledModel {
   final int? numHomework;
   final int? numHomeworkCompleted;
   final int? numHomeworkGraded;
+  final int? numResources;
   final List<int> notes;
   final String shareToken;
   final bool shareEnabled;
@@ -54,6 +55,7 @@ class CourseModel extends BaseTitledModel {
     this.numHomework,
     this.numHomeworkCompleted,
     this.numHomeworkGraded,
+    this.numResources,
     this.notes = const [],
     required this.shareToken,
     required this.shareEnabled,
@@ -77,19 +79,16 @@ class CourseModel extends BaseTitledModel {
       teacherName: json['teacher_name'],
       teacherEmail: json['teacher_email'],
       schedules:
-          (json['schedules'] as List<dynamic>?)
-              ?.map((schedule) => CourseScheduleModel.fromJson(schedule))
-              .toList() ??
+          (json['schedules'] as List<dynamic>?)?.map((schedule) => CourseScheduleModel.fromJson(schedule)).toList() ??
           [],
-      exceptions: CourseExceptionHelpers.parseCsvExceptions(
-        json['exceptions'] as String,
-      ),
+      exceptions: CourseExceptionHelpers.parseCsvExceptions(json['exceptions'] as String),
       currentGrade: toDouble(json['current_grade']),
       trend: toDouble(json['trend']),
       hasWeightedGrading: json['has_weighted_grading'],
       numHomework: json['num_homework'],
       numHomeworkCompleted: json['num_homework_completed'],
       numHomeworkGraded: json['num_homework_graded'],
+      numResources: json['num_resources'],
       notes: json['notes'] != null ? List<int>.from(json['notes']) : [],
       shareToken: json['share_token'],
       shareEnabled: json['share_enabled'],
@@ -120,6 +119,7 @@ class CourseModel extends BaseTitledModel {
     int? numHomework,
     int? numHomeworkCompleted,
     int? numHomeworkGraded,
+    int? numResources,
     List<int>? notes,
     String? shareToken,
     bool? shareEnabled,
@@ -148,6 +148,7 @@ class CourseModel extends BaseTitledModel {
       numHomework: numHomework ?? this.numHomework,
       numHomeworkCompleted: numHomeworkCompleted ?? this.numHomeworkCompleted,
       numHomeworkGraded: numHomeworkGraded ?? this.numHomeworkGraded,
+      numResources: numResources ?? this.numResources,
       notes: notes ?? this.notes,
       shareToken: shareToken ?? this.shareToken,
       shareEnabled: shareEnabled ?? this.shareEnabled,

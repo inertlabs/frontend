@@ -44,26 +44,19 @@ void main() {
     delivered = [];
     cleared = null;
 
-    TestDefaultBinaryMessengerBinding
-        .instance
-        .defaultBinaryMessenger
-        .setMockMethodCallHandler(_channel, (call) async {
-          if (call.method == 'getDeliveredReminderIdentifiers') return delivered;
-          if (call.method == 'removeDeliveredNotifications') {
-            cleared = List<String>.from(call.arguments['identifiers'] as List);
-          }
-          return null;
-        });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (call) async {
+      if (call.method == 'getDeliveredReminderIdentifiers') return delivered;
+      if (call.method == 'removeDeliveredNotifications') {
+        cleared = List<String>.from(call.arguments['identifiers'] as List);
+      }
+      return null;
+    });
 
-    reconciler = NotificationReconciler.forTesting(
-      reminderRepository: repository,
-      channel: _channel,
-    );
+    reconciler = NotificationReconciler.forTesting(reminderRepository: repository, channel: _channel);
   });
 
   tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_channel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
   });
 
   test('clears a tray entry whose reminder is no longer active', () async {

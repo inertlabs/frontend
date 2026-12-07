@@ -9,9 +9,7 @@ class PushTokenRepositoryImpl implements PushNotificationRepository {
   PushTokenRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<PushTokenModel> registerPushToken(
-    PushTokenRequestModel request,
-  ) async {
+  Future<PushTokenModel> registerPushToken(PushTokenRequestModel request) async {
     return remoteDataSource.registerPushToken(request);
   }
 

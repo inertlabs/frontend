@@ -54,30 +54,23 @@ void dismissWebNotification(String reminderId) {
       }
     }
 
-    final registration =
-        web.window.navigator.serviceWorker.controller != null
+    final registration = web.window.navigator.serviceWorker.controller != null
         ? web.window.navigator.serviceWorker.ready
         : null;
     if (registration == null) return;
     registration.toDart.then((reg) {
-      reg
-          .getNotifications(web.GetNotificationOptions(tag: reminderId))
-          .toDart
-          .then((notifications) {
-            for (final n in notifications.toDart) {
-              n.close();
-            }
-          });
+      reg.getNotifications(web.GetNotificationOptions(tag: reminderId)).toDart.then((notifications) {
+        for (final n in notifications.toDart) {
+          n.close();
+        }
+      });
     });
   } catch (e) {
     _log.warning('Failed to dismiss web notification $reminderId', e);
   }
 }
 
-void showWebNotification(
-  NotificationModel notification,
-  Function(Map<String, dynamic>) onTap,
-) {
+void showWebNotification(NotificationModel notification, Function(Map<String, dynamic>) onTap) {
   try {
     final options = web.NotificationOptions(
       body: notification.body,

@@ -40,8 +40,7 @@ mixin LinkedNoteForm<W extends StatefulWidget, T> on ConflictResolvableForm<W> {
   }
 
   /// [version], or none when overwriting a newer version of the item.
-  String? entityVersionToSend(String? version) =>
-      isOverwriting && _isEntityConflict ? null : version;
+  String? entityVersionToSend(String? version) => isOverwriting && _isEntityConflict ? null : version;
 
   void applyConflict({T? savedEntity, LinkedNoteSave? linkedNoteSave}) {
     _isEntityConflict = savedEntity == null;
@@ -103,8 +102,7 @@ void resolveLinkedNoteConflict<T>(
   );
 }
 
-String get noteRecreatedMessage =>
-    LocaleNotifier().localizations.linkedNoteRecreatedMessage;
+String get noteRecreatedMessage => LocaleNotifier().localizations.linkedNoteRecreatedMessage;
 
 ConflictMessage _messageFor(
   AppLocalizations l10n,
@@ -135,17 +133,13 @@ ConflictMessage _messageFor(
     }
     return ConflictMessage(
       title: l10n.linkedNoteChangedTitle,
-      body: when == null
-          ? l10n.linkedNoteChangedSaveMessage(item)
-          : l10n.linkedNoteChangedAtSaveMessage(item, when),
+      body: when == null ? l10n.linkedNoteChangedSaveMessage(item) : l10n.linkedNoteChangedAtSaveMessage(item, when),
       discardLabel: l10n.conflictDiscardChangesButton,
       saveLabel: l10n.conflictSaveChangesButton,
     );
   }
 
-  final mostRecently = describeVersionSaved(
-    HeliumDateTime.laterTimestamp(latestVersion, latestNote.version),
-  );
+  final mostRecently = describeVersionSaved(HeliumDateTime.laterTimestamp(latestVersion, latestNote.version));
   if (deletesNote) {
     return ConflictMessage(
       title: l10n.conflictChangedTitle,

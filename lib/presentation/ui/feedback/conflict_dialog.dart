@@ -34,11 +34,7 @@ class ConflictMessage {
   /// The default message, saying when the other device saved [latestVersion].
   /// [item] names what changed: assignment, event, class, resource or note,
   /// and anything else reads "This".
-  factory ConflictMessage.changedAt(
-    AppLocalizations l10n,
-    String? latestVersion, {
-    String item = 'other',
-  }) {
+  factory ConflictMessage.changedAt(AppLocalizations l10n, String? latestVersion, {String item = 'other'}) {
     final when = describeVersionSaved(latestVersion);
     return ConflictMessage(
       title: l10n.conflictChangedTitle,
@@ -54,9 +50,7 @@ class ConflictMessage {
 String? describeVersionSaved(String? version) {
   final savedAt = version == null ? null : DateTime.tryParse(version);
   final timeZoneName = LocaleNotifier().timeZone;
-  final timeZone = timeZoneName == null
-      ? null
-      : tz.timeZoneDatabase.locations[timeZoneName];
+  final timeZone = timeZoneName == null ? null : tz.timeZoneDatabase.locations[timeZoneName];
   if (savedAt == null || timeZone == null) return null;
   return HeliumDateTime.describeWhen(savedAt, timeZone);
 }
@@ -68,18 +62,11 @@ Future<void> resolveConflict(
   bool canKeepEditing = false,
   required ConflictMessage message,
 }) async {
-  final resolution = await confirmConflictResolution(
-    context,
-    canKeepEditing: canKeepEditing,
-    message: message,
-  );
+  final resolution = await confirmConflictResolution(context, canKeepEditing: canKeepEditing, message: message);
   unawaited(
     AnalyticsService().logEvent(
       name: AnalyticsEvent.conflictResolve,
-      parameters: {
-        'category': AnalyticsCategory.edgeCase.value,
-        'resolution': resolution.name,
-      },
+      parameters: {'category': AnalyticsCategory.edgeCase.value, 'resolution': resolution.name},
     ),
   );
   if (!context.mounted) return;
@@ -141,24 +128,15 @@ Future<ConflictResolution> confirmConflictResolution(
     builder: (dialogContext) => PopScope(
       canPop: false,
       child: AlertDialog(
-        title: Text(
-          message.title,
-          style: AppStyles.pageTitle(dialogContext),
-        ),
+        title: Text(message.title, style: AppStyles.pageTitle(dialogContext)),
         content: SizedBox(
           width: Responsive.getDialogWidth(dialogContext),
-          child: Text(
-            message.body,
-            style: AppStyles.standardBodyText(dialogContext),
-          ),
+          child: Text(message.body, style: AppStyles.standardBodyText(dialogContext)),
         ),
         actions: [
           SizedBox(
             width: Responsive.getDialogWidth(dialogContext),
-            child: _ConflictActions(
-              canKeepEditing: canKeepEditing,
-              message: message,
-            ),
+            child: _ConflictActions(canKeepEditing: canKeepEditing, message: message),
           ),
         ],
       ),
@@ -171,10 +149,7 @@ class _ConflictActions extends StatelessWidget {
   final bool canKeepEditing;
   final ConflictMessage message;
 
-  const _ConflictActions({
-    required this.canKeepEditing,
-    required this.message,
-  });
+  const _ConflictActions({required this.canKeepEditing, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -186,13 +161,15 @@ class _ConflictActions extends StatelessWidget {
     final save = _ConflictButton(
       text: message.saveLabel,
       resolution: ConflictResolution.overwrite,
-      backgroundColor:
-          message.isSaveDestructive ? context.colorScheme.error : null,
+      backgroundColor: message.isSaveDestructive ? context.colorScheme.error : null,
     );
     if (!canKeepEditing) {
       return Row(
         spacing: 12,
-        children: [Expanded(child: discard), Expanded(child: save)],
+        children: [
+          Expanded(child: discard),
+          Expanded(child: save),
+        ],
       );
     }
 
@@ -206,8 +183,7 @@ class _ConflictActions extends StatelessWidget {
             Expanded(
               child: OutlinedButton(
                 style: HeliumElevatedButton.outlinedStyle(context.colorScheme),
-                onPressed: () =>
-                    Navigator.of(context).pop(ConflictResolution.keepEditing),
+                onPressed: () => Navigator.of(context).pop(ConflictResolution.keepEditing),
                 child: Text(AppLocalizations.of(context).conflictKeepEditingButton),
               ),
             ),
@@ -225,11 +201,7 @@ class _ConflictButton extends StatelessWidget {
   final ConflictResolution resolution;
   final Color? backgroundColor;
 
-  const _ConflictButton({
-    required this.text,
-    required this.resolution,
-    this.backgroundColor,
-  });
+  const _ConflictButton({required this.text, required this.resolution, this.backgroundColor});
 
   @override
   Widget build(BuildContext context) {

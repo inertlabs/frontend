@@ -26,8 +26,7 @@ class MockCourseRepository extends Mock implements CourseRepository {}
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
 /// Mock implementation of [CourseScheduleRepository] for testing.
-class MockCourseScheduleRepository extends Mock
-    implements CourseScheduleRepository {}
+class MockCourseScheduleRepository extends Mock implements CourseScheduleRepository {}
 
 /// Mock implementation of [EventRepository] for testing.
 class MockEventRepository extends Mock implements EventRepository {}
@@ -54,16 +53,13 @@ class MockReminderRepository extends Mock implements ReminderRepository {}
 class MockAttachmentRepository extends Mock implements AttachmentRepository {}
 
 /// Mock implementation of [ExternalCalendarRepository] for testing.
-class MockExternalCalendarRepository extends Mock
-    implements ExternalCalendarRepository {}
+class MockExternalCalendarRepository extends Mock implements ExternalCalendarRepository {}
 
 /// Mock implementation of [PushNotificationRepository] for testing.
-class MockPushNotificationRepository extends Mock
-    implements PushNotificationRepository {}
+class MockPushNotificationRepository extends Mock implements PushNotificationRepository {}
 
 /// Mock implementation of [ConnectedAppRepository] for testing.
-class MockConnectedAppRepository extends Mock
-    implements ConnectedAppRepository {}
+class MockConnectedAppRepository extends Mock implements ConnectedAppRepository {}
 
 /// Mock implementation of [DioClient] for testing.
 class MockDioClient extends Mock implements DioClient {}

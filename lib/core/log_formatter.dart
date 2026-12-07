@@ -47,9 +47,7 @@ class LogFormatter {
       }
     }
 
-    buffer.write(
-      '$colorCode${record.level.name}$resetCode: ${record.time}: [${record.loggerName}] ${record.message}',
-    );
+    buffer.write('$colorCode${record.level.name}$resetCode: ${record.time}: [${record.loggerName}] ${record.message}');
 
     if (record.error != null) {
       buffer.write('\n${colorCode}Error$resetCode: ${record.error}');

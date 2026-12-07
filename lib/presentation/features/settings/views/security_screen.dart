@@ -63,9 +63,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return MultiBlocListener(
       listeners: [
         BlocListener<AuthBloc, AuthState>(listener: _onAuthState),
-        BlocListener<ConnectedAppBloc, ConnectedAppState>(
-          listener: _onConnectedAppState,
-        ),
+        BlocListener<ConnectedAppBloc, ConnectedAppState>(listener: _onConnectedAppState),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,14 +76,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () =>
-                    UrlHelpers.launchWebUrl(AppConstants.supportApiUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportApiUrl),
               ),
             ),
           ),
-          Expanded(
-            child: _buildBody(),
-          ),
+          Expanded(child: _buildBody()),
         ],
       ),
     );
@@ -93,9 +88,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   void _fetchScreenData() {
     setState(() => _error = null);
-    context.read<ConnectedAppBloc>().add(
-      FetchConnectedAppsEvent(origin: EventOrigin.screen, forceRefresh: true),
-    );
+    context.read<ConnectedAppBloc>().add(FetchConnectedAppsEvent(origin: EventOrigin.screen, forceRefresh: true));
   }
 
   void _onAuthState(BuildContext context, AuthState state) {
@@ -124,21 +117,15 @@ class _SecurityScreenState extends State<SecurityScreen> {
         _connectedAppsLoaded = true;
         _error = null;
       });
-    } else if (state is ConnectedAppsError &&
-        state.origin == EventOrigin.screen) {
-      setState(
-        () => _error = state.message ?? HeliumException.unexpectedErrorMessage,
-      );
+    } else if (state is ConnectedAppsError && state.origin == EventOrigin.screen) {
+      setState(() => _error = state.message ?? HeliumException.unexpectedErrorMessage);
     } else if (state is ConnectedAppRevoked) {
       setState(() {
-        _connectedApps = _connectedApps
-            .where((app) => app.id != state.id)
-            .toList();
+        _connectedApps = _connectedApps.where((app) => app.id != state.id).toList();
         _revokingConnectedAppIds.remove(state.id);
       });
       SnackBarHelper.show(context, AppLocalizations.of(context).securityAccessRevokedMessage);
-    } else if (state is ConnectedAppsError &&
-        state.origin == EventOrigin.subScreen) {
+    } else if (state is ConnectedAppsError && state.origin == EventOrigin.subScreen) {
       setState(() => _revokingConnectedAppIds.clear());
       SnackBarHelper.show(context, state.message!, type: SnackType.error);
     }
@@ -146,11 +133,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   Widget _buildBody() {
     if (_error != null) {
-      return ErrorCard(
-        message: _error!,
-        source: 'security_screen',
-        onReload: _fetchScreenData,
-      );
+      return ErrorCard(message: _error!, source: 'security_screen', onReload: _fetchScreenData);
     }
     if (!_connectedAppsLoaded) {
       return const LoadingIndicator();
@@ -162,11 +145,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return HeliumFullScreenScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildPasswordCard(widget.user),
-          _buildApiTokenCard(widget.user),
-          _buildConnectedAppsCard(),
-        ],
+        children: [_buildPasswordCard(widget.user), _buildApiTokenCard(widget.user), _buildConnectedAppsCard()],
       ),
     );
   }
@@ -197,12 +176,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   child: Icon(
                     icon,
                     color: color,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 24,
-                      tablet: 26,
-                      desktop: 28,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 24, tablet: 26, desktop: 28),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -212,17 +186,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     children: [
                       Text(title, style: AppStyles.featureText(context)),
                       const SizedBox(height: 2),
-                      Text(
-                        description,
-                        style: AppStyles.menuItemHint(context),
-                      ),
+                      Text(description, style: AppStyles.menuItemHint(context)),
                     ],
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 8),
-                  trailing,
-                ],
+                if (trailing != null) ...[const SizedBox(width: 8), trailing],
               ],
             ),
             const Divider(height: 24),
@@ -235,9 +203,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   Widget _buildPasswordCard(UserModel user) {
     return _buildSectionCard(
-      icon: user.hasUsablePassword
-          ? Icons.lock_outline
-          : Icons.lock_open_outlined,
+      icon: user.hasUsablePassword ? Icons.lock_outline : Icons.lock_open_outlined,
       title: AppLocalizations.of(context).securityPasswordTitle,
       description: user.hasUsablePassword
           ? AppLocalizations.of(context).securityPasswordDescription
@@ -279,14 +245,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_revealedApiToken != null) ...[
-            _buildRevealedApiToken(_revealedApiToken!),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            _apiTokenStatusLabel(user),
-            style: AppStyles.standardBodyText(context),
-          ),
+          if (_revealedApiToken != null) ...[_buildRevealedApiToken(_revealedApiToken!), const SizedBox(height: 12)],
+          Text(_apiTokenStatusLabel(user), style: AppStyles.standardBodyText(context)),
           const SizedBox(height: 12),
           if (_hasApiToken)
             Row(
@@ -349,14 +309,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
           decoration: BoxDecoration(
             color: context.colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(10.0),
-            border: Border.all(
-              color: context.colorScheme.outline.withValues(alpha: 0.2),
-            ),
+            border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
           ),
-          child: SelectableText(
-            apiToken.token,
-            style: AppStyles.standardBodyTextLight(context),
-          ),
+          child: SelectableText(apiToken.token, style: AppStyles.standardBodyTextLight(context)),
         ),
         const SizedBox(height: 12),
         HeliumElevatedButton(
@@ -417,8 +372,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         icon: Icons.menu_book_outlined,
         backgroundColor: context.colorScheme.onSurfaceVariant,
         label: AppLocalizations.of(context).settingsLearnMoreLabel,
-        onPressed: () =>
-            UrlHelpers.launchWebUrl(AppConstants.supportConnectedAppsUrl),
+        onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportConnectedAppsUrl),
       ),
       body: _buildConnectedAppsBody(),
     );
@@ -452,10 +406,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                connectedApp.name,
-                style: AppStyles.standardBodyTextEmphasis(context),
-              ),
+              Text(connectedApp.name, style: AppStyles.standardBodyTextEmphasis(context)),
               const SizedBox(height: 4),
               for (final scope in connectedApp.scopes)
                 Padding(
@@ -465,21 +416,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     children: [
                       Icon(
                         Icons.check,
-                        size: Responsive.getIconSize(
-                          context,
-                          mobile: 16,
-                          tablet: 18,
-                          desktop: 20,
-                        ),
+                        size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
                         color: context.colorScheme.primary,
                       ),
                       const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          scope.description,
-                          style: AppStyles.smallSecondaryText(context),
-                        ),
-                      ),
+                      Expanded(child: Text(scope.description, style: AppStyles.smallSecondaryText(context))),
                     ],
                   ),
                 ),
@@ -524,11 +465,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
     if (!confirmed || !mounted) return;
 
     setState(() => _revokingConnectedAppIds.add(connectedApp.id));
-    context.read<ConnectedAppBloc>().add(
-      RevokeConnectedAppEvent(
-        origin: EventOrigin.subScreen,
-        id: connectedApp.id,
-      ),
-    );
+    context.read<ConnectedAppBloc>().add(RevokeConnectedAppEvent(origin: EventOrigin.subScreen, id: connectedApp.id));
   }
 }

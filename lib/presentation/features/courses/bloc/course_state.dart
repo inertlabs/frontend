@@ -22,11 +22,7 @@ abstract class CourseEntityState extends CourseState {
   final CourseModel course;
   final bool advanceNavOnSuccess;
 
-  CourseEntityState({
-    required super.origin,
-    required this.course,
-    required this.advanceNavOnSuccess,
-  });
+  CourseEntityState({required super.origin, required this.course, required this.advanceNavOnSuccess});
 }
 
 class CourseInitial extends CourseState {
@@ -41,12 +37,7 @@ class CoursesError extends CourseState {
   final LinkedNoteSave? linkedNoteSave;
   final bool background;
 
-  CoursesError({
-    required super.origin,
-    required super.message,
-    this.linkedNoteSave,
-    this.background = false,
-  });
+  CoursesError({required super.origin, required super.message, this.linkedNoteSave, this.background = false});
 }
 
 class CoursesScreenDataFetched extends CourseState {
@@ -78,19 +69,13 @@ mixin CourseScreenDataIdentity {
       this.courseGroupId == courseGroupId && this.courseId == courseId;
 }
 
-class CourseScreenDataFailed extends CoursesError
-    with CourseScreenDataIdentity {
+class CourseScreenDataFailed extends CoursesError with CourseScreenDataIdentity {
   @override
   final int courseGroupId;
   @override
   final int? courseId;
 
-  CourseScreenDataFailed({
-    required super.origin,
-    required super.message,
-    required this.courseGroupId,
-    this.courseId,
-  });
+  CourseScreenDataFailed({required super.origin, required super.message, required this.courseGroupId, this.courseId});
 }
 
 class CourseScreenDataFetched extends CourseState with CourseScreenDataIdentity {
@@ -166,20 +151,13 @@ class CourseScheduleUpdated extends CourseState {
   final CourseScheduleModel schedule;
   final bool advanceNavOnSuccess;
 
-  CourseScheduleUpdated({
-    required super.origin,
-    required this.schedule,
-    required this.advanceNavOnSuccess,
-  });
+  CourseScheduleUpdated({required super.origin, required this.schedule, required this.advanceNavOnSuccess});
 }
 
 class HasCourseSchedulesFetched extends CourseState {
   final bool hasCourseSchedules;
 
-  HasCourseSchedulesFetched({
-    required super.origin,
-    required this.hasCourseSchedules,
-  });
+  HasCourseSchedulesFetched({required super.origin, required this.hasCourseSchedules});
 }
 
 class CourseSchedulesFetched extends CourseState {
@@ -235,11 +213,7 @@ class CourseConflict extends CourseState {
   final CourseModel latest;
   final LinkedNoteSave? linkedNoteSave;
 
-  CourseConflict({
-    required super.origin,
-    required this.latest,
-    this.linkedNoteSave,
-  });
+  CourseConflict({required super.origin, required this.latest, this.linkedNoteSave});
 }
 
 class CourseScheduleConflict extends CourseState {

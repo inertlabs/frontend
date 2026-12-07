@@ -6,16 +6,21 @@ class ReminderConstants {
   static const List<String> offsetTypes = ['Minutes', 'Hours', 'Days', 'Weeks'];
 
   /// The dropdown item for a reminder type (backend enum value).
-  static DropDownItem<String> itemForType(int type) =>
-      typeItems.firstWhere((t) => t.id == type);
+  static DropDownItem<String> itemForType(int type) => typeItems.firstWhere((t) => t.id == type);
 
   /// The reminder type (backend enum value) for its dropdown [value].
-  static int typeForValue(String value) =>
-      typeItems.firstWhere((t) => t.value == value).id;
+  static int typeForValue(String value) => typeItems.firstWhere((t) => t.value == value).id;
 
-  /// The dropdown items for the reminder types the platform delivers.
-  static List<DropDownItem<String>> typeItemsFor(List<int> available) =>
-      typeItems.where((t) => available.contains(t.id)).toList();
+  /// The dropdown items for the reminder types the platform delivers, plus
+  /// [current], the type a student already chose, so it reads as itself even
+  /// while it isn't delivered.
+  static List<DropDownItem<String>> typeItemsFor(List<int> available, {int? current}) =>
+      typeItems.where((t) => available.contains(t.id) || t.id == current).toList();
+
+  /// The type a new reminder starts on: the student's [defaultType], or the
+  /// first delivered type while that one isn't delivered.
+  static int newReminderType(int defaultType, List<int> available) =>
+      available.contains(defaultType) ? defaultType : available.first;
 
   static List<DropDownItem<String>> get typeItems => [
     DropDownItem(

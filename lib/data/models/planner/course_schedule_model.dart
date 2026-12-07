@@ -23,7 +23,6 @@ class CourseScheduleModel extends BaseModel {
   final TimeOfDay satStartTime;
   final TimeOfDay satEndTime;
   final int course;
-  final int courseGroup;
 
   /// Optional per-schedule date window. Null means the schedule inherits the
   /// parent course's dates.
@@ -62,7 +61,6 @@ class CourseScheduleModel extends BaseModel {
     required this.satStartTime,
     required this.satEndTime,
     required this.course,
-    required this.courseGroup,
     super.version,
     this.startDate,
     this.endDate,
@@ -96,38 +94,20 @@ class CourseScheduleModel extends BaseModel {
       satStartTime: HeliumTime.parse(json['sat_start_time'] as String)!,
       satEndTime: HeliumTime.parse(json['sat_end_time'] as String)!,
       course: json['course'],
-      courseGroup: json['course_group'],
-      startDate: json['start_date'] != null
-          ? DateTime.parse(json['start_date'] as String)
-          : null,
-      endDate: json['end_date'] != null
-          ? DateTime.parse(json['end_date'] as String)
-          : null,
+      startDate: json['start_date'] != null ? DateTime.parse(json['start_date'] as String) : null,
+      endDate: json['end_date'] != null ? DateTime.parse(json['end_date'] as String) : null,
       template: json['template'] as int?,
       cycleLength: json['cycle_length'] as int?,
-      anchorDate: json['anchor_date'] != null
-          ? DateTime.parse(json['anchor_date'] as String)
-          : null,
+      anchorDate: json['anchor_date'] != null ? DateTime.parse(json['anchor_date'] as String) : null,
       cycleSlots: (json['cycle_slots'] as List<dynamic>? ?? const [])
-          .map(
-            (slot) => CourseScheduleCycleSlotModel.fromJson(
-              slot as Map<String, dynamic>,
-            ),
-          )
+          .map((slot) => CourseScheduleCycleSlotModel.fromJson(slot as Map<String, dynamic>))
           .toList(),
       isWeekBased: json['is_week_based'] as bool? ?? false,
       weekOffset: json['week_offset'] as int?,
-      exceptions: CourseExceptionHelpers.parseCsvExceptions(
-        json['exceptions'] as String? ?? '',
-      ),
-      recurrenceGroups:
-          (json['recurrence_groups'] as List<dynamic>? ?? const [])
-              .map(
-                (group) => CourseScheduleRecurrenceGroupModel.fromJson(
-                  group as Map<String, dynamic>,
-                ),
-              )
-              .toList(),
+      exceptions: CourseExceptionHelpers.parseCsvExceptions(json['exceptions'] as String? ?? ''),
+      recurrenceGroups: (json['recurrence_groups'] as List<dynamic>? ?? const [])
+          .map((group) => CourseScheduleRecurrenceGroupModel.fromJson(group as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -141,8 +121,7 @@ class CourseScheduleModel extends BaseModel {
     final firstEnd = getEndTimeForDayIndex(activeDays.first);
     return activeDays.every(
       (day) =>
-          _timeEquals(getStartTimeForDayIndex(day), firstStart) &&
-          _timeEquals(getEndTimeForDayIndex(day), firstEnd),
+          _timeEquals(getStartTimeForDayIndex(day), firstStart) && _timeEquals(getEndTimeForDayIndex(day), firstEnd),
     );
   }
 
@@ -230,12 +209,9 @@ class CourseScheduleModel extends BaseModel {
   }
 
   /// Meeting-day labels grouped by shared time: cycle days if rotating, else weekdays.
-  Map<String, List<String>> groupsByTime() =>
-      isDayCycle ? _cycleGroupsByTime() : _weeklyGroupsByTime();
+  Map<String, List<String>> groupsByTime() => isDayCycle ? _cycleGroupsByTime() : _weeklyGroupsByTime();
 
-  String meetingsLabel() => groupsByTime().entries
-      .map((group) => '${group.value.join(', ')} ${group.key}')
-      .join('; ');
+  String meetingsLabel() => groupsByTime().entries.map((group) => '${group.value.join(', ')} ${group.key}').join('; ');
 
   String? overrideDateRangeLabel() {
     if (startDate == null && endDate == null) {
@@ -245,9 +221,13 @@ class CourseScheduleModel extends BaseModel {
       return HeliumDateTime.formatDateRange(startDate!, endDate!);
     }
     if (startDate != null) {
-      return LocaleNotifier().localizations.courseScheduleFromDateLabel(HeliumDateTime.formatDate(startDate!, inSentence: true));
+      return LocaleNotifier().localizations.courseScheduleFromDateLabel(
+        HeliumDateTime.formatDate(startDate!, inSentence: true),
+      );
     }
-    return LocaleNotifier().localizations.courseScheduleUntilDateLabel(HeliumDateTime.formatDate(endDate!, inSentence: true));
+    return LocaleNotifier().localizations.courseScheduleUntilDateLabel(
+      HeliumDateTime.formatDate(endDate!, inSentence: true),
+    );
   }
 
   Map<String, List<String>> _cycleGroupsByTime() {
@@ -267,10 +247,7 @@ class CourseScheduleModel extends BaseModel {
     final dayNames = HeliumDateTime.weekdayNamesShort;
     for (int i = 0; i < daysOfWeek.length && i < dayNames.length; i++) {
       if (!isDayActive(i)) continue;
-      final timeRange = HeliumTime.formatTimeRange(
-        getStartTimeForDayIndex(i),
-        getEndTimeForDayIndex(i),
-      );
+      final timeRange = HeliumTime.formatTimeRange(getStartTimeForDayIndex(i), getEndTimeForDayIndex(i));
       byTime.putIfAbsent(timeRange, () => []).add(dayNames[i]);
     }
     return byTime;

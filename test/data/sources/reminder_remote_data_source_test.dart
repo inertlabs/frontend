@@ -38,10 +38,7 @@ void main() {
           givenReminderJson(id: 2, message: 'Exam Tomorrow'),
         ];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(remindersJson));
 
         // WHEN
@@ -56,10 +53,7 @@ void main() {
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
@@ -72,85 +66,60 @@ void main() {
       test('filters by homeworkId when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getReminders(homeworkId: 5);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'homework': 5}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'homework': 5})).called(1);
       });
 
       test('filters by eventId when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getReminders(eventId: 10);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'event': 10}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'event': 10})).called(1);
       });
 
       test('filters by sent status when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getReminders(sent: false);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'sent': false}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'sent': false})).called(1);
       });
 
       test('filters by dismissed status when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getReminders(dismissed: true);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'dismissed': true}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'dismissed': true})).called(1);
       });
 
       test('parses reminder offset and type correctly', () async {
         // GIVEN
-        final remindersJson = [
-          givenReminderJson(id: 1, offset: 30, offsetType: 1, type: 2),
-        ];
+        final remindersJson = [givenReminderJson(id: 1, offset: 30, offsetType: 1, type: 2)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(remindersJson));
 
         // WHEN
@@ -164,14 +133,9 @@ void main() {
 
       test('parses sent and dismissed statuses', () async {
         // GIVEN
-        final remindersJson = [
-          givenReminderJson(id: 1, sent: true, dismissed: false),
-        ];
+        final remindersJson = [givenReminderJson(id: 1, sent: true, dismissed: false)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(remindersJson));
 
         // WHEN
@@ -226,24 +190,15 @@ void main() {
         );
 
         // WHEN/THEN
-        expect(
-          () => dataSource.createReminder(request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.createReminder(request), throwsA(isA<ValidationException>()));
       });
     });
 
     group('updateReminder', () {
       test('returns updated ReminderModel on 200 response', () async {
         // GIVEN
-        final json = givenReminderJson(
-          id: 1,
-          message: 'Updated Reminder',
-          dismissed: true,
-        );
-        when(
-          () => mockDio.patch(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        final json = givenReminderJson(id: 1, message: 'Updated Reminder', dismissed: true);
+        when(() => mockDio.patch(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = ReminderRequestModel(
           message: 'Updated message',
@@ -265,9 +220,7 @@ void main() {
     group('deleteReminder', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteReminder(1), completes);
@@ -275,15 +228,10 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deleteReminder(1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deleteReminder(1), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -291,33 +239,21 @@ void main() {
       test('throws NetworkException on connection timeout', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getReminders(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getReminders(), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getReminders(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getReminders(), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

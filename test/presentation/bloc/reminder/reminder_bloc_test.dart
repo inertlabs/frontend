@@ -52,11 +52,7 @@ void main() {
         act: (bloc) => bloc.add(FetchRemindersEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersFetched>().having(
-            (s) => s.reminders.length,
-            'reminders length',
-            3,
-          ),
+          isA<RemindersFetched>().having((s) => s.reminders.length, 'reminders length', 3),
         ],
         verify: (_) {
           verify(
@@ -86,21 +82,11 @@ void main() {
           return reminderBloc;
         },
         act: (bloc) => bloc.add(
-          FetchRemindersEvent(
-            origin: EventOrigin.screen,
-            sent: true,
-            dismissed: false,
-            type: 1,
-            eventId: 5,
-          ),
+          FetchRemindersEvent(origin: EventOrigin.screen, sent: true, dismissed: false, type: 1, eventId: 5),
         ),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersFetched>().having(
-            (s) => s.reminders.length,
-            'reminders length',
-            1,
-          ),
+          isA<RemindersFetched>().having((s) => s.reminders.length, 'reminders length', 1),
         ],
       );
 
@@ -121,11 +107,7 @@ void main() {
         act: (bloc) => bloc.add(FetchRemindersEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', 'Server error'),
         ],
       );
 
@@ -146,11 +128,7 @@ void main() {
         act: (bloc) => bloc.add(FetchRemindersEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -174,17 +152,8 @@ void main() {
           ).thenAnswer((_) async => MockModels.createReminder(id: 1));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateReminderEvent(origin: EventOrigin.dialog, request: request),
-        ),
-        expect: () => [
-          isA<RemindersLoading>(),
-          isA<ReminderCreated>().having(
-            (s) => s.reminder.id,
-            'reminder id',
-            1,
-          ),
-        ],
+        act: (bloc) => bloc.add(CreateReminderEvent(origin: EventOrigin.dialog, request: request)),
+        expect: () => [isA<RemindersLoading>(), isA<ReminderCreated>().having((s) => s.reminder.id, 'reminder id', 1)],
         verify: (_) {
           verify(() => mockReminderRepository.createReminder(any())).called(1);
         },
@@ -198,37 +167,23 @@ void main() {
           ).thenThrow(ValidationException(message: 'Invalid reminder data'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateReminderEvent(origin: EventOrigin.dialog, request: request),
-        ),
+        act: (bloc) => bloc.add(CreateReminderEvent(origin: EventOrigin.dialog, request: request)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid reminder data',
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', 'Invalid reminder data'),
         ],
       );
 
       blocTest<ReminderBloc, ReminderState>(
         'emits [RemindersLoading, RemindersError] for unexpected error during creation',
         build: () {
-          when(
-            () => mockReminderRepository.createReminder(any()),
-          ).thenThrow(Exception('Database error'));
+          when(() => mockReminderRepository.createReminder(any())).thenThrow(Exception('Database error'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateReminderEvent(origin: EventOrigin.dialog, request: request),
-        ),
+        act: (bloc) => bloc.add(CreateReminderEvent(origin: EventOrigin.dialog, request: request)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -250,21 +205,10 @@ void main() {
         build: () {
           when(
             () => mockReminderRepository.updateReminder(reminderId, any()),
-          ).thenAnswer(
-            (_) async => MockModels.createReminder(
-              id: reminderId,
-              message: 'Updated Reminder',
-            ),
-          );
+          ).thenAnswer((_) async => MockModels.createReminder(id: reminderId, message: 'Updated Reminder'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          UpdateReminderEvent(
-            origin: EventOrigin.dialog,
-            id: reminderId,
-            request: request,
-          ),
-        ),
+        act: (bloc) => bloc.add(UpdateReminderEvent(origin: EventOrigin.dialog, id: reminderId, request: request)),
         expect: () => [
           isA<RemindersLoading>(),
           isA<ReminderUpdated>()
@@ -272,9 +216,7 @@ void main() {
               .having((s) => s.reminder.message, 'message', 'Updated Reminder'),
         ],
         verify: (_) {
-          verify(
-            () => mockReminderRepository.updateReminder(reminderId, any()),
-          ).called(1);
+          verify(() => mockReminderRepository.updateReminder(reminderId, any())).called(1);
         },
       );
 
@@ -286,45 +228,23 @@ void main() {
           ).thenThrow(NotFoundException(message: 'Reminder not found'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          UpdateReminderEvent(
-            origin: EventOrigin.dialog,
-            id: reminderId,
-            request: request,
-          ),
-        ),
+        act: (bloc) => bloc.add(UpdateReminderEvent(origin: EventOrigin.dialog, id: reminderId, request: request)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            'Reminder not found',
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', 'Reminder not found'),
         ],
       );
 
       blocTest<ReminderBloc, ReminderState>(
         'emits [RemindersLoading, RemindersError] for unexpected error during update',
         build: () {
-          when(
-            () => mockReminderRepository.updateReminder(reminderId, any()),
-          ).thenThrow(Exception('Connection lost'));
+          when(() => mockReminderRepository.updateReminder(reminderId, any())).thenThrow(Exception('Connection lost'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          UpdateReminderEvent(
-            origin: EventOrigin.dialog,
-            id: reminderId,
-            request: request,
-          ),
-        ),
+        act: (bloc) => bloc.add(UpdateReminderEvent(origin: EventOrigin.dialog, id: reminderId, request: request)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -335,22 +255,13 @@ void main() {
       blocTest<ReminderBloc, ReminderState>(
         'emits [RemindersLoading, ReminderDeleted] when deletion succeeds',
         build: () {
-          when(
-            () => mockReminderRepository.deleteReminder(reminderId),
-          ).thenAnswer((_) async {});
+          when(() => mockReminderRepository.deleteReminder(reminderId)).thenAnswer((_) async {});
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteReminderEvent(origin: EventOrigin.dialog, id: reminderId),
-        ),
-        expect: () => [
-          isA<RemindersLoading>(),
-          isA<ReminderDeleted>().having((s) => s.id, 'id', reminderId),
-        ],
+        act: (bloc) => bloc.add(DeleteReminderEvent(origin: EventOrigin.dialog, id: reminderId)),
+        expect: () => [isA<RemindersLoading>(), isA<ReminderDeleted>().having((s) => s.id, 'id', reminderId)],
         verify: (_) {
-          verify(
-            () => mockReminderRepository.deleteReminder(reminderId),
-          ).called(1);
+          verify(() => mockReminderRepository.deleteReminder(reminderId)).called(1);
         },
       );
 
@@ -362,37 +273,23 @@ void main() {
           ).thenThrow(NotFoundException(message: 'Reminder not found'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteReminderEvent(origin: EventOrigin.dialog, id: reminderId),
-        ),
+        act: (bloc) => bloc.add(DeleteReminderEvent(origin: EventOrigin.dialog, id: reminderId)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            'Reminder not found',
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', 'Reminder not found'),
         ],
       );
 
       blocTest<ReminderBloc, ReminderState>(
         'emits [RemindersLoading, RemindersError] for unexpected error during deletion',
         build: () {
-          when(
-            () => mockReminderRepository.deleteReminder(reminderId),
-          ).thenThrow(Exception('Timeout'));
+          when(() => mockReminderRepository.deleteReminder(reminderId)).thenThrow(Exception('Timeout'));
           return reminderBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteReminderEvent(origin: EventOrigin.dialog, id: reminderId),
-        ),
+        act: (bloc) => bloc.add(DeleteReminderEvent(origin: EventOrigin.dialog, id: reminderId)),
         expect: () => [
           isA<RemindersLoading>(),
-          isA<RemindersError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<RemindersError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });

@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/data/models/base_model.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
@@ -19,6 +20,7 @@ import 'package:heliumapp/presentation/ui/components/spinner_field.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 
 class _CategoryProvidedWidget extends StatefulWidget {
@@ -58,12 +60,7 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
       _populateScreenData(widget.category!);
       isLoading = true;
       context.read<CategoryBloc>().add(
-        FetchCategoriesEvent(
-          origin: EventOrigin.dialog,
-          courseId: widget.courseId,
-          forceRefresh: true,
-          passive: true,
-        ),
+        FetchCategoriesEvent(origin: EventOrigin.dialog, courseId: widget.courseId, forceRefresh: true, passive: true),
       );
     } else {
       _formController.markChanged(userInitiated: false);
@@ -106,11 +103,8 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
               errorMessage = state.message;
               isLoading = false;
             });
-          } else if (state is CategoriesFetched &&
-              state.origin == EventOrigin.dialog &&
-              isLoading) {
-            final category = state.categories
-                .firstWhereOrNull((c) => c.id == widget.category!.id);
+          } else if (state is CategoriesFetched && state.origin == EventOrigin.dialog && isLoading) {
+            final category = state.categories.firstWhereOrNull((c) => c.id == widget.category!.id);
             setState(() {
               if (category == null) errorMessage = AppLocalizations.of(context).categoryNotFoundMessage;
               _populateScreenData(category ?? widget.category!);
@@ -141,6 +135,7 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
           label: AppLocalizations.of(context).categoryTitleLabel,
           autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
           controller: _formController.titleController,
+          inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
           readOnly: _isUncategorized,
           validator: BasicFormController.validateRequiredField,
           onChanged: (_) => _formController.markChanged(),
@@ -157,7 +152,7 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
                   label: AppLocalizations.of(context).categoryWeightLabel,
                   controller: _formController.weightController,
                   minValue: 0,
-                  maxValue: 100,
+                  maxValue: PlatformLimits.maxCategoryWeight.toDouble(),
                   allowDecimal: true,
                   onChanged: (_) => _formController.markChanged(),
                 ),

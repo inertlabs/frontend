@@ -6,9 +6,7 @@ enum AppPlatform { ios, android, web }
 /// Current platform; web wins over the underlying OS (iOS Safari is web).
 AppPlatform get currentAppPlatform {
   if (kIsWeb) return AppPlatform.web;
-  return defaultTargetPlatform == TargetPlatform.iOS
-      ? AppPlatform.ios
-      : AppPlatform.android;
+  return defaultTargetPlatform == TargetPlatform.iOS ? AppPlatform.ios : AppPlatform.android;
 }
 
 /// Per-platform donation-link visibility. Flip a flag to show or hide every
@@ -19,5 +17,4 @@ const Map<AppPlatform, bool> _donationVisibleByPlatform = {
   AppPlatform.web: true,
 };
 
-bool get showDonationLink =>
-    _donationVisibleByPlatform[currentAppPlatform] ?? true;
+bool get showDonationLink => _donationVisibleByPlatform[currentAppPlatform] ?? true;

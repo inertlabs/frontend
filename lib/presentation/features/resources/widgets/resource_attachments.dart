@@ -44,9 +44,6 @@ class _ResourceAttachmentsWidgetState extends BaseAttachmentsState {
 
   @override
   CreateAttachmentEvent createCreateAttachmentsEvent() {
-    return CreateAttachmentEvent(
-      files: filesToUpload,
-      resourceId: widget.entityId,
-    );
+    return CreateAttachmentEvent(files: filesToUpload, resourceId: widget.entityId);
   }
 }

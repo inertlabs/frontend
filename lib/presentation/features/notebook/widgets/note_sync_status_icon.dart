@@ -43,9 +43,7 @@ class NoteSyncStatusIcon extends StatelessWidget {
 
     if (note == null) {
       icon = Icons.cloud_outlined;
-      color = context.colorScheme.onSurface.withValues(
-        alpha: AppStyles.mutedTextAlpha,
-      );
+      color = context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha);
       tooltip = AppLocalizations.of(context).noteAutoSaveInactiveTooltip;
     } else {
       icon = Icons.cloud_done_outlined;
@@ -57,11 +55,7 @@ class NoteSyncStatusIcon extends StatelessWidget {
       message: tooltip,
       child: Padding(
         padding: HeliumIconButton.padding,
-        child: Icon(
-          icon,
-          size: HeliumIconButton.defaultIconSize(context),
-          color: color,
-        ),
+        child: Icon(icon, size: HeliumIconButton.defaultIconSize(context), color: color),
       ),
     );
   }

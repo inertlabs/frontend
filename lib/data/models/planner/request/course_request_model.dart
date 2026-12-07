@@ -1,3 +1,5 @@
+import 'package:heliumapp/utils/course_exception_helpers.dart';
+
 /// Server-side category provisioning template passed on course create; the backend seeds the
 /// corresponding default categories in the same request (see `CATEGORY_TEMPLATE_CHOICES`).
 enum CourseTemplate {
@@ -22,6 +24,7 @@ class CourseRequestModel {
   final String endDate;
   final int courseGroup;
   final int? template;
+  final List<DateTime>? exceptions;
 
   CourseRequestModel({
     required this.title,
@@ -37,6 +40,7 @@ class CourseRequestModel {
     required this.endDate,
     required this.courseGroup,
     this.template,
+    this.exceptions,
   });
 
   CourseRequestModel copyWith({int? template}) {
@@ -54,6 +58,7 @@ class CourseRequestModel {
       endDate: endDate,
       courseGroup: courseGroup,
       template: template ?? this.template,
+      exceptions: exceptions,
     );
   }
 
@@ -72,6 +77,7 @@ class CourseRequestModel {
       'end_date': endDate,
       'course_group': courseGroup,
       if (template != null) 'template': template,
+      if (exceptions != null) 'exceptions': CourseExceptionHelpers.formatExceptionsCsv(exceptions!),
     };
   }
 

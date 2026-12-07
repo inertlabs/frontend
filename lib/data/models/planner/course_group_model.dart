@@ -13,6 +13,7 @@ class CourseGroupModel extends BaseTitledModel {
   final bool exampleSchedule;
   final String shareToken;
   final bool shareEnabled;
+  final int numResources;
 
   CourseGroupModel({
     required super.id,
@@ -28,6 +29,7 @@ class CourseGroupModel extends BaseTitledModel {
     required this.exampleSchedule,
     required this.shareToken,
     required this.shareEnabled,
+    required this.numResources,
   });
 
   factory CourseGroupModel.fromJson(Map<String, dynamic> json) {
@@ -38,15 +40,14 @@ class CourseGroupModel extends BaseTitledModel {
       startDate: DateTime.parse(json['start_date']),
       endDate: DateTime.parse(json['end_date']),
       shownOnCalendar: json['shown_on_calendar'],
-      exceptions: CourseExceptionHelpers.parseCsvExceptions(
-        json['exceptions'] as String,
-      ),
+      exceptions: CourseExceptionHelpers.parseCsvExceptions(json['exceptions'] as String),
       overallGrade: toDouble(json['overall_grade']),
       gradeScale: GradeScaleBandModel.listFromJson(json['grade_scale']),
       gradeScaleTemplate: json['grade_scale_template'],
       exampleSchedule: json['example_schedule'],
       shareToken: json['share_token'],
       shareEnabled: json['share_enabled'],
+      numResources: json['num_resources'],
     );
   }
 }

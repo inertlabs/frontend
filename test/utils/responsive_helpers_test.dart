@@ -5,63 +5,27 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 void main() {
   group('Responsive.getDeviceTypeFromSize', () {
     test('returns mobile for width < 600', () {
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(320, 568)),
-        DeviceType.mobile,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(599, 800)),
-        DeviceType.mobile,
-      );
+      expect(Responsive.getDeviceTypeFromSize(const Size(320, 568)), DeviceType.mobile);
+      expect(Responsive.getDeviceTypeFromSize(const Size(599, 800)), DeviceType.mobile);
     });
 
     test('returns tablet for width >= 600 and < 1024', () {
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(600, 800)),
-        DeviceType.tablet,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(768, 1024)),
-        DeviceType.tablet,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(1023, 1366)),
-        DeviceType.tablet,
-      );
+      expect(Responsive.getDeviceTypeFromSize(const Size(600, 800)), DeviceType.tablet);
+      expect(Responsive.getDeviceTypeFromSize(const Size(768, 1024)), DeviceType.tablet);
+      expect(Responsive.getDeviceTypeFromSize(const Size(1023, 1366)), DeviceType.tablet);
     });
 
     test('returns desktop for width >= 1024', () {
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(1024, 768)),
-        DeviceType.desktop,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(1920, 1080)),
-        DeviceType.desktop,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(2560, 1440)),
-        DeviceType.desktop,
-      );
+      expect(Responsive.getDeviceTypeFromSize(const Size(1024, 768)), DeviceType.desktop);
+      expect(Responsive.getDeviceTypeFromSize(const Size(1920, 1080)), DeviceType.desktop);
+      expect(Responsive.getDeviceTypeFromSize(const Size(2560, 1440)), DeviceType.desktop);
     });
 
     test('handles boundary values correctly', () {
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(599.9, 800)),
-        DeviceType.mobile,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(600.0, 800)),
-        DeviceType.tablet,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(1023.9, 800)),
-        DeviceType.tablet,
-      );
-      expect(
-        Responsive.getDeviceTypeFromSize(const Size(1024.0, 800)),
-        DeviceType.desktop,
-      );
+      expect(Responsive.getDeviceTypeFromSize(const Size(599.9, 800)), DeviceType.mobile);
+      expect(Responsive.getDeviceTypeFromSize(const Size(600.0, 800)), DeviceType.tablet);
+      expect(Responsive.getDeviceTypeFromSize(const Size(1023.9, 800)), DeviceType.tablet);
+      expect(Responsive.getDeviceTypeFromSize(const Size(1024.0, 800)), DeviceType.desktop);
     });
   });
 
@@ -128,8 +92,7 @@ void main() {
       );
     });
 
-    testWidgets('getIconSize returns default values for each device type',
-        (tester) async {
+    testWidgets('getIconSize returns default values for each device type', (tester) async {
       // Mobile
       await tester.pumpWidget(
         MediaQuery(
@@ -170,17 +133,13 @@ void main() {
       );
     });
 
-    testWidgets('getIconSize returns custom values when provided',
-        (tester) async {
+    testWidgets('getIconSize returns custom values when provided', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(size: Size(400, 800)),
           child: Builder(
             builder: (context) {
-              expect(
-                Responsive.getIconSize(context, mobile: 16.0),
-                16.0,
-              );
+              expect(Responsive.getIconSize(context, mobile: 16.0), 16.0);
               return const SizedBox();
             },
           ),
@@ -194,10 +153,7 @@ void main() {
           data: const MediaQueryData(size: Size(400, 800)),
           child: Builder(
             builder: (context) {
-              expect(
-                Responsive.getFontSize(context, mobile: 14.0),
-                14.0,
-              );
+              expect(Responsive.getFontSize(context, mobile: 14.0), 14.0);
               return const SizedBox();
             },
           ),
@@ -213,25 +169,11 @@ void main() {
           child: Builder(
             builder: (context) {
               // No desktop or tablet specified, falls back to mobile
-              expect(
-                Responsive.getFontSize(context, mobile: 14.0),
-                14.0,
-              );
+              expect(Responsive.getFontSize(context, mobile: 14.0), 14.0);
               // Tablet specified, desktop falls back to tablet
-              expect(
-                Responsive.getFontSize(context, mobile: 14.0, tablet: 16.0),
-                16.0,
-              );
+              expect(Responsive.getFontSize(context, mobile: 14.0, tablet: 16.0), 16.0);
               // Desktop specified
-              expect(
-                Responsive.getFontSize(
-                  context,
-                  mobile: 14.0,
-                  tablet: 16.0,
-                  desktop: 18.0,
-                ),
-                18.0,
-              );
+              expect(Responsive.getFontSize(context, mobile: 14.0, tablet: 16.0, desktop: 18.0), 18.0);
               return const SizedBox();
             },
           ),
@@ -239,8 +181,7 @@ void main() {
       );
     });
 
-    testWidgets('getDialogWidth returns percentage width for mobile',
-        (tester) async {
+    testWidgets('getDialogWidth returns percentage width for mobile', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(size: Size(400, 800)),
@@ -254,8 +195,7 @@ void main() {
       );
     });
 
-    testWidgets('getDialogWidth returns fixed width for non-mobile',
-        (tester) async {
+    testWidgets('getDialogWidth returns fixed width for non-mobile', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(size: Size(1024, 768)),

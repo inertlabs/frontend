@@ -24,10 +24,7 @@ abstract class HomeworkRemoteDataSource extends BaseDataSource {
     bool forceRefresh = false,
   });
 
-  Future<HomeworkModel> getHomework({
-    required int id,
-    bool forceRefresh = false,
-  });
+  Future<HomeworkModel> getHomework({required int id, bool forceRefresh = false});
 
   Future<HomeworkModel> createHomework({
     required int groupId,
@@ -96,15 +93,11 @@ class HomeworkRemoteDataSourceImpl extends HomeworkRemoteDataSource {
       if (response.statusCode == 200) {
         if (response.data is List) {
           final List<dynamic> data = response.data;
-          final homeworks =
-              data.map((json) => HomeworkModel.fromJson(json)).toList();
+          final homeworks = data.map((json) => HomeworkModel.fromJson(json)).toList();
           _log.info('... fetched ${homeworks.length} Homework(s)');
           return homeworks;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -120,10 +113,7 @@ class HomeworkRemoteDataSourceImpl extends HomeworkRemoteDataSource {
   }
 
   @override
-  Future<HomeworkModel> getHomework({
-    required int id,
-    bool forceRefresh = false,
-  }) async {
+  Future<HomeworkModel> getHomework({required int id, bool forceRefresh = false}) async {
     try {
       _log.info('Fetching Homework $id ...');
       final response = await dioClient.dio.get(
@@ -168,7 +158,12 @@ class HomeworkRemoteDataSourceImpl extends HomeworkRemoteDataSource {
         final homework = HomeworkModel.fromJson(response.data);
         _log.info('... Homework ${homework.id} created for Course $courseId');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.homeworkCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'new'}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.homeworkCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'new'},
+          ),
+        );
         return homework;
       } else {
         throw unexpectedStatus(response);
@@ -201,7 +196,12 @@ class HomeworkRemoteDataSourceImpl extends HomeworkRemoteDataSource {
         final homework = HomeworkModel.fromJson(response.data);
         _log.info('... Homework $homeworkId cloned to ${homework.id}');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.homeworkCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'clone'}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.homeworkCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': 'clone'},
+          ),
+        );
         return homework;
       } else {
         throw unexpectedStatus(response);
@@ -229,11 +229,7 @@ class HomeworkRemoteDataSourceImpl extends HomeworkRemoteDataSource {
     try {
       _log.info('Updating Homework $homeworkId for Course $courseId ...');
       final response = await dioClient.dio.patch(
-        ApiUrl.plannerCourseGroupsCoursesHomeworkDetailsUrl(
-          groupId,
-          courseId,
-          homeworkId,
-        ),
+        ApiUrl.plannerCourseGroupsCoursesHomeworkDetailsUrl(groupId, courseId, homeworkId),
         data: request.toJson(),
         queryParameters: occurrenceQuery(occurrenceStart, onlyThisOccurrence: onlyThisOccurrence),
         options: ifMatchOptions(version),
@@ -266,11 +262,7 @@ class HomeworkRemoteDataSourceImpl extends HomeworkRemoteDataSource {
     try {
       _log.info('Deleting Homework $homeworkId for Course $courseId ...');
       final response = await dioClient.dio.delete(
-        ApiUrl.plannerCourseGroupsCoursesHomeworkDetailsUrl(
-          groupId,
-          courseId,
-          homeworkId,
-        ),
+        ApiUrl.plannerCourseGroupsCoursesHomeworkDetailsUrl(groupId, courseId, homeworkId),
         queryParameters: occurrenceQuery(occurrenceStart, onlyThisOccurrence: true),
       );
 

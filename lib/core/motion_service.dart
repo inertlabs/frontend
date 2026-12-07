@@ -13,6 +13,5 @@ class MotionService {
     _reduceMotion = systemReduceMotion;
   }
 
-  Duration effectiveDuration(Duration base) =>
-      _reduceMotion ? Duration.zero : base;
+  Duration effectiveDuration(Duration base) => _reduceMotion ? Duration.zero : base;
 }

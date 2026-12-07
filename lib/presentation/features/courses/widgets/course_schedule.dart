@@ -121,20 +121,15 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
         } else if (state is CourseScheduleDeleted) {
           SnackBarHelper.show(context, AppLocalizations.of(context).scheduleDeletedMessage);
           setState(() => _schedules.removeWhere((s) => s.id == state.id));
-        } else if (state is CourseExceptionsUpdated &&
-            state.course.id == widget.courseId) {
+        } else if (state is CourseExceptionsUpdated && state.course.id == widget.courseId) {
           setState(() => _courseExceptions = state.course.exceptions);
         } else if (state is CourseScreenDataFetched &&
             state.course != null &&
-            state.matches(
-              courseGroupId: widget.courseGroupId,
-              courseId: widget.courseId,
-            )) {
+            state.matches(courseGroupId: widget.courseGroupId, courseId: widget.courseId)) {
           setState(() => _applyCourseData(state.courseGroup, state.course!));
         } else if (_isFetchFailure(state)) {
           setState(() {
-            _error = (state as CoursesError).message ??
-                HeliumException.unexpectedErrorMessage;
+            _error = (state as CoursesError).message ?? HeliumException.unexpectedErrorMessage;
             _isLoading = false;
           });
         }
@@ -177,9 +172,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
   /// A list-load failure, as opposed to a create/delete failure (which must not
   /// discard the loaded list).
   bool _isFetchFailure(CourseState state) =>
-      state is CoursesError &&
-      state.origin == EventOrigin.subScreen &&
-      _isLoading;
+      state is CoursesError && state.origin == EventOrigin.subScreen && _isLoading;
 
   Widget _buildContent(BuildContext context) {
     if (_isLoading) {
@@ -187,12 +180,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
     }
 
     if (_error != null) {
-      return ErrorCard(
-        message: _error!,
-        source: 'course_schedule',
-        expanded: false,
-        onReload: _fetchScreenData,
-      );
+      return ErrorCard(message: _error!, source: 'course_schedule', expanded: false, onReload: _fetchScreenData);
     }
 
     return Column(
@@ -204,10 +192,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (widget.isEdit) ...[
-                  _buildCancellationsButton(context),
-                  const SizedBox(width: 12),
-                ],
+                if (widget.isEdit) ...[_buildCancellationsButton(context), const SizedBox(width: 12)],
                 HeliumIconButton(
                   onPressed: _onAdd,
                   icon: Icons.add,
@@ -237,9 +222,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
     final schedules = Sort.courseSchedulesForDisplay(_schedules);
 
     return ListView.builder(
-      padding: EdgeInsets.only(
-        bottom: HeliumFullScreenScrollView.insetOf(context),
-      ),
+      padding: EdgeInsets.only(bottom: HeliumFullScreenScrollView.insetOf(context)),
       itemCount: schedules.length,
       itemBuilder: (context, index) {
         final schedule = schedules[index];
@@ -293,8 +276,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
   }
 
   Widget _buildCancellationsButton(BuildContext context) {
-    final actionHeight =
-        Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24) + 12;
+    final actionHeight = Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24) + 12;
     return HeliumElevatedButton(
       buttonText: AppLocalizations.of(context).courseCancellationsTitle,
       backgroundColor: context.colorScheme.onSurfaceVariant,
@@ -306,29 +288,21 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
   }
 
   Future<void> _showCancellations() {
-    final schedules = Sort.courseSchedulesForDisplay(_schedules)
-        .where((schedule) => schedule.groupsByTime().isNotEmpty)
-        .toList();
-    final showsScopes = schedules.length > 1 ||
-        schedules.any((schedule) => schedule.exceptions.isNotEmpty);
+    final schedules = Sort.courseSchedulesForDisplay(
+      _schedules,
+    ).where((schedule) => schedule.groupsByTime().isNotEmpty).toList();
+    final showsScopes = schedules.length > 1 || schedules.any((schedule) => schedule.exceptions.isNotEmpty);
     final courseStart = _courseStartDate;
     final courseEnd = _courseEndDate;
     return showCourseExceptionsDialog(
       context: context,
       courseExceptions: _courseExceptions,
       onConfirm: _saveCancellations,
-      scheduleLabels: showsScopes
-          ? {for (final schedule in schedules) schedule.id: _scopeLabel(schedule)}
-          : const {},
-      scheduleExceptions: {
-        for (final schedule in schedules) schedule.id: schedule.exceptions,
-      },
+      scheduleLabels: showsScopes ? {for (final schedule in schedules) schedule.id: _scopeLabel(schedule)} : const {},
+      scheduleExceptions: {for (final schedule in schedules) schedule.id: schedule.exceptions},
       scheduleDateRanges: courseStart == null || courseEnd == null
           ? const {}
-          : {
-              for (final schedule in schedules)
-                schedule.id: _dateRange(schedule, courseStart, courseEnd),
-            },
+          : {for (final schedule in schedules) schedule.id: _dateRange(schedule, courseStart, courseEnd)},
       courseGroupExceptions: _courseGroupExceptions,
       firstDate: _courseStartDate,
       lastDate: _courseEndDate,
@@ -337,18 +311,12 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
 
   String _scopeLabel(CourseScheduleModel schedule) {
     final rotation = ScheduleTemplate.labelFor(schedule);
-    final meetings = rotation == null
-        ? schedule.meetingsLabel()
-        : '$rotation: ${schedule.meetingsLabel()}';
+    final meetings = rotation == null ? schedule.meetingsLabel() : '$rotation: ${schedule.meetingsLabel()}';
     final dateRange = schedule.overrideDateRangeLabel();
     return dateRange == null ? meetings : '$meetings • $dateRange';
   }
 
-  DateTimeRange _dateRange(
-    CourseScheduleModel schedule,
-    DateTime courseStart,
-    DateTime courseEnd,
-  ) {
+  DateTimeRange _dateRange(CourseScheduleModel schedule, DateTime courseStart, DateTime courseEnd) {
     final start = schedule.startDate;
     final end = schedule.endDate;
     return DateTimeRange(
@@ -357,16 +325,12 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
     );
   }
 
-  Future<String?> _saveCancellations(
-    List<DateTime> exceptions,
-    Map<int, List<DateTime>> scheduleExceptions,
-  ) async {
+  Future<String?> _saveCancellations(List<DateTime> exceptions, Map<int, List<DateTime>> scheduleExceptions) async {
     final bloc = context.read<CourseBloc>();
     if (!listEquals(exceptions, _courseExceptions)) {
       final outcome = bloc.stream.firstWhere(
         (state) =>
-            (state is CourseExceptionsUpdated &&
-                state.course.id == widget.courseId) ||
+            (state is CourseExceptionsUpdated && state.course.id == widget.courseId) ||
             (state is CoursesError && state.origin == EventOrigin.dialog),
       );
       bloc.add(
@@ -386,8 +350,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
 
       final outcome = bloc.stream.firstWhere(
         (state) =>
-            (state is CourseScheduleExceptionsUpdated &&
-                state.schedule.id == schedule.id) ||
+            (state is CourseScheduleExceptionsUpdated && state.schedule.id == schedule.id) ||
             (state is CoursesError && state.origin == EventOrigin.dialog),
       );
       bloc.add(

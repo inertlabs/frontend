@@ -11,20 +11,16 @@ class LastOAuthProviderStore {
   static const String _key = 'last_oauth_provider';
 
   SharedPreferencesAsync? _prefsOverride;
-  SharedPreferencesAsync get _prefs =>
-      _prefsOverride ??= SharedPreferencesAsync();
+  SharedPreferencesAsync get _prefs => _prefsOverride ??= SharedPreferencesAsync();
 
-  static LastOAuthProviderStore _instance =
-      LastOAuthProviderStore._internal();
+  static LastOAuthProviderStore _instance = LastOAuthProviderStore._internal();
 
   factory LastOAuthProviderStore() => _instance;
 
   LastOAuthProviderStore._internal();
 
   @visibleForTesting
-  LastOAuthProviderStore.forTesting({
-    required SharedPreferencesAsync prefs,
-  }) : _prefsOverride = prefs;
+  LastOAuthProviderStore.forTesting({required SharedPreferencesAsync prefs}) : _prefsOverride = prefs;
 
   @visibleForTesting
   static void resetForTesting() {

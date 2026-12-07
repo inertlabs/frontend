@@ -21,12 +21,9 @@ import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 
-typedef GpaAcrossTermsPoint = ({
-  String title,
-  double? termGpa,
-  double? cumulativeGpa,
-});
+typedef GpaAcrossTermsPoint = ({String title, double? termGpa, double? cumulativeGpa});
 
 class GradeHelper {
   /// Identifies one occurrence: a repeating assignment's occurrences share their series [HomeworkSeriesItemModel.id].
@@ -61,10 +58,8 @@ class GradeHelper {
     for (final category in categories) {
       if (category.weight <= 0) continue;
 
-      final catUngraded =
-          ungradedAssignments.where((item) => item.categoryId == category.id).toList();
-      final totalUngradedPossible =
-          catUngraded.fold(0.0, (sum, item) => sum + (item.pointsPossible ?? 0));
+      final catUngraded = ungradedAssignments.where((item) => item.categoryId == category.id).toList();
+      final totalUngradedPossible = catUngraded.fold(0.0, (sum, item) => sum + (item.pointsPossible ?? 0));
 
       final hasActualGrade = category.overallGrade >= 0 && category.numHomeworkGraded > 0;
 
@@ -81,13 +76,9 @@ class GradeHelper {
 
         if (hasActualGrade) {
           final totalPossible = category.pointsPossible + totalUngradedPossible;
-          categoryGrade = totalPossible > 0
-              ? (category.pointsEarned + earnedFromUngraded) / totalPossible * 100
-              : 0;
+          categoryGrade = totalPossible > 0 ? (category.pointsEarned + earnedFromUngraded) / totalPossible * 100 : 0;
         } else {
-          categoryGrade = totalUngradedPossible > 0
-              ? earnedFromUngraded / totalUngradedPossible * 100
-              : 0;
+          categoryGrade = totalUngradedPossible > 0 ? earnedFromUngraded / totalUngradedPossible * 100 : 0;
         }
       }
 
@@ -118,16 +109,22 @@ class GradeHelper {
   }
 
   /// Normalizes each side of the `/` on its own, so both read as decimals.
-  static String normalizeFraction(String text) =>
-      text.split('/').map(HeliumNumber.normalize).join('/');
+  static String normalizeFraction(String text) => text.split('/').map(HeliumNumber.normalize).join('/');
+
+  static String? validateGrade(String? text) {
+    if (text == null || text.trim().isEmpty) return null;
+    final l10n = LocaleNotifier().localizations;
+    final percent = parseGrade(text.trim());
+    if (percent == null || !percent.isFinite || percent.abs() > PlatformLimits.maxGradePercent) {
+      return l10n.plannerItemGradeInvalidError;
+    }
+    return null;
+  }
 
   /// Parses a grade value from various formats (strings like "X/Y", numbers, etc.)
   /// Returns the grade as a percentage (0-100) or null if invalid/not graded
   static double? parseGrade(dynamic grade) {
-    if (grade == null ||
-        grade == '' ||
-        grade == '-1/100' ||
-        grade == -1.0) {
+    if (grade == null || grade == '' || grade == '-1/100' || grade == -1.0) {
       return null;
     }
 
@@ -167,11 +164,8 @@ class GradeHelper {
     if (groupScale.isEmpty) return const [];
     final awarded = _gradesAwarded(groupScale);
     return [
-      for (final MapEntry(key: template, value: scale)
-          in GradeScaleTemplate.scales.entries)
-        if (template != GradeScaleTemplate.none &&
-            awarded.containsAll(_gradesAwarded(scale)))
-          template,
+      for (final MapEntry(key: template, value: scale) in GradeScaleTemplate.scales.entries)
+        if (template != GradeScaleTemplate.none && awarded.containsAll(_gradesAwarded(scale))) template,
     ];
   }
 
@@ -181,27 +175,19 @@ class GradeHelper {
   static String? gradeScaleLabelFor(CourseModel course, CourseGroupModel? group) {
     if (group == null || group.gradeScale.isEmpty) return null;
     return GradeScaleTemplate.labelFor(
-      course.gradeScaleTemplate ??
-          group.gradeScaleTemplate ??
-          GradeScaleTemplate.custom,
+      course.gradeScaleTemplate ?? group.gradeScaleTemplate ?? GradeScaleTemplate.custom,
     );
   }
 
-  static Set<(double, String)> _gradesAwarded(
-    List<GradeScaleBandModel> scale,
-  ) => {
-    for (final band in scale)
-      ((band.gradePoint * 100).round() / 100, band.label),
+  static Set<(double, String)> _gradesAwarded(List<GradeScaleBandModel> scale) => {
+    for (final band in scale) ((band.gradePoint * 100).round() / 100, band.label),
   };
 
   /// The band [grade] falls in on [gradeScale]: the last band whose
   /// `minGrade` the grade reaches as displayed (two places), so a grade above
   /// 100 falls in the top band. Null when [grade] is ungraded (null or
   /// negative) or there is no scale.
-  static GradeScaleBandModel? gradeBandFor(
-    double? grade,
-    List<GradeScaleBandModel> gradeScale,
-  ) {
+  static GradeScaleBandModel? gradeBandFor(double? grade, List<GradeScaleBandModel> gradeScale) {
     if (grade == null || grade < 0 || gradeScale.isEmpty) return null;
 
     final displayedGrade = _roundHalfUp(_roundHalfUp(grade, 4), 2);
@@ -214,24 +200,17 @@ class GradeHelper {
   }
 
   /// Mirrors `gradingservice.grade_point_for` on the platform.
-  static double? gradePointFor(
-    double? grade,
-    List<GradeScaleBandModel> gradeScale,
-  ) => gradeBandFor(grade, gradeScale)?.gradePoint;
+  static double? gradePointFor(double? grade, List<GradeScaleBandModel> gradeScale) =>
+      gradeBandFor(grade, gradeScale)?.gradePoint;
 
   /// The credit-weighted mean grade point of [classes] that have a grade point
   /// and credits, or null when none do. Mirrors `gradingservice.gpa_for` on
   /// the platform.
   static double? gpaFor(Iterable<({double credits, double? gradePoint})> classes) {
-    final credited = classes.where(
-      (c) => c.gradePoint != null && c.credits > 0,
-    );
+    final credited = classes.where((c) => c.gradePoint != null && c.credits > 0);
     if (credited.isEmpty) return null;
 
-    final points = credited.fold<double>(
-      0,
-      (sum, c) => sum + c.credits * c.gradePoint!,
-    );
+    final points = credited.fold<double>(0, (sum, c) => sum + c.credits * c.gradePoint!);
     final credits = credited.fold<double>(0, (sum, c) => sum + c.credits);
     return double.parse((points / credits).toStringAsFixed(4));
   }
@@ -248,22 +227,15 @@ class GradeHelper {
   }) {
     final pooledGroups = courseGroups.where((group) => group.inCumulativeGpa);
 
-    final classes = <({double credits, double? gradePoint})>[
-      (credits: priorCredits, gradePoint: priorGpa),
-    ];
+    final classes = <({double credits, double? gradePoint})>[(credits: priorCredits, gradePoint: priorGpa)];
     final points = <GpaAcrossTermsPoint>[
       if (priorCredits > 0)
         (title: LocaleNotifier().localizations.gradesPriorCreditsPoint, termGpa: null, cumulativeGpa: gpaFor(classes)),
     ];
     for (final group in pooledGroups) {
-      classes.addAll([
-        for (final course in group.courses)
-          (credits: course.credits, gradePoint: course.gradePoint),
-      ]);
+      classes.addAll([for (final course in group.courses) (credits: course.credits, gradePoint: course.gradePoint)]);
       if (group.gpa != null) {
-        points.add(
-          (title: group.title, termGpa: group.gpa, cumulativeGpa: gpaFor(classes)),
-        );
+        points.add((title: group.title, termGpa: group.gpa, cumulativeGpa: gpaFor(classes)));
       } else if (!onlyTermsWithGpa) {
         points.add((title: group.title, termGpa: null, cumulativeGpa: null));
       }
@@ -273,8 +245,7 @@ class GradeHelper {
 
   /// Whether a higher grade point is better on [gradeScale].
   static bool isHigherGradePointBetter(List<GradeScaleBandModel> gradeScale) =>
-      gradeScale.isEmpty ||
-      gradeScale.last.gradePoint >= gradeScale.first.gradePoint;
+      gradeScale.isEmpty || gradeScale.last.gradePoint >= gradeScale.first.gradePoint;
 
   static double _roundHalfUp(double value, int places) {
     var text = value.abs().toString();
@@ -289,8 +260,7 @@ class GradeHelper {
 
   static double displayedGpa(double gpa) => _roundHalfUp(gpa, 2);
 
-  static String gradePointForDisplay(double gradePoint) =>
-      HeliumNumber.format(gradePoint, fractionDigits: 2);
+  static String gradePointForDisplay(double gradePoint) => HeliumNumber.format(gradePoint, fractionDigits: 2);
 
   static String? gpaChangeForDisplay(double? current, double projected) {
     if (current == null) return null;
@@ -300,8 +270,7 @@ class GradeHelper {
     return change > 0 ? '+$amount' : '-$amount';
   }
 
-  static String minGradeForDisplay(double minGrade) =>
-      '${HeliumNumber.formatPercent(minGrade, trimZeros: true)}+';
+  static String minGradeForDisplay(double minGrade) => '${HeliumNumber.formatPercent(minGrade, trimZeros: true)}+';
 
   /// Formats a percentage value for display (e.g., category weights)
   /// Optionally shows 'N/A' for zero values
@@ -317,29 +286,17 @@ class GradeHelper {
     }
   }
 
-  static Map<int, int> largestRemainderPercents(
-    List<GradeCategoryModel> categories,
-    double total,
-  ) {
-    final gradedCats = categories
-        .where((c) => c.gradeByWeight != null && c.gradeByWeight! > 0)
-        .toList();
-    final rawValues = gradedCats
-        .map((c) => c.gradeByWeight! / total * 100)
-        .toList();
+  static Map<int, int> largestRemainderPercents(List<GradeCategoryModel> categories, double total) {
+    final gradedCats = categories.where((c) => c.gradeByWeight != null && c.gradeByWeight! > 0).toList();
+    final rawValues = gradedCats.map((c) => c.gradeByWeight! / total * 100).toList();
     final floors = rawValues.map((v) => v.floor()).toList();
     final remainder = 100 - floors.reduce((a, b) => a + b);
     final indices = List.generate(gradedCats.length, (i) => i)
-      ..sort(
-            (a, b) =>
-            (rawValues[b] - floors[b]).compareTo(rawValues[a] - floors[a]),
-      );
+      ..sort((a, b) => (rawValues[b] - floors[b]).compareTo(rawValues[a] - floors[a]));
     for (int i = 0; i < remainder; i++) {
       floors[indices[i]]++;
     }
-    return {
-      for (int i = 0; i < gradedCats.length; i++) gradedCats[i].id: floors[i],
-    };
+    return {for (int i = 0; i < gradedCats.length; i++) gradedCats[i].id: floors[i]};
   }
 
   static bool hasGrade(GradeCourseModel course) => GradeHelper.parseGrade(course.overallGrade) != null;
@@ -360,26 +317,22 @@ class GradeHelper {
     required double priorCredits,
     required double priorGpa,
   }) {
-    final withoutCredits = selectedGroup.courses
-        .where((c) => c.gradePoint != null && c.credits <= 0)
-        .length;
+    final withoutCredits = selectedGroup.courses.where((c) => c.gradePoint != null && c.credits <= 0).length;
     final hints = <String>[];
     if (withoutCredits > 0) {
       hints.add(LocaleNotifier().localizations.gradesClassesWithoutCreditsHint(withoutCredits));
     }
-    if (!selectedGroup.exampleSchedule &&
-        !selectedGroup.inCumulativeGpa &&
-        grades.any((g) => g.inCumulativeGpa)) {
-      hints.add(
-        LocaleNotifier().localizations.gradesScaleDiffersHint,
-      );
+    if (!selectedGroup.exampleSchedule && !selectedGroup.inCumulativeGpa && grades.any((g) => g.inCumulativeGpa)) {
+      hints.add(LocaleNotifier().localizations.gradesScaleDiffersHint);
     }
     if (priorCredits > 0) {
-      hints.add(LocaleNotifier().localizations.gradesPriorCreditsHint(
-        priorCredits,
-        HeliumNumber.format(priorCredits, trimZeros: true),
-        gradePointForDisplay(priorGpa),
-      ));
+      hints.add(
+        LocaleNotifier().localizations.gradesPriorCreditsHint(
+          priorCredits,
+          HeliumNumber.format(priorCredits, trimZeros: true),
+          gradePointForDisplay(priorGpa),
+        ),
+      );
     }
     return hints.isEmpty ? null : hints.join('\n\n');
   }

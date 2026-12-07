@@ -31,9 +31,7 @@ void Function()? registerQuillClipboardListeners({
   final keydownListener = (JSAny? event) {
     if (!isEditorFocused()) return;
     final keyEvent = event as KeyboardEvent;
-    if (keyEvent.key.toLowerCase() == 'v' &&
-        keyEvent.shiftKey &&
-        (keyEvent.metaKey || keyEvent.ctrlKey)) {
+    if (keyEvent.key.toLowerCase() == 'v' && keyEvent.shiftKey && (keyEvent.metaKey || keyEvent.ctrlKey)) {
       pasteAsPlainText = true;
     }
   }.toJS;
@@ -59,10 +57,7 @@ void Function()? registerQuillClipboardListeners({
     final plainRaw = clipEvent.clipboardData?.getData('text/plain') ?? '';
     final usePlainOnly = pasteAsPlainText;
     pasteAsPlainText = false;
-    onPaste(
-      usePlainOnly || htmlRaw.isEmpty ? null : htmlRaw,
-      plainRaw.isEmpty ? null : plainRaw,
-    );
+    onPaste(usePlainOnly || htmlRaw.isEmpty ? null : htmlRaw, plainRaw.isEmpty ? null : plainRaw);
   }.toJS;
 
   document.addEventListener('keydown', keydownListener, true.toJS);

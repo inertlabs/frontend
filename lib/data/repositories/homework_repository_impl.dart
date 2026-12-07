@@ -28,10 +28,7 @@ class HomeworkRepositoryImpl implements HomeworkRepository {
   }
 
   @override
-  Future<HomeworkModel> getHomework({
-    required int id,
-    bool forceRefresh = false,
-  }) async {
+  Future<HomeworkModel> getHomework({required int id, bool forceRefresh = false}) async {
     return remoteDataSource.getHomework(id: id, forceRefresh: forceRefresh);
   }
 
@@ -41,11 +38,7 @@ class HomeworkRepositoryImpl implements HomeworkRepository {
     required int courseId,
     required HomeworkRequestModel request,
   }) async {
-    return remoteDataSource.createHomework(
-      groupId: groupId,
-      courseId: courseId,
-      request: request,
-    );
+    return remoteDataSource.createHomework(groupId: groupId, courseId: courseId, request: request);
   }
 
   @override

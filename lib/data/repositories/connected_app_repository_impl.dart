@@ -8,9 +8,7 @@ class ConnectedAppRepositoryImpl implements ConnectedAppRepository {
   ConnectedAppRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<List<ConnectedAppModel>> getConnectedApps({
-    bool forceRefresh = false,
-  }) async {
+  Future<List<ConnectedAppModel>> getConnectedApps({bool forceRefresh = false}) async {
     return remoteDataSource.getConnectedApps(forceRefresh: forceRefresh);
   }
 

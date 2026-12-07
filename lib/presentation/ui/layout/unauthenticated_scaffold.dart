@@ -20,17 +20,11 @@ class UnauthenticatedScaffold extends StatelessWidget {
   final double maxWidth;
   final bool showCard;
 
-  const UnauthenticatedScaffold({
-    super.key,
-    required this.child,
-    this.maxWidth = 450,
-    this.showCard = true,
-  });
+  const UnauthenticatedScaffold({super.key, required this.child, this.maxWidth = 450, this.showCard = true});
 
   @override
   Widget build(BuildContext context) {
-    final keyboardInset =
-        kIsWeb ? 0.0 : MediaQuery.viewInsetsOf(context).bottom;
+    final keyboardInset = kIsWeb ? 0.0 : MediaQuery.viewInsetsOf(context).bottom;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,

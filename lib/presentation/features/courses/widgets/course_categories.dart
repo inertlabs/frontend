@@ -72,8 +72,7 @@ class _CourseCategoriesContent extends StatefulWidget {
   });
 
   @override
-  State<_CourseCategoriesContent> createState() =>
-      _CourseCategoriesContentState();
+  State<_CourseCategoriesContent> createState() => _CourseCategoriesContentState();
 }
 
 class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
@@ -105,8 +104,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
             isLoading = false;
             _error = null;
           });
-        } else if (state is CategoriesError &&
-            state.origin == EventOrigin.screen) {
+        } else if (state is CategoriesError && state.origin == EventOrigin.screen) {
           setState(() {
             _error = state.message ?? HeliumException.unexpectedErrorMessage;
             isLoading = false;
@@ -117,13 +115,10 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
             _categories.add(state.category);
             Sort.byCategoryTitle(_categories);
           });
-        } else if (state
-            case CategoryUpdated(:final category) ||
-                CategoryConflict(latest: final category)) {
+        } else if (state case CategoryUpdated(:final category) || CategoryConflict(latest: final category)) {
           // No snackbar on updates
           setState(() {
-            _categories[_categories.indexWhere((c) => c.id == category.id)] =
-                category;
+            _categories[_categories.indexWhere((c) => c.id == category.id)] = category;
             Sort.byCategoryTitle(_categories);
           });
         } else if (state is CategoryDeleted) {
@@ -143,11 +138,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
       _error = null;
     });
     context.read<CategoryBloc>().add(
-      FetchCategoriesEvent(
-        origin: EventOrigin.screen,
-        courseId: widget.courseId,
-        forceRefresh: true,
-      ),
+      FetchCategoriesEvent(origin: EventOrigin.screen, courseId: widget.courseId, forceRefresh: true),
     );
   }
 
@@ -213,9 +204,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
 
   Widget _buildCategoriesList() {
     return ListView.builder(
-      padding: EdgeInsets.only(
-        bottom: HeliumFullScreenScrollView.insetOf(context),
-      ),
+      padding: EdgeInsets.only(bottom: HeliumFullScreenScrollView.insetOf(context)),
       itemCount: _categories.length,
       itemBuilder: (context, index) {
         final category = _categories[index];
@@ -242,10 +231,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CategoryTitleLabel(
-                      title: category.displayTitle,
-                      color: category.color,
-                    ),
+                    CategoryTitleLabel(title: category.displayTitle, color: category.color),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -253,29 +239,16 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                           message: AppLocalizations.of(context).categoryWeightTooltip,
                           child: Icon(
                             Icons.balance,
-                            size: Responsive.getIconSize(
-                              context,
-                              mobile: 14,
-                              tablet: 16,
-                              desktop: 18,
-                            ),
-                            color: context.colorScheme.onSurface.withValues(
-                              alpha: 0.6,
-                            ),
+                            size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18),
+                            color: context.colorScheme.onSurface.withValues(alpha: 0.6),
                           ),
                         ),
                         const SizedBox(width: 4),
                         SelectableText(
-                          GradeHelper.percentForDisplay(
-                            category.weight.toString(),
-                            true,
-                          ),
-                          style: AppStyles.standardBodyTextLight(context)
-                              .copyWith(
-                                color: context.colorScheme.onSurface.withValues(
-                                  alpha: 0.6,
-                                ),
-                              ),
+                          GradeHelper.percentForDisplay(category.weight.toString(), true),
+                          style: AppStyles.standardBodyTextLight(
+                            context,
+                          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
                         ),
                         if (category.numHomework != null) ...[
                           const SizedBox(width: 16),
@@ -283,25 +256,16 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                             message: AppLocalizations.of(context).categoryAssignmentsTooltip,
                             child: Icon(
                               Icons.assignment_outlined,
-                              size: Responsive.getIconSize(
-                                context,
-                                mobile: 16,
-                                tablet: 18,
-                                desktop: 20,
-                              ),
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.6,
-                              ),
+                              size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
+                              color: context.colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
                           const SizedBox(width: 4),
                           SelectableText(
                             '${category.numHomework}',
-                            style: AppStyles.standardBodyTextLight(context)
-                                .copyWith(
-                                  color: context.colorScheme.onSurface
-                                      .withValues(alpha: 0.6),
-                                ),
+                            style: AppStyles.standardBodyTextLight(
+                              context,
+                            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
                           ),
                         ],
                       ],
@@ -309,8 +273,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                   ],
                 ),
               ),
-              if (PlannerHelper.shouldShowEditButton(context) || !category.isUncategorized)
-                const SizedBox(width: 8),
+              if (PlannerHelper.shouldShowEditButton(context) || !category.isUncategorized) const SizedBox(width: 8),
               if (PlannerHelper.shouldShowEditButton(context)) ...[
                 HeliumIconButton(
                   onPressed: () => _onEdit(category),
@@ -327,9 +290,9 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                       parentContext: context,
                       item: category,
                       label: category.displayTitle,
-                      additionalWarning: AppLocalizations.of(context).categoryDeleteWarning(
-                        AppLocalizations.of(context).categoryUncategorizedTitle,
-                      ),
+                      additionalWarning: AppLocalizations.of(
+                        context,
+                      ).categoryDeleteWarning(AppLocalizations.of(context).categoryUncategorizedTitle),
                       onDelete: (c) {
                         context.read<CategoryBloc>().add(
                           DeleteCategoryEvent(

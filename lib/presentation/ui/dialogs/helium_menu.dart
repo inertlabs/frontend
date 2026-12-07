@@ -21,16 +21,11 @@ Future<void> showHeliumMenu({
   }
 
   final RenderBox anchor = anchorContext.findRenderObject() as RenderBox;
-  final RenderBox overlay =
-      Overlay.of(context, rootOverlay: true).context.findRenderObject()
-          as RenderBox;
+  final RenderBox overlay = Overlay.of(context, rootOverlay: true).context.findRenderObject() as RenderBox;
   final RelativeRect position = RelativeRect.fromRect(
     Rect.fromPoints(
       anchor.localToGlobal(Offset.zero, ancestor: overlay),
-      anchor.localToGlobal(
-        anchor.size.bottomRight(Offset.zero),
-        ancestor: overlay,
-      ),
+      anchor.localToGlobal(anchor.size.bottomRight(Offset.zero), ancestor: overlay),
     ),
     Offset.zero & overlay.size,
   );
@@ -70,15 +65,10 @@ class HeliumMenuContent extends StatelessWidget {
       color: context.colorScheme.surface,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight:
-              MediaQuery.of(context).size.height *
-              AppConstants.bottomSheetMaxHeightFactor,
+          maxHeight: MediaQuery.of(context).size.height * AppConstants.bottomSheetMaxHeightFactor,
         ),
         child: SingleChildScrollView(
-          child: Padding(
-            padding: Responsive.sheetContentPadding(context),
-            child: child,
-          ),
+          child: Padding(padding: Responsive.sheetContentPadding(context), child: child),
         ),
       ),
     );
@@ -121,19 +111,10 @@ class HeliumMenuItemRow extends StatelessWidget {
   final Widget? label;
   final Widget? action;
 
-  const HeliumMenuItemRow({
-    super.key,
-    required IconData this.icon,
-    required String this.title,
-    this.action,
-  }) : label = null;
+  const HeliumMenuItemRow({super.key, required IconData this.icon, required String this.title, this.action})
+    : label = null;
 
-  const HeliumMenuItemRow.label({
-    super.key,
-    required Widget this.label,
-    this.action,
-  }) : icon = null,
-       title = null;
+  const HeliumMenuItemRow.label({super.key, required Widget this.label, this.action}) : icon = null, title = null;
 
   @override
   Widget build(BuildContext context) {
@@ -151,34 +132,30 @@ class HeliumMenuItemRow extends StatelessWidget {
 
   List<Widget> _buildItem(BuildContext context) {
     if (label case final label?) {
-      return [Expanded(child: Align(alignment: Alignment.centerLeft, child: label))];
+      return [
+        Expanded(
+          child: Align(alignment: Alignment.centerLeft, child: label),
+        ),
+      ];
     }
     return [
       Icon(icon, color: context.colorScheme.primary, size: 20),
       const SizedBox(width: 12),
       Expanded(
-        child: Text(
-          title!,
-          style: AppStyles.standardBodyText(context),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: Text(title!, style: AppStyles.standardBodyText(context), maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     ];
   }
 }
 
 class _HeliumMenuItem extends PopupMenuItem<void> {
-  const _HeliumMenuItem({required super.child})
-    : super(enabled: false, padding: EdgeInsets.zero);
+  const _HeliumMenuItem({required super.child}) : super(enabled: false, padding: EdgeInsets.zero);
 
   @override
-  PopupMenuItemState<void, _HeliumMenuItem> createState() =>
-      _HeliumMenuItemState();
+  PopupMenuItemState<void, _HeliumMenuItem> createState() => _HeliumMenuItemState();
 }
 
-class _HeliumMenuItemState
-    extends PopupMenuItemState<void, _HeliumMenuItem> {
+class _HeliumMenuItemState extends PopupMenuItemState<void, _HeliumMenuItem> {
   @override
   Widget buildSemantics({required Widget child}) => child;
 

@@ -1,12 +1,7 @@
 import 'package:heliumapp/data/models/base_model.dart';
 
 class ResourceGroupModel extends BaseTitledModel {
-  ResourceGroupModel({
-    required super.id,
-    required super.title,
-    required super.shownOnCalendar,
-    super.version,
-  });
+  ResourceGroupModel({required super.id, required super.title, required super.shownOnCalendar, super.version});
 
   factory ResourceGroupModel.fromJson(Map<String, dynamic> json) {
     return ResourceGroupModel(

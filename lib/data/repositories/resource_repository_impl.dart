@@ -16,9 +16,7 @@ class ResourceRepositoryImpl implements ResourceRepository {
   }
 
   @override
-  Future<ResourceGroupModel> createResourceGroup({
-    required ResourceGroupRequestModel request,
-  }) async {
+  Future<ResourceGroupModel> createResourceGroup({required ResourceGroupRequestModel request}) async {
     return remoteDataSource.createResourceGroup(request: request);
   }
 
@@ -28,11 +26,7 @@ class ResourceRepositoryImpl implements ResourceRepository {
     required ResourceGroupRequestModel request,
     String? version,
   }) async {
-    return remoteDataSource.updateResourceGroup(
-      groupId: id,
-      request: request,
-      version: version,
-    );
+    return remoteDataSource.updateResourceGroup(groupId: id, request: request, version: version);
   }
 
   @override
@@ -56,27 +50,13 @@ class ResourceRepositoryImpl implements ResourceRepository {
   }
 
   @override
-  Future<ResourceModel> getResource({
-    required int groupId,
-    required int resourceId,
-    bool forceRefresh = false,
-  }) async {
-    return remoteDataSource.getResourceById(
-      groupId: groupId,
-      resourceId: resourceId,
-      forceRefresh: forceRefresh,
-    );
+  Future<ResourceModel> getResource({required int groupId, required int resourceId, bool forceRefresh = false}) async {
+    return remoteDataSource.getResourceById(groupId: groupId, resourceId: resourceId, forceRefresh: forceRefresh);
   }
 
   @override
-  Future<ResourceModel> createResource({
-    required int groupId,
-    required ResourceRequestModel request,
-  }) async {
-    return remoteDataSource.createResource(
-      groupId: groupId,
-      request: request,
-    );
+  Future<ResourceModel> createResource({required int groupId, required ResourceRequestModel request}) async {
+    return remoteDataSource.createResource(groupId: groupId, request: request);
   }
 
   @override
@@ -95,13 +75,7 @@ class ResourceRepositoryImpl implements ResourceRepository {
   }
 
   @override
-  Future<void> deleteResource({
-    required int groupId,
-    required int resourceId,
-  }) async {
-    return remoteDataSource.deleteResource(
-      groupId: groupId,
-      resourceId: resourceId,
-    );
+  Future<void> deleteResource({required int groupId, required int resourceId}) async {
+    return remoteDataSource.deleteResource(groupId: groupId, resourceId: resourceId);
   }
 }

@@ -8,6 +8,7 @@ import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 
 const Color seedColor = Color(0xff418eb9);
+
 class AppTheme {
   static ThemeData light({bool reduceMotion = false}) {
     final colorScheme = ColorScheme.fromSeed(
@@ -51,10 +52,7 @@ class AppTheme {
   /// default; when the OS asks for increased contrast, success, warning, and
   /// info are moved only as far as WCAG AA requires, including on their own
   /// tints and on container surfaces.
-  static SemanticColors applyIncreasedContrast(
-    SemanticColors semantic,
-    ColorScheme colorScheme,
-  ) {
+  static SemanticColors applyIncreasedContrast(SemanticColors semantic, ColorScheme colorScheme) {
     if (!ContrastService().increaseContrast) return semantic;
 
     return semantic.copyWith(
@@ -75,20 +73,18 @@ class AppTheme {
     return target;
   }
 
-  static ThemeData _buildTheme(
-    ColorScheme colorScheme,
-    SemanticColors semantic, {
-    bool reduceMotion = false,
-  }) {
+  static ThemeData _buildTheme(ColorScheme colorScheme, SemanticColors semantic, {bool reduceMotion = false}) {
     return ThemeData(
       pageTransitionsTheme: reduceMotion
-          ? const PageTransitionsTheme(builders: {
-              TargetPlatform.android: _NoMotionPageTransitionsBuilder(),
-              TargetPlatform.iOS: _NoMotionPageTransitionsBuilder(),
-              TargetPlatform.macOS: _NoMotionPageTransitionsBuilder(),
-              TargetPlatform.windows: _NoMotionPageTransitionsBuilder(),
-              TargetPlatform.linux: _NoMotionPageTransitionsBuilder(),
-            })
+          ? const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: _NoMotionPageTransitionsBuilder(),
+                TargetPlatform.iOS: _NoMotionPageTransitionsBuilder(),
+                TargetPlatform.macOS: _NoMotionPageTransitionsBuilder(),
+                TargetPlatform.windows: _NoMotionPageTransitionsBuilder(),
+                TargetPlatform.linux: _NoMotionPageTransitionsBuilder(),
+              },
+            )
           : const PageTransitionsTheme(),
       platform: PlatformBehavior.hostPlatform,
       useMaterial3: true,
@@ -124,15 +120,11 @@ class AppTheme {
         fillColor: colorScheme.surface,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(
-            color: colorScheme.outline.withValues(alpha: 0.2),
-          ),
+          borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.2)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(
-            color: colorScheme.outline.withValues(alpha: 0.2),
-          ),
+          borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.2)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -156,9 +148,7 @@ class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          textStyle: WidgetStateProperty.all(
-            AppStyles.poppins(fontWeight: FontWeight.w600),
-          ),
+          textStyle: WidgetStateProperty.all(AppStyles.poppins(fontWeight: FontWeight.w600)),
           backgroundColor: WidgetStateColor.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
               return colorScheme.primary;
@@ -176,9 +166,7 @@ class AppTheme {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           ),
           side: WidgetStateProperty.all<BorderSide>(
-            BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.6),
-            ),
+            BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
           ),
         ),
       ),
@@ -188,9 +176,7 @@ class AppTheme {
       ),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
-          shape: WidgetStateProperty.all(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          ),
+          shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
               return colorScheme.onSurface.withValues(alpha: 0.38);
@@ -209,14 +195,8 @@ class AppTheme {
       timePickerTheme: TimePickerThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         dayPeriodColor: colorScheme.primary.withValues(alpha: 0.3),
-        hourMinuteTextStyle: AppStyles.poppins(
-          fontSize: 56,
-          fontWeight: FontWeight.w400,
-        ),
-        dayPeriodTextStyle: AppStyles.poppins(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        hourMinuteTextStyle: AppStyles.poppins(fontSize: 56, fontWeight: FontWeight.w400),
+        dayPeriodTextStyle: AppStyles.poppins(fontSize: 14, fontWeight: FontWeight.w500),
         helpTextStyle: AppStyles.poppins(
           fontSize: 12,
           fontWeight: FontWeight.w500,
@@ -227,10 +207,7 @@ class AppTheme {
           backgroundColor: colorScheme.outline,
           minimumWidth: 0,
         ),
-        confirmButtonStyle: HeliumElevatedButton.baseStyle(
-          colorScheme,
-          minimumWidth: 0,
-        ),
+        confirmButtonStyle: HeliumElevatedButton.baseStyle(colorScheme, minimumWidth: 0),
       ),
       datePickerTheme: DatePickerThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -239,10 +216,7 @@ class AppTheme {
           fontWeight: FontWeight.w500,
           color: colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
         ),
-        headerHeadlineStyle: AppStyles.poppins(
-          fontSize: 32,
-          fontWeight: FontWeight.w400,
-        ),
+        headerHeadlineStyle: AppStyles.poppins(fontSize: 32, fontWeight: FontWeight.w400),
         weekdayStyle: AppStyles.poppins(
           fontSize: 12,
           fontWeight: FontWeight.w500,
@@ -255,23 +229,14 @@ class AppTheme {
           backgroundColor: colorScheme.outline,
           minimumWidth: 0,
         ),
-        confirmButtonStyle: HeliumElevatedButton.baseStyle(
-          colorScheme,
-          minimumWidth: 0,
-        ),
+        confirmButtonStyle: HeliumElevatedButton.baseStyle(colorScheme, minimumWidth: 0),
       ),
       snackBarTheme: SnackBarThemeData(
-        contentTextStyle: AppStyles.poppins(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        contentTextStyle: AppStyles.poppins(fontSize: 14, fontWeight: FontWeight.w500),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      dividerTheme: DividerThemeData(
-        color: colorScheme.outline.withValues(alpha: 0.2),
-        thickness: 1,
-      ),
+      dividerTheme: DividerThemeData(color: colorScheme.outline.withValues(alpha: 0.2), thickness: 1),
       extensions: [applyIncreasedContrast(semantic, colorScheme)],
     );
   }
@@ -282,8 +247,7 @@ extension ThemeContextExtension on BuildContext {
 
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
 
-  SemanticColors get semanticColors =>
-      Theme.of(this).extension<SemanticColors>() ?? SemanticColors.light;
+  SemanticColors get semanticColors => Theme.of(this).extension<SemanticColors>() ?? SemanticColors.light;
 
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 }

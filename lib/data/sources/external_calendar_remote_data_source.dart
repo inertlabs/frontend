@@ -15,9 +15,7 @@ import 'package:logging/logging.dart';
 final _log = Logger('data.sources');
 
 abstract class ExternalCalendarRemoteDataSource extends BaseDataSource {
-  Future<List<ExternalCalendarModel>> getExternalCalendars({
-    bool forceRefresh = false,
-  });
+  Future<List<ExternalCalendarModel>> getExternalCalendars({bool forceRefresh = false});
 
   Future<List<ExternalCalendarEventModel>> getExternalCalendarEvents({
     required DateTime from,
@@ -26,9 +24,7 @@ abstract class ExternalCalendarRemoteDataSource extends BaseDataSource {
     bool forceRefresh = false,
   });
 
-  Future<ExternalCalendarModel> createExternalCalendar({
-    required ExternalCalendarRequestModel payload,
-  });
+  Future<ExternalCalendarModel> createExternalCalendar({required ExternalCalendarRequestModel payload});
 
   Future<ExternalCalendarModel> updateExternalCalendar({
     required int calendarId,
@@ -39,16 +35,13 @@ abstract class ExternalCalendarRemoteDataSource extends BaseDataSource {
   Future<void> deleteExternalCalendar({required int calendarId});
 }
 
-class ExternalCalendarRemoteDataSourceImpl
-    extends ExternalCalendarRemoteDataSource {
+class ExternalCalendarRemoteDataSourceImpl extends ExternalCalendarRemoteDataSource {
   final DioClient dioClient;
 
   ExternalCalendarRemoteDataSourceImpl({required this.dioClient});
 
   @override
-  Future<List<ExternalCalendarModel>> getExternalCalendars({
-    bool forceRefresh = false,
-  }) async {
+  Future<List<ExternalCalendarModel>> getExternalCalendars({bool forceRefresh = false}) async {
     try {
       _log.info('Fetching ExternalCalendars ...');
 
@@ -74,9 +67,7 @@ class ExternalCalendarRemoteDataSourceImpl
           rawList = const [];
         }
 
-        final calendars = rawList
-            .map((json) => ExternalCalendarModel.fromJson(json))
-            .toList();
+        final calendars = rawList.map((json) => ExternalCalendarModel.fromJson(json)).toList();
 
         _log.info('... fetched ${calendars.length} ExternalCalendar(s)');
         return calendars;
@@ -105,14 +96,10 @@ class ExternalCalendarRemoteDataSourceImpl
 
       // Use toIso8601String() which includes timezone offset for TZDateTime.
       // This ensures the backend interprets date boundaries consistently.
-      final Map<String, dynamic> queryParameters = {
-        'from': from.toIso8601String(),
-        'to': to.toIso8601String(),
-      };
+      final Map<String, dynamic> queryParameters = {'from': from.toIso8601String(), 'to': to.toIso8601String()};
       if (shownOnCalendar != null) {
         queryParameters['shown_on_calendar'] = shownOnCalendar;
       }
-
 
       final response = await dioClient.dio.get(
         ApiUrl.externalCalendarsEventsListUrl,
@@ -123,21 +110,14 @@ class ExternalCalendarRemoteDataSourceImpl
       if (response.statusCode == 200) {
         if (response.data is List) {
           final List<dynamic> data = response.data;
-          final events = data
-              .map((json) => ExternalCalendarEventModel.fromJson(json))
-              .toList();
+          final events = data.map((json) => ExternalCalendarEventModel.fromJson(json)).toList();
           _log.info('... fetched ${events.length} ExternalCalendarEvent(s)');
           return events;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
-        throw ServerException(
-          message: HeliumException.unexpectedErrorMessage,
-        );
+        throw ServerException(message: HeliumException.unexpectedErrorMessage);
       }
     } on DioException catch (e, s) {
       throw handleDioError(e, s);
@@ -150,22 +130,22 @@ class ExternalCalendarRemoteDataSourceImpl
   }
 
   @override
-  Future<ExternalCalendarModel> createExternalCalendar({
-    required ExternalCalendarRequestModel payload,
-  }) async {
+  Future<ExternalCalendarModel> createExternalCalendar({required ExternalCalendarRequestModel payload}) async {
     try {
       _log.info('Creating ExternalCalendar ...');
 
-      final response = await dioClient.dio.post(
-        ApiUrl.externalCalendarsListUrl,
-        data: payload.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.externalCalendarsListUrl, data: payload.toJson());
 
       if (response.statusCode == 201) {
         final calendar = ExternalCalendarModel.fromJson(response.data);
         _log.info('... ExternalCalendar ${calendar.id} created');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.externalCalendarAdd, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.externalCalendarAdd,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return calendar;
       } else {
         throw ServerException(message: HeliumException.unexpectedErrorMessage);
@@ -217,9 +197,7 @@ class ExternalCalendarRemoteDataSourceImpl
     try {
       _log.info('Deleting ExternalCalendar $calendarId ...');
 
-      final response = await dioClient.dio.delete(
-        ApiUrl.externalCalendarDetailUrl(calendarId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.externalCalendarDetailUrl(calendarId));
 
       if (response.statusCode == 204) {
         _log.info('... ExternalCalendar $calendarId deleted');

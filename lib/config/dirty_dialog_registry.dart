@@ -23,8 +23,7 @@ class DirtyDialogRegistry {
   static String? _pendingTargetPath;
   static bool _promptInFlight = false;
 
-  static bool isWithin(String path, String prefix) =>
-      path == prefix || path.startsWith('$prefix/');
+  static bool isWithin(String path, String prefix) => path == prefix || path.startsWith('$prefix/');
 
   static bool hasUnsavedChanges() => _dirtyCheck?.call() == true;
 
@@ -46,10 +45,7 @@ class DirtyDialogRegistry {
   /// Updates the tracked full URL — call from the dialog's router listener
   /// when in-dialog navigation (step changes) updates the URL while still
   /// within [prefix]. No-ops when [prefix] doesn't own the active slot.
-  static void updateFullPath({
-    required String prefix,
-    required String fullPath,
-  }) {
+  static void updateFullPath({required String prefix, required String fullPath}) {
     if (_activePrefix != prefix) return;
     _activeFullPath = fullPath;
   }

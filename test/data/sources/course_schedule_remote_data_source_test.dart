@@ -30,33 +30,26 @@ void main() {
 
   group('CourseScheduleRemoteDataSource', () {
     group('getCourseSchedules', () {
-      test(
-        'returns list of CourseScheduleModel on successful response',
-        () async {
-          // GIVEN
-          final schedulesJson = [
-            givenCourseScheduleJson(id: 1, daysOfWeek: '1010100'),
-            givenCourseScheduleJson(id: 2, daysOfWeek: '0101010'),
-          ];
-          when(
-            () => mockDio.get(any()),
-          ).thenAnswer((_) async => givenSuccessResponse(schedulesJson));
+      test('returns list of CourseScheduleModel on successful response', () async {
+        // GIVEN
+        final schedulesJson = [
+          givenCourseScheduleJson(id: 1, daysOfWeek: '1010100'),
+          givenCourseScheduleJson(id: 2, daysOfWeek: '0101010'),
+        ];
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(schedulesJson));
 
-          // WHEN
-          final result = await dataSource.getCourseSchedules();
+        // WHEN
+        final result = await dataSource.getCourseSchedules();
 
-          // THEN
-          expect(result.length, equals(2));
-          expect(result[0].daysOfWeek, equals('1010100'));
-          expect(result[1].daysOfWeek, equals('0101010'));
-        },
-      );
+        // THEN
+        expect(result.length, equals(2));
+        expect(result[0].daysOfWeek, equals('1010100'));
+        expect(result[1].daysOfWeek, equals('0101010'));
+      });
 
       test('returns empty list when API returns empty array', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         final result = await dataSource.getCourseSchedules();
@@ -67,25 +60,17 @@ void main() {
 
       test('throws HeliumException on invalid response format', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseSchedules(),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.getCourseSchedules(), throwsA(isA<HeliumException>()));
       });
     });
 
     group('getCourseScheduleForCourse', () {
       test('returns CourseScheduleModel on successful response', () async {
         // GIVEN
-        final scheduleJson = givenCourseScheduleJson(
-          id: 1,
-          daysOfWeek: '1111100',
-        );
+        final scheduleJson = givenCourseScheduleJson(id: 1, daysOfWeek: '1111100');
         var callCount = 0;
         when(() => mockDio.get(any())).thenAnswer((_) async {
           callCount++;
@@ -109,15 +94,10 @@ void main() {
 
       test('throws HeliumException when no schedule found', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseScheduleForCourse(1, 1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.getCourseScheduleForCourse(1, 1), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -143,9 +123,7 @@ void main() {
       test('returns updated CourseScheduleModel on 200 response', () async {
         // GIVEN
         final json = givenCourseScheduleJson(id: 1, daysOfWeek: '1111111');
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = givenCourseScheduleRequestModel(daysOfWeek: '1111111');
 
@@ -163,10 +141,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseSchedules(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getCourseSchedules(), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
@@ -174,10 +149,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCourseSchedules(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getCourseSchedules(), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

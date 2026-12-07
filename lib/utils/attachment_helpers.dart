@@ -14,24 +14,20 @@ class AttachmentGroups {
 
   /// The assignment's own attachments, then those it pulls through, leaving
   /// out sources with none.
-  static List<AttachmentGroup> forHomework(
-    HomeworkModel homework,
-    List<AttachmentModel> attachments,
-  ) =>
-      [
-        ..._group(null, attachments.where((a) => a.homework == homework.id)),
-        ...pulledThroughForHomework(homework, attachments),
-      ];
+  static List<AttachmentGroup> forHomework(HomeworkModel homework, List<AttachmentModel> attachments) => [
+    ..._group(null, attachments.where((a) => a.homework == homework.id)),
+    ...pulledThroughForHomework(homework, attachments),
+  ];
 
   /// The attachments an assignment pulls through: its class's, then its
   /// resources', leaving out sources with none.
-  static List<AttachmentGroup> pulledThroughForHomework(
-    HomeworkModel homework,
-    List<AttachmentModel> attachments,
-  ) {
+  static List<AttachmentGroup> pulledThroughForHomework(HomeworkModel homework, List<AttachmentModel> attachments) {
     final resourceIds = {for (final resource in homework.resources) resource.id};
     return [
-      ..._group(LocaleNotifier().localizations.attachmentsClassGroupTitle, attachments.where((a) => a.course == homework.course.id)),
+      ..._group(
+        LocaleNotifier().localizations.attachmentsClassGroupTitle,
+        attachments.where((a) => a.course == homework.course.id),
+      ),
       ..._group(
         LocaleNotifier().localizations.attachmentsResourceGroupTitle,
         attachments.where((a) => resourceIds.contains(a.resource)),
@@ -39,38 +35,20 @@ class AttachmentGroups {
     ];
   }
 
-  static List<AttachmentGroup> forCourse(
-    int courseId,
-    List<AttachmentModel> attachments,
-  ) =>
+  static List<AttachmentGroup> forCourse(int courseId, List<AttachmentModel> attachments) =>
       _group(null, attachments.where((a) => a.course == courseId));
 
-  static List<AttachmentGroup> forResource(
-    int resourceId,
-    List<AttachmentModel> attachments,
-  ) =>
+  static List<AttachmentGroup> forResource(int resourceId, List<AttachmentModel> attachments) =>
       _group(null, attachments.where((a) => a.resource == resourceId));
 
   /// How many attachments an assignment shows beyond its own: its class's and
   /// its resources'.
-  static int pulledThroughCount(
-    HomeworkModel homework,
-    List<AttachmentModel> attachments,
-  ) {
+  static int pulledThroughCount(HomeworkModel homework, List<AttachmentModel> attachments) {
     final resourceIds = {for (final resource in homework.resources) resource.id};
-    return attachments
-        .where(
-          (a) =>
-              a.course == homework.course.id ||
-              resourceIds.contains(a.resource),
-        )
-        .length;
+    return attachments.where((a) => a.course == homework.course.id || resourceIds.contains(a.resource)).length;
   }
 
-  static List<AttachmentGroup> _group(
-    String? title,
-    Iterable<AttachmentModel> attachments,
-  ) {
+  static List<AttachmentGroup> _group(String? title, Iterable<AttachmentModel> attachments) {
     final list = attachments.toList();
     if (list.isEmpty) return const [];
     Sort.byTitle(list);

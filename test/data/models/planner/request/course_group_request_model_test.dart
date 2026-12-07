@@ -1,10 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/data/models/planner/request/course_group_request_model.dart';
 
-CourseGroupRequestModel _givenCourseGroupRequestModel({
-  int? gradeScaleTemplate,
-  List<DateTime> exceptions = const [],
-}) {
+CourseGroupRequestModel _givenCourseGroupRequestModel({int? gradeScaleTemplate, List<DateTime> exceptions = const []}) {
   return CourseGroupRequestModel(
     title: 'Spring',
     startDate: '2026-01-12',
@@ -42,9 +39,7 @@ void main() {
 
       test('sends holidays as sorted dates', () {
         // GIVEN
-        final request = _givenCourseGroupRequestModel(
-          exceptions: [DateTime(2026, 3, 16), DateTime(2026, 1, 19)],
-        );
+        final request = _givenCourseGroupRequestModel(exceptions: [DateTime(2026, 3, 16), DateTime(2026, 1, 19)]);
 
         // WHEN
         final json = request.toJson();

@@ -25,21 +25,13 @@ class PlannerMonthLayout {
     final cellHeight = (availableHeight - dayHeaderHeight) / monthRows;
     final availableForCalendarItems = cellHeight - dayNumberHeight;
     // Each item occupies its height plus the inter-item gap SfCalendar inserts.
-    final count =
-        (availableForCalendarItems /
-                (monthCalendarItemHeight + monthCalendarItemGap))
-            .floor();
+    final count = (availableForCalendarItems / (monthCalendarItemHeight + monthCalendarItemGap)).floor();
 
     return count.clamp(monthMinItemDisplayCount, 10);
   }
 
-  static double calculateCalendarHeight(
-    double maxHeight, {
-    required bool isMobile,
-  }) {
-    final double minCalendarHeight = isMobile
-        ? minCalendarHeightMobile
-        : minCalendarHeightDesktop;
+  static double calculateCalendarHeight(double maxHeight, {required bool isMobile}) {
+    final double minCalendarHeight = isMobile ? minCalendarHeightMobile : minCalendarHeightDesktop;
     if (maxHeight.isInfinite) return minCalendarHeight;
     return maxHeight < minCalendarHeight ? minCalendarHeight : maxHeight;
   }
@@ -60,9 +52,7 @@ class PlannerMonthLayout {
     const int monthRows = 6;
     // n items require n slots of (height + gap), minus the trailing gap,
     // plus cell bottom padding SfCalendar reserves below the last item.
-    final itemsHeight =
-        maxItems * (monthCalendarItemHeight + monthCalendarItemGap) -
-        monthCalendarItemGap;
+    final itemsHeight = maxItems * (monthCalendarItemHeight + monthCalendarItemGap) - monthCalendarItemGap;
     final cellHeight = dayNumberHeight + itemsHeight + monthCellBottomPadding;
     return dayHeaderHeight + (monthRows * cellHeight);
   }

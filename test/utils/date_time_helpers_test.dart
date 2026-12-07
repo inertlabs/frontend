@@ -177,14 +177,8 @@ void main() {
 
       test('within a minute either way is around the same time', () {
         // WHEN
-        final later = HeliumDateTime.describeRelativeTo(
-          reference.add(const Duration(seconds: 40)),
-          reference,
-        );
-        final earlier = HeliumDateTime.describeRelativeTo(
-          reference.subtract(const Duration(seconds: 40)),
-          reference,
-        );
+        final later = HeliumDateTime.describeRelativeTo(reference.add(const Duration(seconds: 40)), reference);
+        final earlier = HeliumDateTime.describeRelativeTo(reference.subtract(const Duration(seconds: 40)), reference);
 
         // THEN
         expect(later, (direction: 'sameTime', gap: ''));
@@ -193,10 +187,7 @@ void main() {
 
       test('under a day reads in minutes or hours, with its direction', () {
         // WHEN
-        final minutesAfter = HeliumDateTime.describeRelativeTo(
-          reference.add(const Duration(minutes: 3)),
-          reference,
-        );
+        final minutesAfter = HeliumDateTime.describeRelativeTo(reference.add(const Duration(minutes: 3)), reference);
         final hoursBefore = HeliumDateTime.describeRelativeTo(
           reference.subtract(const Duration(hours: 3, minutes: 10)),
           reference,
@@ -213,10 +204,7 @@ void main() {
           reference.add(const Duration(hours: 23, minutes: 40)),
           reference,
         );
-        final days = HeliumDateTime.describeRelativeTo(
-          reference.add(const Duration(days: 2, hours: 5)),
-          reference,
-        );
+        final days = HeliumDateTime.describeRelativeTo(reference.add(const Duration(days: 2, hours: 5)), reference);
 
         // THEN
         expect(nearlyADay, (direction: 'after', gap: 'about a day'));
@@ -264,11 +252,7 @@ void main() {
 
         // WHEN
         final inLa = HeliumDateTime.describeWhen(instant, la, now: now);
-        final inAmsterdam = HeliumDateTime.describeWhen(
-          instant,
-          amsterdam,
-          now: now,
-        );
+        final inAmsterdam = HeliumDateTime.describeWhen(instant, amsterdam, now: now);
 
         // THEN
         expect(inLa, 'at 10:30 AM');
@@ -283,11 +267,7 @@ void main() {
 
         // WHEN
         final inLa = HeliumDateTime.describeWhen(instant, la, now: now);
-        final inAmsterdam = HeliumDateTime.describeWhen(
-          instant,
-          amsterdam,
-          now: now,
-        );
+        final inAmsterdam = HeliumDateTime.describeWhen(instant, amsterdam, now: now);
 
         // THEN
         expect(inAmsterdam, 'at 12:30 AM');
@@ -351,11 +331,7 @@ void main() {
         final anchor = HeliumDateTime.visibleAnchorFor(time);
 
         // THEN
-        expect(
-          anchor,
-          DateTime(2026, 11, 4),
-          reason: 'Two hours back would show the previous day',
-        );
+        expect(anchor, DateTime(2026, 11, 4), reason: 'Two hours back would show the previous day');
       });
 
       test('stays in the same month on the first just after midnight', () {
@@ -366,11 +342,7 @@ void main() {
         final anchor = HeliumDateTime.visibleAnchorFor(time);
 
         // THEN
-        expect(
-          anchor,
-          DateTime(2026, 12, 1),
-          reason: 'Two hours back would show the previous month',
-        );
+        expect(anchor, DateTime(2026, 12, 1), reason: 'Two hours back would show the previous month');
       });
 
       test('stays on the same day on a DST change day', () {
@@ -396,8 +368,11 @@ void main() {
 
         // THEN
         expect(next, tz.TZDateTime(amsterdam, 2026, 10, 26));
-        expect(midnight.add(const Duration(days: 1)), isNot(next),
-            reason: 'an absolute 24h step lands on 23:00 on the 25-hour day');
+        expect(
+          midnight.add(const Duration(days: 1)),
+          isNot(next),
+          reason: 'an absolute 24h step lands on 23:00 on the 25-hour day',
+        );
       });
 
       test('lands on the previous midnight across a spring-forward day', () {
@@ -463,8 +438,11 @@ void main() {
 
         // THEN
         expect(resolved, tz.TZDateTime(la, 2026, 10, 5));
-        expect(HeliumDateTime.wallClockIn(exception, la).day, 4,
-            reason: 'reading it as an instant lands on the previous day');
+        expect(
+          HeliumDateTime.wallClockIn(exception, la).day,
+          4,
+          reason: 'reading it as an instant lands on the previous day',
+        );
       });
 
       test('reads a UTC-midnight exception as its calendar date east of UTC', () {
@@ -505,8 +483,11 @@ void main() {
 
         // THEN
         expect(newEnd, tz.TZDateTime(amsterdam, 2026, 10, 26));
-        expect(newStart.add(originalEnd.difference(originalStart)), isNot(newEnd),
-            reason: 'keeping the absolute duration lands on 23:00 and drops the last day');
+        expect(
+          newStart.add(originalEnd.difference(originalStart)),
+          isNot(newEnd),
+          reason: 'keeping the absolute duration lands on 23:00 and drops the last day',
+        );
       });
 
       test('keeps the calendar-day length when moved off a spring-forward day', () {
@@ -614,10 +595,7 @@ void main() {
         final futureStart = now.add(const Duration(days: 30));
         final futureEnd = now.add(const Duration(days: 31));
 
-        expect(
-          HeliumDateTime.getPercentDiffBetween(futureStart, futureEnd),
-          equals(0),
-        );
+        expect(HeliumDateTime.getPercentDiffBetween(futureStart, futureEnd), equals(0));
       });
 
       test('returns 100 when after end (even if consecutive dates)', () {
@@ -625,10 +603,7 @@ void main() {
         final pastStart = now.subtract(const Duration(days: 31));
         final pastEnd = now.subtract(const Duration(days: 30));
 
-        expect(
-          HeliumDateTime.getPercentDiffBetween(pastStart, pastEnd),
-          equals(100),
-        );
+        expect(HeliumDateTime.getPercentDiffBetween(pastStart, pastEnd), equals(100));
       });
 
       test('result is always between 0 and 100', () {

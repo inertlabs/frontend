@@ -7,9 +7,6 @@ void main() {
     final message = providerNotLinkedMessage('Microsoft');
 
     // THEN
-    expect(
-      message,
-      "Microsoft wasn't linked. Sign in with Microsoft any time to link it.",
-    );
+    expect(message, "Microsoft wasn't linked. Sign in with Microsoft any time to link it.");
   });
 }

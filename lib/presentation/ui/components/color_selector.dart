@@ -29,11 +29,7 @@ class ColorSelector extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: () {
-          showColorPickerDialog(
-            parentContext: context,
-            initialColor: selectedColor,
-            onSelected: onColorSelected,
-          );
+          showColorPickerDialog(parentContext: context, initialColor: selectedColor, onSelected: onColorSelected);
         },
         borderRadius: BorderRadius.circular(8),
         child: Container(
@@ -42,9 +38,7 @@ class ColorSelector extends StatelessWidget {
           decoration: BoxDecoration(
             color: selectedColor,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: context.colorScheme.outline.withValues(alpha: 0.2),
-            ),
+            border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
           ),
         ),
       ),
@@ -52,9 +46,7 @@ class ColorSelector extends StatelessWidget {
 
     if (label == null) return swatch;
 
-    final labelText = ExcludeSemantics(
-      child: Text(label!, style: AppStyles.formLabel(context)),
-    );
+    final labelText = ExcludeSemantics(child: Text(label!, style: AppStyles.formLabel(context)));
 
     return Row(
       children: [

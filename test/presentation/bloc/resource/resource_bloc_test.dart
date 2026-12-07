@@ -51,26 +51,17 @@ void main() {
           when(
             () => mockResourceRepository.getResourceGroups(),
           ).thenAnswer((_) async => MockModels.createResourceGroups());
-          when(
-            () => mockResourceRepository.getResources(),
-          ).thenAnswer((_) async => MockModels.createResources());
+          when(() => mockResourceRepository.getResources()).thenAnswer((_) async => MockModels.createResources());
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourses());
           when(
-            () => mockNoteRepository.getNotes(
-              linkedEntityType: 'resource',
-              includeContent: true,
-            ),
+            () => mockNoteRepository.getNotes(linkedEntityType: 'resource', includeContent: true),
           ).thenAnswer((_) async => []);
-          when(
-            () => mockAttachmentRepository.getAttachments(),
-          ).thenAnswer((_) async => []);
+          when(() => mockAttachmentRepository.getAttachments()).thenAnswer((_) async => []);
           return resourceBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchResourcesScreenDataEvent(origin: EventOrigin.dialog, passive: true),
-        ),
+        act: (bloc) => bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.dialog, passive: true)),
         expect: () => [isA<ResourcesScreenDataFetched>()],
       );
 
@@ -80,62 +71,41 @@ void main() {
           when(
             () => mockResourceRepository.getResourceGroups(),
           ).thenAnswer((_) async => MockModels.createResourceGroups());
-          when(
-            () => mockResourceRepository.getResources(),
-          ).thenAnswer((_) async => MockModels.createResources());
+          when(() => mockResourceRepository.getResources()).thenAnswer((_) async => MockModels.createResources());
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createCourses());
           when(
-            () => mockNoteRepository.getNotes(
-              linkedEntityType: 'resource',
-              includeContent: true,
-            ),
+            () => mockNoteRepository.getNotes(linkedEntityType: 'resource', includeContent: true),
           ).thenAnswer((_) async => []);
-          when(
-            () => mockAttachmentRepository.getAttachments(),
-          ).thenAnswer((_) async => []);
+          when(() => mockAttachmentRepository.getAttachments()).thenAnswer((_) async => []);
           return resourceBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ResourcesLoading>(),
           isA<ResourcesScreenDataFetched>()
-              .having(
-                (s) => s.resourceGroups.length,
-                'resourceGroups length',
-                2,
-              )
+              .having((s) => s.resourceGroups.length, 'resourceGroups length', 2)
               .having((s) => s.resources.length, 'resources length', 3)
               .having((s) => s.courses.length, 'courses length', 3),
         ],
         verify: (_) {
           verify(() => mockResourceRepository.getResourceGroups()).called(1);
           verify(() => mockResourceRepository.getResources()).called(1);
-          verify(
-            () => mockCourseRepository.getCourses(shownOnCalendar: true),
-          ).called(1);
+          verify(() => mockCourseRepository.getCourses(shownOnCalendar: true)).called(1);
         },
       );
 
       blocTest<ResourceBloc, ResourceState>(
         'emits [ResourcesLoading, ResourcesError] when getResourceGroups fails',
         build: () {
-          when(
-            () => mockResourceRepository.getResourceGroups(),
-          ).thenThrow(ServerException(message: 'Server error'));
+          when(() => mockResourceRepository.getResourceGroups()).thenThrow(ServerException(message: 'Server error'));
           return resourceBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourcesError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
+          isA<ResourcesError>().having((e) => e.message, 'message', 'Server error'),
         ],
       );
 
@@ -145,40 +115,26 @@ void main() {
           when(
             () => mockResourceRepository.getResourceGroups(),
           ).thenAnswer((_) async => MockModels.createResourceGroups());
-          when(
-            () => mockResourceRepository.getResources(),
-          ).thenThrow(NetworkException(message: 'Network error'));
+          when(() => mockResourceRepository.getResources()).thenThrow(NetworkException(message: 'Network error'));
           return resourceBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourcesError>().having(
-            (e) => e.message,
-            'message',
-            'Network error',
-          ),
+          isA<ResourcesError>().having((e) => e.message, 'message', 'Network error'),
         ],
       );
 
       blocTest<ResourceBloc, ResourceState>(
         'emits [ResourcesLoading, ResourcesError] with generic message for unexpected errors',
         build: () {
-          when(
-            () => mockResourceRepository.getResourceGroups(),
-          ).thenThrow(Exception('Unknown error'));
+          when(() => mockResourceRepository.getResourceGroups()).thenThrow(Exception('Unknown error'));
           return resourceBloc;
         },
-        act: (bloc) =>
-            bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
+        act: (bloc) => bloc.add(FetchResourcesScreenDataEvent(origin: EventOrigin.screen)),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourcesError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<ResourcesError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -191,10 +147,7 @@ void main() {
         'emits [ResourcesLoading, ResourceScreenDataFetched] with resource when resourceId is provided',
         build: () {
           when(
-            () => mockResourceRepository.getResource(
-              groupId: resourceGroupId,
-              resourceId: resourceId,
-            ),
+            () => mockResourceRepository.getResource(groupId: resourceGroupId, resourceId: resourceId),
           ).thenAnswer((_) async => MockModels.createResource(id: resourceId));
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
@@ -203,10 +156,7 @@ void main() {
             () => mockResourceRepository.getResourceGroups(),
           ).thenAnswer((_) async => MockModels.createResourceGroups());
           when(
-            () => mockNoteRepository.getNotes(
-              resourceId: resourceId,
-              includeContent: true,
-            ),
+            () => mockNoteRepository.getNotes(resourceId: resourceId, includeContent: true),
           ).thenAnswer((_) async => []);
           return resourceBloc;
         },
@@ -221,11 +171,7 @@ void main() {
           isA<ResourcesLoading>(),
           isA<ResourceScreenDataFetched>()
               .having((s) => s.resource?.id, 'resource id', resourceId)
-              .having(
-                (s) => s.resourceGroups.length,
-                'resourceGroups length',
-                2,
-              ),
+              .having((s) => s.resourceGroups.length, 'resourceGroups length', 2),
         ],
       );
 
@@ -241,19 +187,11 @@ void main() {
           return resourceBloc;
         },
         act: (bloc) => bloc.add(
-          FetchResourceScreenDataEvent(
-            origin: EventOrigin.screen,
-            resourceGroupId: resourceGroupId,
-            resourceId: null,
-          ),
+          FetchResourceScreenDataEvent(origin: EventOrigin.screen, resourceGroupId: resourceGroupId, resourceId: null),
         ),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourceScreenDataFetched>().having(
-            (s) => s.resource,
-            'resource',
-            isNull,
-          ),
+          isA<ResourceScreenDataFetched>().having((s) => s.resource, 'resource', isNull),
         ],
       );
 
@@ -268,22 +206,13 @@ void main() {
           ).thenAnswer((_) async => MockModels.createResourceGroups());
           return resourceBloc;
         },
-        act: (bloc) => bloc.add(
-          FetchResourceScreenDataEvent(
-            origin: EventOrigin.screen,
-            resourceGroupId: null,
-            resourceId: null,
-          ),
-        ),
+        act: (bloc) =>
+            bloc.add(FetchResourceScreenDataEvent(origin: EventOrigin.screen, resourceGroupId: null, resourceId: null)),
         expect: () => [
           isA<ResourcesLoading>(),
           isA<ResourceScreenDataFetched>()
               .having((s) => s.resource, 'resource', isNull)
-              .having(
-                (s) => s.resourceGroups.length,
-                'resourceGroups length',
-                2,
-              ),
+              .having((s) => s.resourceGroups.length, 'resourceGroups length', 2),
         ],
       );
 
@@ -291,11 +220,7 @@ void main() {
         'emits [ResourcesLoading, ResourcesError] when getResource fails',
         build: () {
           when(
-            () =>
-                mockResourceRepository.getResource(
-                  groupId: resourceGroupId,
-                  resourceId: resourceId,
-                ),
+            () => mockResourceRepository.getResource(groupId: resourceGroupId, resourceId: resourceId),
           ).thenThrow(NotFoundException(message: 'Resource not found'));
           when(
             () => mockCourseRepository.getCourses(shownOnCalendar: true),
@@ -314,11 +239,7 @@ void main() {
         ),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourcesError>().having(
-            (e) => e.message,
-            'message',
-            'Resource not found',
-          ),
+          isA<ResourcesError>().having((e) => e.message, 'message', 'Resource not found'),
         ],
       );
     });
@@ -329,29 +250,13 @@ void main() {
       blocTest<ResourceBloc, ResourceState>(
         'emits [ResourcesLoading, ResourceGroupDeleted] when deletion succeeds',
         build: () {
-          when(
-            () => mockResourceRepository.deleteResourceGroup(id: resourceGroupId),
-          ).thenAnswer((_) async {});
+          when(() => mockResourceRepository.deleteResourceGroup(id: resourceGroupId)).thenAnswer((_) async {});
           return resourceBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteResourceGroupEvent(
-            origin: EventOrigin.dialog,
-            resourceGroupId: resourceGroupId,
-          ),
-        ),
-        expect: () => [
-          isA<ResourcesLoading>(),
-          isA<ResourceGroupDeleted>().having(
-            (s) => s.id,
-            'id',
-            resourceGroupId,
-          ),
-        ],
+        act: (bloc) => bloc.add(DeleteResourceGroupEvent(origin: EventOrigin.dialog, resourceGroupId: resourceGroupId)),
+        expect: () => [isA<ResourcesLoading>(), isA<ResourceGroupDeleted>().having((s) => s.id, 'id', resourceGroupId)],
         verify: (_) {
-          verify(
-            () => mockResourceRepository.deleteResourceGroup(id: resourceGroupId),
-          ).called(1);
+          verify(() => mockResourceRepository.deleteResourceGroup(id: resourceGroupId)).called(1);
         },
       );
 
@@ -363,19 +268,10 @@ void main() {
           ).thenThrow(ServerException(message: 'Cannot delete'));
           return resourceBloc;
         },
-        act: (bloc) => bloc.add(
-          DeleteResourceGroupEvent(
-            origin: EventOrigin.dialog,
-            resourceGroupId: resourceGroupId,
-          ),
-        ),
+        act: (bloc) => bloc.add(DeleteResourceGroupEvent(origin: EventOrigin.dialog, resourceGroupId: resourceGroupId)),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourcesError>().having(
-            (e) => e.message,
-            'message',
-            'Cannot delete',
-          ),
+          isA<ResourcesError>().having((e) => e.message, 'message', 'Cannot delete'),
         ],
       );
     });
@@ -388,30 +284,17 @@ void main() {
         'emits [ResourcesLoading, ResourceDeleted] when deletion succeeds',
         build: () {
           when(
-            () => mockResourceRepository.deleteResource(
-              groupId: resourceGroupId,
-              resourceId: resourceId,
-            ),
+            () => mockResourceRepository.deleteResource(groupId: resourceGroupId, resourceId: resourceId),
           ).thenAnswer((_) async {});
           return resourceBloc;
         },
         act: (bloc) => bloc.add(
-          DeleteResourceEvent(
-            origin: EventOrigin.dialog,
-            resourceGroupId: resourceGroupId,
-            resourceId: resourceId,
-          ),
+          DeleteResourceEvent(origin: EventOrigin.dialog, resourceGroupId: resourceGroupId, resourceId: resourceId),
         ),
-        expect: () => [
-          isA<ResourcesLoading>(),
-          isA<ResourceDeleted>().having((s) => s.id, 'id', resourceId),
-        ],
+        expect: () => [isA<ResourcesLoading>(), isA<ResourceDeleted>().having((s) => s.id, 'id', resourceId)],
         verify: (_) {
           verify(
-            () => mockResourceRepository.deleteResource(
-              groupId: resourceGroupId,
-              resourceId: resourceId,
-            ),
+            () => mockResourceRepository.deleteResource(groupId: resourceGroupId, resourceId: resourceId),
           ).called(1);
         },
       );
@@ -420,27 +303,16 @@ void main() {
         'emits [ResourcesLoading, ResourcesError] when deletion fails',
         build: () {
           when(
-            () => mockResourceRepository.deleteResource(
-              groupId: resourceGroupId,
-              resourceId: resourceId,
-            ),
+            () => mockResourceRepository.deleteResource(groupId: resourceGroupId, resourceId: resourceId),
           ).thenThrow(NotFoundException(message: 'Resource not found'));
           return resourceBloc;
         },
         act: (bloc) => bloc.add(
-          DeleteResourceEvent(
-            origin: EventOrigin.dialog,
-            resourceGroupId: resourceGroupId,
-            resourceId: resourceId,
-          ),
+          DeleteResourceEvent(origin: EventOrigin.dialog, resourceGroupId: resourceGroupId, resourceId: resourceId),
         ),
         expect: () => [
           isA<ResourcesLoading>(),
-          isA<ResourcesError>().having(
-            (e) => e.message,
-            'message',
-            'Resource not found',
-          ),
+          isA<ResourcesError>().having((e) => e.message, 'message', 'Resource not found'),
         ],
       );
     });

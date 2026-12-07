@@ -56,7 +56,6 @@ data class AgendaItem(
     val className: String?,
     val color: Int,
     val completed: Boolean,
-    val repeating: Boolean,
     val url: String,
 ) {
     companion object {
@@ -69,13 +68,9 @@ data class AgendaItem(
             className = if (json.isNull("className")) null else json.getString("className"),
             color = Color.parseColor(json.getString("color")),
             completed = json.getBoolean("completed"),
-            repeating = json.getBoolean("repeating"),
             url = json.getString("url"),
         )
     }
-
-    /** A repeating occurrence completes by splitting off, which the widget cannot undo. */
-    val canToggle: Boolean get() = !(completed && repeating)
 }
 
 data class AgendaGroup(val kind: Kind, val items: List<AgendaItem>) {

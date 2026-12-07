@@ -63,11 +63,7 @@ class PlannerItemsError extends PlannerItemState {
   /// The linked note's save, when it went through beside the failed item.
   final LinkedNoteSave? linkedNoteSave;
 
-  PlannerItemsError({
-    required super.origin,
-    required super.message,
-    this.linkedNoteSave,
-  });
+  PlannerItemsError({required super.origin, required super.message, this.linkedNoteSave});
 }
 
 mixin PlannerItemScreenDataIdentity {
@@ -75,27 +71,19 @@ mixin PlannerItemScreenDataIdentity {
 
   int? get eventId;
 
-  bool matches({int? homeworkId, int? eventId}) =>
-      this.homeworkId == homeworkId && this.eventId == eventId;
+  bool matches({int? homeworkId, int? eventId}) => this.homeworkId == homeworkId && this.eventId == eventId;
 }
 
-class PlannerItemScreenDataFailed extends PlannerItemsError
-    with PlannerItemScreenDataIdentity {
+class PlannerItemScreenDataFailed extends PlannerItemsError with PlannerItemScreenDataIdentity {
   @override
   final int? homeworkId;
   @override
   final int? eventId;
 
-  PlannerItemScreenDataFailed({
-    required super.origin,
-    required super.message,
-    this.homeworkId,
-    this.eventId,
-  });
+  PlannerItemScreenDataFailed({required super.origin, required super.message, this.homeworkId, this.eventId});
 }
 
-class PlannerItemScreenDataFetched extends PlannerItemState
-    with PlannerItemScreenDataIdentity {
+class PlannerItemScreenDataFetched extends PlannerItemState with PlannerItemScreenDataIdentity {
   final PlannerItemBaseModel? plannerItem;
   final List<CourseGroupModel> courseGroups;
   final List<CourseModel> courses;
@@ -183,6 +171,7 @@ class HomeworkCreated extends HomeworkEntityState {
   final bool redirectToNotebook;
   final int? linkedNoteId;
   final LinkedNoteSave? linkedNoteSave;
+  final bool startedSeries;
 
   HomeworkCreated({
     required super.origin,
@@ -194,6 +183,7 @@ class HomeworkCreated extends HomeworkEntityState {
     this.redirectToNotebook = false,
     this.linkedNoteId,
     this.linkedNoteSave,
+    this.startedSeries = false,
   });
 }
 
@@ -208,6 +198,7 @@ class HomeworkUpdated extends HomeworkEntityState {
 
   final int? seriesId;
   final HomeworkModel? series;
+  final bool startedSeries;
 
   HomeworkUpdated({
     required super.origin,
@@ -221,6 +212,7 @@ class HomeworkUpdated extends HomeworkEntityState {
     this.previousHomework,
     this.seriesId,
     this.series,
+    this.startedSeries = false,
   });
 }
 
@@ -228,11 +220,7 @@ class PlannerItemConflict extends PlannerItemState {
   final String? latestVersion;
   final LinkedNoteSave? linkedNoteSave;
 
-  PlannerItemConflict({
-    required super.origin,
-    required this.latestVersion,
-    this.linkedNoteSave,
-  });
+  PlannerItemConflict({required super.origin, required this.latestVersion, this.linkedNoteSave});
 }
 
 class HomeworkDeleted extends PlannerItemState {

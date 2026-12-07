@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io'
-    if (dart.library.html) 'package:heliumapp/core/platform_stub.dart';
+import 'dart:io' if (dart.library.html) 'package:heliumapp/core/platform_stub.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -52,8 +51,7 @@ class FcmService with WidgetsBindingObserver {
 
   static void Function(String route)? _onForegroundTap;
 
-  final List<void Function(ReminderModel reminder)> _reminderReceivedListeners =
-      [];
+  final List<void Function(ReminderModel reminder)> _reminderReceivedListeners = [];
   final List<void Function(int reminderId)> _reminderDismissedListeners = [];
 
   bool _isInitialized = false;
@@ -98,28 +96,23 @@ class FcmService with WidgetsBindingObserver {
     _onForegroundTap = callback;
   }
 
-  void addReminderReceivedListener(
-    void Function(ReminderModel reminder) listener,
-  ) => _reminderReceivedListeners.add(listener);
+  void addReminderReceivedListener(void Function(ReminderModel reminder) listener) =>
+      _reminderReceivedListeners.add(listener);
 
-  void removeReminderReceivedListener(
-    void Function(ReminderModel reminder) listener,
-  ) => _reminderReceivedListeners.remove(listener);
+  void removeReminderReceivedListener(void Function(ReminderModel reminder) listener) =>
+      _reminderReceivedListeners.remove(listener);
 
   void addReminderDismissedListener(void Function(int reminderId) listener) =>
       _reminderDismissedListeners.add(listener);
 
-  void removeReminderDismissedListener(
-    void Function(int reminderId) listener,
-  ) => _reminderDismissedListeners.remove(listener);
+  void removeReminderDismissedListener(void Function(int reminderId) listener) =>
+      _reminderDismissedListeners.remove(listener);
 
   @visibleForTesting
-  Future<void> handleDismissMessageForTesting(RemoteMessage message) =>
-      _handleDismissMessage(message);
+  Future<void> handleDismissMessageForTesting(RemoteMessage message) => _handleDismissMessage(message);
 
   @visibleForTesting
-  set tokenRegisteredForTesting(bool registered) =>
-      _tokenRegistered = registered;
+  set tokenRegisteredForTesting(bool registered) => _tokenRegistered = registered;
 
   Future<void> init() async {
     if (isInitialized) return;
@@ -152,9 +145,7 @@ class FcmService with WidgetsBindingObserver {
     await _initializeNotifications();
 
     if (!await _requestPermission()) {
-      _log.info(
-        'FCM not supported in this browser (permission API unavailable), skipping initialization',
-      );
+      _log.info('FCM not supported in this browser (permission API unavailable), skipping initialization');
       _isSupported = false;
       return;
     }
@@ -188,21 +179,20 @@ class FcmService with WidgetsBindingObserver {
   }
 
   Future<void> _initializeNotifications() async {
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
 
-    const DarwinInitializationSettings initializationSettingsIOS =
-        DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
-        );
+    const DarwinInitializationSettings initializationSettingsIOS = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
 
-    const InitializationSettings initializationSettings =
-        InitializationSettings(
-          android: initializationSettingsAndroid,
-          iOS: initializationSettingsIOS,
-        );
+    const InitializationSettings initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: initializationSettingsIOS,
+    );
 
     await _localNotifications.initialize(
       settings: initializationSettings,
@@ -225,9 +215,7 @@ class FcmService with WidgetsBindingObserver {
     );
 
     await _localNotifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(channel);
   }
 
@@ -253,18 +241,12 @@ class FcmService with WidgetsBindingObserver {
       return false;
     }
 
-    _log.info(
-      'Notification permission status: ${settings.authorizationStatus}',
-    );
+    _log.info('Notification permission status: ${settings.authorizationStatus}');
 
     // Let FlutterFire present foreground iOS notifications so its swizzled
     // delegate fires onMessage; a native willPresent override would suppress it.
     if (!kIsWeb && Platform.isIOS) {
-      await _firebaseMessaging!.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+      await _firebaseMessaging!.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
     }
     return true;
   }
@@ -280,9 +262,7 @@ class FcmService with WidgetsBindingObserver {
           if (apnsToken != null) {
             _log.info('APN token retrieved successfully');
           } else {
-            _log.warning(
-              'APN token is null, FCM token may not be available yet',
-            );
+            _log.warning('APN token is null, FCM token may not be available yet');
           }
         } catch (e) {
           _log.warning('Failed to get APN token', e);
@@ -307,10 +287,7 @@ class FcmService with WidgetsBindingObserver {
 
     final next = inFlight == null
         ? _runRegisterToken(force: force)
-        : inFlight.then<void>(
-            (_) => _runRegisterToken(force: true),
-            onError: (_) => _runRegisterToken(force: true),
-          );
+        : inFlight.then<void>((_) => _runRegisterToken(force: true), onError: (_) => _runRegisterToken(force: true));
 
     late final Future<void> tracked;
     tracked = next.whenComplete(() {
@@ -330,17 +307,13 @@ class FcmService with WidgetsBindingObserver {
 
       // If still null after retry, give up
       if (_fcmToken?.isEmpty ?? true) {
-        _log.warning(
-          'FCM token still not available after retry, skipping registration',
-        );
+        _log.warning('FCM token still not available after retry, skipping registration');
         return;
       }
     }
 
     try {
-      final storedDeviceId = await _prefService.getSecure(
-        'pushtoken_device_id',
-      );
+      final storedDeviceId = await _prefService.getSecure('pushtoken_device_id');
       final storedToken = await _prefService.getSecure('last_pushtoken');
 
       _deviceId = storedDeviceId ?? _fcmToken?.substring(0, 30) ?? '';
@@ -349,8 +322,7 @@ class FcmService with WidgetsBindingObserver {
         remoteDataSource: PushTokenRemoteDataSourceImpl(dioClient: _dioClient),
       );
 
-      final bool tokenUnchanged =
-          storedToken != null && storedToken == _fcmToken;
+      final bool tokenUnchanged = storedToken != null && storedToken == _fcmToken;
 
       final accessToken = await _prefService.getSecure('access_token');
       if (accessToken == null) {
@@ -378,12 +350,15 @@ class FcmService with WidgetsBindingObserver {
 
             try {
               await pushTokenRepo.deletePushTokenById(token.id);
-              _log.info(
-                'Removed stale push token ID: ${token.id} from this device',
-              );
+              _log.info('Removed stale push token ID: ${token.id} from this device');
             } catch (e) {
               _log.warning('Failed to delete stale push token ${token.id}', e);
-              unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.debugFcmTokenStaleFail, parameters: {'category': AnalyticsCategory.operational.value}));
+              unawaited(
+                AnalyticsService().logEvent(
+                  name: AnalyticsEvent.debugFcmTokenStaleFail,
+                  parameters: {'category': AnalyticsCategory.operational.value},
+                ),
+              );
             }
           }
         } catch (e) {
@@ -401,13 +376,9 @@ class FcmService with WidgetsBindingObserver {
           return;
         }
         if (hasCurrentToken && force) {
-          _log.info(
-            'FCM token unchanged; forced re-registration will refresh token',
-          );
+          _log.info('FCM token unchanged; forced re-registration will refresh token');
         } else if (hasCurrentToken && heartbeatDue) {
-          _log.info(
-            'FCM token unchanged; re-registering to keep the server registration alive',
-          );
+          _log.info('FCM token unchanged; re-registering to keep the server registration alive');
         }
       }
 
@@ -415,19 +386,13 @@ class FcmService with WidgetsBindingObserver {
 
       await cleanExistingTokens();
 
-      final request = PushTokenRequestModel(
-        deviceId: _deviceId!,
-        token: _fcmToken!,
-      );
+      final request = PushTokenRequestModel(deviceId: _deviceId!, token: _fcmToken!);
 
       await pushTokenRepo.registerPushToken(request);
 
       await _prefService.setSecure('pushtoken_device_id', _deviceId!);
       await _prefService.setSecure('last_pushtoken', _fcmToken!);
-      await _prefService.setSecure(
-        'last_pushtoken_registered_at',
-        DateTime.now().toUtc().toIso8601String(),
-      );
+      await _prefService.setSecure('last_pushtoken_registered_at', DateTime.now().toUtc().toIso8601String());
 
       _tokenRegistered = true;
     } catch (e, s) {
@@ -438,9 +403,7 @@ class FcmService with WidgetsBindingObserver {
 
   /// A registration with no readable timestamp is due, establishing one on the next post.
   Future<bool> _registrationHeartbeatIsDue() async {
-    final registeredAt = await _prefService.getSecure(
-      'last_pushtoken_registered_at',
-    );
+    final registeredAt = await _prefService.getSecure('last_pushtoken_registered_at');
     if (registeredAt == null || registeredAt.isEmpty) {
       return true;
     }
@@ -450,8 +413,7 @@ class FcmService with WidgetsBindingObserver {
       return true;
     }
 
-    return DateTime.now().toUtc().difference(lastRegistered) >=
-        _registrationHeartbeat;
+    return DateTime.now().toUtc().difference(lastRegistered) >= _registrationHeartbeat;
   }
 
   void _configureMessageHandlers() {
@@ -485,13 +447,16 @@ class FcmService with WidgetsBindingObserver {
     final notification = _messageToNotification(message);
 
     final now = DateTime.now();
-    _recentMessageIds.removeWhere(
-      (_, ts) => now.difference(ts) > _dedupeWindow,
-    );
+    _recentMessageIds.removeWhere((_, ts) => now.difference(ts) > _dedupeWindow);
 
     if (_recentMessageIds.containsKey(notification.id.toString())) {
       _log.info('Foreground message $messageId within dedupe window, skipping');
-      unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.debugFcmMessageDeduplicate, parameters: {'category': AnalyticsCategory.operational.value}));
+      unawaited(
+        AnalyticsService().logEvent(
+          name: AnalyticsEvent.debugFcmMessageDeduplicate,
+          parameters: {'category': AnalyticsCategory.operational.value},
+        ),
+      );
       return;
     }
     _recentMessageIds[notification.id.toString()] = now;
@@ -536,10 +501,7 @@ class FcmService with WidgetsBindingObserver {
       web_notifications.dismissWebNotification(reminderId);
     } else if (Platform.isAndroid) {
       try {
-        await _localNotifications.cancel(
-          id: _reminderNotificationId,
-          tag: _reminderTag(reminderId),
-        );
+        await _localNotifications.cancel(id: _reminderNotificationId, tag: _reminderTag(reminderId));
       } catch (e, s) {
         _log.warning('Failed to clear notification for reminder $reminderId', e, s);
       }
@@ -571,10 +533,14 @@ class FcmService with WidgetsBindingObserver {
       courseId: reminder.course?.id,
       homeworkId: reminder.homework?.id,
       eventId: reminder.event?.id,
+      occurrenceStart: reminder.occurrenceStart,
     );
     if (entityRoute == null) return notificationsRoute;
 
-    return '$entityRoute?${DeepLinkParam.source}=${DeepLinkParam.reminderSource}';
+    final uri = Uri.parse(entityRoute);
+    return uri
+        .replace(queryParameters: {...uri.queryParameters, DeepLinkParam.source: DeepLinkParam.reminderSource})
+        .toString();
   }
 
   /// Read before the router is built, so a tapped notification is the initial location rather
@@ -604,16 +570,13 @@ class FcmService with WidgetsBindingObserver {
     if (kIsWeb) {
       if (await web_notifications.requestWebNotificationPermission()) {
         final route = _routeForNotification(notification);
-        web_notifications.showWebNotification(
-          notification,
-          (_) {
-            if (_onForegroundTap != null) {
-              _onForegroundTap!(route);
-            } else {
-              router.go(route);
-            }
-          },
-        );
+        web_notifications.showWebNotification(notification, (_) {
+          if (_onForegroundTap != null) {
+            _onForegroundTap!(route);
+          } else {
+            router.go(route);
+          }
+        });
       }
       return;
     }
@@ -646,9 +609,7 @@ class FcmService with WidgetsBindingObserver {
     _log.info('Local notification tapped: ${response.id}');
 
     final payload = response.payload;
-    router.go(
-      payload != null && payload.isNotEmpty ? payload : notificationsRoute,
-    );
+    router.go(payload != null && payload.isNotEmpty ? payload : notificationsRoute);
   }
 
   Future<void> registerToken({bool force = false}) async {
@@ -662,9 +623,7 @@ class FcmService with WidgetsBindingObserver {
     if (_fcmToken == null) return;
 
     try {
-      await _firebaseMessaging
-          ?.deleteToken()
-          .timeout(DioClient.receiveTimeout);
+      await _firebaseMessaging?.deleteToken().timeout(DioClient.receiveTimeout);
       _log.info('Discarded FCM token after forced sign-out');
     } catch (e, s) {
       _log.warning('Failed to discard FCM token', e, s);
@@ -709,8 +668,7 @@ class FcmService with WidgetsBindingObserver {
   bool get isInitialized => _isInitialized;
 
   @visibleForTesting
-  static String get notificationsRoute =>
-      '${AppRoute.plannerScreen}${AppRoute.notificationsScreen}';
+  static String get notificationsRoute => '${AppRoute.plannerScreen}${AppRoute.notificationsScreen}';
 
   static NotificationModel _messageToNotification(RemoteMessage message) {
     final payload = json.decode(message.data['json_payload']);
@@ -723,13 +681,9 @@ class FcmService with WidgetsBindingObserver {
     if (message.data['json_payload'] != null) return false;
 
     if (kDebugMode && message.notification != null) {
-      _log.info(
-        'Displaying notification from Firebase console: ${message.toMap()}',
-      );
+      _log.info('Displaying notification from Firebase console: ${message.toMap()}');
 
-      final title = message.notification?.title ??
-                    message.notification?.body ??
-                    'Notification';
+      final title = message.notification?.title ?? message.notification?.body ?? 'Notification';
 
       final body = message.notification?.body ?? '';
 
@@ -746,9 +700,7 @@ class FcmService with WidgetsBindingObserver {
         'dismissed': false,
       };
 
-      await showLocalNotification(
-        PlannerHelper.mapPayloadToNotification(payload),
-      );
+      await showLocalNotification(PlannerHelper.mapPayloadToNotification(payload));
 
       return true;
     }
@@ -779,10 +731,7 @@ Future<void> _onBackgroundMessage(RemoteMessage message) async {
     if (reminderId == null || reminderId.isEmpty) return;
 
     try {
-      await FlutterLocalNotificationsPlugin().cancel(
-        id: _reminderNotificationId,
-        tag: _reminderTag(reminderId),
-      );
+      await FlutterLocalNotificationsPlugin().cancel(id: _reminderNotificationId, tag: _reminderTag(reminderId));
     } catch (e, s) {
       // Method channels aren't guaranteed in the background isolate; a failure
       // is reconciled when the app next resumes.

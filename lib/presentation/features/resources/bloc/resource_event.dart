@@ -54,21 +54,13 @@ class UpdateResourceGroupEvent extends ResourceEvent {
   final ResourceGroupRequestModel request;
   final String? version;
 
-  UpdateResourceGroupEvent({
-    required super.origin,
-    required this.resourceGroupId,
-    required this.request,
-    this.version,
-  });
+  UpdateResourceGroupEvent({required super.origin, required this.resourceGroupId, required this.request, this.version});
 }
 
 class DeleteResourceGroupEvent extends ResourceEvent {
   final int resourceGroupId;
 
-  DeleteResourceGroupEvent({
-    required super.origin,
-    required this.resourceGroupId,
-  });
+  DeleteResourceGroupEvent({required super.origin, required this.resourceGroupId});
 }
 
 class CreateResourceEvent extends ResourceEvent {
@@ -109,9 +101,5 @@ class DeleteResourceEvent extends ResourceEvent {
   final int resourceGroupId;
   final int resourceId;
 
-  DeleteResourceEvent({
-    required super.origin,
-    required this.resourceGroupId,
-    required this.resourceId,
-  });
+  DeleteResourceEvent({required super.origin, required this.resourceGroupId, required this.resourceId});
 }

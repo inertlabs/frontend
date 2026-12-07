@@ -21,8 +21,7 @@ enum DeviceType { mobile, tablet, desktop }
 class Responsive {
   static bool isIOSPlatform() => defaultTargetPlatform == TargetPlatform.iOS;
 
-  static bool isAndroidPlatform() =>
-      defaultTargetPlatform == TargetPlatform.android;
+  static bool isAndroidPlatform() => defaultTargetPlatform == TargetPlatform.android;
 
   static bool isMobile(BuildContext context) {
     return isMobileWidth(MediaQuery.of(context).size.width);
@@ -38,9 +37,7 @@ class Responsive {
 
   static bool isPhoneLandscape(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    return size.width >= ResponsiveBreakpoints.mobile &&
-        size.width < ResponsiveBreakpoints.tablet &&
-        size.height < 500;
+    return size.width >= ResponsiveBreakpoints.mobile && size.width < ResponsiveBreakpoints.tablet && size.height < 500;
   }
 
   /// Returns true when compact/mobile layout should be used.
@@ -49,8 +46,7 @@ class Responsive {
     return isMobile(context) || isPhoneLandscape(context);
   }
 
-  static int defaultRowsPerPage(BuildContext context) =>
-      useCompactLayout(context) ? 10 : 25;
+  static int defaultRowsPerPage(BuildContext context) => useCompactLayout(context) ? 10 : 25;
 
   static bool isPortraitTablet(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -58,6 +54,7 @@ class Responsive {
         size.width <= ResponsiveBreakpoints.tablet &&
         size.height > size.width;
   }
+
   static bool isTablet(BuildContext context) {
     return isTabletWidth(MediaQuery.of(context).size.width);
   }
@@ -83,8 +80,7 @@ class Responsive {
   }
 
   static bool isTabletWidth(double width) {
-    return width >= ResponsiveBreakpoints.mobile &&
-        width < ResponsiveBreakpoints.tablet;
+    return width >= ResponsiveBreakpoints.mobile && width < ResponsiveBreakpoints.tablet;
   }
 
   static bool isDesktopWidth(double width) {
@@ -95,12 +91,7 @@ class Responsive {
     return width < 800;
   }
 
-  static int getColumnCountForWidth(
-    double width, {
-    required int mobile,
-    required int tablet,
-    required int desktop,
-  }) {
+  static int getColumnCountForWidth(double width, {required int mobile, required int tablet, required int desktop}) {
     final deviceType = getDeviceTypeFromSize(Size(width, 0));
     switch (deviceType) {
       case DeviceType.desktop:
@@ -133,12 +124,7 @@ class Responsive {
     }
   }
 
-  static double getIconSize(
-    BuildContext context, {
-    double? mobile,
-    double? tablet,
-    double? desktop,
-  }) {
+  static double getIconSize(BuildContext context, {double? mobile, double? tablet, double? desktop}) {
     final deviceType = getDeviceType(context);
     switch (deviceType) {
       case DeviceType.desktop:
@@ -171,12 +157,7 @@ class Responsive {
     }
   }
 
-  static double getResponsiveValue(
-    BuildContext context, {
-    required double mobile,
-    double? tablet,
-    double? desktop,
-  }) {
+  static double getResponsiveValue(BuildContext context, {required double mobile, double? tablet, double? desktop}) {
     final deviceType = getDeviceType(context);
     switch (deviceType) {
       case DeviceType.desktop:
@@ -194,10 +175,7 @@ class Responsive {
   /// small devices when the keyboard is open.
   static bool isCompactDialogHeight(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final availableHeight = mq.size.height
-        - mq.viewInsets.bottom
-        - mq.padding.top
-        - mq.padding.bottom;
+    final availableHeight = mq.size.height - mq.viewInsets.bottom - mq.padding.top - mq.padding.bottom;
     return availableHeight <= ResponsiveBreakpoints.compactDialogHeight;
   }
 
@@ -221,15 +199,7 @@ class Responsive {
   /// plus [bottomSafeAreaInset] so the last item rests above the home
   /// indicator while the scroll still flows beneath it. Popup menus strip the
   /// inset, so content shared with a desktop menu gets plain [padding] there.
-  static EdgeInsets sheetContentPadding(
-    BuildContext context, {
-    double padding = 16,
-  }) {
-    return EdgeInsets.fromLTRB(
-      padding,
-      padding,
-      padding,
-      padding + bottomSafeAreaInset(context),
-    );
+  static EdgeInsets sheetContentPadding(BuildContext context, {double padding = 16}) {
+    return EdgeInsets.fromLTRB(padding, padding, padding, padding + bottomSafeAreaInset(context));
   }
 }

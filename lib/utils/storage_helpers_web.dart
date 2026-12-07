@@ -51,10 +51,7 @@ Future<DownloadStatus> downloadFilePlatform(String url, String filename) async {
 Future<DownloadStatus> downloadBytesPlatform(Uint8List bytes, String filename) async {
   try {
     final jsUint8Array = bytes.toJS;
-    final blob = web.Blob(
-      [jsUint8Array].toJS,
-      web.BlobPropertyBag(type: 'application/octet-stream'),
-    );
+    final blob = web.Blob([jsUint8Array].toJS, web.BlobPropertyBag(type: 'application/octet-stream'));
     final blobUrl = web.URL.createObjectURL(blob);
 
     // Create anchor element and trigger download

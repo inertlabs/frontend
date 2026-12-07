@@ -37,10 +37,7 @@ void main() {
           givenAttachmentJson(id: 2, title: 'image.png'),
         ];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(attachmentsJson));
 
         // WHEN
@@ -55,10 +52,7 @@ void main() {
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
@@ -71,67 +65,47 @@ void main() {
       test('filters by eventId when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getAttachments(eventId: 5);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'event': 5}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'event': 5})).called(1);
       });
 
       test('filters by homeworkId when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getAttachments(homeworkId: 10);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'homework': 10}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'homework': 10})).called(1);
       });
 
       test('filters by courseId when provided', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         await dataSource.getAttachments(courseId: 3);
 
         // THEN
-        verify(
-          () => mockDio.get(any(), queryParameters: {'course': 3}),
-        ).called(1);
+        verify(() => mockDio.get(any(), queryParameters: {'course': 3})).called(1);
       });
 
       test('parses attachment with all associations', () async {
         // GIVEN
-        final attachmentsJson = [
-          givenAttachmentJson(id: 1, course: 1, event: 2, homework: 3),
-        ];
+        final attachmentsJson = [givenAttachmentJson(id: 1, course: 1, event: 2, homework: 3)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(attachmentsJson));
 
         // WHEN
@@ -147,9 +121,7 @@ void main() {
     group('deleteAttachment', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteAttachment(1), completes);
@@ -157,15 +129,10 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deleteAttachment(1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deleteAttachment(1), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -173,33 +140,21 @@ void main() {
       test('throws NetworkException on connection timeout', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getAttachments(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getAttachments(), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getAttachments(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getAttachments(), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

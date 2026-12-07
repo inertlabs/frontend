@@ -32,33 +32,26 @@ void main() {
 
   group('ResourceRemoteDataSource', () {
     group('getResourceGroups', () {
-      test(
-        'returns list of ResourceGroupModel on successful response',
-        () async {
-          // GIVEN
-          final groupsJson = [
-            givenResourceGroupJson(id: 1, title: 'Textbooks'),
-            givenResourceGroupJson(id: 2, title: 'Supplies'),
-          ];
-          when(
-            () => mockDio.get(any()),
-          ).thenAnswer((_) async => givenSuccessResponse(groupsJson));
+      test('returns list of ResourceGroupModel on successful response', () async {
+        // GIVEN
+        final groupsJson = [
+          givenResourceGroupJson(id: 1, title: 'Textbooks'),
+          givenResourceGroupJson(id: 2, title: 'Supplies'),
+        ];
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(groupsJson));
 
-          // WHEN
-          final result = await dataSource.getResourceGroups();
+        // WHEN
+        final result = await dataSource.getResourceGroups();
 
-          // THEN
-          expect(result.length, equals(2));
-          expect(result[0].title, equals('Textbooks'));
-          expect(result[1].title, equals('Supplies'));
-        },
-      );
+        // THEN
+        expect(result.length, equals(2));
+        expect(result[0].title, equals('Textbooks'));
+        expect(result[1].title, equals('Supplies'));
+      });
 
       test('returns empty list when API returns empty array', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
         final result = await dataSource.getResourceGroups();
@@ -69,15 +62,10 @@ void main() {
 
       test('throws HeliumException on invalid response format', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse({'invalid': 'format'}));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getResourceGroups(),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.getResourceGroups(), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -85,9 +73,7 @@ void main() {
       test('returns ResourceGroupModel on successful response', () async {
         // GIVEN
         final json = givenResourceGroupJson(id: 1, title: 'Textbooks');
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getResourceGroupById(groupId: 1);
@@ -105,10 +91,7 @@ void main() {
           () => mockDio.post(any(), data: any(named: 'data')),
         ).thenAnswer((_) async => givenSuccessResponse(json, statusCode: 201));
 
-        final request = ResourceGroupRequestModel(
-          title: 'New Group',
-          shownOnCalendar: true,
-        );
+        final request = ResourceGroupRequestModel(title: 'New Group', shownOnCalendar: true);
 
         // WHEN
         final result = await dataSource.createResourceGroup(request: request);
@@ -122,14 +105,9 @@ void main() {
       test('returns updated ResourceGroupModel on 200 response', () async {
         // GIVEN
         final json = givenResourceGroupJson(id: 1, title: 'Updated Group');
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
-        final request = ResourceGroupRequestModel(
-          title: 'Updated Group',
-          shownOnCalendar: false,
-        );
+        final request = ResourceGroupRequestModel(title: 'Updated Group', shownOnCalendar: false);
 
         // WHEN
         final result = await dataSource.updateResourceGroup(groupId: 1, request: request);
@@ -142,9 +120,7 @@ void main() {
     group('deleteResourceGroup', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteResourceGroup(groupId: 1), completes);
@@ -159,10 +135,7 @@ void main() {
           givenResourceJson(id: 2, title: 'Calculator'),
         ];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(resourcesJson));
 
         // WHEN
@@ -181,9 +154,7 @@ void main() {
           givenResourceJson(id: 2, title: 'Resource B', resourceGroup: 3),
           givenResourceJson(id: 3, title: 'Resource C', resourceGroup: 5),
         ];
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(resourcesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(resourcesJson));
 
         // WHEN - filter by groupId 5
         final result = await dataSource.getResources(groupId: 5);
@@ -200,10 +171,7 @@ void main() {
           givenResourceJson(id: 1, courses: [1, 2, 3]),
         ];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(resourcesJson));
 
         // WHEN
@@ -215,14 +183,9 @@ void main() {
 
       test('parses resource status and condition', () async {
         // GIVEN
-        final resourcesJson = [
-          givenResourceJson(id: 1, status: 1, condition: 2),
-        ];
+        final resourcesJson = [givenResourceJson(id: 1, status: 1, condition: 2)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(resourcesJson));
 
         // WHEN
@@ -238,9 +201,7 @@ void main() {
       test('returns ResourceModel on successful response', () async {
         // GIVEN
         final json = givenResourceJson(id: 1, title: 'Textbook');
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(json));
 
         // WHEN
         final result = await dataSource.getResourceById(groupId: 1, resourceId: 1);
@@ -280,9 +241,7 @@ void main() {
       test('returns updated ResourceModel on 200 response', () async {
         // GIVEN
         final json = givenResourceJson(id: 1, title: 'Updated Resource');
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
         final request = ResourceRequestModel(
           title: 'Updated Resource',
@@ -295,11 +254,7 @@ void main() {
         );
 
         // WHEN
-        final result = await dataSource.updateResource(
-          groupId: 1,
-          resourceId: 1,
-          request: request,
-        );
+        final result = await dataSource.updateResource(groupId: 1, resourceId: 1, request: request);
 
         // THEN
         expect(result.title, equals('Updated Resource'));
@@ -309,15 +264,10 @@ void main() {
     group('deleteResource', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
-        expect(
-          dataSource.deleteResource(groupId: 1, resourceId: 1),
-          completes,
-        );
+        expect(dataSource.deleteResource(groupId: 1, resourceId: 1), completes);
       });
     });
 
@@ -327,10 +277,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getResourceGroups(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getResourceGroups(), throwsA(isA<NetworkException>()));
       });
 
       test('throws ServerException on 500 response', () async {
@@ -338,10 +285,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenServerException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getResourceGroupById(groupId: 1),
-          throwsA(isA<ServerException>()),
-        );
+        expect(() => dataSource.getResourceGroupById(groupId: 1), throwsA(isA<ServerException>()));
       });
     });
   });

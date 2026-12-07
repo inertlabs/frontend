@@ -25,22 +25,17 @@ class UpdateGateBloc extends Bloc<UpdateGateEvent, UpdateGateState> {
   bool _isColdLaunch = true;
   bool _failedOpen = false;
 
-  UpdateGateBloc({
-    required String? appVersion,
-    @visibleForTesting Duration idle = _idleBeforeGate,
-  })  : _appVersion = appVersion,
-        _idle = idle,
-        super(UpdateGateHidden()) {
+  UpdateGateBloc({required String? appVersion, @visibleForTesting Duration idle = _idleBeforeGate})
+    : _appVersion = appVersion,
+      _idle = idle,
+      super(UpdateGateHidden()) {
     on<UpdateGateInfoChangedEvent>(_onInfoChanged);
     on<UpdateGateUserActiveEvent>(_onUserActive);
     on<UpdateGateCheckEvent>(_onCheck);
     on<UpdateGateCheckFailedEvent>(_onCheckFailed);
   }
 
-  void _onInfoChanged(
-    UpdateGateInfoChangedEvent event,
-    Emitter<UpdateGateState> emit,
-  ) {
+  void _onInfoChanged(UpdateGateInfoChangedEvent event, Emitter<UpdateGateState> emit) {
     final info = event.info;
     if (info is! InfoLoaded || _failedOpen) return;
 
@@ -50,8 +45,7 @@ class UpdateGateBloc extends Bloc<UpdateGateEvent, UpdateGateState> {
     final version = _appVersion;
     final bool required;
     try {
-      required = version != null &&
-          VersionHelpers.isBelow(version, info.info.minimumSupportedVersion);
+      required = version != null && VersionHelpers.isBelow(version, info.info.minimumSupportedVersion);
     } catch (e, s) {
       _failOpen(e, s, emit);
       return;
@@ -71,10 +65,7 @@ class UpdateGateBloc extends Bloc<UpdateGateEvent, UpdateGateState> {
     }
   }
 
-  void _onUserActive(
-    UpdateGateUserActiveEvent event,
-    Emitter<UpdateGateState> emit,
-  ) {
+  void _onUserActive(UpdateGateUserActiveEvent event, Emitter<UpdateGateState> emit) {
     _isColdLaunch = false;
     _sinceUserActive
       ..reset()
@@ -87,22 +78,12 @@ class UpdateGateBloc extends Bloc<UpdateGateEvent, UpdateGateState> {
     emit(UpdateGateShown());
   }
 
-  void _onCheckFailed(
-    UpdateGateCheckFailedEvent event,
-    Emitter<UpdateGateState> emit,
-  ) => _failOpen(event.error, event.stackTrace, emit);
+  void _onCheckFailed(UpdateGateCheckFailedEvent event, Emitter<UpdateGateState> emit) =>
+      _failOpen(event.error, event.stackTrace, emit);
 
-  void _failOpen(
-    Object error,
-    StackTrace stackTrace,
-    Emitter<UpdateGateState> emit,
-  ) {
+  void _failOpen(Object error, StackTrace stackTrace, Emitter<UpdateGateState> emit) {
     _failedOpen = true;
     if (state is! UpdateGateHidden) emit(UpdateGateHidden());
-    _log.severe(
-      'Update gate disabled after an unexpected error',
-      error,
-      stackTrace,
-    );
+    _log.severe('Update gate disabled after an unexpected error', error, stackTrace);
   }
 }

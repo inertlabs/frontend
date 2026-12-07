@@ -36,7 +36,6 @@ class UrlHelpers {
     }
   }
 
-  static Future<void> launchStoreListing() => launchWebUrl(
-        Responsive.isIOSPlatform() ? AppConstants.iosUrl : AppConstants.androidUrl,
-      );
+  static Future<void> launchStoreListing() =>
+      launchWebUrl(Responsive.isIOSPlatform() ? AppConstants.iosUrl : AppConstants.androidUrl);
 }

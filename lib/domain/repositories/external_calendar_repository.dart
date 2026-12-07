@@ -3,9 +3,7 @@ import 'package:heliumapp/data/models/planner/external_calendar_model.dart';
 import 'package:heliumapp/data/models/planner/request/external_calendar_request_model.dart';
 
 abstract class ExternalCalendarRepository {
-  Future<List<ExternalCalendarModel>> getExternalCalendars({
-    bool forceRefresh = false,
-  });
+  Future<List<ExternalCalendarModel>> getExternalCalendars({bool forceRefresh = false});
 
   Future<List<ExternalCalendarEventModel>> getExternalCalendarEvents({
     required DateTime from,
@@ -14,9 +12,7 @@ abstract class ExternalCalendarRepository {
     bool forceRefresh = false,
   });
 
-  Future<ExternalCalendarModel> createExternalCalendar({
-    required ExternalCalendarRequestModel payload,
-  });
+  Future<ExternalCalendarModel> createExternalCalendar({required ExternalCalendarRequestModel payload});
 
   Future<ExternalCalendarModel> updateExternalCalendar({
     required int calendarId,

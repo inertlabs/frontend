@@ -42,10 +42,7 @@ abstract class AuthRemoteDataSource extends BaseDataSource {
 
   Future<TokenResponseModel> loginWithGoogle(String firebaseIdToken);
 
-  Future<TokenResponseModel> loginWithApple(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  });
+  Future<TokenResponseModel> loginWithApple(String firebaseIdToken, {String? authorizationCode});
 
   Future<TokenResponseModel> loginWithMicrosoft(String firebaseIdToken);
 
@@ -61,34 +58,23 @@ abstract class AuthRemoteDataSource extends BaseDataSource {
 
   Future<void> revokeApiToken();
 
-  Future<void> syncOAuthProviders(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  });
+  Future<void> syncOAuthProviders(String firebaseIdToken, {String? authorizationCode});
 
   Future<void> removeOAuthProvider(String provider);
 
   Future<UserModel> getUser();
 
-  Future<NoContentResponseModel> deleteAccount(
-    DeleteAccountRequestModel request,
-  );
+  Future<NoContentResponseModel> deleteAccount(DeleteAccountRequestModel request);
 
   Future<UserModel> changePassword(ChangePasswordRequestModel request);
 
   Future<UserModel> changeEmail(ChangeEmailRequestModel request);
 
-  Future<UserSettingsModel> updateUserSettings(
-    UpdateSettingsRequestModel request,
-  );
+  Future<UserSettingsModel> updateUserSettings(UpdateSettingsRequestModel request);
 
-  Future<NoContentResponseModel> forgotPassword(
-    ForgotPasswordRequestModel request,
-  );
+  Future<NoContentResponseModel> forgotPassword(ForgotPasswordRequestModel request);
 
-  Future<TokenResponseModel> confirmPasswordReset(
-    ResetPasswordRequestModel request,
-  );
+  Future<TokenResponseModel> confirmPasswordReset(ResetPasswordRequestModel request);
 
   /// Clears the example schedule. Returns the message to show when the user's
   /// own edits were kept (the API answers 400 with it), or null when everything
@@ -100,11 +86,7 @@ abstract class AuthRemoteDataSource extends BaseDataSource {
 
   /// Approves or denies the OAuth authorization request in [query], returning
   /// the client's redirect URI to send the user to.
-  Future<String> decideAuthorization(
-    String query, {
-    required bool allow,
-    List<String>? scopes,
-  });
+  Future<String> decideAuthorization(String query, {required bool allow, List<String>? scopes});
 }
 
 class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
@@ -115,16 +97,10 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   @override
   Future<NoContentResponseModel> register(RegisterRequestModel request) async {
     try {
-      final response = await dioClient.dio.post(
-        ApiUrl.authUserRegisterUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.authUserRegisterUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
-        return NoContentResponseModel(
-          message: 'account registered',
-          email: response.data['email'],
-        );
+        return NoContentResponseModel(message: 'account registered', email: response.data['email']);
       } else {
         throw unexpectedStatus(response);
       }
@@ -143,19 +119,13 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
     try {
       final response = await dioClient.dio.get(
         ApiUrl.authUserVerifyUrl,
-        queryParameters: {
-          'email': email,
-          'code': code,
-        },
+        queryParameters: {'email': email, 'code': code},
       );
 
       if (response.statusCode == 202) {
         _log.info('Email verification successful');
 
-        await dioClient.saveTokens(
-          response.data['access'],
-          response.data['refresh'],
-        );
+        await dioClient.saveTokens(response.data['access'], response.data['refresh']);
 
         await dioClient.getSettings(forceRefresh: true);
 
@@ -191,12 +161,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   @override
   Future<NoContentResponseModel> resendVerificationEmail(String email) async {
     try {
-      final response = await dioClient.dio.get(
-        ApiUrl.authUserVerifyResendUrl,
-        queryParameters: {
-          'email': email,
-        },
-      );
+      final response = await dioClient.dio.get(ApiUrl.authUserVerifyResendUrl, queryParameters: {'email': email});
 
       if (response.statusCode == 202) {
         _log.info('Verification email resend succeeded');
@@ -219,19 +184,13 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
     try {
       final response = await dioClient.dio.post(
         ApiUrl.authTokenUrl,
-        data: {
-          'email': request.email,
-          'password': request.password,
-        },
+        data: {'email': request.email, 'password': request.password},
       );
 
       if (response.statusCode == 200) {
         _log.info('Login successful');
 
-        await dioClient.saveTokens(
-          response.data['access'],
-          response.data['refresh'],
-        );
+        await dioClient.saveTokens(response.data['access'], response.data['refresh']);
 
         await dioClient.getSettings(forceRefresh: true);
 
@@ -270,15 +229,8 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<TokenResponseModel> loginWithApple(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  }) async {
-    return _loginWithOAuth(
-      firebaseIdToken,
-      OAuthProvider.apple.name,
-      authorizationCode: authorizationCode,
-    );
+  Future<TokenResponseModel> loginWithApple(String firebaseIdToken, {String? authorizationCode}) async {
+    return _loginWithOAuth(firebaseIdToken, OAuthProvider.apple.name, authorizationCode: authorizationCode);
   }
 
   @override
@@ -307,10 +259,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       if (response.statusCode == 200) {
         _log.info('OAuth login successful for provider: $provider');
 
-        await dioClient.saveTokens(
-          response.data['access'],
-          response.data['refresh'],
-        );
+        await dioClient.saveTokens(response.data['access'], response.data['refresh']);
 
         await dioClient.getSettings(forceRefresh: true);
 
@@ -344,14 +293,9 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<TokenResponseModel> refreshToken(
-    RefreshTokenRequestModel request,
-  ) async {
+  Future<TokenResponseModel> refreshToken(RefreshTokenRequestModel request) async {
     try {
-      final response = await dioClient.dio.post(
-        ApiUrl.authTokenRefreshUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.authTokenRefreshUrl, data: request.toJson());
 
       if (response.statusCode == 200) {
         final refreshResponse = TokenResponseModel.fromJson(response.data);
@@ -359,10 +303,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
         _log.info('Token refreshed successfully');
 
         if (refreshResponse.access.isNotEmpty) {
-          await dioClient.saveTokens(
-            refreshResponse.access,
-            refreshResponse.refresh,
-          );
+          await dioClient.saveTokens(refreshResponse.access, refreshResponse.refresh);
         } else {
           _log.severe('New access token is empty!');
         }
@@ -441,7 +382,12 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       final response = await dioClient.dio.put(ApiUrl.feedPrivateEnableUrl);
 
       if (response.statusCode == 200) {
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.feedsEnable, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.feedsEnable,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return PrivateFeedModel.fromJson(response.data);
       } else {
         throw unexpectedStatus(response);
@@ -464,7 +410,12 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       if (response.statusCode != 204) {
         throw unexpectedStatus(response);
       }
-      unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.feedsDisable, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+      unawaited(
+        AnalyticsService().logEvent(
+          name: AnalyticsEvent.feedsDisable,
+          parameters: {'category': AnalyticsCategory.featureInteraction.value},
+        ),
+      );
     } on DioException catch (e, s) {
       throw handleDioError(e, s);
     } on HeliumException {
@@ -481,7 +432,12 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       final response = await dioClient.dio.post(ApiUrl.authApiTokenUrl);
 
       if (response.statusCode == 201) {
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.apiTokenCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.apiTokenCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return ApiTokenModel.fromJson(response.data);
       } else {
         throw unexpectedStatus(response);
@@ -504,7 +460,12 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       if (response.statusCode != 204) {
         throw unexpectedStatus(response);
       }
-      unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.apiTokenRevoke, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+      unawaited(
+        AnalyticsService().logEvent(
+          name: AnalyticsEvent.apiTokenRevoke,
+          parameters: {'category': AnalyticsCategory.featureInteraction.value},
+        ),
+      );
     } on DioException catch (e, s) {
       throw handleDioError(e, s);
     } on HeliumException {
@@ -516,17 +477,11 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<void> syncOAuthProviders(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  }) async {
+  Future<void> syncOAuthProviders(String firebaseIdToken, {String? authorizationCode}) async {
     try {
       final response = await dioClient.dio.post(
         ApiUrl.authUserOAuthProvidersSyncUrl,
-        data: {
-          'id_token': firebaseIdToken,
-          'authorization_code': ?authorizationCode,
-        },
+        data: {'id_token': firebaseIdToken, 'authorization_code': ?authorizationCode},
       );
 
       if (response.statusCode != 204) {
@@ -548,9 +503,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
     try {
       _log.info('Removing OAuth provider $provider ...');
 
-      final response = await dioClient.dio.delete(
-        ApiUrl.authUserOAuthProviderDetailUrl(provider),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.authUserOAuthProviderDetailUrl(provider));
 
       if (response.statusCode != 204) {
         throw unexpectedStatus(response);
@@ -567,14 +520,9 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<NoContentResponseModel> deleteAccount(
-    DeleteAccountRequestModel request,
-  ) async {
+  Future<NoContentResponseModel> deleteAccount(DeleteAccountRequestModel request) async {
     try {
-      final response = await dioClient.dio.delete(
-        ApiUrl.authUserDeleteUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.authUserDeleteUrl, data: request.toJson());
 
       if (response.statusCode == 204) {
         await dioClient.clearStorage();
@@ -596,20 +544,13 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   @override
   Future<UserModel> changePassword(ChangePasswordRequestModel request) async {
     try {
-      final response = await dioClient.dio.put(
-        ApiUrl.authUserUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.put(ApiUrl.authUserUrl, data: request.toJson());
 
       if (response.statusCode == 200) {
         // Changing the password invalidates the current tokens server-side; the response carries a
         // fresh pair to keep this session signed in.
-        if (response.data['access'] != null &&
-            response.data['refresh'] != null) {
-          await dioClient.saveTokens(
-            response.data['access'],
-            response.data['refresh'],
-          );
+        if (response.data['access'] != null && response.data['refresh'] != null) {
+          await dioClient.saveTokens(response.data['access'], response.data['refresh']);
         }
 
         return UserModel.fromJson(response.data);
@@ -629,10 +570,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   @override
   Future<UserModel> changeEmail(ChangeEmailRequestModel request) async {
     try {
-      final response = await dioClient.dio.put(
-        ApiUrl.authUserUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.put(ApiUrl.authUserUrl, data: request.toJson());
 
       if (response.statusCode == 200) {
         return UserModel.fromJson(response.data);
@@ -650,14 +588,9 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<UserSettingsModel> updateUserSettings(
-    UpdateSettingsRequestModel request,
-  ) async {
+  Future<UserSettingsModel> updateUserSettings(UpdateSettingsRequestModel request) async {
     try {
-      final response = await dioClient.dio.put(
-        ApiUrl.authUserSettingsUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.put(ApiUrl.authUserSettingsUrl, data: request.toJson());
 
       if (response.statusCode == 200) {
         final responseModel = UserSettingsModel.fromJson(response.data);
@@ -679,14 +612,9 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<NoContentResponseModel> forgotPassword(
-    ForgotPasswordRequestModel request,
-  ) async {
+  Future<NoContentResponseModel> forgotPassword(ForgotPasswordRequestModel request) async {
     try {
-      final response = await dioClient.dio.put(
-        ApiUrl.authUserForgotUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.put(ApiUrl.authUserForgotUrl, data: request.toJson());
 
       if (response.statusCode == 202) {
         return NoContentResponseModel(message: 'Password reset email sent');
@@ -704,19 +632,12 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<TokenResponseModel> confirmPasswordReset(
-    ResetPasswordRequestModel request,
-  ) async {
+  Future<TokenResponseModel> confirmPasswordReset(ResetPasswordRequestModel request) async {
     try {
-      final response = await dioClient.dio.put(
-        ApiUrl.authUserForgotConfirmUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.put(ApiUrl.authUserForgotConfirmUrl, data: request.toJson());
 
       if (response.statusCode == 200) {
-        final tokenResponse = TokenResponseModel.fromJson(
-          response.data as Map<String, dynamic>,
-        );
+        final tokenResponse = TokenResponseModel.fromJson(response.data as Map<String, dynamic>);
 
         await dioClient.saveTokens(tokenResponse.access, tokenResponse.refresh);
         await dioClient.getSettings(forceRefresh: true);
@@ -749,9 +670,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   @override
   Future<String?> deleteExampleSchedule() async {
     try {
-      final response = await dioClient.dio.delete(
-        ApiUrl.authUserDeleteExampleScheduleUrl,
-      );
+      final response = await dioClient.dio.delete(ApiUrl.authUserDeleteExampleScheduleUrl);
 
       if (response.statusCode != 204 && response.statusCode != 200) {
         throw unexpectedStatus(response);
@@ -793,11 +712,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   }
 
   @override
-  Future<String> decideAuthorization(
-    String query, {
-    required bool allow,
-    List<String>? scopes,
-  }) async {
+  Future<String> decideAuthorization(String query, {required bool allow, List<String>? scopes}) async {
     try {
       final response = await dioClient.dio.post(
         '${ApiUrl.authOAuthAuthorizeUrl}?$query',
@@ -805,7 +720,12 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       );
 
       if (response.statusCode == 200) {
-        unawaited(AnalyticsService().logEvent(name: allow ? AnalyticsEvent.connectAllow : AnalyticsEvent.connectDeny, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: allow ? AnalyticsEvent.connectAllow : AnalyticsEvent.connectDeny,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return response.data['redirect_uri'] as String;
       } else {
         throw unexpectedStatus(response);
@@ -823,16 +743,18 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
   Future<void> _recordExampleScheduleCleared() async {
     // Clear all cached data since the example data is now deleted
     await dioClient.cacheService.clearAll();
-    unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.exampleScheduleClear, parameters: {'category': AnalyticsCategory.onboarding.value}));
+    unawaited(
+      AnalyticsService().logEvent(
+        name: AnalyticsEvent.exampleScheduleClear,
+        parameters: {'category': AnalyticsCategory.onboarding.value},
+      ),
+    );
     unawaited(AnalyticsService().setUserProperty(name: 'onboarding_complete', value: 'true'));
   }
 
   Future<void> _blacklistRefreshToken(String refreshToken) async {
     try {
-      final response = await dioClient.dio.post(
-        ApiUrl.authTokenBlacklistUrl,
-        data: {'refresh': refreshToken},
-      );
+      final response = await dioClient.dio.post(ApiUrl.authTokenBlacklistUrl, data: {'refresh': refreshToken});
 
       if (response.statusCode == 200) {
         _log.info('Token blacklisted successfully');

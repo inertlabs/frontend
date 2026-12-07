@@ -29,23 +29,23 @@ class PickedFileError {
   final List<String>? _allowedExtensions;
   final int? _maxUploadSize;
 
-  const PickedFileError({
-    required this.name,
-    required this.reason,
-    List<String>? allowedExtensions,
-    int? maxUploadSize,
-  }) : _allowedExtensions = allowedExtensions,
-       _maxUploadSize = maxUploadSize;
+  const PickedFileError({required this.name, required this.reason, List<String>? allowedExtensions, int? maxUploadSize})
+    : _allowedExtensions = allowedExtensions,
+      _maxUploadSize = maxUploadSize;
 
   String get displayMessage => switch (reason) {
-    PickedFileErrorReason.fileTooLarge => _maxUploadSize != null
-        ? LocaleNotifier().localizations.storageFileSizeLimitMessage(_maxUploadSize.inMegabytes, name)
-        : LocaleNotifier().localizations.storageFileTooLargeMessage(name),
-    PickedFileErrorReason.readError =>
-      LocaleNotifier().localizations.storageFileReadErrorMessage(name),
+    PickedFileErrorReason.fileTooLarge =>
+      _maxUploadSize != null
+          ? LocaleNotifier().localizations.storageFileSizeLimitMessage(_maxUploadSize.inMegabytes, name)
+          : LocaleNotifier().localizations.storageFileTooLargeMessage(name),
+    PickedFileErrorReason.readError => LocaleNotifier().localizations.storageFileReadErrorMessage(name),
     PickedFileErrorReason.wrongFileType =>
       _allowedExtensions != null && _allowedExtensions.isNotEmpty
-          ? LocaleNotifier().localizations.storageWrongFileTypeMessage(_allowedExtensions.map((e) => e.toUpperCase()).reduce(LocaleNotifier().localizations.storageFileTypeAlternatives))
+          ? LocaleNotifier().localizations.storageWrongFileTypeMessage(
+              _allowedExtensions
+                  .map((e) => e.toUpperCase())
+                  .reduce(LocaleNotifier().localizations.storageFileTypeAlternatives),
+            )
           : LocaleNotifier().localizations.storageInvalidFileTypeMessage,
   };
 }
@@ -58,11 +58,7 @@ class PickFilesResult {
   /// True when the user dismissed the picker without selecting anything.
   final bool cancelled;
 
-  const PickFilesResult({
-    required this.files,
-    this.errors = const [],
-    this.cancelled = false,
-  });
+  const PickFilesResult({required this.files, this.errors = const [], this.cancelled = false});
 }
 
 /// Whether a download reached disk, was dismissed by the user, or failed.
@@ -107,8 +103,7 @@ class HeliumStorage {
     // Web uses FileType.custom so the browser enforces the extension filter in
     // the native picker UI. Mobile uses FileType.any because iOS UTI mapping
     // for custom extensions is unreliable; we validate the extension manually.
-    final bool useCustomType =
-        kIsWeb && allowedExtensions != null && allowedExtensions.isNotEmpty;
+    final bool useCustomType = kIsWeb && allowedExtensions != null && allowedExtensions.isNotEmpty;
 
     FilePickerResult? result;
     try {
@@ -145,41 +140,39 @@ class HeliumStorage {
         final ext = platFile.extension?.toLowerCase();
         final allowed = allowedExtensions.map((e) => e.toLowerCase()).toList();
         if (!allowed.contains(ext)) {
-          errors.add(PickedFileError(
-            name: platFile.name,
-            reason: PickedFileErrorReason.wrongFileType,
-            allowedExtensions: allowedExtensions,
-          ));
+          errors.add(
+            PickedFileError(
+              name: platFile.name,
+              reason: PickedFileErrorReason.wrongFileType,
+              allowedExtensions: allowedExtensions,
+            ),
+          );
           continue;
         }
       }
 
       // Size check via OS/browser metadata — no bytes loaded at this point
       if (platFile.size > maxUploadSize) {
-        errors.add(PickedFileError(
-          name: platFile.name,
-          reason: PickedFileErrorReason.fileTooLarge,
-          maxUploadSize: maxUploadSize,
-        ));
+        errors.add(
+          PickedFileError(
+            name: platFile.name,
+            reason: PickedFileErrorReason.fileTooLarge,
+            maxUploadSize: maxUploadSize,
+          ),
+        );
         continue;
       }
 
       try {
         final bytes = await readPickedFileBytes(platFile);
         if (bytes == null) {
-          errors.add(PickedFileError(
-            name: platFile.name,
-            reason: PickedFileErrorReason.readError,
-          ));
+          errors.add(PickedFileError(name: platFile.name, reason: PickedFileErrorReason.readError));
           continue;
         }
         files.add(PickedFile(name: platFile.name, bytes: bytes));
       } catch (e) {
         _log.warning('Failed to read picked file', e);
-        errors.add(PickedFileError(
-          name: platFile.name,
-          reason: PickedFileErrorReason.readError,
-        ));
+        errors.add(PickedFileError(name: platFile.name, reason: PickedFileErrorReason.readError));
       }
     }
 
@@ -193,8 +186,7 @@ class HeliumStorage {
     } on DioException catch (e, s) {
       DioErrorMapper.map(e, s);
       return _failed(
-        DioErrorMapper.clientErrorMessage(e) ??
-            LocaleNotifier().localizations.storageDownloadFailedMessage(filename),
+        DioErrorMapper.clientErrorMessage(e) ?? LocaleNotifier().localizations.storageDownloadFailedMessage(filename),
       );
     } catch (e) {
       _log.severe('An error occurred during file download', e);
@@ -202,8 +194,7 @@ class HeliumStorage {
     }
   }
 
-  static DownloadResult _failed(String message) =>
-      DownloadResult(status: DownloadStatus.failed, errorMessage: message);
+  static DownloadResult _failed(String message) => DownloadResult(status: DownloadStatus.failed, errorMessage: message);
 
   static DownloadResult _resultFor(DownloadStatus status, String filename) {
     return status == DownloadStatus.failed
@@ -212,10 +203,7 @@ class HeliumStorage {
   }
 
   /// Downloads bytes directly to a file (for in-memory data like API responses)
-  static Future<DownloadResult> downloadBytes(
-    Uint8List bytes,
-    String filename,
-  ) async {
+  static Future<DownloadResult> downloadBytes(Uint8List bytes, String filename) async {
     try {
       return _resultFor(await downloadBytesPlatform(bytes, filename), filename);
     } catch (e) {

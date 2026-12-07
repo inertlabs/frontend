@@ -42,10 +42,7 @@ void main() {
     final homework = MockModels.createHomework(id: 1, courseId: 10, resourceIds: [20]);
 
     // WHEN
-    await givenMenu(
-      tester,
-      AttachmentGroups.forHomework(homework, [rubric, syllabus, labSheet]),
-    );
+    await givenMenu(tester, AttachmentGroups.forHomework(homework, [rubric, syllabus, labSheet]));
 
     // THEN
     expect(find.text('Attachments'), findsOneWidget);
@@ -57,9 +54,14 @@ void main() {
     final syllabusY = tester.getTopLeft(find.text('syllabus.pdf')).dy;
     final resourceY = tester.getTopLeft(find.text('RESOURCE')).dy;
     final labSheetY = tester.getTopLeft(find.text('lab sheet.pdf')).dy;
-    expect([top, rubricY, classY, syllabusY, resourceY, labSheetY], orderedEquals(
-      [top, rubricY, classY, syllabusY, resourceY, labSheetY]..sort(),
-    ));
+    expect([
+      top,
+      rubricY,
+      classY,
+      syllabusY,
+      resourceY,
+      labSheetY,
+    ], orderedEquals([top, rubricY, classY, syllabusY, resourceY, labSheetY]..sort()));
     expect(find.bySemanticsLabel('Download'), findsNWidgets(3));
   });
 
@@ -83,9 +85,7 @@ void main() {
 
   testWidgets('downloading fetches a fresh link, and reports one deleted since', (tester) async {
     // GIVEN
-    when(
-      () => repository.getAttachments(courseId: 10, forceRefresh: true),
-    ).thenAnswer((_) async => []);
+    when(() => repository.getAttachments(courseId: 10, forceRefresh: true)).thenAnswer((_) async => []);
     await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus]));
 
     // WHEN

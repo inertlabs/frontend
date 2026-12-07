@@ -10,12 +10,7 @@ class RegisterEvent extends AuthEvent {
   final String timezone;
   final String language;
 
-  RegisterEvent({
-    required this.email,
-    required this.password,
-    required this.timezone,
-    required this.language,
-  });
+  RegisterEvent({required this.email, required this.password, required this.timezone, required this.language});
 }
 
 class LoginEvent extends AuthEvent {
@@ -48,7 +43,6 @@ class MicrosoftLoginEvent extends AuthEvent {
 
   MicrosoftLoginEvent({required this.onRelinkProvider});
 }
-
 
 class LogoutEvent extends AuthEvent {}
 
@@ -109,11 +103,7 @@ class ResetPasswordEvent extends AuthEvent {
   final String token;
   final String password;
 
-  ResetPasswordEvent({
-    required this.uid,
-    required this.token,
-    required this.password,
-  });
+  ResetPasswordEvent({required this.uid, required this.token, required this.password});
 }
 
 class DeleteAccountEvent extends AuthEvent {
@@ -152,9 +142,5 @@ class DecideAuthorizationEvent extends AuthEvent {
 
   final List<String>? scopes;
 
-  DecideAuthorizationEvent({
-    required this.query,
-    required this.allow,
-    this.scopes,
-  });
+  DecideAuthorizationEvent({required this.query, required this.allow, this.scopes});
 }

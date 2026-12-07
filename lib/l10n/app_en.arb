@@ -2167,7 +2167,7 @@
   "plannerAssignmentCreatedOutsideTodosMessage": "Assignment created. It's outside your groups' dates, so it won't show in Todos.",
   "plannerAssignmentDeletedMessage": "Assignment deleted.",
   "plannerAssignmentMovedOutsideTodosMessage": "Assignment moved. It's outside your groups' dates, so it won't show in Todos.",
-  "plannerAssignmentNotFoundMessage": "Homework not found.",
+  "plannerAssignmentNotFoundMessage": "Assignment not found.",
   "plannerAssignmentSavedOutsideTodosMessage": "Assignment saved. It's outside your groups' dates, so it won't show in Todos.",
   "plannerChangeViewTooltip": "Change view",
   "plannerCloneLabel": "Clone",
@@ -2192,6 +2192,7 @@
   "plannerEventClonedMessage": "Event cloned.",
   "plannerEventCreatedMessage": "Event created.",
   "plannerEventDeletedMessage": "Event deleted.",
+  "plannerEventNotFoundMessage": "Event not found.",
   "plannerFilterOnlyCompleteLabel": "Only complete",
   "@plannerFilterOnlyCompleteLabel": {
     "description": "Spoken name of the switch that shows only completed assignments (off shows only incomplete)."
@@ -2266,6 +2267,7 @@
   "plannerItemEventTooltip": "Event",
   "plannerItemFixFieldsMessage": "Fix the highlighted fields, then try again.",
   "plannerItemGradeHint": "Grade",
+  "plannerItemGradeInvalidError": "Enter a grade like 85 or 17/20.",
   "plannerItemNoClassesInfo": "Once you've created at least one Class shown on the Planner, you can add Assignments from here too.",
   "plannerItemPriorityLabel": "Priority",
   "plannerItemResourcesLabel": "Resources",
@@ -2719,6 +2721,21 @@
   "recurrenceScopeMoveButton": "Move",
   "recurrenceScopeMoveEventTitle": "Move Repeating Event",
   "recurrenceScopeThisOption": "This occurrence",
+  "recurrenceStopRepeatingMessage": "{item, select, assignment{The other occurrences of this assignment will be removed. Ones you've completed or changed on their own are kept.} event{The other occurrences of this event will be removed. Ones you've changed on their own are kept.} other{The other occurrences will be removed. Ones you've changed on their own are kept.}}",
+  "@recurrenceStopRepeatingMessage": {
+    "description": "Confirms setting an occurrence of a repeating item to Does not repeat, which keeps only that occurrence.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What stops repeating: assignment or event."
+      }
+    }
+  },
+  "recurrenceStopRepeatingTitle": "Stop Repeating",
+  "@recurrenceStopRepeatingTitle": {
+    "description": "Title and confirm button of the dialog shown before a repeating item stops repeating."
+  },
   "recurrenceTimes": "{schedule}, {count, plural, =1{once} other{{count} times}}",
   "@recurrenceTimes": {
     "description": "Adds how many times an item repeats before stopping.",
@@ -3084,7 +3101,7 @@
     }
   },
   "scheduleWeeklyOption": "Weekly",
-  "scheduleWhichWeekDescription": "The week this class meets on — the A/B or odd/even week pattern, every other week.",
+  "scheduleWhichWeekDescription": "Pick the week this class meets on.",
   "scheduleWhichWeekLabel": "Which week",
   "securityAccessRevokedMessage": "Access revoked.",
   "securityApiDocsLabel": "API docs",
@@ -3259,7 +3276,7 @@
   "setupAccountPreparingMessage": "Getting things ready ...",
   "setupAccountTimedOutMessage": "Please sign in again to continue.",
   "shareCourseGroupLabel": "Add class to",
-  "shareEnabledLabel": "Sharing",
+  "shareEnabledLabel": "Share",
   "@shareEnabledLabel": {
     "description": "Label of the switch that turns a share link on or off."
   },
@@ -3502,6 +3519,11 @@
   "todosNoMatchesMessage": "No assignments match the applied filters or search",
   "todosNothingExportedMessage": "Nothing exported",
   "todosPriorityColumn": "Priority",
+  "todosRepeatsAndHasRemindersTooltip": "Repeats and has reminders",
+  "todosRepeatsTooltip": "Repeats",
+  "@todosRepeatsTooltip": {
+    "description": "Tooltip on a due date stamped with the repeat icon: the assignment repeats."
+  },
   "todosResourcesColumn": "Resources",
   "todosTitleColumn": "Title",
   "todosUnknownClassLabel": "Unknown",
@@ -3540,7 +3562,7 @@
   },
   "whatsNewLetterGradesDescription": "Pick your school's grade scale to see letter grades, then add credits to your classes to track your GPA",
   "whatsNewLetterGradesTitle": "Letter Grades & GPA",
-  "whatsNewSharingDescription": "Share a class or a whole group with a link, and anyone can add a copy to their own Helium, without sensitive data (grades, completion, priorities, notes, reminders, attachments)",
+  "whatsNewSharingDescription": "Send classmates a link to your schedule, and they can add it to their own Helium (your private data stays yours)",
   "whatsNewSharingTitle": "Share Classes",
   "whatsNewTitle": "What's New?"
 }

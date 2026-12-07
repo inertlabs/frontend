@@ -24,10 +24,7 @@ final _log = Logger('presentation.views');
 class SetupAccountScreen extends StatefulWidget {
   final String? next;
 
-  const SetupAccountScreen({
-    super.key,
-    this.next,
-  });
+  const SetupAccountScreen({super.key, this.next});
 
   @override
   State<SetupAccountScreen> createState() => _SetupAccountScreenState();
@@ -55,10 +52,7 @@ class _SetupAccountScreenState extends BasePageScreenState<SetupAccountScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      showCard: false,
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(showCard: false, child: buildMainArea(context));
   }
 
   @override
@@ -75,9 +69,7 @@ class _SetupAccountScreenState extends BasePageScreenState<SetupAccountScreen> {
 
         Text(
           AppLocalizations.of(context).setupAccountPreparingMessage,
-          style: AppStyles.standardBodyText(
-            context,
-          ).copyWith(fontSize: 18.0, fontWeight: FontWeight.w500),
+          style: AppStyles.standardBodyText(context).copyWith(fontSize: 18.0, fontWeight: FontWeight.w500),
           textAlign: TextAlign.center,
         ),
       ],
@@ -120,18 +112,13 @@ class _SetupAccountScreenState extends BasePageScreenState<SetupAccountScreen> {
     try {
       final locale = PlatformDispatcher.instance.locale;
       final view = PlatformDispatcher.instance.views.firstOrNull;
-      final alwaysUse24HourFormat = kIsWeb || view == null
-          ? null
-          : MediaQueryData.fromView(view).alwaysUse24HourFormat;
+      final alwaysUse24HourFormat = kIsWeb || view == null ? null : MediaQueryData.fromView(view).alwaysUse24HourFormat;
 
       await DioClient().updateSettings(
         UpdateSettingsRequestModel(
           weekStartsOn: await HeliumDateTime.detectWeekStartsOn(locale),
           dateFormat: await HeliumDateTime.detectDateFormat(locale),
-          timeFormat: await HeliumDateTime.detectTimeFormat(
-            locale,
-            alwaysUse24HourFormat: alwaysUse24HourFormat,
-          ),
+          timeFormat: await HeliumDateTime.detectTimeFormat(locale, alwaysUse24HourFormat: alwaysUse24HourFormat),
           numberFormat: HeliumNumber.detectNumberFormat(locale),
         ),
       );

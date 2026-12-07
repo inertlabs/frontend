@@ -66,48 +66,32 @@ class InheritableProvidersNotifier extends ChangeNotifier {
 class InheritableProvidersScope extends InheritedWidget {
   final InheritableProvidersNotifier notifier;
 
-  const InheritableProvidersScope({
-    super.key,
-    required this.notifier,
-    required super.child,
-  });
+  const InheritableProvidersScope({super.key, required this.notifier, required super.child});
 
   static InheritableProvidersNotifier? of(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<InheritableProvidersScope>()
-        ?.notifier;
+    return context.dependOnInheritedWidgetOfExactType<InheritableProvidersScope>()?.notifier;
   }
 
   @override
-  bool updateShouldNotify(InheritableProvidersScope oldWidget) =>
-      notifier != oldWidget.notifier;
+  bool updateShouldNotify(InheritableProvidersScope oldWidget) => notifier != oldWidget.notifier;
 }
 
 /// InheritedWidget to tell child screens to hide their header
 class NavigationShellProvider extends InheritedWidget {
-  const NavigationShellProvider({
-    super.key,
-    required this.label,
-    required super.child,
-  });
+  const NavigationShellProvider({super.key, required this.label, required super.child});
 
   final String label;
 
   static bool of(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<NavigationShellProvider>() !=
-        null;
+    return context.dependOnInheritedWidgetOfExactType<NavigationShellProvider>() != null;
   }
 
   static String? currentLabel(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<NavigationShellProvider>()
-        ?.label;
+    return context.dependOnInheritedWidgetOfExactType<NavigationShellProvider>()?.label;
   }
 
   @override
-  bool updateShouldNotify(NavigationShellProvider oldWidget) =>
-      label != oldWidget.label;
+  bool updateShouldNotify(NavigationShellProvider oldWidget) => label != oldWidget.label;
 }
 
 /// Exposes the live [StatefulNavigationShell] so descendants can compute the
@@ -119,29 +103,20 @@ class NavigationShellProvider extends InheritedWidget {
 /// read can lag behind the actually-selected branch. `currentIndex` on the
 /// shell is a live getter and always reflects the active branch.
 class BranchPathScope extends InheritedWidget {
-  const BranchPathScope({
-    super.key,
-    required this.navigationShell,
-    required super.child,
-  });
+  const BranchPathScope({super.key, required this.navigationShell, required super.child});
 
   final StatefulNavigationShell navigationShell;
 
   static String of(BuildContext context) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<BranchPathScope>();
-    assert(
-      scope != null,
-      'BranchPathScope.of() called outside of NavigationShell',
-    );
+    final scope = context.dependOnInheritedWidgetOfExactType<BranchPathScope>();
+    assert(scope != null, 'BranchPathScope.of() called outside of NavigationShell');
     if (scope == null) return AppRoute.plannerScreen;
     final index = scope.navigationShell.currentIndex;
     return NavigationPage.values[index].route;
   }
 
   @override
-  bool updateShouldNotify(BranchPathScope oldWidget) =>
-      navigationShell != oldWidget.navigationShell;
+  bool updateShouldNotify(BranchPathScope oldWidget) => navigationShell != oldWidget.navigationShell;
 }
 
 enum NavigationPage {
@@ -199,8 +174,7 @@ class NavigationShell extends StatefulWidget {
 }
 
 class _NavigationShellState extends State<NavigationShell> {
-  final InheritableProvidersNotifier _inheritableProvidersNotifier =
-      InheritableProvidersNotifier();
+  final InheritableProvidersNotifier _inheritableProvidersNotifier = InheritableProvidersNotifier();
   bool _isShowingGettingStarted = false;
   bool _isLoggingOut = false;
 
@@ -218,22 +192,16 @@ class _NavigationShellState extends State<NavigationShell> {
 
   @override
   void dispose() {
-    DioClient().cacheService.removeInactivityResumeListener(
-      _checkGettingStartedDialog,
-    );
+    DioClient().cacheService.removeInactivityResumeListener(_checkGettingStartedDialog);
     DioClient().cacheService.removeInactivityResumeListener(_refreshInfo);
-    DioClient().cacheService.removeQuickResumeListener(
-      _refreshNotificationCount,
-    );
+    DioClient().cacheService.removeQuickResumeListener(_refreshNotificationCount);
     DioClient().cacheService.removeQuickResumeListener(_retryFailedInfo);
     _inheritableProvidersNotifier.dispose();
     super.dispose();
   }
 
   void _refreshNotificationCount() {
-    context.read<NotificationCountBloc>().add(
-      RefreshNotificationCountEvent(origin: EventOrigin.screen),
-    );
+    context.read<NotificationCountBloc>().add(RefreshNotificationCountEvent(origin: EventOrigin.screen));
     unawaited(NotificationReconciler().reconcile());
   }
 
@@ -268,10 +236,7 @@ class _NavigationShellState extends State<NavigationShell> {
         if (state is AuthLoggedOut) {
           _isLoggingOut = true;
           // Pop any open dialogs before navigating to login
-          Navigator.of(
-            context,
-            rootNavigator: true,
-          ).popUntil((route) => route.isFirst);
+          Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
           context.go(AppRoute.signinScreen);
         }
       },
@@ -282,102 +247,89 @@ class _NavigationShellState extends State<NavigationShell> {
           return BranchPathScope(
             navigationShell: widget.navigationShell,
             child: Scaffold(
-            body: Row(
-              children: [
-                if (useNavigationRail)
-                  NavigationRail(
-                    minWidth: 56,
-                    selectedIndex: currentPage.index,
-                    onDestinationSelected: (index) =>
-                        _onDestinationSelected(context, index),
-                    labelType: NavigationRailLabelType.all,
-                    leading: _buildLeading(context),
-                    destinations: NavigationPage.values
-                        .map(
-                          (page) => NavigationRailDestination(
-                            icon: Icon(
-                              page.icon,
-                              color: context.colorScheme.primary,
-                            ),
-                            label: Text(
-                              page.tabLabel,
-                              key: Key(page.navKeyName),
-                              style: AppStyles.smallSecondaryText(context),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    trailing: _buildTrailing(context, constraints.maxHeight),
-                    trailingAtBottom: true,
-                  ),
-                Expanded(
-                  child: SafeArea(
-                    bottom: false,
-                    left: !useNavigationRail,
-                    child: InheritableProvidersScope(
-                      notifier: _inheritableProvidersNotifier,
-                      child: Column(
-                        children: [
-                          ListenableBuilder(
-                            listenable: _inheritableProvidersNotifier,
-                            builder: (context, _) => PageHeader(
-                              title: currentPage.label,
-                              icon: currentPage.icon,
-                              screenType: ScreenType.page,
-                              inheritableProviders:
-                                  _inheritableProvidersNotifier.providers,
-                              helpUrl: currentPage.helpUrl,
-                              onPrint: _print,
-                            ),
-                          ),
-                          Expanded(
-                            child: Semantics(
-                              container: true,
-                              child: NavigationShellProvider(
-                                label: currentPage.label,
-                                child: widget.navigationShell,
+              body: Row(
+                children: [
+                  if (useNavigationRail)
+                    NavigationRail(
+                      minWidth: 56,
+                      selectedIndex: currentPage.index,
+                      onDestinationSelected: (index) => _onDestinationSelected(context, index),
+                      labelType: NavigationRailLabelType.all,
+                      leading: _buildLeading(context),
+                      destinations: NavigationPage.values
+                          .map(
+                            (page) => NavigationRailDestination(
+                              icon: Icon(page.icon, color: context.colorScheme.primary),
+                              label: Text(
+                                page.tabLabel,
+                                key: Key(page.navKeyName),
+                                style: AppStyles.smallSecondaryText(context),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          )
+                          .toList(),
+                      trailing: _buildTrailing(context, constraints.maxHeight),
+                      trailingAtBottom: true,
                     ),
-                  ),
-                ),
-              ],
-            ),
-            bottomNavigationBar: useNavigationRail
-                ? null
-                : TooltipVisibility(
-                    visible: false,
-                    child: ListenableBuilder(
-                      listenable: PaintingBinding.instance.systemFonts,
-                      builder: (context, _) => NavigationBar(
-                        height: 60,
-                        selectedIndex: currentPage.index,
-                        onDestinationSelected: (index) =>
-                            _onDestinationSelected(context, index),
-                        labelBehavior: Responsive.isNarrowMobile(context)
-                            ? NavigationDestinationLabelBehavior.alwaysHide
-                            : NavigationDestinationLabelBehavior.alwaysShow,
-                        labelTextStyle: WidgetStateProperty.all(
-                          _navigationBarLabelStyle(context, constraints.maxWidth),
+                  Expanded(
+                    child: SafeArea(
+                      bottom: false,
+                      left: !useNavigationRail,
+                      child: InheritableProvidersScope(
+                        notifier: _inheritableProvidersNotifier,
+                        child: Column(
+                          children: [
+                            ListenableBuilder(
+                              listenable: _inheritableProvidersNotifier,
+                              builder: (context, _) => PageHeader(
+                                title: currentPage.label,
+                                icon: currentPage.icon,
+                                screenType: ScreenType.page,
+                                inheritableProviders: _inheritableProvidersNotifier.providers,
+                                helpUrl: currentPage.helpUrl,
+                                onPrint: _print,
+                              ),
+                            ),
+                            Expanded(
+                              child: Semantics(
+                                container: true,
+                                child: NavigationShellProvider(label: currentPage.label, child: widget.navigationShell),
+                              ),
+                            ),
+                          ],
                         ),
-                        destinations: NavigationPage.values
-                            .map(
-                              (page) => NavigationDestination(
-                                icon: Icon(
-                                  page.icon,
-                                  key: Key(page.navKeyName),
-                                  color: context.colorScheme.primary,
-                                ),
-                                label: page.tabLabel,
-                              ),
-                            )
-                            .toList(),
                       ),
                     ),
                   ),
+                ],
+              ),
+              bottomNavigationBar: useNavigationRail
+                  ? null
+                  : TooltipVisibility(
+                      visible: false,
+                      child: ListenableBuilder(
+                        listenable: PaintingBinding.instance.systemFonts,
+                        builder: (context, _) => NavigationBar(
+                          height: 60,
+                          selectedIndex: currentPage.index,
+                          onDestinationSelected: (index) => _onDestinationSelected(context, index),
+                          labelBehavior: Responsive.isNarrowMobile(context)
+                              ? NavigationDestinationLabelBehavior.alwaysHide
+                              : NavigationDestinationLabelBehavior.alwaysShow,
+                          labelTextStyle: WidgetStateProperty.all(
+                            _navigationBarLabelStyle(context, constraints.maxWidth),
+                          ),
+                          destinations: NavigationPage.values
+                              .map(
+                                (page) => NavigationDestination(
+                                  icon: Icon(page.icon, key: Key(page.navKeyName), color: context.colorScheme.primary),
+                                  label: page.tabLabel,
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    ),
             ),
           );
         },
@@ -385,12 +337,10 @@ class _NavigationShellState extends State<NavigationShell> {
     );
   }
 
-
   TextStyle _navigationBarLabelStyle(BuildContext context, double barWidth) {
     final style = AppStyles.smallSecondaryText(context);
     final textScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _navigationBarLabelMaxTextScale);
-    final destinationWidth =
-        (barWidth - MediaQuery.paddingOf(context).horizontal) / NavigationPage.values.length;
+    final destinationWidth = (barWidth - MediaQuery.paddingOf(context).horizontal) / NavigationPage.values.length;
     final fontSize = NavigationPage.values
         .map(
           (page) => HeliumText.fit(
@@ -455,9 +405,7 @@ class _NavigationShellState extends State<NavigationShell> {
       }
 
       if (whatsNewDue) {
-        if (!await DioClient().isAuthenticated() ||
-            !mounted ||
-            !_destinationIsTopLevelPage) {
+        if (!await DioClient().isAuthenticated() || !mounted || !_destinationIsTopLevelPage) {
           return;
         }
         try {
@@ -486,21 +434,15 @@ class _NavigationShellState extends State<NavigationShell> {
 
   Future<void> _reportGettingStartedShown() async {
     try {
-      await DioClient().updateSettings(
-        UpdateSettingsRequestModel(gettingStartedDue: false),
-      );
+      await DioClient().updateSettings(UpdateSettingsRequestModel(gettingStartedDue: false));
     } catch (e) {
       _log.warning('Failed to report the getting started dialog as shown: ${e.runtimeType}');
     }
   }
 
   void _onDestinationSelected(BuildContext context, int index) {
-    ScaffoldMessenger.of(context)
-        .removeCurrentSnackBar(reason: SnackBarClosedReason.remove);
-    widget.navigationShell.goBranch(
-      index,
-      initialLocation: index == widget.navigationShell.currentIndex,
-    );
+    ScaffoldMessenger.of(context).removeCurrentSnackBar(reason: SnackBarClosedReason.remove);
+    widget.navigationShell.goBranch(index, initialLocation: index == widget.navigationShell.currentIndex);
   }
 
   /// Updates the browser title directly via DOM when navigating within the
@@ -526,8 +468,7 @@ class _NavigationShellState extends State<NavigationShell> {
   Widget? _buildTrailing(BuildContext context, double availableHeight) {
     final inheritableProviders = _inheritableProvidersNotifier.providers;
     final compactSettings = Responsive.isPhoneLandscape(context);
-    final settingsButton =
-        inheritableProviders != null && inheritableProviders.isNotEmpty
+    final settingsButton = inheritableProviders != null && inheritableProviders.isNotEmpty
         ? MultiBlocProvider(
             providers: inheritableProviders,
             child: SettingsButton(compact: compactSettings),
@@ -541,8 +482,7 @@ class _NavigationShellState extends State<NavigationShell> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (PlatformBehavior.showsAppStoreLinks &&
-              availableHeight > AppConstants.minHeightForTrailingNav) ...[
+          if (PlatformBehavior.showsAppStoreLinks && availableHeight > AppConstants.minHeightForTrailingNav) ...[
             _buildAppStoreButton(
               context: context,
               icon: Icons.apple,
@@ -594,4 +534,3 @@ class _NavigationShellState extends State<NavigationShell> {
     );
   }
 }
-

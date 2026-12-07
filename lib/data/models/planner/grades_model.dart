@@ -10,10 +10,7 @@ class GradesModel {
   factory GradesModel.fromJson(Map<String, dynamic> json) {
     return GradesModel(
       courseGroups: (json['course_groups'] as List<dynamic>)
-          .map(
-            (group) =>
-                GradeCourseGroupModel.fromJson(group as Map<String, dynamic>),
-          )
+          .map((group) => GradeCourseGroupModel.fromJson(group as Map<String, dynamic>))
           .toList(),
       cumulativeGpa: toGradedDouble(json['cumulative_gpa']),
     );

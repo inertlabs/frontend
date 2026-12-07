@@ -36,8 +36,7 @@ class CacheService with WidgetsBindingObserver {
   final _inPlaceRefresh = _ResumeListeners();
   final _quickResume = _ResumeListeners();
 
-  CacheService({@visibleForTesting DateTime Function()? now})
-    : _now = now ?? DateTime.now {
+  CacheService({@visibleForTesting DateTime Function()? now}) : _now = now ?? DateTime.now {
     _lastRefreshAt = _now();
     _store = MemCacheStore();
     _options = CacheOptions(
@@ -68,8 +67,7 @@ class CacheService with WidgetsBindingObserver {
       onRequest: (options, handler) {
         if (options.method.toUpperCase() != 'GET') {
           // Skip caching for non-GET requests
-          options.extra['@cache_options@'] =
-              _options.copyWith(policy: CachePolicy.noCache);
+          options.extra['@cache_options@'] = _options.copyWith(policy: CachePolicy.noCache);
         }
         _cacheInterceptor.onRequest(options, handler);
       },
@@ -99,8 +97,7 @@ class CacheService with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       _wasAway = true;
       _lastBackgroundedAt = _now();
       if (_pausedAt == null) {
@@ -113,14 +110,9 @@ class CacheService with WidgetsBindingObserver {
       DayChangeService().scheduleRefresh();
       final now = _now();
       final hiddenFor = _pausedAt == null ? null : now.difference(_pausedAt!);
-      switch (_resumeRefreshFor(
-        hiddenFor: hiddenFor,
-        sinceLastRefresh: now.difference(_lastRefreshAt),
-      )) {
+      switch (_resumeRefreshFor(hiddenFor: hiddenFor, sinceLastRefresh: now.difference(_lastRefreshAt))) {
         case ResumeRefresh.full:
-          _log.info(
-            'App resumed after ${hiddenFor!.inMinutes} minutes, invalidating cache',
-          );
+          _log.info('App resumed after ${hiddenFor!.inMinutes} minutes, invalidating cache');
           _lastRefreshAt = now;
           final resume = onInactivityResume;
           if (resume != null) {
@@ -143,10 +135,7 @@ class CacheService with WidgetsBindingObserver {
     }
   }
 
-  static ResumeRefresh _resumeRefreshFor({
-    required Duration? hiddenFor,
-    required Duration sinceLastRefresh,
-  }) {
+  static ResumeRefresh _resumeRefreshFor({required Duration? hiddenFor, required Duration sinceLastRefresh}) {
     if (hiddenFor != null && hiddenFor > inactivityThreshold) {
       return ResumeRefresh.full;
     }
@@ -165,27 +154,21 @@ class CacheService with WidgetsBindingObserver {
 
   /// Fires only after the [inactivityThreshold] resume (heavy path: runs after
   /// cache invalidation + settings refetch).
-  void addInactivityResumeListener(VoidCallback callback) =>
-      _inactivityResume.add(callback);
+  void addInactivityResumeListener(VoidCallback callback) => _inactivityResume.add(callback);
 
-  void removeInactivityResumeListener(VoidCallback callback) =>
-      _inactivityResume.remove(callback);
+  void removeInactivityResumeListener(VoidCallback callback) => _inactivityResume.remove(callback);
 
   /// Fires on [refreshInPlace]: a return after [inPlaceRefreshInterval] and a
   /// new day. Listeners refresh their data without moving the user's place.
-  void addInPlaceRefreshListener(VoidCallback callback) =>
-      _inPlaceRefresh.add(callback);
+  void addInPlaceRefreshListener(VoidCallback callback) => _inPlaceRefresh.add(callback);
 
-  void removeInPlaceRefreshListener(VoidCallback callback) =>
-      _inPlaceRefresh.remove(callback);
+  void removeInPlaceRefreshListener(VoidCallback callback) => _inPlaceRefresh.remove(callback);
 
   /// Fires on every resume from background (including the inactivity resume).
   /// For cheap refreshes like the notification count.
-  void addQuickResumeListener(VoidCallback callback) =>
-      _quickResume.add(callback);
+  void addQuickResumeListener(VoidCallback callback) => _quickResume.add(callback);
 
-  void removeQuickResumeListener(VoidCallback callback) =>
-      _quickResume.remove(callback);
+  void removeQuickResumeListener(VoidCallback callback) => _quickResume.remove(callback);
 
   /// Invalidates the cache and reloads screens as after a long inactivity, for changes made outside this isolate.
   Future<void> reloadAfterExternalChange() async {

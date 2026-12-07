@@ -27,6 +27,7 @@ import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/schedule_week_resolver.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
@@ -101,21 +102,21 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
 
   bool _isRotating = false;
   int _template = ScheduleTemplate.abDay;
-  final TextEditingController _cycleLengthController =
-      TextEditingController(text: '6');
+  final TextEditingController _cycleLengthController = TextEditingController(text: '6');
   int _weekOffset = 0;
   DateTime? _anchorDate;
   final Set<int> _cycleMeets = {1};
   final Map<int, TimeOfDay> _cycleStartTimes = {};
   final Map<int, TimeOfDay> _cycleEndTimes = {};
 
-
   int get _effectiveCycleLength {
     if (ScheduleTemplate.isDayCyclePreset(_template)) {
       return ScheduleTemplate.presetCycleLength[_template]!;
     }
-    return (int.tryParse(_cycleLengthController.text) ?? 2)
-        .clamp(2, ScheduleTemplate.maxCycleLength);
+    return (int.tryParse(_cycleLengthController.text) ?? PlatformLimits.minCycleLength).clamp(
+      PlatformLimits.minCycleLength,
+      PlatformLimits.maxCycleLength,
+    );
   }
 
   // Week rotations only ever repeat every other week (Week A/B).
@@ -222,9 +223,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     if (schedule.cycleLength != null) {
       _isRotating = true;
       final template = schedule.template;
-      _template = template != null && ScheduleTemplate.isDayCyclePreset(template)
-          ? template
-          : ScheduleTemplate.custom;
+      _template = template != null && ScheduleTemplate.isDayCyclePreset(template) ? template : ScheduleTemplate.custom;
       _cycleLengthController.text = schedule.cycleLength.toString();
       _anchorDate = schedule.anchorDate;
       _cycleMeets.clear();
@@ -249,25 +248,19 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     return [
       BlocListener<CourseBloc, CourseState>(
         listener: (context, state) {
-          if (state is CourseScheduleCreated ||
-              state is CourseScheduleUpdated) {
+          if (state is CourseScheduleCreated || state is CourseScheduleUpdated) {
             Navigator.of(context).pop();
-          } else if (state is CourseSchedulesFetched &&
-              state.origin == EventOrigin.dialog &&
-              isLoading) {
-            final schedule = state.schedules
-                .firstWhereOrNull((s) => s.id == widget.schedule!.id);
+          } else if (state is CourseSchedulesFetched && state.origin == EventOrigin.dialog && isLoading) {
+            final schedule = state.schedules.firstWhereOrNull((s) => s.id == widget.schedule!.id);
             setState(() {
               if (schedule == null) errorMessage = AppLocalizations.of(context).scheduleNotFoundMessage;
               _loadSchedule(schedule ?? widget.schedule);
               isLoading = false;
             });
-          } else if (state is CourseScheduleConflict &&
-              state.origin == EventOrigin.dialog) {
+          } else if (state is CourseScheduleConflict && state.origin == EventOrigin.dialog) {
             setState(() => isSubmitting = false);
             resolveDialogConflict(state.latest);
-          } else if (state is CoursesError &&
-              state.origin == EventOrigin.dialog) {
+          } else if (state is CoursesError && state.origin == EventOrigin.dialog) {
             setState(() {
               if (isLoading) _loadSchedule(widget.schedule);
               errorMessage = state.message;
@@ -283,16 +276,10 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
   @override
   List<Widget> get additionalRightHeaderButtons => [
     IconButton(
-      style: IconButton.styleFrom(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
+      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       tooltip: AppLocalizations.of(context).commonLearnMoreTooltip,
-      onPressed: () =>
-          UrlHelpers.launchWebUrl(AppConstants.supportSchedulesUrl),
-      icon: Icon(
-        Icons.menu_book_outlined,
-        color: context.colorScheme.primary,
-      ),
+      onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportSchedulesUrl),
+      icon: Icon(Icons.menu_book_outlined, color: context.colorScheme.primary),
     ),
   ];
 
@@ -314,8 +301,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
             else
               Expanded(
                 child: HeliumFullScreenScrollView(
-                  keyboardDismissBehavior:
-                      PlatformBehavior.keyboardDismissBehavior,
+                  keyboardDismissBehavior: PlatformBehavior.keyboardDismissBehavior,
                   child: Padding(
                     padding: AppConstants.dialogContentPadding,
                     child: Form(
@@ -323,10 +309,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
-                        children: [
-                          buildMainArea(context),
-                          if (errorMessage != null) buildErrorArea(),
-                        ],
+                        children: [buildMainArea(context), if (errorMessage != null) buildErrorArea()],
                       ),
                     ),
                   ),
@@ -445,15 +428,14 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
         Text(AppLocalizations.of(context).scheduleClassDaysTitle, style: AppStyles.featureText(context)),
         const SizedBox(height: 14),
         Center(
-          child: WeekdaySelector(
-            selected: _selectedDays,
-            onChanged: _onDaysChanged,
-          ),
+          child: WeekdaySelector(selected: _selectedDays, onChanged: _onDaysChanged),
         ),
         if (_selectedDays.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text(
-            _variesByDay ? AppLocalizations.of(context).scheduleClassTimesTitle : AppLocalizations.of(context).scheduleClassTimeTitle,
+            _variesByDay
+                ? AppLocalizations.of(context).scheduleClassTimesTitle
+                : AppLocalizations.of(context).scheduleClassTimeTitle,
             style: AppStyles.featureText(context),
           ),
           const SizedBox(height: 14),
@@ -468,8 +450,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
           const SizedBox(height: 14),
           if (_variesByDay)
             ...(_selectedDays.toList()..sort()).map(
-              (dayIndex) =>
-                  _buildDayTimeContainer(context, dayIndex, scaffoldBgColor),
+              (dayIndex) => _buildDayTimeContainer(context, dayIndex, scaffoldBgColor),
             )
           else
             _buildSingleTimeContainer(context, scaffoldBgColor),
@@ -483,8 +464,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     // option; it's surfaced (shown by its length) only when editing one.
     final templateItems = [
       ...ScheduleTemplate.items,
-      if (_template == ScheduleTemplate.custom)
-        ScheduleTemplate.customCycleItem(_effectiveCycleLength),
+      if (_template == ScheduleTemplate.custom) ScheduleTemplate.customCycleItem(_effectiveCycleLength),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -492,9 +472,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
         Text(AppLocalizations.of(context).scheduleRotationTitle, style: AppStyles.featureText(context)),
         const SizedBox(height: 14),
         HeliumDropdown<int>(
-          initialValue: templateItems.firstWhere(
-            (item) => item.id == _template,
-          ),
+          initialValue: templateItems.firstWhere((item) => item.id == _template),
           items: templateItems,
           onChanged: (item) {
             if (item == null) return;
@@ -525,8 +503,8 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
             child: SpinnerField(
               label: AppLocalizations.of(context).scheduleCycleLengthLabel,
               controller: _cycleLengthController,
-              minValue: 2,
-              maxValue: ScheduleTemplate.maxCycleLength.toDouble(),
+              minValue: PlatformLimits.minCycleLength.toDouble(),
+              maxValue: PlatformLimits.maxCycleLength.toDouble(),
               onChanged: (_) {
                 _formController.markChanged();
                 setState(_normalizeCycleSelection);
@@ -539,17 +517,12 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
         const SizedBox(height: 24),
         Text(AppLocalizations.of(context).scheduleClassDaysTitle, style: AppStyles.featureText(context)),
         const SizedBox(height: 14),
-        for (int day = 1; day <= cycleLength; day++)
-          _buildCycleDayRow(context, day, scaffoldBgColor),
+        for (int day = 1; day <= cycleLength; day++) _buildCycleDayRow(context, day, scaffoldBgColor),
       ],
     );
   }
 
-  Widget _cardShell({
-    required Widget child,
-    EdgeInsetsGeometry? padding,
-    bool clip = false,
-  }) {
+  Widget _cardShell({required Widget child, EdgeInsetsGeometry? padding, bool clip = false}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: padding,
@@ -557,9 +530,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       decoration: BoxDecoration(
         color: context.colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: context.colorScheme.outline.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
       ),
       child: child,
     );
@@ -594,18 +565,13 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
                       child: SizedBox(
                         width: 24,
                         height: 24,
-                        child: Checkbox(
-                          value: meets,
-                          visualDensity: VisualDensity.compact,
-                          onChanged: (_) {},
-                        ),
+                        child: Checkbox(value: meets, visualDensity: VisualDensity.compact, onChanged: (_) {}),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Text(
                       _cycleDayLabel(day),
-                      style: AppStyles.formLabel(context)
-                          .copyWith(color: context.colorScheme.primary),
+                      style: AppStyles.formLabel(context).copyWith(color: context.colorScheme.primary),
                     ),
                   ],
                 ),
@@ -617,13 +583,9 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Row(
                 children: [
-                  Expanded(
-                    child: _buildCycleTimeField(context, bgColor, day, true),
-                  ),
+                  Expanded(child: _buildCycleTimeField(context, bgColor, day, true)),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildCycleTimeField(context, bgColor, day, false),
-                  ),
+                  Expanded(child: _buildCycleTimeField(context, bgColor, day, false)),
                 ],
               ),
             ),
@@ -635,8 +597,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
   void _onCycleDayChanged(int day, bool meets) {
     // At least one cycle day must stay selected (mirrors the weekly day selector's
     // non-empty rule) — unchecking the last remaining one is a no-op.
-    if (!meets &&
-        _cycleMeets.where((d) => d <= _effectiveCycleLength).length == 1) {
+    if (!meets && _cycleMeets.where((d) => d <= _effectiveCycleLength).length == 1) {
       return;
     }
     _formController.markChanged();
@@ -659,15 +620,8 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     if (_cycleMeets.isEmpty) _cycleMeets.add(1);
   }
 
-  Widget _buildCycleTimeField(
-    BuildContext context,
-    Color bgColor,
-    int day,
-    bool isStart,
-  ) {
-    final time = isStart
-        ? (_cycleStartTimes[day] ?? _defaultCycleStart)
-        : (_cycleEndTimes[day] ?? _defaultCycleEnd);
+  Widget _buildCycleTimeField(BuildContext context, Color bgColor, int day, bool isStart) {
+    final time = isStart ? (_cycleStartTimes[day] ?? _defaultCycleStart) : (_cycleEndTimes[day] ?? _defaultCycleEnd);
     return HeliumTimeField(
       label: isStart ? AppLocalizations.of(context).scheduleStartLabel : AppLocalizations.of(context).scheduleEndLabel,
       time: time,
@@ -679,9 +633,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
   Future<void> _selectCycleTime(int day, bool isStart) async {
     final pickedTime = await showTimePicker(
       context: context,
-      initialTime: isStart
-          ? (_cycleStartTimes[day] ?? _defaultCycleStart)
-          : (_cycleEndTimes[day] ?? _defaultCycleEnd),
+      initialTime: isStart ? (_cycleStartTimes[day] ?? _defaultCycleStart) : (_cycleEndTimes[day] ?? _defaultCycleEnd),
       initialEntryMode: PlatformBehavior.timePickerEntryMode,
     );
     if (pickedTime == null || !mounted) return;
@@ -692,15 +644,13 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
         _cycleStartTimes[day] = pickedTime;
         final end = _cycleEndTimes[day];
         if (end != null) {
-          _cycleEndTimes[day] =
-              DateRangeEnforcer.adjustEndTime(pickedTime, end);
+          _cycleEndTimes[day] = DateRangeEnforcer.adjustEndTime(pickedTime, end);
         }
       } else {
         _cycleEndTimes[day] = pickedTime;
         final start = _cycleStartTimes[day];
         if (start != null) {
-          _cycleStartTimes[day] =
-              DateRangeEnforcer.adjustStartTime(start, pickedTime);
+          _cycleStartTimes[day] = DateRangeEnforcer.adjustStartTime(start, pickedTime);
         }
       }
     });
@@ -732,10 +682,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       children: [
         Text(AppLocalizations.of(context).scheduleWhichWeekLabel, style: AppStyles.formLabel(context)),
         const SizedBox(height: 4),
-        Text(
-          AppLocalizations.of(context).scheduleWhichWeekDescription,
-          style: AppStyles.smallSecondaryText(context),
-        ),
+        Text(AppLocalizations.of(context).scheduleWhichWeekDescription, style: AppStyles.smallSecondaryText(context)),
         const SizedBox(height: 12),
         Center(
           child: SegmentedButton<int>(
@@ -772,8 +719,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     final anchor = _anchorDate;
     if (anchor == null) return const SizedBox.shrink();
 
-    final windowStart =
-        (_overrideDates ? _startDate : null) ?? widget.courseStartDate ?? anchor;
+    final windowStart = (_overrideDates ? _startDate : null) ?? widget.courseStartDate ?? anchor;
     final weeks = ScheduleWeekResolver.upcomingMeetingWeeks(
       anchor: anchor,
       interval: _effectiveWeekInterval,
@@ -804,10 +750,8 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
 
   Future<void> _selectAnchorDate(BuildContext context) async {
     // The anchor is bounded by the override range when set, else the course dates.
-    final windowStart =
-        (_overrideDates ? _startDate : null) ?? widget.courseStartDate;
-    final windowEnd =
-        (_overrideDates ? _endDate : null) ?? widget.courseEndDate;
+    final windowStart = (_overrideDates ? _startDate : null) ?? widget.courseStartDate;
+    final windowEnd = (_overrideDates ? _endDate : null) ?? widget.courseEndDate;
 
     var initial = _anchorDate ?? windowStart ?? DateTime.now();
     final firstDate = windowStart ?? DateTime(initial.year - 5);
@@ -955,9 +899,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
   Future<void> _selectTime(int dayIndex, bool isStartTime) async {
     final pickedTime = await showTimePicker(
       context: context,
-      initialTime: isStartTime
-          ? (_startTimes[dayIndex] ?? _singleStartTime)
-          : (_endTimes[dayIndex] ?? _singleEndTime),
+      initialTime: isStartTime ? (_startTimes[dayIndex] ?? _singleStartTime) : (_endTimes[dayIndex] ?? _singleEndTime),
       initialEntryMode: PlatformBehavior.timePickerEntryMode,
     );
     if (pickedTime == null || !mounted) return;
@@ -967,14 +909,12 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       if (isStartTime) {
         _startTimes[dayIndex] = pickedTime;
         if (_endTimes[dayIndex] != null) {
-          _endTimes[dayIndex] =
-              DateRangeEnforcer.adjustEndTime(pickedTime, _endTimes[dayIndex]!);
+          _endTimes[dayIndex] = DateRangeEnforcer.adjustEndTime(pickedTime, _endTimes[dayIndex]!);
         }
       } else {
         _endTimes[dayIndex] = pickedTime;
         if (_startTimes[dayIndex] != null) {
-          _startTimes[dayIndex] =
-              DateRangeEnforcer.adjustStartTime(_startTimes[dayIndex]!, pickedTime);
+          _startTimes[dayIndex] = DateRangeEnforcer.adjustStartTime(_startTimes[dayIndex]!, pickedTime);
         }
       }
     });
@@ -1038,9 +978,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
 
     final pickedDate = await showHeliumDatePicker(
       context: context,
-      initialDate: isStart
-          ? (_startDate ?? courseStart)
-          : (_endDate ?? courseEnd),
+      initialDate: isStart ? (_startDate ?? courseStart) : (_endDate ?? courseEnd),
       firstDate: courseStart,
       lastDate: courseEnd,
     );
@@ -1056,8 +994,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       } else {
         _endDate = pickedDate;
         if (_startDate != null) {
-          _startDate =
-              DateRangeEnforcer.adjustStartDate(_startDate!, pickedDate);
+          _startDate = DateRangeEnforcer.adjustStartDate(_startDate!, pickedDate);
         }
       }
     });
@@ -1094,11 +1031,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       );
     }
 
-    return _buildRequestModel(
-      emitWeekly: true,
-      startDate: startDate,
-      endDate: endDate,
-    );
+    return _buildRequestModel(emitWeekly: true, startDate: startDate, endDate: endDate);
   }
 
   CourseScheduleRequestModel _buildRequestModel({

@@ -72,10 +72,7 @@ enum FilterStatePrefKey {
 
   final String key;
 
-  static Iterable<String> get allKeys => [
-    ...values.map((v) => v.key),
-    ...ScreensDropdownFilterPrefKey.allKeys,
-  ];
+  static Iterable<String> get allKeys => [...values.map((v) => v.key), ...ScreensDropdownFilterPrefKey.allKeys];
 }
 
 /// Every key `PrefService`'s shared-prefs side manages, so `clear()` can't
@@ -101,11 +98,7 @@ class PrefService {
 
   FlutterSecureStorage get _secureStorage =>
       _secureStorageOverride ??
-      const FlutterSecureStorage(
-        iOptions: IOSOptions(
-          accessibility: KeychainAccessibility.unlocked,
-        ),
-      );
+      const FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked));
 
   static PrefService _instance = PrefService._internal();
 
@@ -117,9 +110,9 @@ class PrefService {
   PrefService.forTesting({
     required FlutterSecureStorage secureStorage,
     required SharedPreferencesWithCache sharedStorage,
-  })  : _secureStorageOverride = secureStorage,
-        _sharedStorage = sharedStorage,
-        _isInitialized = true;
+  }) : _secureStorageOverride = secureStorage,
+       _sharedStorage = sharedStorage,
+       _isInitialized = true;
 
   @visibleForTesting
   static void resetForTesting() {
@@ -137,9 +130,7 @@ class PrefService {
     _initCompleter!.future.ignore();
     try {
       _sharedStorage = await SharedPreferencesWithCache.create(
-        cacheOptions: SharedPreferencesWithCacheOptions(
-          allowList: _sharedPrefsAllowList,
-        ),
+        cacheOptions: SharedPreferencesWithCacheOptions(allowList: _sharedPrefsAllowList),
       );
       _isInitialized = true;
       _initCompleter!.complete();
@@ -213,8 +204,7 @@ class PrefService {
 
   /// errSecInteractionNotAllowed: the keychain refuses reads while the device
   /// is locked.
-  bool _isKeychainLocked(PlatformException e) =>
-      e.message?.contains('-25308') == true;
+  bool _isKeychainLocked(PlatformException e) => e.message?.contains('-25308') == true;
 
   Future<void> setSecure(String key, String value) async {
     try {

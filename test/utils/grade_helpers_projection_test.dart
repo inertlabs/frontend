@@ -61,18 +61,9 @@ void main() {
       test('no graded work yet → uses projections only', () {
         // GIVEN category with no graded work and one ungraded assignment
         final categories = [
-          _createCategory(
-            id: 1,
-            title: 'Tests',
-            weight: 100,
-            grade: -1,
-            numHomework: 1,
-            numHomeworkGraded: 0,
-          ),
+          _createCategory(id: 1, title: 'Tests', weight: 100, grade: -1, numHomework: 1, numHomeworkGraded: 0),
         ];
-        final ungraded = [
-          _createAssignment(id: 1, categoryId: 1, pointsPossible: 100),
-        ];
+        final ungraded = [_createAssignment(id: 1, categoryId: 1, pointsPossible: 100)];
         final projections = {1: 75.0};
 
         // WHEN projecting with no prior grades
@@ -102,9 +93,7 @@ void main() {
             pointsPossible: 200,
           ),
         ];
-        final ungraded = [
-          _createAssignment(id: 1, categoryId: 1, pointsPossible: 100),
-        ];
+        final ungraded = [_createAssignment(id: 1, categoryId: 1, pointsPossible: 100)];
         final projections = {1: 100.0};
 
         // WHEN computing projection
@@ -124,14 +113,7 @@ void main() {
       test('no ungraded assignments → returns actual grade', () {
         // GIVEN one fully graded category with no ungraded work
         final categories = [
-          _createCategory(
-            id: 1,
-            title: 'Tests',
-            weight: 100,
-            grade: 88.0,
-            numHomework: 3,
-            numHomeworkGraded: 3,
-          ),
+          _createCategory(id: 1, title: 'Tests', weight: 100, grade: 88.0, numHomework: 3, numHomeworkGraded: 3),
         ];
 
         // WHEN projecting with no ungraded assignments
@@ -153,9 +135,7 @@ void main() {
           _createCategory(id: 1, title: 'Tests', weight: 60, grade: 90.0, numHomework: 3, numHomeworkGraded: 3),
           _createCategory(id: 2, title: 'Final', weight: 40, grade: -1),
         ];
-        final ungraded = [
-          _createAssignment(id: 1, categoryId: 2, pointsPossible: 200),
-        ];
+        final ungraded = [_createAssignment(id: 1, categoryId: 2, pointsPossible: 200)];
         final projections = {1: 80.0};
 
         // WHEN projecting
@@ -203,9 +183,7 @@ void main() {
     group('repeating assignment', () {
       test('weighted course projects each occurrence of a series on its own', () {
         // GIVEN a weighted category whose only ungraded work is two occurrences of one repeating assignment
-        final categories = [
-          _createCategory(id: 1, title: 'Quizzes', weight: 100, grade: -1),
-        ];
+        final categories = [_createCategory(id: 1, title: 'Quizzes', weight: 100, grade: -1)];
         final first = _createAssignment(id: 7, categoryId: 1, pointsPossible: 10);
         final second = _createOccurrence(first, start: DateTime(2025, 5, 14));
 
@@ -224,9 +202,7 @@ void main() {
 
       test('non-weighted course projects each occurrence of a series on its own', () {
         // GIVEN a points-based class with 20 of 20 points earned and two ungraded occurrences of one series
-        final categories = [
-          _createCategory(id: 1, title: 'Quizzes', weight: 0, grade: -1),
-        ];
+        final categories = [_createCategory(id: 1, title: 'Quizzes', weight: 0, grade: -1)];
         final first = _createAssignment(id: 7, categoryId: 1, pointsPossible: 10);
         final second = _createOccurrence(first, start: DateTime(2025, 5, 14));
 
@@ -247,9 +223,7 @@ void main() {
     group('non-weighted course', () {
       test('all ungraded, no prior grades, all perfect → 100%', () {
         // GIVEN non-weighted categories (weight 0) with ungraded assignments
-        final categories = [
-          _createCategory(id: 1, title: 'Assignments', weight: 0, grade: -1),
-        ];
+        final categories = [_createCategory(id: 1, title: 'Assignments', weight: 0, grade: -1)];
         final ungraded = [
           _createAssignment(id: 1, categoryId: 1, pointsPossible: 100),
           _createAssignment(id: 2, categoryId: 1, pointsPossible: 50),
@@ -271,18 +245,9 @@ void main() {
       test('blends graded and projected points', () {
         // GIVEN category with 80% on 2 graded items (each assumed 100 pts), 1 ungraded 100 pts
         final categories = [
-          _createCategory(
-            id: 1,
-            title: 'Work',
-            weight: 0,
-            grade: 80.0,
-            numHomework: 3,
-            numHomeworkGraded: 2,
-          ),
+          _createCategory(id: 1, title: 'Work', weight: 0, grade: 80.0, numHomework: 3, numHomeworkGraded: 2),
         ];
-        final ungraded = [
-          _createAssignment(id: 1, categoryId: 1, pointsPossible: 100),
-        ];
+        final ungraded = [_createAssignment(id: 1, categoryId: 1, pointsPossible: 100)];
         final projections = {1: 100.0};
 
         // WHEN computing projection
@@ -303,9 +268,7 @@ void main() {
 
     group('edge cases', () {
       test('zero pointsPossible assignment is skipped', () {
-        final categories = [
-          _createCategory(id: 1, title: 'Tests', weight: 100, grade: -1),
-        ];
+        final categories = [_createCategory(id: 1, title: 'Tests', weight: 100, grade: -1)];
         final ungraded = [
           _createAssignment(id: 1, categoryId: 1, pointsPossible: 0),
           _createAssignment(id: 2, categoryId: 1, pointsPossible: 100),
@@ -366,11 +329,7 @@ GradeCategoryModel _createCategory({
   );
 }
 
-HomeworkSeriesItemModel _createAssignment({
-  required int id,
-  required int categoryId,
-  required double pointsPossible,
-}) {
+HomeworkSeriesItemModel _createAssignment({required int id, required int categoryId, required double pointsPossible}) {
   return HomeworkSeriesItemModel(
     id: id,
     title: 'Assignment $id',
@@ -385,10 +344,7 @@ HomeworkSeriesItemModel _createAssignment({
   );
 }
 
-Map<(int, DateTime), double> _projectionsById(
-  List<HomeworkSeriesItemModel> assignments,
-  Map<int, double> scoresById,
-) {
+Map<(int, DateTime), double> _projectionsById(List<HomeworkSeriesItemModel> assignments, Map<int, double> scoresById) {
   return {
     for (final item in assignments)
       if (scoresById.containsKey(item.id)) GradeHelper.projectionKey(item): scoresById[item.id]!,

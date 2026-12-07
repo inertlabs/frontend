@@ -30,10 +30,7 @@ Future<bool> showConfirmActionDialog({
         title: _buildTitle(dialogContext, title, icon, style),
         content: SizedBox(
           width: Responsive.getDialogWidth(dialogContext),
-          child: Text(
-            message,
-            style: AppStyles.standardBodyText(dialogContext),
-          ),
+          child: Text(message, style: AppStyles.standardBodyText(dialogContext)),
         ),
         actions: [
           SizedBox(
@@ -65,29 +62,19 @@ Future<bool> showConfirmActionDialog({
   return confirmed ?? false;
 }
 
-Color? _styleColor(BuildContext context, ConfirmActionStyle style) =>
-    switch (style) {
-      ConfirmActionStyle.destructive => context.colorScheme.error,
-      ConfirmActionStyle.warning => context.semanticColors.warning,
-      ConfirmActionStyle.neutral => null,
-    };
+Color? _styleColor(BuildContext context, ConfirmActionStyle style) => switch (style) {
+  ConfirmActionStyle.destructive => context.colorScheme.error,
+  ConfirmActionStyle.warning => context.semanticColors.warning,
+  ConfirmActionStyle.neutral => null,
+};
 
-Widget _buildTitle(
-  BuildContext context,
-  String title,
-  IconData? icon,
-  ConfirmActionStyle style,
-) {
+Widget _buildTitle(BuildContext context, String title, IconData? icon, ConfirmActionStyle style) {
   final text = Text(title, style: AppStyles.pageTitle(context));
   if (icon == null) return text;
 
   return Row(
     children: [
-      Icon(
-        icon,
-        color: _styleColor(context, style) ?? context.colorScheme.primary,
-        size: 24,
-      ),
+      Icon(icon, color: _styleColor(context, style) ?? context.colorScheme.primary, size: 24),
       const SizedBox(width: 12),
       Flexible(child: text),
     ],

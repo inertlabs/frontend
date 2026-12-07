@@ -9,10 +9,7 @@ Future<bool> requestWebNotificationPermission() async {
   return false;
 }
 
-void showWebNotification(
-  NotificationModel notification,
-  Function(Map<String, dynamic>) onTap,
-) {
+void showWebNotification(NotificationModel notification, Function(Map<String, dynamic>) onTap) {
   // No-op on non-web platforms
 }
 

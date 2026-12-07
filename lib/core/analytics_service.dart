@@ -1,17 +1,16 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('analytics');
+
 class AnalyticsService {
   FirebaseAnalytics? _analytics;
 
   bool _isStaff = false;
 
-  bool get isEnabled =>
-      !kDebugMode && !kProfileMode && !_isStaff && Firebase.apps.isNotEmpty;
+  bool get isEnabled => !kDebugMode && !kProfileMode && !_isStaff && Firebase.apps.isNotEmpty;
 
   bool _isInitialized = false;
 
@@ -22,15 +21,15 @@ class AnalyticsService {
   AnalyticsService._internal();
 
   FirebaseAnalytics get analytics {
-    _analytics ??= FirebaseAnalytics.instance;
+    _analytics ??= kIsWeb
+        ? FirebaseAnalytics.instanceFor(
+            app: Firebase.app(),
+            webOptions: {
+              'config': {'send_page_view': false},
+            },
+          )
+        : FirebaseAnalytics.instance;
     return _analytics!;
-  }
-
-  NavigatorObserver get observer {
-    if (!isEnabled) {
-      return _NoOpNavigatorObserver();
-    }
-    return FirebaseAnalyticsObserver(analytics: analytics);
   }
 
   Future<void> init() async {
@@ -50,10 +49,16 @@ class AnalyticsService {
     }
   }
 
-  Future<void> logEvent({
-    required String name,
-    Map<String, Object>? parameters,
-  }) async {
+  /// Logs a view of [route], a route template such as `/share/:shareToken`, never a resolved location.
+  Future<void> logRouteView(String route) async {
+    if (kIsWeb) {
+      await logEvent(name: 'page_view', parameters: {'page_location': '${Uri.base.origin}$route', 'page_path': route});
+    } else {
+      await logScreenView(screenName: route);
+    }
+  }
+
+  Future<void> logEvent({required String name, Map<String, Object>? parameters}) async {
     if (!isEnabled) return;
     try {
       await analytics.logEvent(name: name, parameters: parameters);
@@ -89,10 +94,7 @@ class AnalyticsService {
     }
   }
 
-  Future<void> setUserProperty({
-    required String name,
-    required String? value,
-  }) async {
+  Future<void> setUserProperty({required String name, required String? value}) async {
     if (!isEnabled) return;
     try {
       await analytics.setUserProperty(name: name, value: value);
@@ -105,8 +107,7 @@ class AnalyticsService {
 
   Future<void> setStaffStatus(String email) async {
     final lowerEmail = email.toLowerCase();
-    if (lowerEmail.endsWith('@heliumedu.com') ||
-        lowerEmail.endsWith('@heliumedu.dev')) {
+    if (lowerEmail.endsWith('@heliumedu.com') || lowerEmail.endsWith('@heliumedu.dev')) {
       _isStaff = true;
       try {
         await analytics.setAnalyticsCollectionEnabled(false);
@@ -117,6 +118,3 @@ class AnalyticsService {
     }
   }
 }
-
-/// A no-op navigator observer for use when analytics is disabled
-class _NoOpNavigatorObserver extends NavigatorObserver {}

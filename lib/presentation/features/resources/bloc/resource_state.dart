@@ -13,20 +13,13 @@ abstract class ResourceState extends BaseState {
 abstract class ResourceGroupEntityState extends ResourceState {
   final ResourceGroupModel resourceGroup;
 
-  ResourceGroupEntityState({
-    required super.origin,
-    required this.resourceGroup,
-  });
+  ResourceGroupEntityState({required super.origin, required this.resourceGroup});
 }
 
 abstract class ResourceEntityState extends ResourceState {
   final ResourceModel resource;
 
-  ResourceEntityState({
-    required super.origin,
-    required this.resource,
-    super.message,
-  });
+  ResourceEntityState({required super.origin, required this.resource, super.message});
 }
 
 class ResourcesInitial extends ResourceState {
@@ -42,12 +35,7 @@ class ResourcesError extends ResourceState {
   final LinkedNoteSave? linkedNoteSave;
   final bool background;
 
-  ResourcesError({
-    required super.origin,
-    required super.message,
-    this.linkedNoteSave,
-    this.background = false,
-  });
+  ResourcesError({required super.origin, required super.message, this.linkedNoteSave, this.background = false});
 }
 
 class ResourcesScreenDataFetched extends ResourceState {
@@ -77,23 +65,16 @@ mixin ResourceScreenDataIdentity {
       this.resourceGroupId == resourceGroupId && this.resourceId == resourceId;
 }
 
-class ResourceScreenDataFailed extends ResourcesError
-    with ResourceScreenDataIdentity {
+class ResourceScreenDataFailed extends ResourcesError with ResourceScreenDataIdentity {
   @override
   final int? resourceGroupId;
   @override
   final int? resourceId;
 
-  ResourceScreenDataFailed({
-    required super.origin,
-    required super.message,
-    this.resourceGroupId,
-    this.resourceId,
-  });
+  ResourceScreenDataFailed({required super.origin, required super.message, this.resourceGroupId, this.resourceId});
 }
 
-class ResourceScreenDataFetched extends ResourceState
-    with ResourceScreenDataIdentity {
+class ResourceScreenDataFetched extends ResourceState with ResourceScreenDataIdentity {
   @override
   final int? resourceGroupId;
   @override
@@ -172,9 +153,5 @@ class ResourceConflict extends ResourceState {
   final ResourceModel latest;
   final LinkedNoteSave? linkedNoteSave;
 
-  ResourceConflict({
-    required super.origin,
-    required this.latest,
-    this.linkedNoteSave,
-  });
+  ResourceConflict({required super.origin, required this.latest, this.linkedNoteSave});
 }

@@ -20,6 +20,7 @@ import 'package:heliumapp/core/note_draft_store.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
+import 'package:heliumapp/data/models/planner/homework_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/request/note_request_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
@@ -76,10 +77,8 @@ class _NotebookProvidedScreen extends StatefulWidget {
 }
 
 class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> {
-
   @override
   bool get enablePrint => true;
-
 
   @override
   IconData get icon => Icons.library_books;
@@ -120,11 +119,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
   bool _isRecoveringNewNote = false;
 
   @override
-  void loadScreenData({
-    required bool forceRefresh,
-    bool keepPlace = false,
-    bool background = false,
-  }) {
+  void loadScreenData({required bool forceRefresh, bool keepPlace = false, bool background = false}) {
     _fetchNotes(background: background);
     unawaited(_recoverNewNoteDraft(forceRefresh: forceRefresh));
   }
@@ -154,9 +149,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     return [
       BlocListener<NoteBloc, NoteState>(
         listener: (context, state) {
-          if (state is NotesError &&
-              state.origin == EventOrigin.screen &&
-              !state.background) {
+          if (state is NotesError && state.origin == EventOrigin.screen && !state.background) {
             setState(() {
               isLoading = false;
               screenError = state.message ?? HeliumException.unexpectedErrorMessage;
@@ -171,7 +164,9 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
               _contentSearchErrorShown = true;
               showSnackBar(context, state.message!, type: SnackType.error);
             }
-          } else if (state is NotesError && state.origin != EventOrigin.screen && state.origin != EventOrigin.subScreen) {
+          } else if (state is NotesError &&
+              state.origin != EventOrigin.screen &&
+              state.origin != EventOrigin.subScreen) {
             if (!isShowingErrorCard) {
               showSnackBar(context, state.message!, type: SnackType.error);
             }
@@ -182,19 +177,12 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
               screenError = null;
               _courseGroups = state.courseGroups;
               _courses = state.courses;
-              _resourcesById = {
-                for (final resource in state.resources) resource.id: resource,
-              };
-              _categoriesById = {
-                for (final category in state.categories) category.id: category,
-              };
-              _filterCourseIds.removeWhere(
-                (id) => !_courses.any((course) => course.id == id),
-              );
+              _resourcesById = {for (final resource in state.resources) resource.id: resource};
+              _categoriesById = {for (final category in state.categories) category.id: category};
+              _filterCourseIds.removeWhere((id) => !_courses.any((course) => course.id == id));
             });
             _saveFilterStateIfEnabled();
-          } else if (state is NoteContentSearched &&
-              state.origin == EventOrigin.subScreen) {
+          } else if (state is NoteContentSearched && state.origin == EventOrigin.subScreen) {
             _onContentSearchResults(state);
           } else if (state is NoteCreated) {
             setState(() {
@@ -240,61 +228,32 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       BlocListener<PlannerItemBloc, PlannerItemState>(
         listener: (context, state) {
           if (state is EventCreated) {
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.events.contains(state.event.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.events.contains(state.event.id));
           } else if (state is HomeworkCreated) {
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.homework.contains(state.homework.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.homework.contains(state.homework.id));
           } else if (state is PlannerItemsError) {
             _applyLinkedNoteSave(state.linkedNoteSave);
           } else if (state is AllEventsDeleted) {
             _removeNotesWhere((note) => note.events.isNotEmpty);
           } else if (state is HomeworkUpdated) {
             setState(() {
-              final updated = List<NoteModel>.from(_notes);
-              final index = updated.indexWhere(
-                (n) => n.homework.contains(state.homework.id),
-              );
-              if (index != -1) {
-                updated[index] = updated[index].copyWith(
-                  linkedEntityTitle: state.homework.title,
-                  linkedEntityDue: state.homework.start,
-                  linkedEntityCompleted: state.homework.completed,
-                  courseId: state.homework.course.id,
-                  courseColor: _courses
-                      .firstWhereOrNull((c) => c.id == state.homework.course.id)
-                      ?.color,
-                  categoryColor:
-                      _categoriesById[state.homework.category.id]?.color,
-                );
-                _notes = updated;
-              }
+              _updateHomeworkNote(state.homework);
+              if (state.series case final series?) _updateHomeworkNote(series);
             });
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.homework.contains(state.homework.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.homework.contains(state.homework.id));
           } else if (state is EventUpdated) {
             setState(() {
               final updated = List<NoteModel>.from(_notes);
-              final index = updated.indexWhere(
-                (n) => n.events.contains(state.event.id),
-              );
+              final index = updated.indexWhere((n) => n.events.contains(state.event.id));
               if (index != -1) {
                 updated[index] = updated[index].copyWith(
                   linkedEntityTitle: state.event.title,
+                  linkedEntityRepeats: PlannerHelper.isRepeatingItem(state.event),
                 );
                 _notes = updated;
               }
             });
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.events.contains(state.event.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.events.contains(state.event.id));
           } else if (state is HomeworkDeleted) {
             _removeNotesWhere((note) => note.homework.contains(state.id));
           } else if (state is EventDeleted) {
@@ -312,34 +271,21 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
         listener: (context, state) {
           if (state is CourseCreated) {
             setState(() => _courses = [..._courses, state.course]);
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.courses.contains(state.course.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.courses.contains(state.course.id));
           } else if (state is CourseUpdated) {
             setState(() {
-              _courses = [
-                for (final course in _courses)
-                  course.id == state.course.id ? state.course : course,
-              ];
+              _courses = [for (final course in _courses) course.id == state.course.id ? state.course : course];
               _notes = [
                 for (final note in _notes)
                   if (note.courses.contains(state.course.id))
-                    note.copyWith(
-                      linkedEntityTitle: state.course.title,
-                      courseColor: state.course.color,
-                    )
-                  else if (note.linkedEntityType == 'homework' &&
-                      note.courseId == state.course.id)
+                    note.copyWith(linkedEntityTitle: state.course.title, courseColor: state.course.color)
+                  else if (note.linkedEntityType == 'homework' && note.courseId == state.course.id)
                     note.copyWith(courseColor: state.course.color)
                   else
                     note,
               ];
             });
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.courses.contains(state.course.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.courses.contains(state.course.id));
           } else if (state is CoursesError) {
             _applyLinkedNoteSave(state.linkedNoteSave);
           } else {
@@ -350,16 +296,11 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       ),
       BlocListener<CategoryBloc, CategoryState>(
         listenWhen: (previous, current) =>
-            current is CategoryCreated ||
-            current is CategoryUpdated ||
-            current is CategoryDeleted,
+            current is CategoryCreated || current is CategoryUpdated || current is CategoryDeleted,
         listener: (context, state) {
           if (state is CategoryCreated) {
             setState(() {
-              _categoriesById = {
-                ..._categoriesById,
-                state.category.id: state.category,
-              };
+              _categoriesById = {..._categoriesById, state.category.id: state.category};
             });
           } else {
             // Notes don't record their category, so its notes can't be matched locally.
@@ -377,36 +318,20 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
         listener: (context, state) {
           if (state is ResourceCreated) {
             setState(() {
-              _resourcesById = {
-                ..._resourcesById,
-                state.resource.id: state.resource,
-              };
+              _resourcesById = {..._resourcesById, state.resource.id: state.resource};
             });
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.resources.contains(state.resource.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.resources.contains(state.resource.id));
           } else if (state is ResourceUpdated) {
             setState(() {
-              _resourcesById = {
-                ..._resourcesById,
-                state.resource.id: state.resource,
-              };
+              _resourcesById = {..._resourcesById, state.resource.id: state.resource};
               final updated = List<NoteModel>.from(_notes);
-              final index = updated.indexWhere(
-                (n) => n.resources.contains(state.resource.id),
-              );
+              final index = updated.indexWhere((n) => n.resources.contains(state.resource.id));
               if (index != -1) {
-                updated[index] = updated[index].copyWith(
-                  linkedEntityTitle: state.resource.title,
-                );
+                updated[index] = updated[index].copyWith(linkedEntityTitle: state.resource.title);
                 _notes = updated;
               }
             });
-            _applyLinkedNoteSave(
-              state.linkedNoteSave,
-              isLinked: (note) => note.resources.contains(state.resource.id),
-            );
+            _applyLinkedNoteSave(state.linkedNoteSave, isLinked: (note) => note.resources.contains(state.resource.id));
           } else if (state is ResourcesError) {
             _applyLinkedNoteSave(state.linkedNoteSave);
           } else if (state is ResourceDeleted) {
@@ -437,17 +362,14 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
               children: [
                 Expanded(
                   child: TextFieldTapRegion(
-                    onTapOutside: Responsive.isMobile(context)
-                        ? (_) => _searchFocusNode.unfocus()
-                        : null,
+                    onTapOutside: Responsive.isMobile(context) ? (_) => _searchFocusNode.unfocus() : null,
                     child: HeliumSearchField(
                       controller: _searchController,
                       focusNode: _searchFocusNode,
                       onChanged: (value) {
                         _onSearchQueryChanged(value.isEmpty ? null : value);
                       },
-                      onSubmitted: (_) =>
-                          _scheduleContentSearch(immediately: true),
+                      onSubmitted: (_) => _scheduleContentSearch(immediately: true),
                       prefixIcon: _buildSearchPrefixIcon(context),
                       trailing: HeliumSearchFieldButton(
                         icon: Icons.manage_search,
@@ -463,22 +385,15 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
                 const SizedBox(width: 8),
                 Builder(
                   builder: (context) {
-                    final hasFilters =
-                        _filterEntityTypes.isNotEmpty ||
-                        _filterCourseIds.isNotEmpty ||
-                        _shownOnCalendar;
+                    final hasFilters = _filterEntityTypes.isNotEmpty || _filterCourseIds.isNotEmpty || _shownOnCalendar;
                     return IconButton.outlined(
                       onPressed: () => _openFilterMenu(context),
                       tooltip: AppLocalizations.of(context).plannerFiltersTitle,
                       icon: const Icon(Icons.filter_alt_outlined),
                       style: IconButton.styleFrom(
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: hasFilters
-                            ? context.colorScheme.primary
-                            : null,
-                        foregroundColor: hasFilters
-                            ? context.colorScheme.onPrimary
-                            : null,
+                        backgroundColor: hasFilters ? context.colorScheme.primary : null,
+                        foregroundColor: hasFilters ? context.colorScheme.onPrimary : null,
                         side: BorderSide(color: context.colorScheme.primary),
                       ),
                     );
@@ -492,28 +407,18 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     );
   }
 
-
   @override
   Widget buildMainArea(BuildContext context) {
     return BlocBuilder<NoteBloc, NoteState>(
       builder: (context, state) {
         if (screenError != null) {
-          return ErrorCard(
-            message: screenError!,
-            source: 'notebook_screen',
-            onReload: reloadPage,
-          );
+          return ErrorCard(message: screenError!, source: 'notebook_screen', onReload: reloadPage);
         }
 
         final notesLoading = !_notesReady;
         final hasAnyNotes = _notes.isNotEmpty;
-        final filteredNotes = (notesLoading || !hasAnyNotes)
-            ? <NoteModel>[]
-            : _getFilteredNotes();
-        final offerContentSearch = hasAnyNotes &&
-            filteredNotes.isEmpty &&
-            !_searchNoteContent &&
-            _hasSearchQuery;
+        final filteredNotes = (notesLoading || !hasAnyNotes) ? <NoteModel>[] : _getFilteredNotes();
+        final offerContentSearch = hasAnyNotes && filteredNotes.isEmpty && !_searchNoteContent && _hasSearchQuery;
 
         return NotebookDataGrid(
           notes: filteredNotes,
@@ -542,6 +447,28 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     );
   }
 
+  void _updateHomeworkNote(HomeworkModel homework) {
+    final index = _notes.indexWhere((n) => n.homework.contains(homework.id));
+    if (index == -1) return;
+    final repeats = PlannerHelper.isRepeatingItem(homework);
+    final due = repeats
+        ? PlannerHelper.nextDueOccurrence(homework, DateTime.now(), userSettings.timeZone)
+        : homework.start;
+    final updated = List<NoteModel>.from(_notes);
+    updated[index] = updated[index].copyWith(
+      linkedEntityTitle: homework.title,
+      linkedEntityDue: due,
+      clearLinkedEntityDue: due == null,
+      linkedEntityRepeats: repeats,
+      linkedEntityAllDay: homework.allDay,
+      linkedEntityCompleted: homework.completed,
+      courseId: homework.course.id,
+      courseColor: _courses.firstWhereOrNull((c) => c.id == homework.course.id)?.color,
+      categoryColor: _categoriesById[homework.category.id]?.color,
+    );
+    _notes = updated;
+  }
+
   void _removeNotesWhere(bool Function(NoteModel note) deleted) {
     final removed = _notes.where(deleted).map((note) => note.id).toSet();
     if (removed.isEmpty) return;
@@ -554,21 +481,13 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
   /// Brings the list in line with a note saved from its item's own screen, or
   /// the newer version that save lost to. When the item is known, [isLinked]
   /// picks out its notes, which the note replaces.
-  void _applyLinkedNoteSave(
-    LinkedNoteSave? save, {
-    bool Function(NoteModel note)? isLinked,
-  }) {
+  void _applyLinkedNoteSave(LinkedNoteSave? save, {bool Function(NoteModel note)? isLinked}) {
     final note = save?.note;
     if (save?.deletedNoteId case final deletedNoteId?) {
       _removeNotesWhere((other) => other.id == deletedNoteId);
     } else if (note != null) {
       setState(() {
-        _notes = [
-          ..._notes.where(
-            (other) => other.id != note.id && !(isLinked?.call(other) ?? false),
-          ),
-          note,
-        ];
+        _notes = [..._notes.where((other) => other.id != note.id && !(isLinked?.call(other) ?? false)), note];
         Sort.byUpdatedAt(_notes);
       });
       _refreshContentSearch();
@@ -577,10 +496,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
 
   void _refetchNotes() {
     context.read<NoteBloc>().add(
-      FetchNotebookScreenDataEvent(
-        origin: EventOrigin.bloc,
-        shownOnCalendar: _shownOnCalendar,
-      ),
+      FetchNotebookScreenDataEvent(origin: EventOrigin.bloc, shownOnCalendar: _shownOnCalendar),
     );
     _refreshContentSearch();
   }
@@ -599,12 +515,8 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
 
   Future<void> _recoverNewNoteDraft({required bool forceRefresh}) async {
     final draft = NoteDraftStore().draftFor(NoteDraftStore.newNoteKey);
-    final isOnNotebookList =
-        router.routerDelegate.currentConfiguration.uri.path ==
-        AppRoute.notebookScreen;
-    if (draft == null ||
-        _isRecoveringNewNote ||
-        (forceRefresh && !isOnNotebookList)) {
+    final isOnNotebookList = router.routerDelegate.currentConfiguration.uri.path == AppRoute.notebookScreen;
+    if (draft == null || _isRecoveringNewNote || (forceRefresh && !isOnNotebookList)) {
       return;
     }
 
@@ -660,13 +572,11 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     }
   }
 
-  bool _isRejectedByServer(HeliumException e) =>
-      e is ValidationException || e is NotFoundException;
+  bool _isRejectedByServer(HeliumException e) => e is ValidationException || e is NotFoundException;
 
   bool get _hasSearchQuery => _searchQuery?.trim().isNotEmpty ?? false;
 
-  String get _contentSearchQuery =>
-      SearchHelper.normalizeQuery(_searchQuery ?? '');
+  String get _contentSearchQuery => SearchHelper.normalizeQuery(_searchQuery ?? '');
 
   bool get _isContentSearchWorthRequesting =>
       _searchNoteContent &&
@@ -696,10 +606,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       _searchLogged = false;
     } else if (!_searchLogged) {
       _searchLogged = true;
-      final termWeek = CourseGroupHelpers.currentTermWeek(
-        _courseGroups,
-        userSettings.timeZone,
-      );
+      final termWeek = CourseGroupHelpers.currentTermWeek(_courseGroups, userSettings.timeZone);
       unawaited(
         AnalyticsService().logEvent(
           name: AnalyticsEvent.search,
@@ -723,10 +630,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
 
   void _onFilterApplied(String filter) {
     if (!_loggedFilterKinds.add(filter)) return;
-    final termWeek = CourseGroupHelpers.currentTermWeek(
-      _courseGroups,
-      userSettings.timeZone,
-    );
+    final termWeek = CourseGroupHelpers.currentTermWeek(_courseGroups, userSettings.timeZone);
     unawaited(
       AnalyticsService().logEvent(
         name: AnalyticsEvent.filterApply,
@@ -810,15 +714,10 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
 
     if (_hasSearchQuery) {
       final contentMatchIds = _contentSearchMatchIds;
-      final contentMatchesAreCurrent =
-          contentMatchIds != null &&
-          _loadedContentSearchQuery == _contentSearchQuery;
+      final contentMatchesAreCurrent = contentMatchIds != null && _loadedContentSearchQuery == _contentSearchQuery;
       filtered = filtered.where((note) {
         if (contentMatchesAreCurrent) return contentMatchIds.contains(note.id);
-        final matchesTitle = SearchHelper.matchesAny(
-          [note.title, note.linkedEntityTitle],
-          _searchQuery!,
-        );
+        final matchesTitle = SearchHelper.matchesAny([note.title, note.linkedEntityTitle], _searchQuery!);
         return matchesTitle || (contentMatchIds?.contains(note.id) ?? false);
       }).toList();
     }
@@ -845,12 +744,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     }
 
     if (_filterCourseIds.isNotEmpty) {
-      filtered = filtered
-          .where(
-            (note) =>
-                note.matchesCourseFilter(_filterCourseIds, _resourcesById),
-          )
-          .toList();
+      filtered = filtered.where((note) => note.matchesCourseFilter(_filterCourseIds, _resourcesById)).toList();
     }
 
     return filtered;
@@ -871,10 +765,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       'shownOnCalendar': _shownOnCalendar,
       'searchNoteContent': _searchNoteContent,
     };
-    PrefService().setString(
-      FilterStatePrefKey.notebookFilters.key,
-      jsonEncode(filterState),
-    );
+    PrefService().setString(FilterStatePrefKey.notebookFilters.key, jsonEncode(filterState));
     PrefService().setInt(FilterStatePrefKey.rowsPerPage.key, _rowsPerPage);
   }
 
@@ -893,8 +784,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
         final filterState = jsonDecode(savedState) as Map<String, dynamic>;
         savedEntityTypes = filterState['filterEntityTypes'] as List<dynamic>?;
         savedCourseIds = filterState['filterCourseIds'] as List<dynamic>?;
-        savedExcludeHiddenGroups =
-            filterState['shownOnCalendar'] as bool?;
+        savedExcludeHiddenGroups = filterState['shownOnCalendar'] as bool?;
         savedSearchNoteContent = filterState['searchNoteContent'] as bool?;
       } catch (_) {}
     }
@@ -934,21 +824,13 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
   }
 
   void _openFilterMenu(BuildContext context) {
-
     Widget buildContent(BuildContext context, StateSetter setMenuState) {
-      final displayCourses = PlannerHelper.sortByGroupStartThenByTitle(
-        _courses,
-        _courseGroups,
-      );
+      final displayCourses = PlannerHelper.sortByGroupStartThenByTitle(_courses, _courseGroups);
       final filterOptions = [
         (
           value: 'standalone',
           label: AppLocalizations.of(context).noteStandaloneLabel,
-          iconWidget: Icon(
-            Icons.link_off,
-            size: 18,
-            color: context.colorScheme.onSurface,
-          ),
+          iconWidget: Icon(Icons.link_off, size: 18, color: context.colorScheme.onSurface),
         ),
         (
           value: 'homework',
@@ -963,20 +845,12 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
         (
           value: 'event',
           label: AppLocalizations.of(context).plannerFilterTypeEvents,
-          iconWidget: Icon(
-            AppConstants.eventIcon,
-            size: 18,
-            color: userSettings.eventsColor,
-          ),
+          iconWidget: Icon(AppConstants.eventIcon, size: 18, color: userSettings.eventsColor),
         ),
         (
           value: 'resource',
           label: AppLocalizations.of(context).notebookFilterTypeResources,
-          iconWidget: Icon(
-            Icons.book_outlined,
-            size: 18,
-            color: userSettings.resourceColor,
-          ),
+          iconWidget: Icon(Icons.book_outlined, size: 18, color: userSettings.resourceColor),
         ),
       ];
 
@@ -1052,26 +926,16 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
             if (_areCourseNotesVisible() && displayCourses.length > 1) ...[
               HeliumMenuSectionHeader(title: AppLocalizations.of(context).plannerFiltersClassesSection),
               for (int i = 0; i < displayCourses.length; i++) ...[
-                if (i > 0 &&
-                    displayCourses[i].courseGroup !=
-                        displayCourses[i - 1].courseGroup)
+                if (i > 0 && displayCourses[i].courseGroup != displayCourses[i - 1].courseGroup)
                   const Divider(height: 20),
-                _buildCourseFilterTile(
-                  context,
-                  displayCourses[i],
-                  setMenuState,
-                ),
+                _buildCourseFilterTile(context, displayCourses[i], setMenuState),
               ],
             ],
             const Divider(height: 16),
             HeliumCheckboxListTile(
               title: Row(
                 children: [
-                  Icon(
-                    Icons.visibility_off_outlined,
-                    size: 18,
-                    color: context.colorScheme.onSurface,
-                  ),
+                  Icon(Icons.visibility_off_outlined, size: 18, color: context.colorScheme.onSurface),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1105,37 +969,21 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       );
     }
 
-    showHeliumMenu(
-      context: context,
-      anchorContext: context,
-      builder: buildContent,
-    );
+    showHeliumMenu(context: context, anchorContext: context, builder: buildContent);
   }
 
-  Widget _buildCourseFilterTile(
-    BuildContext context,
-    CourseModel course,
-    StateSetter setMenuState,
-  ) {
+  Widget _buildCourseFilterTile(BuildContext context, CourseModel course, StateSetter setMenuState) {
     return HeliumCheckboxListTile(
       title: Row(
         children: [
           Container(
             width: 12,
             height: 12,
-            decoration: BoxDecoration(
-              color: course.color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: course.color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              course.title,
-              style: AppStyles.formText(context),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(course.title, style: AppStyles.formText(context), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),
@@ -1175,12 +1023,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       item: note,
       label: note.title,
       onDelete: (deletedNote) {
-        this.context.read<NoteBloc>().add(
-          DeleteNoteEvent(
-            origin: EventOrigin.dialog,
-            noteId: deletedNote.id,
-          ),
-        );
+        this.context.read<NoteBloc>().add(DeleteNoteEvent(origin: EventOrigin.dialog, noteId: deletedNote.id));
       },
     );
   }

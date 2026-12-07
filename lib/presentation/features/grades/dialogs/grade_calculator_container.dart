@@ -51,8 +51,7 @@ class GradeCalculatorContainer extends StatefulWidget {
   State<GradeCalculatorContainer> createState() => _GradeCalculatorContainerState();
 }
 
-class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
-    with SingleTickerProviderStateMixin {
+class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   late final GradeCalculatorGpa? _gpa;
   GradeCalculatorMode _mode = GradeCalculatorMode.classGrade;
@@ -69,9 +68,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
     final courseGroup = widget.courseGroups
         .where((group) => group.courses.any((c) => c.id == widget.course.id))
         .firstOrNull;
-    _gpa = courseGroup == null ||
-            widget.course.gradeScale.isEmpty ||
-            _hasNoCredits
+    _gpa = courseGroup == null || widget.course.gradeScale.isEmpty || _hasNoCredits
         ? null
         : GradeCalculatorGpa.of(
             widget.course,
@@ -103,8 +100,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
 
   void _logScreenView() {
     final tab = GradeCalculatorTab.values[_tabController.index];
-    unawaited(AnalyticsService().logScreenView(
-        screenName: 'grade_calculator_${tab.name}_${_mode.name}'));
+    unawaited(AnalyticsService().logScreenView(screenName: 'grade_calculator_${tab.name}_${_mode.name}'));
   }
 
   void _onModeChanged(DropDownItem<GradeCalculatorMode>? item) {
@@ -116,9 +112,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
 
   @override
   Widget build(BuildContext context) {
-    final dialogHeight = Responsive.isMobile(context)
-        ? MediaQuery.of(context).size.height * 0.8
-        : 640.0;
+    final dialogHeight = Responsive.isMobile(context) ? MediaQuery.of(context).size.height * 0.8 : 640.0;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -147,9 +141,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
                       ),
                     ),
                     IconButton(
-                      style: IconButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
+                      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                       onPressed: () => Navigator.pop(context),
                       icon: Icon(
                         Icons.close,
@@ -163,16 +155,14 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
                 TabBar(
                   controller: _tabController,
                   tabs: GradeCalculatorTab.values.map((tab) => Tab(text: tab.label)).toList(),
-                  labelStyle: AppStyles.formLabel(context).copyWith(
-                    fontSize: Responsive.getFontSize(context, mobile: 12, tablet: 14, desktop: 15),
-                  ),
-                  unselectedLabelStyle: AppStyles.formText(context).copyWith(
-                    fontSize: Responsive.getFontSize(context, mobile: 12, tablet: 14, desktop: 15),
-                  ),
+                  labelStyle: AppStyles.formLabel(
+                    context,
+                  ).copyWith(fontSize: Responsive.getFontSize(context, mobile: 12, tablet: 14, desktop: 15)),
+                  unselectedLabelStyle: AppStyles.formText(
+                    context,
+                  ).copyWith(fontSize: Responsive.getFontSize(context, mobile: 12, tablet: 14, desktop: 15)),
                   indicatorSize: TabBarIndicatorSize.tab,
-                  labelPadding: Responsive.isNarrowMobile(context)
-                      ? const EdgeInsets.symmetric(horizontal: 6)
-                      : null,
+                  labelPadding: Responsive.isNarrowMobile(context) ? const EdgeInsets.symmetric(horizontal: 6) : null,
                 ),
                 const SizedBox(height: 16),
                 _buildCourseHeader(context),
@@ -245,10 +235,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer>
         const SizedBox(height: 4),
         Row(
           children: [
-            GradeLabel(
-              grade: GradeHelper.gradeForDisplay(course.overallGrade),
-              userSettings: widget.userSettings,
-            ),
+            GradeLabel(grade: GradeHelper.gradeForDisplay(course.overallGrade), userSettings: widget.userSettings),
             GradePointLabel(
               gradePoint: course.gradePoint,
               credits: course.credits,

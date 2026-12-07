@@ -44,26 +44,18 @@ void main() {
         act: (bloc) => bloc.add(LoadInfoEvent()),
         expect: () => [
           isA<InfoLoading>(),
-          isA<InfoLoaded>().having(
-            (s) => s.info.maxUploadSize,
-            'maxUploadSize',
-            10485760,
-          ),
+          isA<InfoLoaded>().having((s) => s.info.maxUploadSize, 'maxUploadSize', 10485760),
         ],
       );
 
       blocTest<InfoBloc, InfoState>(
         'emits [InfoLoading, InfoLoadFailed] when fetch throws HeliumException',
         build: () {
-          when(() => mockInfoRepository.getInfo())
-              .thenThrow(ServerException(message: 'boom'));
+          when(() => mockInfoRepository.getInfo()).thenThrow(ServerException(message: 'boom'));
           return infoBloc;
         },
         act: (bloc) => bloc.add(LoadInfoEvent()),
-        expect: () => [
-          isA<InfoLoading>(),
-          isA<InfoLoadFailed>(),
-        ],
+        expect: () => [isA<InfoLoading>(), isA<InfoLoadFailed>()],
       );
 
       blocTest<InfoBloc, InfoState>(
@@ -88,20 +80,13 @@ void main() {
           ),
         ),
         act: (bloc) => bloc.add(LoadInfoEvent()),
-        expect: () => [
-          isA<InfoLoaded>().having(
-            (s) => s.info.maxUploadSize,
-            'maxUploadSize',
-            2,
-          ),
-        ],
+        expect: () => [isA<InfoLoaded>().having((s) => s.info.maxUploadSize, 'maxUploadSize', 2)],
       );
 
       blocTest<InfoBloc, InfoState>(
         'a failed refresh keeps the info already loaded',
         build: () {
-          when(() => mockInfoRepository.getInfo())
-              .thenThrow(ServerException(message: 'boom'));
+          when(() => mockInfoRepository.getInfo()).thenThrow(ServerException(message: 'boom'));
           return infoBloc;
         },
         seed: () => InfoLoaded(

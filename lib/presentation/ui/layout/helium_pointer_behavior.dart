@@ -63,12 +63,9 @@ class _HeliumPointerBehaviorState extends State<HeliumPointerBehavior> {
     }
   }
 
-  bool _within(Duration? since, Duration window) =>
-      since != null && _clock.elapsed - since <= window;
+  bool _within(Duration? since, Duration window) => since != null && _clock.elapsed - since <= window;
 
-  bool _rejecting() =>
-      _within(_lastKeyDown, _typingWindow) &&
-      _within(_lastTrackpadContact, _tapToClickWindow);
+  bool _rejecting() => _within(_lastKeyDown, _typingWindow) && _within(_lastTrackpadContact, _tapToClickWindow);
 
   @override
   Widget build(BuildContext context) {
@@ -80,18 +77,13 @@ class _HeliumPointerBehaviorState extends State<HeliumPointerBehavior> {
               behavior: HitTestBehavior.opaque,
               child: widget.child,
             )
-          : Actions(
-              actions: _keepFocusOnTapOutside,
-              child: widget.child!,
-            ),
+          : Actions(actions: _keepFocusOnTapOutside, child: widget.child!),
     );
   }
 }
 
 final _keepFocusOnTapOutside = <Type, Action<Intent>>{
-  EditableTextTapOutsideIntent: CallbackAction<EditableTextTapOutsideIntent>(
-    onInvoke: (_) => null,
-  ),
+  EditableTextTapOutsideIntent: CallbackAction<EditableTextTapOutsideIntent>(onInvoke: (_) => null),
 };
 
 class _HitTestGate extends SingleChildRenderObjectWidget {
@@ -100,14 +92,10 @@ class _HitTestGate extends SingleChildRenderObjectWidget {
   const _HitTestGate({required this.rejecting, super.child});
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderHitTestGate(rejecting);
+  RenderObject createRenderObject(BuildContext context) => _RenderHitTestGate(rejecting);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderHitTestGate renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, _RenderHitTestGate renderObject) {
     renderObject.rejecting = rejecting;
   }
 }

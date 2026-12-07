@@ -45,19 +45,12 @@ class GradeCourseGroupModel extends BaseTitledModel {
       trend: (json['trend'] as num?)?.toDouble(),
       homeworkSeries:
           (json['homework_series'] as List<dynamic>?)
-              ?.map(
-                (item) => HomeworkSeriesItemModel.fromJson(
-                  item as Map<String, dynamic>,
-                ),
-              )
+              ?.map((item) => HomeworkSeriesItemModel.fromJson(item as Map<String, dynamic>))
               .toList() ??
           [],
       courses:
           (json['courses'] as List<dynamic>?)
-              ?.map(
-                (course) =>
-                    GradeCourseModel.fromJson(course as Map<String, dynamic>),
-              )
+              ?.map((course) => GradeCourseModel.fromJson(course as Map<String, dynamic>))
               .toList() ??
           [],
       numHomework: json['num_homework'],

@@ -13,20 +13,13 @@ CourseGroupModel _givenCourseGroup(
   bool exampleSchedule = false,
 }) {
   return CourseGroupModel.fromJson(
-    givenCourseGroupJson(
-      id: id,
-      startDate: startDate,
-      endDate: endDate,
-      exampleSchedule: exampleSchedule,
-    ),
+    givenCourseGroupJson(id: id, startDate: startDate, endDate: endDate, exampleSchedule: exampleSchedule),
   );
 }
 
 String _dateFromToday(tz.Location timeZone, int days) {
   final now = tz.TZDateTime.now(timeZone);
-  return tz.TZDateTime(timeZone, now.year, now.month, now.day + days)
-      .toIso8601String()
-      .substring(0, 10);
+  return tz.TZDateTime(timeZone, now.year, now.month, now.day + days).toIso8601String().substring(0, 10);
 }
 
 void main() {
@@ -44,11 +37,7 @@ void main() {
 
       test('a term holding today reports the week it is in', () {
         // GIVEN
-        final group = _givenCourseGroup(
-          1,
-          _dateFromToday(losAngeles, -15),
-          endDate: _dateFromToday(losAngeles, 60),
-        );
+        final group = _givenCourseGroup(1, _dateFromToday(losAngeles, -15), endDate: _dateFromToday(losAngeles, 60));
 
         // WHEN
         final termWeek = CourseGroupHelpers.termWeekOf(group, losAngeles);
@@ -59,11 +48,7 @@ void main() {
 
       test('a term that has ended reports nothing', () {
         // GIVEN
-        final group = _givenCourseGroup(
-          1,
-          _dateFromToday(losAngeles, -120),
-          endDate: _dateFromToday(losAngeles, -1),
-        );
+        final group = _givenCourseGroup(1, _dateFromToday(losAngeles, -120), endDate: _dateFromToday(losAngeles, -1));
 
         // WHEN
         final termWeek = CourseGroupHelpers.termWeekOf(group, losAngeles);
@@ -74,11 +59,7 @@ void main() {
 
       test('a term that has not started reports nothing', () {
         // GIVEN
-        final group = _givenCourseGroup(
-          1,
-          _dateFromToday(losAngeles, 1),
-          endDate: _dateFromToday(losAngeles, 90),
-        );
+        final group = _givenCourseGroup(1, _dateFromToday(losAngeles, 1), endDate: _dateFromToday(losAngeles, 90));
 
         // WHEN
         final termWeek = CourseGroupHelpers.termWeekOf(group, losAngeles);
@@ -109,16 +90,8 @@ void main() {
         // GIVEN
         final losAngeles = tz.getLocation('America/Los_Angeles');
         final groups = [
-          _givenCourseGroup(
-            1,
-            _dateFromToday(losAngeles, -200),
-            endDate: _dateFromToday(losAngeles, -100),
-          ),
-          _givenCourseGroup(
-            2,
-            _dateFromToday(losAngeles, -22),
-            endDate: _dateFromToday(losAngeles, 60),
-          ),
+          _givenCourseGroup(1, _dateFromToday(losAngeles, -200), endDate: _dateFromToday(losAngeles, -100)),
+          _givenCourseGroup(2, _dateFromToday(losAngeles, -22), endDate: _dateFromToday(losAngeles, 60)),
         ];
 
         // WHEN
@@ -147,10 +120,7 @@ void main() {
 
       test('breaks a start date tie by the highest id', () {
         // GIVEN
-        final groups = [
-          _givenCourseGroup(5, '2026-01-12'),
-          _givenCourseGroup(4, '2026-01-12'),
-        ];
+        final groups = [_givenCourseGroup(5, '2026-01-12'), _givenCourseGroup(4, '2026-01-12')];
 
         // WHEN
         final latest = CourseGroupHelpers.latestGroup(groups);
@@ -161,10 +131,7 @@ void main() {
 
       test('skips the example schedule', () {
         // GIVEN
-        final groups = [
-          _givenCourseGroup(1, '2025-08-25'),
-          _givenCourseGroup(2, '2026-01-12', exampleSchedule: true),
-        ];
+        final groups = [_givenCourseGroup(1, '2025-08-25'), _givenCourseGroup(2, '2026-01-12', exampleSchedule: true)];
 
         // WHEN
         final latest = CourseGroupHelpers.latestGroup(groups);
@@ -175,9 +142,7 @@ void main() {
 
       test('is null with only the example schedule', () {
         // GIVEN
-        final groups = [
-          _givenCourseGroup(1, '2026-01-12', exampleSchedule: true),
-        ];
+        final groups = [_givenCourseGroup(1, '2026-01-12', exampleSchedule: true)];
 
         // WHEN
         final latest = CourseGroupHelpers.latestGroup(groups);

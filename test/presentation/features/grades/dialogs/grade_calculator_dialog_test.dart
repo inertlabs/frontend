@@ -30,10 +30,7 @@ void main() {
     GradeCalculatorMode mode = GradeCalculatorMode.classGrade,
     GradeCalculatorGpa? gpa,
   }) async {
-    final gradeBloc = GradeBloc(
-      gradeRepository: gradeRepository,
-      courseRepository: MockCourseRepository(),
-    );
+    final gradeBloc = GradeBloc(gradeRepository: gradeRepository, courseRepository: MockCourseRepository());
     addTearDown(gradeBloc.close);
     final exams = GradeCategoryModel(
       id: 2,
@@ -88,12 +85,7 @@ void main() {
     state: NeededGradeState.achievable,
     neededGrade: 77.5,
     weighted: true,
-    assignment: NeededGradeAssignmentModel(
-      id: 9,
-      title: 'Final',
-      pointsPossible: 100,
-      neededPoints: 77.5,
-    ),
+    assignment: NeededGradeAssignmentModel(id: 9, title: 'Final', pointsPossible: 100, neededPoints: 77.5),
   );
 
   group('GradeCalculatorDialog', () {
@@ -109,12 +101,12 @@ void main() {
 
     testWidgets('in GPA mode, asks for a step above the term GPA and names the band it needs', (tester) async {
       // GIVEN
-      when(
-        () => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 2.95),
-      ).thenAnswer((_) async => givenGpaResult(
-            NeededGradeState.achievable,
-            const GradeScaleBandModel(minGrade: 87, gradePoint: 3.3, label: 'B+'),
-          ));
+      when(() => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 2.95)).thenAnswer(
+        (_) async => givenGpaResult(
+          NeededGradeState.achievable,
+          const GradeScaleBandModel(minGrade: 87, gradePoint: 3.3, label: 'B+'),
+        ),
+      );
       await pumpDialog(tester, mode: GradeCalculatorMode.termGpa, gpa: MockModels.createGradeCalculatorGpa());
 
       // WHEN
@@ -132,12 +124,12 @@ void main() {
 
     testWidgets('in GPA mode, says when even the top band falls short', (tester) async {
       // GIVEN
-      when(
-        () => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 2.95),
-      ).thenAnswer((_) async => givenGpaResult(
-            NeededGradeState.gpaUnreachable,
-            const GradeScaleBandModel(minGrade: 97, gradePoint: 4.0, label: 'A+'),
-          ));
+      when(() => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 2.95)).thenAnswer(
+        (_) async => givenGpaResult(
+          NeededGradeState.gpaUnreachable,
+          const GradeScaleBandModel(minGrade: 97, gradePoint: 4.0, label: 'A+'),
+        ),
+      );
       await pumpDialog(tester, mode: GradeCalculatorMode.termGpa, gpa: MockModels.createGradeCalculatorGpa());
 
       // WHEN
@@ -150,12 +142,12 @@ void main() {
 
     testWidgets('in GPA mode, caps the GPA at the top of the class scale', (tester) async {
       // GIVEN
-      when(
-        () => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 4.0),
-      ).thenAnswer((_) async => givenGpaResult(
-            NeededGradeState.achievable,
-            const GradeScaleBandModel(minGrade: 97, gradePoint: 4.0, label: 'A+'),
-          ));
+      when(() => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 4.0)).thenAnswer(
+        (_) async => givenGpaResult(
+          NeededGradeState.achievable,
+          const GradeScaleBandModel(minGrade: 97, gradePoint: 4.0, label: 'A+'),
+        ),
+      );
       await pumpDialog(tester, mode: GradeCalculatorMode.termGpa, gpa: MockModels.createGradeCalculatorGpa());
 
       // WHEN
@@ -167,16 +159,10 @@ void main() {
       verify(() => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 4.0)).called(1);
     });
 
-    testWidgets('asks the backend for the needed grade and shows it', (
-      tester,
-    ) async {
+    testWidgets('asks the backend for the needed grade and shows it', (tester) async {
       // GIVEN
       when(
-        () => gradeRepository.getNeededGrade(
-          courseId: 1,
-          targetId: 2,
-          desiredGrade: 85,
-        ),
+        () => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85),
       ).thenAnswer((_) async => givenAchievableResult());
       await pumpDialog(tester);
 
@@ -185,19 +171,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // THEN
-      verify(
-        () => gradeRepository.getNeededGrade(
-          courseId: 1,
-          targetId: 2,
-          desiredGrade: 85,
-        ),
-      ).called(1);
+      verify(() => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85)).called(1);
       expect(find.textContaining('score 77.5% on "Final"'), findsOneWidget);
     });
 
-    testWidgets('shows the backend\'s error when the calculation fails', (
-      tester,
-    ) async {
+    testWidgets('shows the backend\'s error when the calculation fails', (tester) async {
       // GIVEN
       when(
         () => gradeRepository.getNeededGrade(
@@ -205,9 +183,7 @@ void main() {
           targetId: any(named: 'targetId'),
           desiredGrade: any(named: 'desiredGrade'),
         ),
-      ).thenThrow(
-        ServerException(message: 'Failed to calculate needed grade.'),
-      );
+      ).thenThrow(ServerException(message: 'Failed to calculate needed grade.'));
       await pumpDialog(tester);
 
       // WHEN
@@ -215,40 +191,26 @@ void main() {
       await tester.pumpAndSettle();
 
       // THEN
-      expect(
-        find.textContaining('Failed to calculate needed grade.'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Failed to calculate needed grade.'), findsOneWidget);
     });
 
-    testWidgets(
-      'ignores a result for a grade changed while it was calculating',
-      (tester) async {
-        // GIVEN
-        final pending = Completer<NeededGradeModel>();
-        when(
-          () => gradeRepository.getNeededGrade(
-            courseId: 1,
-            targetId: 2,
-            desiredGrade: 85,
-          ),
-        ).thenAnswer((_) => pending.future);
-        await pumpDialog(tester);
-        await tester.tap(find.text('Calculate'));
-        await tester.pump();
+    testWidgets('ignores a result for a grade changed while it was calculating', (tester) async {
+      // GIVEN
+      final pending = Completer<NeededGradeModel>();
+      when(
+        () => gradeRepository.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85),
+      ).thenAnswer((_) => pending.future);
+      await pumpDialog(tester);
+      await tester.tap(find.text('Calculate'));
+      await tester.pump();
 
-        // WHEN
-        await tester.enterText(find.byType(TextField), '90');
-        pending.complete(givenAchievableResult());
-        await tester.pumpAndSettle();
+      // WHEN
+      await tester.enterText(find.byType(TextField), '90');
+      pending.complete(givenAchievableResult());
+      await tester.pumpAndSettle();
 
-        // THEN
-        expect(
-          find.textContaining('77.5%'),
-          findsNothing,
-          reason: 'the result answers 85%, not the 90% now entered',
-        );
-      },
-    );
+      // THEN
+      expect(find.textContaining('77.5%'), findsNothing, reason: 'the result answers 85%, not the 90% now entered');
+    });
   });
 }

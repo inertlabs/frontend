@@ -68,8 +68,7 @@ void main() {
     });
 
     group('byStartOfRange', () {
-      test('sorts reminders by startOfRange in descending order (newest first)',
-          () {
+      test('sorts reminders by startOfRange in descending order (newest first)', () {
         final reminders = [
           _createReminder(id: 1, startOfRange: DateTime.parse('2025-01-01T10:00:00Z')),
           _createReminder(id: 2, startOfRange: DateTime.parse('2025-01-15T10:00:00Z')),
@@ -126,16 +125,17 @@ void main() {
     group('getTimedEventStartTimeAdjustmentSeconds', () {
       test('higher priority types get larger adjustments so they sort earlier', () {
         final homework = Sort.getTimedEventStartTimeAdjustmentSeconds(
-          Sort.typeSortPriority[PlannerItemType.homework]!, 0,
+          Sort.typeSortPriority[PlannerItemType.homework]!,
+          0,
         );
         final schedule = Sort.getTimedEventStartTimeAdjustmentSeconds(
-          Sort.typeSortPriority[PlannerItemType.courseSchedule]!, 0,
+          Sort.typeSortPriority[PlannerItemType.courseSchedule]!,
+          0,
         );
-        final event = Sort.getTimedEventStartTimeAdjustmentSeconds(
-          Sort.typeSortPriority[PlannerItemType.event]!, 0,
-        );
+        final event = Sort.getTimedEventStartTimeAdjustmentSeconds(Sort.typeSortPriority[PlannerItemType.event]!, 0);
         final external = Sort.getTimedEventStartTimeAdjustmentSeconds(
-          Sort.typeSortPriority[PlannerItemType.external]!, 0,
+          Sort.typeSortPriority[PlannerItemType.external]!,
+          0,
         );
 
         expect(homework, greaterThan(schedule));
@@ -157,9 +157,7 @@ void main() {
         const maxAllowedSeconds = 300;
         for (final priority in Sort.typeSortPriority.values) {
           for (int position = 0; position < 26; position++) {
-            final adjustment = Sort.getTimedEventStartTimeAdjustmentSeconds(
-              priority, position,
-            );
+            final adjustment = Sort.getTimedEventStartTimeAdjustmentSeconds(priority, position);
             expect(
               adjustment,
               lessThan(maxAllowedSeconds),
@@ -356,10 +354,7 @@ void main() {
 
       test('non-homework items with same start time and type are sorted by title', () {
         final sameTime = DateTime.parse('2025-01-15T10:00:00Z');
-        final items = [
-          _createEvent(id: 1, start: sameTime),
-          _createEvent(id: 2, start: sameTime),
-        ];
+        final items = [_createEvent(id: 1, start: sameTime), _createEvent(id: 2, start: sameTime)];
         items[0] = EventModel(
           id: 1,
           title: 'Zebra Event',
@@ -438,20 +433,17 @@ void main() {
         final list = [later, schedule, earlier];
         Sort.byStartThenTitleForDay(list, day);
 
-        expect(
-          list.map((e) => e.id).toList(),
-          [2, 1, 3],
-          reason: '08:00 local, then the 09:00 class, then 10:00 local',
-        );
+        expect(list.map((e) => e.id).toList(), [
+          2,
+          1,
+          3,
+        ], reason: '08:00 local, then the 09:00 class, then 10:00 local');
       });
     });
   });
 }
 
-ReminderModel _createReminder({
-  required int id,
-  required DateTime startOfRange,
-}) {
+ReminderModel _createReminder({required int id, required DateTime startOfRange}) {
   return ReminderModel(
     id: id,
     message: 'Test message',
@@ -464,10 +456,7 @@ ReminderModel _createReminder({
   );
 }
 
-CourseGroupModel _createCourseGroup({
-  required int id,
-  required DateTime startDate,
-}) {
+CourseGroupModel _createCourseGroup({required int id, required DateTime startDate}) {
   return CourseGroupModel(
     shareToken: '',
     shareEnabled: false,
@@ -480,6 +469,7 @@ CourseGroupModel _createCourseGroup({
     exceptions: const [],
     gradeScale: const [],
     exampleSchedule: false,
+    numResources: 0,
   );
 }
 
@@ -511,12 +501,7 @@ HomeworkModel _createHomework({
   );
 }
 
-EventModel _createEvent({
-  required int id,
-  DateTime? start,
-  DateTime? end,
-  bool allDay = false,
-}) {
+EventModel _createEvent({required int id, DateTime? start, DateTime? end, bool allDay = false}) {
   return EventModel(
     id: id,
     title: 'Event $id',
@@ -556,11 +541,7 @@ CourseScheduleEventModel _createCourseScheduleEvent({
   );
 }
 
-ExternalCalendarEventModel _createExternalEvent({
-  required int id,
-  DateTime? start,
-  DateTime? end,
-}) {
+ExternalCalendarEventModel _createExternalEvent({required int id, DateTime? start, DateTime? end}) {
   return ExternalCalendarEventModel(
     id: id,
     title: 'External $id',

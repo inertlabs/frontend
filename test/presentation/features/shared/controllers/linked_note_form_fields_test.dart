@@ -9,12 +9,7 @@ void main() {
   ResourceFormController givenFormEditingNote(Map<String, dynamic> content) {
     final form = ResourceFormController()
       ..loadLinkedNote(
-        NoteModel(
-          id: 186415,
-          title: 'Lecture 4',
-          updatedAt: DateTime.utc(2026, 10, 7),
-          content: content,
-        ),
+        NoteModel(id: 186415, title: 'Lecture 4', updatedAt: DateTime.utc(2026, 10, 7), content: content),
       )
       ..listenForNoteEdits();
     addTearDown(form.disposeLinkedNote);
@@ -22,12 +17,7 @@ void main() {
   }
 
   Future<void> typeIntoNote(ResourceFormController form) async {
-    form.notesController.replaceText(
-      0,
-      0,
-      'typed ',
-      const TextSelection.collapsed(offset: 6),
-    );
+    form.notesController.replaceText(0, 0, 'typed ', const TextSelection.collapsed(offset: 6));
     await pumpEventQueue();
   }
 

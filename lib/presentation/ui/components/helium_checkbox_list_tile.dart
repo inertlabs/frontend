@@ -54,9 +54,7 @@ class HeliumCheckboxListTile extends StatelessWidget {
   });
 
   Widget? _dimmedWhenDisabled(Widget? child) =>
-      child == null || (onChanged != null && enabled != false)
-      ? child
-      : Opacity(opacity: 0.38, child: child);
+      child == null || (onChanged != null && enabled != false) ? child : Opacity(opacity: 0.38, child: child);
 
   @override
   Widget build(BuildContext context) {

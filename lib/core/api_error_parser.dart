@@ -9,11 +9,7 @@ class ParsedApiError {
   /// User-friendly display message (cleaned up)
   final String displayMessage;
 
-  const ParsedApiError({
-    required this.fieldErrors,
-    required this.generalErrors,
-    required this.displayMessage,
-  });
+  const ParsedApiError({required this.fieldErrors, required this.generalErrors, required this.displayMessage});
 
   bool get hasFieldErrors => fieldErrors.isNotEmpty;
 
@@ -137,8 +133,8 @@ class ApiErrorParser {
 
   static String? _messageOf(dynamic value) =>
       value is Map && value.length == 2 && value['message'] is String && value.containsKey('code')
-          ? value['message'] as String
-          : null;
+      ? value['message'] as String
+      : null;
 
   static void _parseRawMessage(
     String message,

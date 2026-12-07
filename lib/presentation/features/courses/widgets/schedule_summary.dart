@@ -17,12 +17,7 @@ class ScheduleSummary extends StatelessWidget {
   final Color color;
   final bool selectable;
 
-  const ScheduleSummary({
-    super.key,
-    required this.schedule,
-    required this.color,
-    this.selectable = false,
-  });
+  const ScheduleSummary({super.key, required this.schedule, required this.color, this.selectable = false});
 
   @override
   Widget build(BuildContext context) {
@@ -53,20 +48,14 @@ class ScheduleSummary extends StatelessWidget {
     );
   }
 
-  Widget _buildTimeGroup(
-    BuildContext context,
-    List<String> days,
-    String timeRange,
-  ) {
+  Widget _buildTimeGroup(BuildContext context, List<String> days, String timeRange) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: days
-              .map((day) => PillBadge(text: day, color: color))
-              .toList(),
+          children: days.map((day) => PillBadge(text: day, color: color)).toList(),
         ),
         const SizedBox(height: 8),
         _buildIconRow(context, Icons.access_time, timeRange),
@@ -76,26 +65,19 @@ class ScheduleSummary extends StatelessWidget {
 
   Widget _buildIconRow(BuildContext context, IconData icon, String label) {
     final onSurface = context.colorScheme.onSurface;
-    final textStyle = AppStyles.standardBodyText(context).copyWith(
-      color: onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-    );
+    final textStyle = AppStyles.standardBodyText(
+      context,
+    ).copyWith(color: onSurface.withValues(alpha: AppStyles.mutedTextAlpha));
     return Row(
       children: [
         Icon(
           icon,
-          size: Responsive.getIconSize(
-            context,
-            mobile: 14,
-            tablet: 16,
-            desktop: 18,
-          ),
+          size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 18),
           color: onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
         ),
         const SizedBox(width: 4),
         Expanded(
-          child: selectable
-              ? SelectableText(label, style: textStyle)
-              : Text(label, style: textStyle),
+          child: selectable ? SelectableText(label, style: textStyle) : Text(label, style: textStyle),
         ),
       ],
     );

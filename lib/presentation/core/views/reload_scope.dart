@@ -7,8 +7,7 @@ class ReloadScope extends StatefulWidget {
 
   const ReloadScope({super.key, required this.child});
 
-  static ReloadScopeState? maybeOf(BuildContext context) =>
-      context.findAncestorStateOfType<ReloadScopeState>();
+  static ReloadScopeState? maybeOf(BuildContext context) => context.findAncestorStateOfType<ReloadScopeState>();
 
   @override
   State<ReloadScope> createState() => ReloadScopeState();
@@ -20,6 +19,5 @@ class ReloadScopeState extends State<ReloadScope> {
   void reload() => setState(() => _generation++);
 
   @override
-  Widget build(BuildContext context) =>
-      KeyedSubtree(key: ValueKey(_generation), child: widget.child);
+  Widget build(BuildContext context) => KeyedSubtree(key: ValueKey(_generation), child: widget.child);
 }

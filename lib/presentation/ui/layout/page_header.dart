@@ -62,29 +62,21 @@ class PageHeader extends StatelessWidget {
   static bool showSettingsInHeader(BuildContext context) {
     return Responsive.isMobile(context) ||
         (PlatformBehavior.showsAppStoreLinks &&
-            MediaQuery.of(context).size.height <
-                AppConstants.minHeightForTrailingNav);
+            MediaQuery.of(context).size.height < AppConstants.minHeightForTrailingNav);
   }
 
   Widget _buildTitle(BuildContext context, double buttonGap) {
     final titleRow = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[
-          Icon(icon, color: context.colorScheme.primary),
-          SizedBox(width: buttonGap),
-        ],
+        if (icon != null) ...[Icon(icon, color: context.colorScheme.primary), SizedBox(width: buttonGap)],
         Flexible(child: HeliumText(title, style: AppStyles.pageTitle(context))),
       ],
     );
     if (screenType != ScreenType.page || onPrint == null || PlatformBehavior.supportsPrintShortcut) {
       return titleRow;
     }
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onLongPress: onPrint,
-      child: titleRow,
-    );
+    return GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: onPrint, child: titleRow);
   }
 
   Widget _buildContent(BuildContext context) {
@@ -92,17 +84,14 @@ class PageHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        if (screenType == ScreenType.entityPage ||
-            screenType == ScreenType.subPage)
+        if (screenType == ScreenType.entityPage || screenType == ScreenType.subPage)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeFocus(
                 excluding: true,
                 child: IconButton(
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
+                  style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                   onPressed: isLoading
                       ? null
                       : () {
@@ -133,34 +122,24 @@ class PageHeader extends StatelessWidget {
         Row(
           children: [
             ...additionalRightButtons,
-            if (additionalRightButtons.isNotEmpty &&
-                screenType != ScreenType.subPage)
-              SizedBox(width: buttonGap),
+            if (additionalRightButtons.isNotEmpty && screenType != ScreenType.subPage) SizedBox(width: buttonGap),
             if (screenType == ScreenType.page && helpUrl != null) ...[
               IconButton(
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: () => UrlHelpers.launchWebUrl(helpUrl!),
                 tooltip: AppLocalizations.of(context).commonLearnMoreTooltip,
-                icon: Icon(
-                  Icons.menu_book_outlined,
-                  color: context.colorScheme.primary,
-                ),
+                icon: Icon(Icons.menu_book_outlined, color: context.colorScheme.primary),
               ),
               SizedBox(width: buttonGap),
             ],
             if (screenType == ScreenType.page)
               IconButton(
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: () {
                   final shellPath = BranchPathScope.of(context);
                   context.push('$shellPath${AppRoute.notificationsScreen}');
                 },
-                icon: BlocSelector<NotificationCountBloc,
-                    NotificationCountState, int>(
+                icon: BlocSelector<NotificationCountBloc, NotificationCountState, int>(
                   selector: (state) => state.count,
                   builder: (context, count) {
                     final bell = Icon(
@@ -181,9 +160,7 @@ class PageHeader extends StatelessWidget {
             else if (screenType == ScreenType.entityPage)
               IconButton(
                 key: const Key(saveButtonKey),
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: isLoading
                     ? null
                     : () {
@@ -192,11 +169,7 @@ class PageHeader extends StatelessWidget {
                 icon: isLoading
                     ? Semantics(
                         label: MaterialLocalizations.of(context).saveButtonLabel,
-                        child: const LoadingIndicator(
-                          size: 20,
-                          expanded: false,
-                          strokeWidth: 2.5,
-                        ),
+                        child: const LoadingIndicator(size: 20, expanded: false, strokeWidth: 2.5),
                       )
                     : Icon(
                         Icons.check,
@@ -206,8 +179,7 @@ class PageHeader extends StatelessWidget {
               ),
 
             // Help keep things centered when no right button
-            if (screenType == ScreenType.subPage &&
-                additionalRightButtons.isEmpty)
+            if (screenType == ScreenType.subPage && additionalRightButtons.isEmpty)
               const Icon(Icons.space_bar, color: Colors.transparent),
           ],
         ),
@@ -217,8 +189,7 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wrappedContent =
-        inheritableProviders != null && inheritableProviders!.isNotEmpty
+    final wrappedContent = inheritableProviders != null && inheritableProviders!.isNotEmpty
         ? MultiBlocProvider(
             providers: inheritableProviders!,
             child: Builder(builder: (context) => _buildContent(context)),
@@ -227,17 +198,12 @@ class PageHeader extends StatelessWidget {
 
     final header = Container(
       color: context.colorScheme.surface,
-      padding: isDialog
-          ? AppConstants.dialogHeaderPadding
-          : AppConstants.pageHeaderPadding,
+      padding: isDialog ? AppConstants.dialogHeaderPadding : AppConstants.pageHeaderPadding,
       child: wrappedContent,
     );
 
     if (!isDialog) return header;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [header, const Divider(height: 1)],
-    );
+    return Column(mainAxisSize: MainAxisSize.min, children: [header, const Divider(height: 1)]);
   }
 }

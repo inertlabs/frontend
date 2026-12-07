@@ -3,10 +3,7 @@ import 'package:heliumapp/data/models/auth/oauth_authorization_model.dart';
 
 void main() {
   group('OAuthAuthorizationModel', () {
-    Map<String, dynamic> givenAuthorizationJson({
-      String? userEmail,
-      List<String>? userOAuthProviders,
-    }) => {
+    Map<String, dynamic> givenAuthorizationJson({String? userEmail, List<String>? userOAuthProviders}) => {
       'client_name': 'Claude',
       'redirect_uri': 'https://claude.ai/api/mcp/auth_callback',
       'scopes': [
@@ -20,10 +17,7 @@ void main() {
 
     test('parses the signed-in account the access would be granted for', () {
       // GIVEN
-      final json = givenAuthorizationJson(
-        userEmail: 'student@example.com',
-        userOAuthProviders: ['google'],
-      );
+      final json = givenAuthorizationJson(userEmail: 'student@example.com', userOAuthProviders: ['google']);
 
       // WHEN
       final authorization = OAuthAuthorizationModel.fromJson(json);

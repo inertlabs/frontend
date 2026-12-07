@@ -48,11 +48,7 @@ void main() {
         final la = tz.getLocation('America/Los_Angeles');
 
         // WHEN
-        final (start, endExclusive) = HeliumDateTime.dayRangeIn(
-          DateTime(2026, 6, 10),
-          DateTime(2026, 6, 10),
-          la,
-        );
+        final (start, endExclusive) = HeliumDateTime.dayRangeIn(DateTime(2026, 6, 10), DateTime(2026, 6, 10), la);
 
         // THEN
         expect(start, tz.TZDateTime(la, 2026, 6, 10));
@@ -208,11 +204,9 @@ void main() {
     test('midnightIn resolves before truncating', () {
       final amsterdam = tz.getLocation('Europe/Amsterdam');
       final losAngeles = tz.getLocation('America/Los_Angeles');
-      expect(HeliumDateTime.midnightIn(storedInstant, amsterdam),
-          tz.TZDateTime(amsterdam, 2025, 9, 4));
+      expect(HeliumDateTime.midnightIn(storedInstant, amsterdam), tz.TZDateTime(amsterdam, 2025, 9, 4));
       expect(
-        HeliumDateTime.midnightIn(
-            DateTime.parse('2025-01-15T08:00:00Z'), losAngeles),
+        HeliumDateTime.midnightIn(DateTime.parse('2025-01-15T08:00:00Z'), losAngeles),
         tz.TZDateTime(losAngeles, 2025, 1, 15),
       );
     });
@@ -223,11 +217,7 @@ void main() {
         HeliumDateTime.wallClockIn(DateTime(2025, 9, 18, 9, 0), amsterdam),
         tz.TZDateTime(amsterdam, 2025, 9, 18, 9, 0),
       );
-      expect(
-        HeliumDateTime.wallClockIn(storedInstant, amsterdam),
-        tz.TZDateTime(amsterdam, 2025, 9, 4),
-      );
+      expect(HeliumDateTime.wallClockIn(storedInstant, amsterdam), tz.TZDateTime(amsterdam, 2025, 9, 4));
     });
-
   });
 }

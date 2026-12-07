@@ -6,8 +6,7 @@ import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart
 import 'package:heliumapp/presentation/features/planner/bloc/external_calendar_event.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/external_calendar_state.dart';
 
-class ExternalCalendarBloc
-    extends Bloc<ExternalCalendarEvent, ExternalCalendarState> {
+class ExternalCalendarBloc extends Bloc<ExternalCalendarEvent, ExternalCalendarState> {
   final ExternalCalendarRepository externalCalendarRepository;
 
   ExternalCalendarBloc({required this.externalCalendarRepository})
@@ -16,120 +15,61 @@ class ExternalCalendarBloc
     on<CreateExternalCalendarEvent>(_onCreateExternalCalendar);
     on<UpdateExternalCalendarEvent>(_onUpdateExternalCalendar);
     on<DeleteExternalCalendarEvent>(_onDeleteExternalCalendar);
-    on<ResetExternalCalendarsEvent>(
-      (event, emit) =>
-          emit(ExternalCalendarInitial(origin: EventOrigin.bloc)),
-    );
+    on<ResetExternalCalendarsEvent>((event, emit) => emit(ExternalCalendarInitial(origin: EventOrigin.bloc)));
   }
 
-  Future<void> _onFetchExternalCalendars(
-    FetchExternalCalendarsEvent event,
-    Emitter<ExternalCalendarState> emit,
-  ) async {
+  Future<void> _onFetchExternalCalendars(FetchExternalCalendarsEvent event, Emitter<ExternalCalendarState> emit) async {
     if (!event.passive) emit(ExternalCalendarsLoading(origin: event.origin));
     try {
-      final calendars = await externalCalendarRepository.getExternalCalendars(
-        forceRefresh: event.forceRefresh,
-      );
-      emit(
-        ExternalCalendarsFetched(
-          origin: event.origin,
-          externalCalendars: calendars,
-        ),
-      );
+      final calendars = await externalCalendarRepository.getExternalCalendars(forceRefresh: event.forceRefresh);
+      emit(ExternalCalendarsFetched(origin: event.origin, externalCalendars: calendars));
     } on HeliumException catch (e) {
       emit(ExternalCalendarsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ExternalCalendarsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ExternalCalendarsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onCreateExternalCalendar(
-    CreateExternalCalendarEvent event,
-    Emitter<ExternalCalendarState> emit,
-  ) async {
+  Future<void> _onCreateExternalCalendar(CreateExternalCalendarEvent event, Emitter<ExternalCalendarState> emit) async {
     emit(ExternalCalendarsLoading(origin: event.origin));
     try {
-      final externalCalendar = await externalCalendarRepository
-          .createExternalCalendar(payload: event.request);
+      final externalCalendar = await externalCalendarRepository.createExternalCalendar(payload: event.request);
 
-      emit(
-        ExternalCalendarCreated(
-          origin: event.origin,
-          externalCalendar: externalCalendar,
-        ),
-      );
+      emit(ExternalCalendarCreated(origin: event.origin, externalCalendar: externalCalendar));
     } on HeliumException catch (e) {
       emit(ExternalCalendarsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ExternalCalendarsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ExternalCalendarsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateExternalCalendar(
-    UpdateExternalCalendarEvent event,
-    Emitter<ExternalCalendarState> emit,
-  ) async {
+  Future<void> _onUpdateExternalCalendar(UpdateExternalCalendarEvent event, Emitter<ExternalCalendarState> emit) async {
     try {
-      final externalCalendar = await externalCalendarRepository
-          .updateExternalCalendar(
-            calendarId: event.id,
-            payload: event.request,
-            version: event.version,
-          );
-
-      emit(
-        ExternalCalendarUpdated(
-          origin: event.origin,
-          externalCalendar: externalCalendar,
-        ),
-      );
-    } on ConflictException catch (e) {
-      emit(ExternalCalendarConflict(
-        origin: event.origin,
-        latest: ExternalCalendarModel.fromJson(e.latest),
-      ));
-    } on HeliumException catch (e) {
-      emit(ExternalCalendarsError(origin: event.origin, message: e.message));
-    } catch (e) {
-      emit(
-        ExternalCalendarsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
-    }
-  }
-
-  Future<void> _onDeleteExternalCalendar(
-    DeleteExternalCalendarEvent event,
-    Emitter<ExternalCalendarState> emit,
-  ) async {
-    try {
-      await externalCalendarRepository.deleteExternalCalendar(
+      final externalCalendar = await externalCalendarRepository.updateExternalCalendar(
         calendarId: event.id,
+        payload: event.request,
+        version: event.version,
       );
+
+      emit(ExternalCalendarUpdated(origin: event.origin, externalCalendar: externalCalendar));
+    } on ConflictException catch (e) {
+      emit(ExternalCalendarConflict(origin: event.origin, latest: ExternalCalendarModel.fromJson(e.latest)));
+    } on HeliumException catch (e) {
+      emit(ExternalCalendarsError(origin: event.origin, message: e.message));
+    } catch (e) {
+      emit(ExternalCalendarsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
+    }
+  }
+
+  Future<void> _onDeleteExternalCalendar(DeleteExternalCalendarEvent event, Emitter<ExternalCalendarState> emit) async {
+    try {
+      await externalCalendarRepository.deleteExternalCalendar(calendarId: event.id);
 
       emit(ExternalCalendarDeleted(origin: event.origin, id: event.id));
     } on HeliumException catch (e) {
       emit(ExternalCalendarsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ExternalCalendarsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ExternalCalendarsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 }

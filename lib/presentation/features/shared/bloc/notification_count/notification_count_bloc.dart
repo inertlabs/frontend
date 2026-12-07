@@ -11,8 +11,7 @@ import 'package:logging/logging.dart';
 
 final _log = Logger('presentation.bloc');
 
-class NotificationCountBloc
-    extends Bloc<NotificationCountEvent, NotificationCountState> {
+class NotificationCountBloc extends Bloc<NotificationCountEvent, NotificationCountState> {
   static const int _pushType = 3;
 
   final ReminderRepository reminderRepository;
@@ -22,10 +21,8 @@ class NotificationCountBloc
   /// and repopulating the set with the signed-out user's reminders.
   int _generation = 0;
 
-  NotificationCountBloc({
-    required this.reminderRepository,
-    required this.fcmService,
-  }) : super(NotificationCountState(origin: EventOrigin.bloc)) {
+  NotificationCountBloc({required this.reminderRepository, required this.fcmService})
+    : super(NotificationCountState(origin: EventOrigin.bloc)) {
     fcmService.addReminderReceivedListener(_onReminderReceived);
     fcmService.addReminderDismissedListener(_onReminderDismissed);
 
@@ -53,10 +50,7 @@ class NotificationCountBloc
 
   /// Both queries share one predicate, and `start_of_range__lte` excludes nulls,
   /// so the count can never include a row the screen would drop.
-  Future<void> _onRefresh(
-    RefreshNotificationCountEvent event,
-    Emitter<NotificationCountState> emit,
-  ) async {
+  Future<void> _onRefresh(RefreshNotificationCountEvent event, Emitter<NotificationCountState> emit) async {
     final generation = _generation;
     try {
       final total = await reminderRepository.getRemindersCount(
@@ -76,19 +70,9 @@ class NotificationCountBloc
 
   /// A total that disagrees with the list means the list is stale, so it is
   /// dropped and the screen refetches on open.
-  void _setCount(
-    int total,
-    EventOrigin origin,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _setCount(int total, EventOrigin origin, Emitter<NotificationCountState> emit) {
     if (state.hasLoaded && total != state.active.length) {
-      emit(
-        NotificationCountState(
-          origin: origin,
-          count: total,
-          isStale: state.isStale,
-        ),
-      );
+      emit(NotificationCountState(origin: origin, count: total, isStale: state.isStale));
     } else if (total != state.count) {
       emit(
         NotificationCountState(
@@ -104,10 +88,7 @@ class NotificationCountBloc
 
   /// Reminders with no `startOfRange` can be neither ordered nor rendered and
   /// are dropped here, so the count matches the rows that will be shown.
-  void _onSetActive(
-    SetActiveRemindersEvent event,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _onSetActive(SetActiveRemindersEvent event, Emitter<NotificationCountState> emit) {
     final usable = <ReminderModel>[];
     for (final reminder in event.reminders) {
       if (reminder.startOfRange == null) {
@@ -128,10 +109,7 @@ class NotificationCountBloc
   /// Keyed by id, so a redelivery cannot count the same reminder twice. With no
   /// list to key against there is nothing to dedupe by, and delivery is
   /// at-least-once, so the count is refetched rather than guessed at.
-  void _onUpsert(
-    UpsertReminderEvent event,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _onUpsert(UpsertReminderEvent event, Emitter<NotificationCountState> emit) {
     final reminder = event.reminder;
     if (reminder.startOfRange == null) return;
 
@@ -148,25 +126,15 @@ class NotificationCountBloc
     _emitActive(emit, event.origin, next, hasLoaded: true, isStale: true);
   }
 
-  void _onRemove(
-    RemoveReminderEvent event,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _onRemove(RemoveReminderEvent event, Emitter<NotificationCountState> emit) {
     if (!state.hasLoaded) {
       add(RefreshNotificationCountEvent(origin: event.origin));
       return;
     }
-    _removeWhere(
-      (reminder) => reminder.id == event.reminderId,
-      event.origin,
-      emit,
-    );
+    _removeWhere((reminder) => reminder.id == event.reminderId, event.origin, emit);
   }
 
-  void _onRemoveWhere(
-    RemoveRemindersWhereEvent event,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _onRemoveWhere(RemoveRemindersWhereEvent event, Emitter<NotificationCountState> emit) {
     if (!state.hasLoaded) return;
     _removeWhere(event.test, event.origin, emit);
   }
@@ -178,28 +146,16 @@ class NotificationCountBloc
   ) {
     final next = List<ReminderModel>.of(state.active)..removeWhere(test);
     if (next.length != state.active.length) {
-      _emitActive(
-        emit,
-        origin,
-        next,
-        hasLoaded: state.hasLoaded,
-        isStale: state.isStale,
-      );
+      _emitActive(emit, origin, next, hasLoaded: state.hasLoaded, isStale: state.isStale);
     }
   }
 
-  void _onClear(
-    ClearRemindersEvent event,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _onClear(ClearRemindersEvent event, Emitter<NotificationCountState> emit) {
     _emitActive(emit, event.origin, const [], hasLoaded: true, isStale: false);
   }
 
   /// Drops the set back to never-loaded, so the next screen open refetches.
-  void _onReset(
-    ResetNotificationCountEvent event,
-    Emitter<NotificationCountState> emit,
-  ) {
+  void _onReset(ResetNotificationCountEvent event, Emitter<NotificationCountState> emit) {
     _generation++;
     emit(NotificationCountState(origin: event.origin));
   }

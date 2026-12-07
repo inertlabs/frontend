@@ -47,17 +47,12 @@ class HeliumIconButton extends StatelessWidget {
     // alpha 0.2 for bg, full color for icon) used by add/edit/delete actions.
     final isSolid = backgroundColor != null;
     final tintColor = color ?? context.colorScheme.primary;
-    final effectiveBg = isSolid
-        ? backgroundColor!
-        : tintColor.withValues(alpha: filled ? 0.2 : 0);
+    final effectiveBg = isSolid ? backgroundColor! : tintColor.withValues(alpha: filled ? 0.2 : 0);
     final hoverBg = isSolid
         ? backgroundColor!.withValues(alpha: 0.85)
         : tintColor.withValues(alpha: filled ? 0.4 : 0.12);
-    final baseIconColor =
-        iconColor ?? (isSolid ? context.colorScheme.onPrimary : tintColor);
-    final effectiveIconColor = enabled
-        ? baseIconColor
-        : baseIconColor.withValues(alpha: 0.4);
+    final baseIconColor = iconColor ?? (isSolid ? context.colorScheme.onPrimary : tintColor);
+    final effectiveIconColor = enabled ? baseIconColor : baseIconColor.withValues(alpha: 0.4);
 
     return IconButton.filled(
       style: ButtonStyle(
@@ -73,12 +68,7 @@ class HeliumIconButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       onPressed: enabled ? onPressed : null,
-      icon: Icon(
-        icon,
-        color: effectiveIconColor,
-        size: useSize,
-        semanticLabel: showTooltip && enabled ? null : label,
-      ),
+      icon: Icon(icon, color: effectiveIconColor, size: useSize, semanticLabel: showTooltip && enabled ? null : label),
       tooltip: showTooltip && enabled ? label : null,
       padding: padding,
       constraints: minimumSize != null

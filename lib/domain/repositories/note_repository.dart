@@ -15,20 +15,13 @@ abstract class NoteRepository {
     bool forceRefresh = false,
   });
 
-  Future<NoteModel> getNote({
-    required int id,
-    bool forceRefresh = false,
-  });
+  Future<NoteModel> getNote({required int id, bool forceRefresh = false});
 
   Future<NoteModel> createNote({required NoteRequestModel request});
 
   /// Updates a note. Returns the updated note, or null if the note was deleted
   /// (when content is cleared on a note with linked entities).
-  Future<NoteModel?> updateNote({
-    required int noteId,
-    required NoteRequestModel request,
-    String? version,
-  });
+  Future<NoteModel?> updateNote({required int noteId, required NoteRequestModel request, String? version});
 
   Future<void> deleteNote({required int noteId});
 }

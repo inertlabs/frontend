@@ -9,10 +9,7 @@ void main() {
   group('EventModel', () {
     test('fromJson reads the recurrence rule and exception dates as instants', () {
       // GIVEN
-      final json = givenEventJson(
-        recurrenceRule: 'FREQ=WEEKLY;BYDAY=TU,TH',
-        exceptionDates: ['2026-11-19T11:00:00Z'],
-      );
+      final json = givenEventJson(recurrenceRule: 'FREQ=WEEKLY;BYDAY=TU,TH', exceptionDates: ['2026-11-19T11:00:00Z']);
 
       // WHEN
       final event = EventModel.fromJson(json);

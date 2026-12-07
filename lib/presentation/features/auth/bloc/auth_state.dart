@@ -44,10 +44,7 @@ class AuthLoggedIn extends AuthState {
   final List<String> linkedProviders;
   final List<String> notLinkedProviders;
 
-  AuthLoggedIn({
-    this.linkedProviders = const [],
-    this.notLinkedProviders = const [],
-  });
+  AuthLoggedIn({this.linkedProviders = const [], this.notLinkedProviders = const []});
 }
 
 class AuthLoggedOut extends AuthState {}
@@ -119,12 +116,7 @@ class AuthError extends AuthState {
   final int? httpStatusCode;
   final ParsedApiError? parsedError;
 
-  AuthError({
-    required super.message,
-    this.code,
-    this.httpStatusCode,
-    this.parsedError,
-  });
+  AuthError({required super.message, this.code, this.httpStatusCode, this.parsedError});
 
   /// Returns the error message for a specific field, or null if none
   String? getFieldError(String fieldName) => parsedError?.getFieldError(fieldName);
@@ -132,4 +124,3 @@ class AuthError extends AuthState {
   /// Whether this error has field-specific errors
   bool get hasFieldErrors => parsedError?.hasFieldErrors ?? false;
 }
-

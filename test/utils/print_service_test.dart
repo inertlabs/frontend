@@ -18,21 +18,18 @@ void main() {
       PrintService().unregister(overlay);
     });
 
-    test(
-      'an overlay prints even when the screen behind it registered later',
-      () async {
-        // GIVEN
-        PrintService().register(overlay, isOverlay: true);
-        PrintService().register(screen);
+    test('an overlay prints even when the screen behind it registered later', () async {
+      // GIVEN
+      PrintService().register(overlay, isOverlay: true);
+      PrintService().register(screen);
 
-        // WHEN
-        final handled = await PrintService().printCurrent();
+      // WHEN
+      final handled = await PrintService().printCurrent();
 
-        // THEN
-        expect(handled, isTrue);
-        expect(printed, ['overlay']);
-      },
-    );
+      // THEN
+      expect(handled, isTrue);
+      expect(printed, ['overlay']);
+    });
 
     test('the screen prints once the overlay is gone', () async {
       // GIVEN

@@ -78,12 +78,7 @@ Map<String, dynamic> givenUserJson({
   String? emailChanging,
   Map<String, dynamic>? settings,
 }) {
-  return {
-    'id': id,
-    'email': email,
-    'email_changing': emailChanging,
-    'settings': settings ?? givenUserSettingsJson(),
-  };
+  return {'id': id, 'email': email, 'email_changing': emailChanging, 'settings': settings ?? givenUserSettingsJson()};
 }
 
 /// Creates JSON data representing a token response.
@@ -98,8 +93,7 @@ Map<String, dynamic> givenTokenResponseJson({
 Map<String, dynamic> givenPrivateFeedJson({
   String eventsPrivateUrl = 'https://api.heliumedu.com/feeds/events/abc123',
   String homeworkPrivateUrl = 'https://api.heliumedu.com/feeds/homework/abc123',
-  String courseSchedulesPrivateUrl =
-      'https://api.heliumedu.com/feeds/schedules/abc123',
+  String courseSchedulesPrivateUrl = 'https://api.heliumedu.com/feeds/schedules/abc123',
   String allPrivateUrl = 'https://api.heliumedu.com/feeds/all/abc123',
 }) {
   return {
@@ -131,28 +125,16 @@ void verifyUserMatchesJson(UserModel user, Map<String, dynamic> json) {
 }
 
 /// Verifies that a [UserSettingsModel] matches the expected JSON data.
-void verifyUserSettingsMatchesJson(
-  UserSettingsModel settings,
-  Map<String, dynamic> json,
-) {
+void verifyUserSettingsMatchesJson(UserSettingsModel settings, Map<String, dynamic> json) {
   expect(settings.timeZone.name, equals(json['time_zone']));
   expect(settings.defaultView, equals(json['default_view']));
   expect(settings.weekStartsOn, equals(json['week_starts_on']));
   expect(settings.colorSchemeTheme, equals(json['color_scheme_theme']));
   expect(settings.whatsNewVersionSeen, equals(json['whats_new_version_seen']));
   expect(settings.defaultReminderType, equals(json['default_reminder_type']));
-  expect(
-    settings.defaultReminderOffset,
-    equals(json['default_reminder_offset']),
-  );
-  expect(
-    settings.defaultReminderOffsetType,
-    equals(json['default_reminder_offset_type']),
-  );
-  expect(
-    settings.colorByCategory,
-    equals(json['calendar_use_category_colors']),
-  );
+  expect(settings.defaultReminderOffset, equals(json['default_reminder_offset']));
+  expect(settings.defaultReminderOffsetType, equals(json['default_reminder_offset_type']));
+  expect(settings.colorByCategory, equals(json['calendar_use_category_colors']));
   expect(settings.showPlannerTooltips, equals(json['show_planner_tooltips']));
   expect(settings.rememberFilterState, equals(json['remember_filter_state']));
   expect(settings.collapseBusyDays, equals(json['calendar_event_limit']));
@@ -165,24 +147,15 @@ void verifyUserSettingsMatchesJson(
 }
 
 /// Verifies that a [TokenResponseModel] matches the expected JSON data.
-void verifyTokenResponseMatchesJson(
-  TokenResponseModel tokenResponse,
-  Map<String, dynamic> json,
-) {
+void verifyTokenResponseMatchesJson(TokenResponseModel tokenResponse, Map<String, dynamic> json) {
   expect(tokenResponse.access, equals(json['access']));
   expect(tokenResponse.refresh, equals(json['refresh']));
 }
 
 /// Verifies that a [PrivateFeedModel] matches the expected JSON data.
-void verifyPrivateFeedMatchesJson(
-  PrivateFeedModel privateFeed,
-  Map<String, dynamic> json,
-) {
+void verifyPrivateFeedMatchesJson(PrivateFeedModel privateFeed, Map<String, dynamic> json) {
   expect(privateFeed.eventsPrivateUrl, equals(json['events_private_url']));
   expect(privateFeed.homeworkPrivateUrl, equals(json['homework_private_url']));
-  expect(
-    privateFeed.courseSchedulesPrivateUrl,
-    equals(json['courseschedules_private_url']),
-  );
+  expect(privateFeed.courseSchedulesPrivateUrl, equals(json['courseschedules_private_url']));
   expect(privateFeed.allPrivateUrl, equals(json['all_private_url']));
 }

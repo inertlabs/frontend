@@ -25,36 +25,29 @@ void main() {
 
   group('GradeRemoteDataSource', () {
     group('getGrades', () {
-      test(
-        'returns GradesModel on successful response',
-        () async {
-          // GIVEN
-          final gradesJson = {
-            'course_groups': [
-              givenGradeCourseGroupJson(id: 1, title: 'Fall 2025'),
-              givenGradeCourseGroupJson(id: 2, title: 'Spring 2026'),
-            ],
-          };
-          when(
-            () => mockDio.get(any()),
-          ).thenAnswer((_) async => givenSuccessResponse(gradesJson));
+      test('returns GradesModel on successful response', () async {
+        // GIVEN
+        final gradesJson = {
+          'course_groups': [
+            givenGradeCourseGroupJson(id: 1, title: 'Fall 2025'),
+            givenGradeCourseGroupJson(id: 2, title: 'Spring 2026'),
+          ],
+        };
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(gradesJson));
 
-          // WHEN
-          final result = await dataSource.getGrades();
+        // WHEN
+        final result = await dataSource.getGrades();
 
-          // THEN
-          expect(result.courseGroups.length, equals(2));
-          expect(result.courseGroups[0].title, equals('Fall 2025'));
-          expect(result.courseGroups[1].title, equals('Spring 2026'));
-        },
-      );
+        // THEN
+        expect(result.courseGroups.length, equals(2));
+        expect(result.courseGroups[0].title, equals('Fall 2025'));
+        expect(result.courseGroups[1].title, equals('Spring 2026'));
+      });
 
       test('returns empty list when course_groups is empty', () async {
         // GIVEN
         final gradesJson = {'course_groups': []};
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(gradesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(gradesJson));
 
         // WHEN
         final result = await dataSource.getGrades();
@@ -66,13 +59,9 @@ void main() {
       test('parses grade with overall grade', () async {
         // GIVEN
         final gradesJson = {
-          'course_groups': [
-            givenGradeCourseGroupJson(id: 1, overallGrade: 92.5),
-          ],
+          'course_groups': [givenGradeCourseGroupJson(id: 1, overallGrade: 92.5)],
         };
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(gradesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(gradesJson));
 
         // WHEN
         final result = await dataSource.getGrades();
@@ -85,17 +74,10 @@ void main() {
         // GIVEN
         final gradesJson = {
           'course_groups': [
-            givenGradeCourseGroupJson(
-              id: 1,
-              numHomework: 30,
-              numHomeworkCompleted: 25,
-              numHomeworkGraded: 20,
-            ),
+            givenGradeCourseGroupJson(id: 1, numHomework: 30, numHomeworkCompleted: 25, numHomeworkGraded: 20),
           ],
         };
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(gradesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(gradesJson));
 
         // WHEN
         final result = await dataSource.getGrades();
@@ -110,18 +92,11 @@ void main() {
         // GIVEN
         final gradesJson = {
           'course_groups': [
-            givenGradeCourseGroupJson(
-              id: 1,
-              gpa: 3.4567,
-              inCumulativeGpa: false,
-              exampleSchedule: true,
-            ),
+            givenGradeCourseGroupJson(id: 1, gpa: 3.4567, inCumulativeGpa: false, exampleSchedule: true),
           ],
           'cumulative_gpa': 3.25,
         };
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(gradesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(gradesJson));
 
         // WHEN
         final result = await dataSource.getGrades();
@@ -139,9 +114,7 @@ void main() {
           'course_groups': [givenGradeCourseGroupJson(id: 1, gpa: -1)],
           'cumulative_gpa': -1,
         };
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(gradesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(gradesJson));
 
         // WHEN
         final result = await dataSource.getGrades();
@@ -153,9 +126,7 @@ void main() {
 
       test('throws HeliumException when course_groups key missing', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse({'other_key': []}));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse({'other_key': []}));
 
         // WHEN/THEN
         expect(() => dataSource.getGrades(), throwsA(isA<HeliumException>()));
@@ -163,9 +134,7 @@ void main() {
 
       test('throws HeliumException on non-map response', () async {
         // GIVEN
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse([]));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN/THEN
         expect(() => dataSource.getGrades(), throwsA(isA<HeliumException>()));
@@ -175,32 +144,18 @@ void main() {
     group('getNeededGrade', () {
       test('asks for the needed grade and parses the result', () async {
         // GIVEN
-        when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
-        ).thenAnswer(
+        when(() => mockDio.get(any(), queryParameters: any(named: 'queryParameters'))).thenAnswer(
           (_) async => givenSuccessResponse({
             'state': 'achievable',
             'needed_grade': 76.25,
             'weighted': true,
             'category': {'id': 2, 'title': 'Exams'},
-            'assignment': {
-              'id': 9,
-              'title': 'Final',
-              'points_possible': 100.0,
-              'needed_points': 76.25,
-            },
+            'assignment': {'id': 9, 'title': 'Final', 'points_possible': 100.0, 'needed_points': 76.25},
           }),
         );
 
         // WHEN
-        final result = await dataSource.getNeededGrade(
-          courseId: 1,
-          targetId: 2,
-          desiredGrade: 85,
-        );
+        final result = await dataSource.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85);
 
         // THEN
         verify(
@@ -218,12 +173,7 @@ void main() {
 
       test('asks for a desired GPA and parses the band it needs', () async {
         // GIVEN
-        when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
-        ).thenAnswer(
+        when(() => mockDio.get(any(), queryParameters: any(named: 'queryParameters'))).thenAnswer(
           (_) async => givenSuccessResponse({
             'state': 'gpa_unreachable',
             'needed_grade': 0,
@@ -235,11 +185,7 @@ void main() {
         );
 
         // WHEN
-        final result = await dataSource.getNeededGrade(
-          courseId: 1,
-          targetId: 2,
-          desiredGpa: 3.9,
-        );
+        final result = await dataSource.getNeededGrade(courseId: 1, targetId: 2, desiredGpa: 3.9);
 
         // THEN
         verify(
@@ -256,12 +202,7 @@ void main() {
 
       test('parses a weight error with no assignment', () async {
         // GIVEN
-        when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
-        ).thenAnswer(
+        when(() => mockDio.get(any(), queryParameters: any(named: 'queryParameters'))).thenAnswer(
           (_) async => givenSuccessResponse({
             'state': 'target_category_has_no_weight',
             'needed_grade': 0,
@@ -272,11 +213,7 @@ void main() {
         );
 
         // WHEN
-        final result = await dataSource.getNeededGrade(
-          courseId: 1,
-          targetId: 2,
-          desiredGrade: 85,
-        );
+        final result = await dataSource.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85);
 
         // THEN
         expect(result.state, NeededGradeState.targetCategoryHasNoWeight);
@@ -284,22 +221,34 @@ void main() {
         expect(result.assignment, isNull);
       });
 
+      test('parses a state this app version does not know as unknown', () async {
+        // GIVEN
+        when(() => mockDio.get(any(), queryParameters: any(named: 'queryParameters'))).thenAnswer(
+          (_) async => givenSuccessResponse({
+            'state': 'some_future_state',
+            'needed_grade': 0,
+            'weighted': true,
+            'assignment': null,
+          }),
+        );
+
+        // WHEN
+        final result = await dataSource.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85);
+
+        // THEN
+        expect(result.state, NeededGradeState.unknown);
+        expect(result.isAchievable, isFalse);
+      });
+
       test('throws ServerException on 500 response', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenServerException());
 
         // WHEN/THEN
         expect(
-          () => dataSource.getNeededGrade(
-            courseId: 1,
-            targetId: 2,
-            desiredGrade: 85,
-          ),
+          () => dataSource.getNeededGrade(courseId: 1, targetId: 2, desiredGrade: 85),
           throwsA(isA<ServerException>()),
         );
       });
@@ -319,10 +268,7 @@ void main() {
         when(() => mockDio.get(any())).thenThrow(givenUnauthorizedException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getGrades(),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.getGrades(), throwsA(isA<UnauthorizedException>()));
       });
 
       test('throws ServerException on 500 response', () async {

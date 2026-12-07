@@ -13,12 +13,9 @@ import 'package:heliumapp/presentation/ui/feedback/discard_changes_scope.dart';
 import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 import 'package:heliumapp/presentation/features/shared/widgets/flow/stepper_header.dart';
 
-export 'package:heliumapp/data/models/auth/user_settings_model.dart'
-    show UserSettingsModel;
-export 'package:heliumapp/presentation/core/views/base_page_screen_state.dart'
-    show showScreenAsDialog;
-export 'package:heliumapp/presentation/ui/layout/page_header.dart'
-    show ScreenType;
+export 'package:heliumapp/data/models/auth/user_settings_model.dart' show UserSettingsModel;
+export 'package:heliumapp/presentation/core/views/base_page_screen_state.dart' show showScreenAsDialog;
+export 'package:heliumapp/presentation/ui/layout/page_header.dart' show ScreenType;
 
 class MultiStepDefinition {
   final IconData icon;
@@ -50,8 +47,7 @@ abstract class MultiStepContainer extends StatefulWidget {
   });
 }
 
-abstract class MultiStepContainerState<T extends MultiStepContainer>
-    extends BasePageScreenState<T>
+abstract class MultiStepContainerState<T extends MultiStepContainer> extends BasePageScreenState<T>
     with TickerProviderStateMixin {
   List<MultiStepDefinition> get steps;
 
@@ -128,20 +124,14 @@ abstract class MultiStepContainerState<T extends MultiStepContainer>
           duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
           transitionBuilder: (child, animation) {
             return SlideTransition(
-              position:
-                  Tween<Offset>(
-                    begin: Offset(isForward ? 1.0 : -1.0, 0.0),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(parent: animation, curve: Curves.easeInOut),
-                  ),
+              position: Tween<Offset>(
+                begin: Offset(isForward ? 1.0 : -1.0, 0.0),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
               child: child,
             );
           },
-          child: KeyedSubtree(
-            key: ValueKey(_currentStep),
-            child: steps[_currentStep].builder(context),
-          ),
+          child: KeyedSubtree(key: ValueKey(_currentStep), child: steps[_currentStep].builder(context)),
         ),
       ),
     );
@@ -212,9 +202,7 @@ abstract class MultiStepContainerState<T extends MultiStepContainer>
       if (!mounted || _isClosing) return;
       _isReopening = true;
       closeWithoutPrompt();
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => router.go(location, extra: extra),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => router.go(location, extra: extra));
     });
   }
 
@@ -256,12 +244,8 @@ abstract class MultiStepContainerState<T extends MultiStepContainer>
   /// returning to it before the slide ends would mount them twice.
   void _startStepTransition() {
     _stepTransitionTimer?.cancel();
-    final duration = MotionService().effectiveDuration(
-      AppConstants.uiAnimationDuration,
-    );
-    _stepTransitionTimer = duration == Duration.zero
-        ? null
-        : Timer(duration, _endStepTransition);
+    final duration = MotionService().effectiveDuration(AppConstants.uiAnimationDuration);
+    _stepTransitionTimer = duration == Duration.zero ? null : Timer(duration, _endStepTransition);
   }
 
   void _endStepTransition() {

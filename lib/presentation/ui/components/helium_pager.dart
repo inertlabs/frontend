@@ -38,18 +38,9 @@ class HeliumPager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(
-        left: 8,
-        right: 8,
-        bottom: 8,
-        top: Responsive.isMobile(context) ? 4 : 8,
-      ),
+      padding: EdgeInsets.only(left: 8, right: 8, bottom: 8, top: Responsive.isMobile(context) ? 4 : 8),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: context.colorScheme.outline.withValues(alpha: 0.2),
-          ),
-        ),
+        border: Border(top: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,13 +49,11 @@ class HeliumPager extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildItemsCountText(context),
-              if (!isShowingAll && totalPages > 1)
-                PrintHidden(child: _buildPagination(context)),
+              if (!isShowingAll && totalPages > 1) PrintHidden(child: _buildPagination(context)),
             ],
           ),
           const SizedBox(height: 4),
-          if (onItemsPerPageChanged != null)
-            PrintHidden(child: _buildItemsPerPageDropdown(context)),
+          if (onItemsPerPageChanged != null) PrintHidden(child: _buildItemsPerPageDropdown(context)),
         ],
       ),
     );
@@ -94,24 +83,18 @@ class HeliumPager extends StatelessWidget {
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           visualDensity: context.theme.visualDensity,
-          style: IconButton.styleFrom(
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         ),
         if (!isMobile) ...[
           const SizedBox(width: 8),
           IconButton(
-            onPressed: currentPage > 1
-                ? () => onPageChanged(currentPage - 1)
-                : null,
+            onPressed: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
             icon: Icon(Icons.chevron_left, semanticLabel: MaterialLocalizations.of(context).previousPageTooltip),
             iconSize: 20,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             visualDensity: context.theme.visualDensity,
-            style: IconButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
+            style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
           ),
         ],
         const SizedBox(width: 8),
@@ -119,32 +102,24 @@ class HeliumPager extends StatelessWidget {
         const SizedBox(width: 8),
         if (!isMobile) ...[
           IconButton(
-            onPressed: currentPage < totalPages
-                ? () => onPageChanged(currentPage + 1)
-                : null,
+            onPressed: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
             icon: Icon(Icons.chevron_right, semanticLabel: MaterialLocalizations.of(context).nextPageTooltip),
             iconSize: 20,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             visualDensity: context.theme.visualDensity,
-            style: IconButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
+            style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
           ),
           const SizedBox(width: 8),
         ],
         IconButton(
-          onPressed: currentPage < totalPages
-              ? () => onPageChanged(totalPages)
-              : null,
+          onPressed: currentPage < totalPages ? () => onPageChanged(totalPages) : null,
           icon: Icon(Icons.last_page, semanticLabel: MaterialLocalizations.of(context).lastPageTooltip),
           iconSize: 20,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           visualDensity: context.theme.visualDensity,
-          style: IconButton.styleFrom(
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         ),
       ],
     );
@@ -156,10 +131,7 @@ class HeliumPager extends StatelessWidget {
     if (isMobile) {
       // On mobile: show up to 3 pages centered around current, no ellipsis
       final maxVisible = Responsive.isSlimMobile(context) ? 2 : 3;
-      final int start = (currentPage - 1).clamp(
-        1,
-        (totalPages - maxVisible + 1).clamp(1, totalPages),
-      );
+      final int start = (currentPage - 1).clamp(1, (totalPages - maxVisible + 1).clamp(1, totalPages));
       final int end = (start + maxVisible - 1).clamp(1, totalPages);
       for (int i = start; i <= end; i++) {
         items.add(_buildPageButton(context, i));
@@ -209,23 +181,17 @@ class HeliumPager extends StatelessWidget {
       onPressed: isActive ? null : () => onPageChanged(pageNumber),
       style: OutlinedButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: isActive
-            ? context.colorScheme.primary
-            : context.colorScheme.surface,
-        disabledBackgroundColor: isActive
-            ? context.colorScheme.primary
-            : null,
+        backgroundColor: isActive ? context.colorScheme.primary : context.colorScheme.surface,
+        disabledBackgroundColor: isActive ? context.colorScheme.primary : null,
         minimumSize: const Size(36, 36),
         padding: EdgeInsets.zero,
         side: BorderSide(color: context.colorScheme.primary),
       ),
       child: Text(
         pageNumber.toString(),
-        style: AppStyles.buttonText(context).copyWith(
-          color: isActive
-              ? context.colorScheme.onPrimary
-              : context.colorScheme.primary,
-        ),
+        style: AppStyles.buttonText(
+          context,
+        ).copyWith(color: isActive ? context.colorScheme.onPrimary : context.colorScheme.primary),
       ),
     );
   }
@@ -235,9 +201,9 @@ class HeliumPager extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Text(
         '...',
-        style: AppStyles.standardBodyTextLight(context).copyWith(
-          color: context.colorScheme.onSurface.withValues(alpha: 0.7),
-        ),
+        style: AppStyles.standardBodyTextLight(
+          context,
+        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
       ),
     );
   }
@@ -250,18 +216,15 @@ class HeliumPager extends StatelessWidget {
       );
     }).toList();
 
-    final currentItem = dropDownItems.firstWhere(
-      (item) => item.id == itemsPerPage,
-      orElse: () => dropDownItems.first,
-    );
+    final currentItem = dropDownItems.firstWhere((item) => item.id == itemsPerPage, orElse: () => dropDownItems.first);
 
     return Row(
       children: [
         Text(
           AppLocalizations.of(context).pagerShowLabel,
-          style: AppStyles.standardBodyTextLight(context).copyWith(
-            color: context.colorScheme.onSurface.withValues(alpha: 0.7),
-          ),
+          style: AppStyles.standardBodyTextLight(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
         const SizedBox(width: 8),
         SizedBox(
@@ -276,10 +239,7 @@ class HeliumPager extends StatelessWidget {
             },
           ),
         ),
-        if (trailingAction != null) ...[
-          const SizedBox(width: 16),
-          trailingAction!,
-        ],
+        if (trailingAction != null) ...[const SizedBox(width: 16), trailingAction!],
       ],
     );
   }

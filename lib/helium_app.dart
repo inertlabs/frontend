@@ -44,14 +44,10 @@ class HeliumApp extends StatefulWidget {
 class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
   static final Map<ShortcutActivator, Intent> _scrollingArrowKeyShortcuts = {
     ...WidgetsApp.defaultShortcuts,
-    const SingleActivator(LogicalKeyboardKey.arrowUp):
-        const ScrollIntent(direction: AxisDirection.up),
-    const SingleActivator(LogicalKeyboardKey.arrowDown):
-        const ScrollIntent(direction: AxisDirection.down),
-    const SingleActivator(LogicalKeyboardKey.arrowLeft):
-        const ScrollIntent(direction: AxisDirection.left),
-    const SingleActivator(LogicalKeyboardKey.arrowRight):
-        const ScrollIntent(direction: AxisDirection.right),
+    const SingleActivator(LogicalKeyboardKey.arrowUp): const ScrollIntent(direction: AxisDirection.up),
+    const SingleActivator(LogicalKeyboardKey.arrowDown): const ScrollIntent(direction: AxisDirection.down),
+    const SingleActivator(LogicalKeyboardKey.arrowLeft): const ScrollIntent(direction: AxisDirection.left),
+    const SingleActivator(LogicalKeyboardKey.arrowRight): const ScrollIntent(direction: AxisDirection.right),
   };
 
   final _themeNotifier = ThemeNotifier();
@@ -70,9 +66,7 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
       if (!mounted) return;
       _applyAccessibilityFeatures();
       _recordLogicalScreenSize();
-      _log.info(
-        'HeliumApp initialized with theme: ${_themeNotifier.themeMode}',
-      );
+      _log.info('HeliumApp initialized with theme: ${_themeNotifier.themeMode}');
     });
   }
 
@@ -92,9 +86,7 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
   // desktop url_launcher implementations don't implement closeWebView and
   // would throw on every URL change.
   @override
-  Future<bool> didPushRouteInformation(
-    RouteInformation routeInformation,
-  ) async {
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
     if (_isMobile) unawaited(closeInAppWebView());
     return false;
   }
@@ -106,9 +98,7 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
   }
 
   bool get _isMobile =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.android);
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);
 
   @override
   void didChangeAccessibilityFeatures() {
@@ -122,22 +112,13 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
 
   void _recordLogicalScreenSize() {
     final view = View.of(context);
-    SentryService().setLogicalScreenSize(
-      view.physicalSize / view.devicePixelRatio,
-    );
+    SentryService().setLogicalScreenSize(view.physicalSize / view.devicePixelRatio);
   }
 
   void _applyAccessibilityFeatures() {
-    final features =
-        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
-    MotionService().init(
-      features.disableAnimations ||
-          features.reduceMotion ||
-          getSystemReduceMotion(),
-    );
-    ContrastService().init(
-      features.highContrast || getSystemIncreaseContrast(),
-    );
+    final features = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    MotionService().init(features.disableAnimations || features.reduceMotion || getSystemReduceMotion());
+    ContrastService().init(features.highContrast || getSystemIncreaseContrast());
     setState(() {});
   }
 
@@ -149,8 +130,7 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
     if (event is! KeyDownEvent) return false;
     final isPrint =
         event.logicalKey == LogicalKeyboardKey.keyP &&
-        (HardwareKeyboard.instance.isMetaPressed ||
-            HardwareKeyboard.instance.isControlPressed);
+        (HardwareKeyboard.instance.isMetaPressed || HardwareKeyboard.instance.isControlPressed);
     if (!isPrint) return false;
     if (PrintService().hasHandler) {
       FocusManager.instance.primaryFocus?.unfocus();
@@ -163,8 +143,7 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
           name: AnalyticsEvent.printPreview,
           parameters: {
             'category': AnalyticsCategory.featureInteraction.value,
-            'source':
-                '/${router.routerDelegate.currentConfiguration.uri.pathSegments.firstOrNull ?? ''}',
+            'source': '/${router.routerDelegate.currentConfiguration.uri.pathSegments.firstOrNull ?? ''}',
             'method': 'browser',
           },
         ),
@@ -189,9 +168,7 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       scrollBehavior: const HeliumScrollBehavior(),
-      shortcuts: PlatformBehavior.scrollsOnArrowKeys
-          ? _scrollingArrowKeyShortcuts
-          : null,
+      shortcuts: PlatformBehavior.scrollsOnArrowKeys ? _scrollingArrowKeyShortcuts : null,
       theme: AppTheme.light(reduceMotion: MotionService().reduceMotion),
       darkTheme: AppTheme.dark(reduceMotion: MotionService().reduceMotion),
       themeMode: _themeNotifier.themeMode,

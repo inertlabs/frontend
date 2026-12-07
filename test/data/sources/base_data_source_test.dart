@@ -67,9 +67,7 @@ void main() {
       group('timeout errors', () {
         test('returns NetworkException for connectionTimeout', () {
           // GIVEN
-          final error = givenDioException(
-            type: DioExceptionType.connectionTimeout,
-          );
+          final error = givenDioException(type: DioExceptionType.connectionTimeout);
 
           // WHEN
           final result = dataSource.handleDioError(error, StackTrace.current);
@@ -94,9 +92,7 @@ void main() {
 
         test('returns NetworkException for receiveTimeout', () {
           // GIVEN
-          final error = givenDioException(
-            type: DioExceptionType.receiveTimeout,
-          );
+          final error = givenDioException(type: DioExceptionType.receiveTimeout);
 
           // WHEN
           final result = dataSource.handleDioError(error, StackTrace.current);
@@ -112,10 +108,7 @@ void main() {
           // GIVEN
           final error = givenDioException(
             statusCode: 401,
-            responseData: {
-              'detail': 'Check your credentials and try again.',
-              'code': 'credentials_invalid',
-            },
+            responseData: {'detail': 'Check your credentials and try again.', 'code': 'credentials_invalid'},
           );
 
           // WHEN
@@ -282,11 +275,7 @@ void main() {
 
         test('handles null response data', () {
           // GIVEN
-          final error = givenDioException(
-            type: DioExceptionType.badResponse,
-            statusCode: 400,
-            responseData: null,
-          );
+          final error = givenDioException(type: DioExceptionType.badResponse, statusCode: 400, responseData: null);
 
           // WHEN
           final result = dataSource.handleDioError(error, StackTrace.current);
@@ -496,42 +485,33 @@ void main() {
       });
 
       group('unknown errors', () {
-        test(
-          'returns NetworkException with NETWORK_ERROR for SocketException',
-          () {
-            // GIVEN
-            final error = givenDioException(
-              type: DioExceptionType.unknown,
-              message: 'SocketException: Connection refused',
-            );
+        test('returns NetworkException with NETWORK_ERROR for SocketException', () {
+          // GIVEN
+          final error = givenDioException(
+            type: DioExceptionType.unknown,
+            message: 'SocketException: Connection refused',
+          );
 
-            // WHEN
-            final result = dataSource.handleDioError(error, StackTrace.current);
+          // WHEN
+          final result = dataSource.handleDioError(error, StackTrace.current);
 
-            // THEN
-            expect(result, isA<NetworkException>());
-            expect(result.code, equals('NETWORK_ERROR'));
-            expect(result.message, contains('try again'));
-          },
-        );
+          // THEN
+          expect(result, isA<NetworkException>());
+          expect(result.code, equals('NETWORK_ERROR'));
+          expect(result.message, contains('try again'));
+        });
 
-        test(
-          'returns NetworkException with NETWORK_ERROR for other unknown errors',
-          () {
-            // GIVEN
-            final error = givenDioException(
-              type: DioExceptionType.unknown,
-              message: 'Some other error',
-            );
+        test('returns NetworkException with NETWORK_ERROR for other unknown errors', () {
+          // GIVEN
+          final error = givenDioException(type: DioExceptionType.unknown, message: 'Some other error');
 
-            // WHEN
-            final result = dataSource.handleDioError(error, StackTrace.current);
+          // WHEN
+          final result = dataSource.handleDioError(error, StackTrace.current);
 
-            // THEN
-            expect(result, isA<NetworkException>());
-            expect(result.code, equals('NETWORK_ERROR'));
-          },
-        );
+          // THEN
+          expect(result, isA<NetworkException>());
+          expect(result.code, equals('NETWORK_ERROR'));
+        });
 
         test('handles null message in unknown error', () {
           // GIVEN
@@ -553,10 +533,7 @@ void main() {
       group('default case', () {
         test('returns NetworkException for connectionError type', () {
           // GIVEN
-          final error = givenDioException(
-            type: DioExceptionType.connectionError,
-            message: 'Connection error',
-          );
+          final error = givenDioException(type: DioExceptionType.connectionError, message: 'Connection error');
 
           // WHEN
           final result = dataSource.handleDioError(error, StackTrace.current);
@@ -568,10 +545,7 @@ void main() {
 
         test('returns NetworkException for badCertificate type', () {
           // GIVEN
-          final error = givenDioException(
-            type: DioExceptionType.badCertificate,
-            message: 'Bad certificate',
-          );
+          final error = givenDioException(type: DioExceptionType.badCertificate, message: 'Bad certificate');
 
           // WHEN
           final result = dataSource.handleDioError(error, StackTrace.current);

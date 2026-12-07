@@ -60,8 +60,8 @@ SQUARE_CROP = (1000, 1360)
 
 # Sharing, center-cropped like the calculator square: (slug, route, viewport height, crop).
 SHARE_SHOTS = [
-    ("share-dialog", "/classes", FEATURE_SIZE[1], SQUARE_CROP),
-    ("share-import", "/planner", 900, (1000, 1600)),
+    ("share-dialog", "/classes", 900, (1000, 1690)),
+    ("share-import", "/planner", 1000, (1000, 1886)),
 ]
 
 # Press shots and the laptop frame, uncropped.

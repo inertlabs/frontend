@@ -32,18 +32,8 @@ class ReminderRepositoryImpl implements ReminderRepository {
   }
 
   @override
-  Future<int> getRemindersCount({
-    bool? sent,
-    bool? dismissed,
-    int? type,
-    DateTime? startOfRange,
-  }) async {
-    return remoteDataSource.getRemindersCount(
-      sent: sent,
-      dismissed: dismissed,
-      type: type,
-      startOfRange: startOfRange,
-    );
+  Future<int> getRemindersCount({bool? sent, bool? dismissed, int? type, DateTime? startOfRange}) async {
+    return remoteDataSource.getRemindersCount(sent: sent, dismissed: dismissed, type: type, startOfRange: startOfRange);
   }
 
   @override
@@ -52,10 +42,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
   }
 
   @override
-  Future<ReminderModel> updateReminder(
-    int id,
-    ReminderRequestModel request,
-  ) async {
+  Future<ReminderModel> updateReminder(int id, ReminderRequestModel request) async {
     return remoteDataSource.updateReminder(id, request);
   }
 
@@ -65,15 +52,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
   }
 
   @override
-  Future<void> dismissAllReminders({
-    bool? sent,
-    int? type,
-    DateTime? startOfRange,
-  }) async {
-    return remoteDataSource.dismissAllReminders(
-      sent: sent,
-      type: type,
-      startOfRange: startOfRange,
-    );
+  Future<void> dismissAllReminders({bool? sent, int? type, DateTime? startOfRange}) async {
+    return remoteDataSource.dismissAllReminders(sent: sent, type: type, startOfRange: startOfRange);
   }
 }

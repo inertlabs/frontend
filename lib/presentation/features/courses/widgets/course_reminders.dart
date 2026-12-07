@@ -32,12 +32,10 @@ class _CourseRemindersContent extends BaseRemindersContent {
   });
 
   @override
-  BaseReminderWidgetState<_CourseRemindersContent> createState() =>
-      _CourseRemindersState();
+  BaseReminderWidgetState<_CourseRemindersContent> createState() => _CourseRemindersState();
 }
 
-class _CourseRemindersState
-    extends BaseReminderWidgetState<_CourseRemindersContent> {
+class _CourseRemindersState extends BaseReminderWidgetState<_CourseRemindersContent> {
   @override
   FetchRemindersEvent createFetchRemindersEvent({bool forceRefresh = false}) {
     return FetchRemindersEvent(
@@ -49,12 +47,7 @@ class _CourseRemindersState
   }
 
   @override
-  ReminderRequestModel createReminderRequest(
-    String message,
-    int offset,
-    int offsetType,
-    int type,
-  ) {
+  ReminderRequestModel createReminderRequest(String message, int offset, int offsetType, int type) {
     return ReminderRequestModel(
       message: message,
       offset: offset,

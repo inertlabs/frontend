@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/data/models/base_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
@@ -29,24 +30,20 @@ import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 
 class _CourseGroupProvidedWidget extends StatefulWidget {
   final bool isEdit;
   final CourseGroupModel? group;
   final CourseGroupModel? latestGroup;
 
-  const _CourseGroupProvidedWidget({
-    required this.isEdit,
-    this.group,
-    this.latestGroup,
-  });
+  const _CourseGroupProvidedWidget({required this.isEdit, this.group, this.latestGroup});
 
   @override
   State<_CourseGroupProvidedWidget> createState() => _CourseGroupWidgetState();
 }
 
-class _CourseGroupWidgetState
-    extends BaseDialogState<_CourseGroupProvidedWidget>
+class _CourseGroupWidgetState extends BaseDialogState<_CourseGroupProvidedWidget>
     with ConflictResolvingDialog<_CourseGroupProvidedWidget, CourseGroupModel> {
   final CourseGroupFormController _formController = CourseGroupFormController();
 
@@ -67,11 +64,7 @@ class _CourseGroupWidgetState
       _populateScreenData(widget.group!);
       isLoading = true;
       context.read<CourseBloc>().add(
-        FetchCoursesScreenDataEvent(
-          origin: EventOrigin.dialog,
-          forceRefresh: true,
-          passive: true,
-        ),
+        FetchCoursesScreenDataEvent(origin: EventOrigin.dialog, forceRefresh: true, passive: true),
       );
     } else {
       _formController.markChanged(userInitiated: false);
@@ -87,15 +80,9 @@ class _CourseGroupWidgetState
   }
 
   void _populateGradeScale(CourseGroupModel group) {
-    final isKnownPreset = GradeScaleTemplate.labels.containsKey(
-      group.gradeScaleTemplate,
-    );
-    _formController.gradeScaleTemplate = isKnownPreset
-        ? group.gradeScaleTemplate!
-        : GradeScaleTemplate.custom;
-    _formController.customGradeScale = isKnownPreset
-        ? const []
-        : group.gradeScale;
+    final isKnownPreset = GradeScaleTemplate.labels.containsKey(group.gradeScaleTemplate);
+    _formController.gradeScaleTemplate = isKnownPreset ? group.gradeScaleTemplate! : GradeScaleTemplate.custom;
+    _formController.customGradeScale = isKnownPreset ? const [] : group.gradeScale;
   }
 
   void _populateScreenData(CourseGroupModel group) {
@@ -133,11 +120,8 @@ class _CourseGroupWidgetState
               errorMessage = state.message;
               isLoading = false;
             });
-          } else if (state is CoursesScreenDataFetched &&
-              state.origin == EventOrigin.dialog &&
-              isLoading) {
-            final group = state.courseGroups
-                .firstWhereOrNull((g) => g.id == widget.group!.id);
+          } else if (state is CoursesScreenDataFetched && state.origin == EventOrigin.dialog && isLoading) {
+            final group = state.courseGroups.firstWhereOrNull((g) => g.id == widget.group!.id);
             setState(() {
               if (group == null) errorMessage = AppLocalizations.of(context).courseGroupNotFoundMessage;
               _populateScreenData(group ?? widget.group!);
@@ -145,9 +129,7 @@ class _CourseGroupWidgetState
             });
           } else if (state is CourseGroupConflict) {
             resolveDialogConflict(state.latest);
-          } else if (state is CourseGroupCreated ||
-              state is CourseGroupUpdated ||
-              state is CourseGroupDeleted) {
+          } else if (state is CourseGroupCreated || state is CourseGroupUpdated || state is CourseGroupDeleted) {
             Navigator.pop(context);
           }
 
@@ -172,15 +154,11 @@ class _CourseGroupWidgetState
             parentContext: context,
             item: widget.group!,
             label: widget.group!.title,
-            additionalWarning:
-                AppLocalizations.of(context).courseGroupDeleteWarning,
+            additionalWarning: AppLocalizations.of(context).courseGroupDeleteWarning,
             onDelete: (value) {
               setState(() => isSubmitting = true);
               context.read<CourseBloc>().add(
-                DeleteCourseGroupEvent(
-                  origin: EventOrigin.dialog,
-                  courseGroupId: value.id,
-                ),
+                DeleteCourseGroupEvent(origin: EventOrigin.dialog, courseGroupId: value.id),
               );
             },
           );
@@ -218,7 +196,6 @@ class _CourseGroupWidgetState
     setState(() => _formController.exceptions = exceptions);
   }
 
-
   @override
   Widget buildMainArea(BuildContext context) {
     return Column(
@@ -228,6 +205,7 @@ class _CourseGroupWidgetState
           label: AppLocalizations.of(context).courseGroupTitleLabel,
           autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
           controller: _formController.titleController,
+          inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
           validator: BasicFormController.validateRequiredField,
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => handleSubmit(),
@@ -246,10 +224,7 @@ class _CourseGroupWidgetState
           children: [
             Expanded(
               child: HeliumCheckboxListTile(
-                title: Text(
-                  AppLocalizations.of(context).courseGroupHideLabel,
-                  style: AppStyles.formLabel(context),
-                ),
+                title: Text(AppLocalizations.of(context).courseGroupHideLabel, style: AppStyles.formLabel(context)),
                 value: !_formController.shownOnCalendar,
                 onChanged: (value) {
                   _formController.markChanged();
@@ -271,13 +246,8 @@ class _CourseGroupWidgetState
     final selected = _formController.gradeScaleTemplate;
     return GradeScaleField(
       items: [
-        for (final MapEntry(key: preset, value: label)
-            in GradeScaleTemplate.labels.entries)
-          GradeScaleField.option(
-            id: preset,
-            label: label,
-            bands: GradeScaleTemplate.scales[preset]!,
-          ),
+        for (final MapEntry(key: preset, value: label) in GradeScaleTemplate.labels.entries)
+          GradeScaleField.option(id: preset, label: label, bands: GradeScaleTemplate.scales[preset]!),
         if (_formController.customGradeScale.isNotEmpty)
           GradeScaleField.option(
             id: GradeScaleTemplate.custom,
@@ -331,9 +301,7 @@ class _CourseGroupWidgetState
           ),
         );
       } else {
-        context.read<CourseBloc>().add(
-          CreateCourseGroupEvent(origin: EventOrigin.dialog, request: request),
-        );
+        context.read<CourseBloc>().add(CreateCourseGroupEvent(origin: EventOrigin.dialog, request: request));
       }
     }
   }
@@ -348,8 +316,7 @@ class _CourseGroupWidgetState
       context: context,
       initialDate: isStartDate
           ? (_formController.startDate ?? DateTime.now())
-          : (_formController.endDate ??
-                DateTime.now().add(const Duration(days: 30))),
+          : (_formController.endDate ?? DateTime.now().add(const Duration(days: 30))),
       firstDate: HeliumDateTime.earliestPickableDate(),
       lastDate: HeliumDateTime.latestPickableDate(),
     );
@@ -360,16 +327,10 @@ class _CourseGroupWidgetState
     setState(() {
       if (isStartDate) {
         _formController.startDate = picked;
-        _formController.endDate = DateRangeEnforcer.adjustEndDate(
-          picked,
-          _formController.endDate!,
-        );
+        _formController.endDate = DateRangeEnforcer.adjustEndDate(picked, _formController.endDate!);
       } else {
         _formController.endDate = picked;
-        _formController.startDate = DateRangeEnforcer.adjustStartDate(
-          _formController.startDate!,
-          picked,
-        );
+        _formController.startDate = DateRangeEnforcer.adjustStartDate(_formController.startDate!, picked);
       }
     });
   }
@@ -384,11 +345,7 @@ Future<void> showCourseGroupDialog<T extends BaseModel>({
   final courseBloc = parentContext.read<CourseBloc>();
   final dialog = BlocProvider<CourseBloc>.value(
     value: courseBloc,
-    child: _CourseGroupProvidedWidget(
-      isEdit: isEdit,
-      group: group,
-      latestGroup: latestGroup,
-    ),
+    child: _CourseGroupProvidedWidget(isEdit: isEdit, group: group, latestGroup: latestGroup),
   );
 
   if (PlatformBehavior.showsDialogsFullScreen(parentContext)) {
@@ -401,9 +358,5 @@ Future<void> showCourseGroupDialog<T extends BaseModel>({
     );
   }
 
-  return showDialog(
-    context: parentContext,
-    barrierDismissible: false,
-    builder: (BuildContext dialogContext) => dialog,
-  );
+  return showDialog(context: parentContext, barrierDismissible: false, builder: (BuildContext dialogContext) => dialog);
 }

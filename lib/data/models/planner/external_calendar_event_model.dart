@@ -47,18 +47,12 @@ class ExternalCalendarEventModel extends PlannerItemBaseModel {
       priority: json['priority'],
       url: toUri(json['url']),
       comments: json['comments'],
-      attachments: json['attachments'] != null
-          ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson)
-          : [],
-      reminders: json['reminders'] != null
-          ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson)
-          : [],
+      attachments: json['attachments'] != null ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson) : [],
+      reminders: json['reminders'] != null ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson) : [],
       ownerId: ownerId,
       color: HeliumColors.hexToColor(json['color']),
       recurrenceRule: json['recurrence_rule'] as String?,
-      exceptionDates: PlannerItemBaseModel.parseExceptionDatesJson(
-        json['exception_dates'],
-      ),
+      exceptionDates: PlannerItemBaseModel.parseExceptionDatesJson(json['exception_dates']),
     );
   }
 

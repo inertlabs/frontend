@@ -18,11 +18,7 @@ class QuillSearchBar extends StatefulWidget {
   final QuillController controller;
   final VoidCallback onClose;
 
-  const QuillSearchBar({
-    super.key,
-    required this.controller,
-    required this.onClose,
-  });
+  const QuillSearchBar({super.key, required this.controller, required this.onClose});
 
   @override
   State<QuillSearchBar> createState() => _QuillSearchBarState();
@@ -74,11 +70,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
 
     setState(() {
       final currPos = _offsets.isNotEmpty ? _offsets[_index] : 0;
-      _offsets = widget.controller.document.search(
-        _searchText,
-        caseSensitive: _caseSensitive,
-        wholeWord: _wholeWord,
-      );
+      _offsets = widget.controller.document.search(_searchText, caseSensitive: _caseSensitive, wholeWord: _wholeWord);
       _index = 0;
 
       if (_offsets.isEmpty) {
@@ -153,8 +145,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
   }
 
   KeyEventResult _closeOnEscape(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.escape) {
       return KeyEventResult.ignored;
     }
     _clearSelection();
@@ -178,19 +169,13 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: context.colorScheme.surfaceContainerHighest,
-          border: Border(
-            top: BorderSide(
-              color: context.colorScheme.outline.withValues(alpha: 0.2),
-            ),
-          ),
+          border: Border(top: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2))),
         ),
         child: Row(
           children: [
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               icon: Icon(
                 Icons.close,
                 size: 20,
@@ -207,9 +192,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
               child: Container(
                 decoration: BoxDecoration(
                   color: context.colorScheme.surface,
-                  border: Border.all(
-                    color: context.colorScheme.outline.withValues(alpha: 0.2),
-                  ),
+                  border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
                   borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius),
                 ),
                 child: ClipRRect(
@@ -218,10 +201,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
                     controller: _textController,
                     focusNode: _searchFocusNode,
                     autofocus: true,
-                    inputFormatters: [
-                      if (PlatformBehavior.typesTabAsText)
-                        const TabMovesFocusFormatter(),
-                    ],
+                    inputFormatters: [if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter()],
                     style: AppStyles.formText(context),
                     decoration: InputDecoration(
                       hintText: AppLocalizations.of(context).commonSearchHint,
@@ -247,9 +227,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
             const SizedBox(width: 4),
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               icon: Icon(
                 Icons.keyboard_arrow_up,
                 size: 20,
@@ -262,9 +240,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
             ),
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               icon: Icon(
                 Icons.keyboard_arrow_down,
                 size: 20,
@@ -278,9 +254,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
             const SizedBox(width: 4),
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               icon: Icon(
                 Icons.text_fields,
                 size: 18,
@@ -300,9 +274,7 @@ class _QuillSearchBarState extends State<QuillSearchBar> {
             ),
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               icon: Icon(
                 Icons.border_outer,
                 size: 18,

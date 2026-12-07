@@ -62,10 +62,7 @@ class EmailHelper {
     _log.info('Polling for verification email for $email (attempt ${attempt + 1})');
     try {
       // List objects in the inbound email prefix (environment-specific)
-      final results = await _minio.listObjects(
-        _config.s3BucketName,
-        prefix: _config.s3ObjectKeyPrefix,
-      ).toList();
+      final results = await _minio.listObjects(_config.s3BucketName, prefix: _config.s3ObjectKeyPrefix).toList();
 
       // Flatten all objects from all results
       final allObjects = <minio_models.Object>[];
@@ -80,9 +77,7 @@ class EmailHelper {
       _log.info('Found ${allObjects.length} email(s) in bucket');
 
       // Sort by newest first so we check recent emails before older ones
-      final validObjects = allObjects
-          .where((obj) => obj.key != null && obj.lastModified != null)
-          .toList()
+      final validObjects = allObjects.where((obj) => obj.key != null && obj.lastModified != null).toList()
         ..sort((a, b) => b.lastModified!.compareTo(a.lastModified!));
 
       if (validObjects.isEmpty) {
@@ -121,9 +116,7 @@ class EmailHelper {
         final codeStart = emailBody.indexOf(verifyPattern);
         final codeStartIndex = codeStart + verifyPattern.length;
         final codeEndIndex = emailBody.indexOf('\n', codeStartIndex);
-        final verificationCode = emailBody
-            .substring(codeStartIndex, codeEndIndex == -1 ? null : codeEndIndex)
-            .trim();
+        final verificationCode = emailBody.substring(codeStartIndex, codeEndIndex == -1 ? null : codeEndIndex).trim();
 
         _log.info('Extracted verification code: $verificationCode');
 
@@ -142,21 +135,10 @@ class EmailHelper {
     }
   }
 
-  Future<String> _retry(
-    String email,
-    DateTime sentAfter,
-    DateTime startedAt,
-    int attempt,
-    String reason,
-  ) async {
+  Future<String> _retry(String email, DateTime sentAfter, DateTime startedAt, int attempt, String reason) async {
     _log.info('$reason. Retrying in ${_retryDelay.inSeconds}s ...');
     await Future.delayed(_retryDelay);
-    return getVerificationCode(
-      email,
-      sentAfter: sentAfter,
-      startedAt: startedAt,
-      attempt: attempt + 1,
-    );
+    return getVerificationCode(email, sentAfter: sentAfter, startedAt: startedAt, attempt: attempt + 1);
   }
 
   /// Parses a raw email string to extract the plain text body.

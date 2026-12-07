@@ -12,10 +12,7 @@ import 'helpers/test_config.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final config = TestConfig();
-  initializeTestLogging(
-    environment: config.environment,
-    apiHost: config.projectApiHost,
-  );
+  initializeTestLogging(environment: config.environment, apiHost: config.projectApiHost);
 
   group('Smoke Tests', () {
     namedTestWidgets('app launches and shows signin screen', (tester) async {
@@ -53,31 +50,15 @@ void main() {
         findsOneWidget,
         reason: 'Sign up link should be displayed',
       );
-      expect(
-        find.text('Forgot your password?'),
-        findsOneWidget,
-        reason: 'Forgot password link should be displayed',
-      );
+      expect(find.text('Forgot your password?'), findsOneWidget, reason: 'Forgot password link should be displayed');
 
       // Verify browser title is set correctly
       expectBrowserTitle('Sign In');
 
       // Verify OAuth options are present
-      expect(
-        find.text('Sign in with Google'),
-        findsOneWidget,
-        reason: 'Google sign in should be displayed',
-      );
-      expect(
-        find.text('Sign in with Apple'),
-        findsOneWidget,
-        reason: 'Apple sign in should be displayed',
-      );
-      expect(
-        find.text('Sign in with Microsoft'),
-        findsOneWidget,
-        reason: 'Microsoft sign in should be displayed',
-      );
+      expect(find.text('Sign in with Google'), findsOneWidget, reason: 'Google sign in should be displayed');
+      expect(find.text('Sign in with Apple'), findsOneWidget, reason: 'Apple sign in should be displayed');
+      expect(find.text('Sign in with Microsoft'), findsOneWidget, reason: 'Microsoft sign in should be displayed');
     });
 
     namedTestWidgets('can navigate to signup screen', (tester) async {
@@ -125,11 +106,7 @@ void main() {
       );
 
       // Verify back to sign in link
-      expect(
-        find.text('Back to sign in'),
-        findsOneWidget,
-        reason: 'Back to sign in link should be displayed',
-      );
+      expect(find.text('Back to sign in'), findsOneWidget, reason: 'Back to sign in link should be displayed');
     });
   });
 }

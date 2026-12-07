@@ -10,10 +10,7 @@ abstract class EventRepository {
     bool forceRefresh = false,
   });
 
-  Future<EventModel> getEvent({
-    required int id,
-    bool forceRefresh = false,
-  });
+  Future<EventModel> getEvent({required int id, bool forceRefresh = false});
 
   Future<EventModel> createEvent({required EventRequestModel request});
 

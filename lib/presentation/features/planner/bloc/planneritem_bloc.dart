@@ -8,6 +8,7 @@ import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/homework_model.dart';
+import 'package:heliumapp/data/models/planner/request/homework_request_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/planner_item_base_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
@@ -56,9 +57,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     on<CloneHomeworkEvent>(_onCloneHomework);
     on<UpdateHomeworkEvent>(_onUpdateHomework);
     on<DeleteHomeworkEvent>(_onDeleteHomework);
-    on<ResetPlannerItemsEvent>(
-      (event, emit) => emit(PlannerItemInitial(origin: EventOrigin.bloc)),
-    );
+    on<ResetPlannerItemsEvent>((event, emit) => emit(PlannerItemInitial(origin: EventOrigin.bloc)));
   }
 
   Future<void> _onFetchPlannerItemScreenDataEvent(
@@ -78,15 +77,8 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
 
       if (event.eventId != null) {
         final results = await Future.wait([
-          eventRepository.getEvent(
-            id: event.eventId!,
-            forceRefresh: event.forceRefresh,
-          ),
-          noteRepository.getNotes(
-            eventId: event.eventId,
-            includeContent: true,
-            forceRefresh: event.forceRefresh,
-          ),
+          eventRepository.getEvent(id: event.eventId!, forceRefresh: event.forceRefresh),
+          noteRepository.getNotes(eventId: event.eventId, includeContent: true, forceRefresh: event.forceRefresh),
         ]);
         plannerItem = results[0] as PlannerItemBaseModel;
         final notes = results[1] as List<NoteModel>;
@@ -99,10 +91,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
       } else {
         final results = await Future.wait([
           event.homeworkId != null
-              ? homeworkRepository.getHomework(
-                  id: event.homeworkId!,
-                  forceRefresh: event.forceRefresh,
-                )
+              ? homeworkRepository.getHomework(id: event.homeworkId!, forceRefresh: event.forceRefresh)
               : Future.value(null),
           courseRepository.getCourseGroups(shownOnCalendar: true),
           courseRepository.getCourses(shownOnCalendar: true),
@@ -164,10 +153,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     }
   }
 
-  Future<CourseModel?> _resolveItemCourse(
-    PlannerItemBaseModel? plannerItem,
-    List<CourseModel> courses,
-  ) async {
+  Future<CourseModel?> _resolveItemCourse(PlannerItemBaseModel? plannerItem, List<CourseModel> courses) async {
     if (plannerItem is! HomeworkModel) return null;
 
     final courseId = plannerItem.course.id;
@@ -177,18 +163,12 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     return resolved.isNotEmpty ? resolved.first : null;
   }
 
-  Future<void> _onCreateEvent(
-    CreateEventEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onCreateEvent(CreateEventEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
       final entity = await eventRepository.createEvent(request: event.request);
 
-      final linkedNoteSave = await _linkedNoteSaver.saveForNewEntity(
-        event.noteContent,
-        eventId: entity.id,
-      );
+      final linkedNoteSave = await _linkedNoteSaver.saveForNewEntity(event.noteContent, eventId: entity.id);
 
       emit(
         EventCreated(
@@ -205,25 +185,14 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onCloneEvent(
-    CloneEventEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onCloneEvent(CloneEventEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
-      final entity = await eventRepository.cloneEvent(
-        eventId: event.eventId,
-        occurrenceStart: event.occurrenceStart,
-      );
+      final entity = await eventRepository.cloneEvent(eventId: event.eventId, occurrenceStart: event.occurrenceStart);
 
       emit(
         EventCreated(
@@ -238,19 +207,11 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateEvent(
-    UpdateEventEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onUpdateEvent(UpdateEventEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
       if (event.onlyThisOccurrence && event.occurrenceStart != null) {
@@ -269,30 +230,24 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
         eventId: event.id,
       );
       if (saved.entityConflict case final conflict?) {
-        emit(PlannerItemConflict(
-          origin: event.origin,
-          latestVersion: conflict.latest['updated_at'] as String?,
-          linkedNoteSave: saved.note,
-        ));
+        emit(
+          PlannerItemConflict(
+            origin: event.origin,
+            latestVersion: conflict.latest['updated_at'] as String?,
+            linkedNoteSave: saved.note,
+          ),
+        );
         return;
       }
       if (saved.entityFailure case final failure?) {
-        emit(PlannerItemsError(
-          origin: event.origin,
-          message: failure.message,
-          linkedNoteSave: saved.note,
-        ));
+        emit(PlannerItemsError(origin: event.origin, message: failure.message, linkedNoteSave: saved.note));
         return;
       }
       final rawEntity = saved.entity!;
       final linkedNoteId = saved.note!.noteId;
 
       final entity = rawEntity.copyWith(
-        notes: _reconcileNotes(
-          rawEntity.notes,
-          previousId: event.linkedNote.noteId,
-          currentId: linkedNoteId,
-        ),
+        notes: _reconcileNotes(rawEntity.notes, previousId: event.linkedNote.noteId, currentId: linkedNoteId),
       );
 
       emit(
@@ -310,19 +265,11 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onDeleteEvent(
-    DeleteEventEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onDeleteEvent(DeleteEventEvent event, Emitter<PlannerItemState> emit) async {
     if (!_deletingEventIds.add(event.id)) return;
 
     emit(PlannerItemsLoading(origin: event.origin));
@@ -335,21 +282,13 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     } finally {
       _deletingEventIds.remove(event.id);
     }
   }
 
-  Future<void> _onDeleteAllEvents(
-    DeleteAllEventsEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onDeleteAllEvents(DeleteAllEventsEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
       await eventRepository.deleteAllEvents();
@@ -357,19 +296,11 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onCreateHomework(
-    CreateHomeworkEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onCreateHomework(CreateHomeworkEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
       final homework = await homeworkRepository.createHomework(
@@ -378,10 +309,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
         request: event.request,
       );
 
-      final linkedNoteSave = await _linkedNoteSaver.saveForNewEntity(
-        event.noteContent,
-        homeworkId: homework.id,
-      );
+      final linkedNoteSave = await _linkedNoteSaver.saveForNewEntity(event.noteContent, homeworkId: homework.id);
 
       emit(
         HomeworkCreated(
@@ -393,24 +321,17 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
           redirectToNotebook: event.redirectToNotebook,
           linkedNoteId: linkedNoteSave.noteId,
           linkedNoteSave: linkedNoteSave,
+          startedSeries: _startedSeries(event.request, homework),
         ),
       );
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onCloneHomework(
-    CloneHomeworkEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onCloneHomework(CloneHomeworkEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
       final homework = await homeworkRepository.cloneHomework(
@@ -433,19 +354,11 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateHomework(
-    UpdateHomeworkEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  Future<void> _onUpdateHomework(UpdateHomeworkEvent event, Emitter<PlannerItemState> emit) async {
     emit(PlannerItemsLoading(origin: event.origin));
     try {
       if (event.onlyThisOccurrence && event.occurrenceStart != null) {
@@ -466,30 +379,24 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
         homeworkId: event.homeworkId,
       );
       if (saved.entityConflict case final conflict?) {
-        emit(PlannerItemConflict(
-          origin: event.origin,
-          latestVersion: conflict.latest['updated_at'] as String?,
-          linkedNoteSave: saved.note,
-        ));
+        emit(
+          PlannerItemConflict(
+            origin: event.origin,
+            latestVersion: conflict.latest['updated_at'] as String?,
+            linkedNoteSave: saved.note,
+          ),
+        );
         return;
       }
       if (saved.entityFailure case final failure?) {
-        emit(PlannerItemsError(
-          origin: event.origin,
-          message: failure.message,
-          linkedNoteSave: saved.note,
-        ));
+        emit(PlannerItemsError(origin: event.origin, message: failure.message, linkedNoteSave: saved.note));
         return;
       }
       final rawHomework = saved.entity!;
       final linkedNoteId = saved.note!.noteId;
 
       final homework = rawHomework.copyWith(
-        notes: _reconcileNotes(
-          rawHomework.notes,
-          previousId: event.linkedNote.noteId,
-          currentId: linkedNoteId,
-        ),
+        notes: _reconcileNotes(rawHomework.notes, previousId: event.linkedNote.noteId, currentId: linkedNoteId),
       );
 
       emit(
@@ -503,24 +410,20 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
           linkedNoteId: linkedNoteId,
           linkedNoteSave: saved.note,
           previousHomework: event.previousHomework,
+          startedSeries: _startedSeries(event.request, homework),
         ),
       );
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onDeleteHomework(
-    DeleteHomeworkEvent event,
-    Emitter<PlannerItemState> emit,
-  ) async {
+  bool _startedSeries(HomeworkRequestModel request, HomeworkModel saved) =>
+      request.recurrenceRule != null && saved.recurrenceRule == null;
+
+  Future<void> _onDeleteHomework(DeleteHomeworkEvent event, Emitter<PlannerItemState> emit) async {
     if (!_deletingHomeworkIds.add(event.homeworkId)) return;
 
     emit(PlannerItemsLoading(origin: event.origin));
@@ -538,12 +441,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     } on HeliumException catch (e) {
       emit(PlannerItemsError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        PlannerItemsError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(PlannerItemsError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     } finally {
       _deletingHomeworkIds.remove(event.homeworkId);
     }
@@ -588,7 +486,16 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
       occurrenceStart: event.occurrenceStart,
       onlyThisOccurrence: true,
     );
-    final series = await _unlessNotFound(homeworkRepository.getHomework(id: event.homeworkId, forceRefresh: true));
+    var series = await _unlessNotFound(homeworkRepository.getHomework(id: event.homeworkId, forceRefresh: true));
+    if (series != null && event.seriesRecurrenceRule != null) {
+      series = await homeworkRepository.updateHomework(
+        groupId: event.courseGroupId,
+        courseId: event.courseId,
+        homeworkId: event.homeworkId,
+        request: HomeworkRequestModel(recurrenceRule: event.seriesRecurrenceRule),
+        version: series.version,
+      );
+    }
     final saved = await _linkedNoteSaver.saveWithEntity(
       Future.value(detached),
       event.linkedNote,
@@ -628,9 +535,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
     required int? previousId,
     required int? currentId,
   }) {
-    final filtered = existing
-        .where((n) => n.id != previousId && n.id != currentId)
-        .toList();
+    final filtered = existing.where((n) => n.id != previousId && n.id != currentId).toList();
     if (currentId != null) {
       filtered.add(IdOrEntity<NoteModel>(id: currentId));
     }

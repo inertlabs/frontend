@@ -44,16 +44,10 @@ class CourseExceptionHelpers {
 
   /// The [exceptions] that fall from [start] through [end], inclusive, by
   /// calendar date.
-  static List<DateTime> withinRange(
-    List<DateTime> exceptions,
-    DateTime start,
-    DateTime end,
-  ) {
+  static List<DateTime> withinRange(List<DateTime> exceptions, DateTime start, DateTime end) {
     final from = HeliumDateTime.dateOnly(start);
     final to = HeliumDateTime.dateOnly(end);
-    return exceptions
-        .where((date) => !date.isBefore(from) && !date.isAfter(to))
-        .toList();
+    return exceptions.where((date) => !date.isBefore(from) && !date.isAfter(to)).toList();
   }
 
   /// The first date on or after the later of [today] and [firstDate], through
@@ -65,9 +59,7 @@ class CourseExceptionHelpers {
     required DateTime lastDate,
     DateTime? firstDate,
   }) {
-    final start = firstDate != null && firstDate.isAfter(today)
-        ? firstDate
-        : today;
+    final start = firstDate != null && firstDate.isAfter(today) ? firstDate : today;
     var candidate = HeliumDateTime.dateOnly(start);
     while (!candidate.isAfter(lastDate)) {
       if (!isExcepted(exceptions, candidate)) return candidate;

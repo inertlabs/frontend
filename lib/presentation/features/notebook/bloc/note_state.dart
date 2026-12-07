@@ -26,23 +26,14 @@ class NotesError extends NoteState {
   final bool canRetry;
   final bool background;
 
-  NotesError({
-    required super.origin,
-    required super.message,
-    this.canRetry = true,
-    this.background = false,
-  });
+  NotesError({required super.origin, required super.message, this.canRetry = true, this.background = false});
 }
 
 class NoteContentSearched extends NoteState {
   final List<NoteModel> notes;
   final String search;
 
-  NoteContentSearched({
-    required super.origin,
-    required this.notes,
-    required this.search,
-  });
+  NoteContentSearched({required super.origin, required this.notes, required this.search});
 }
 
 class NotebookScreenDataFetched extends NoteState {
@@ -73,13 +64,7 @@ mixin NoteScreenDataIdentity {
 
   int? get linkCourseId;
 
-  bool matches({
-    int? noteId,
-    int? linkHomeworkId,
-    int? linkEventId,
-    int? linkResourceId,
-    int? linkCourseId,
-  }) =>
+  bool matches({int? noteId, int? linkHomeworkId, int? linkEventId, int? linkResourceId, int? linkCourseId}) =>
       this.noteId == noteId &&
       this.linkHomeworkId == linkHomeworkId &&
       this.linkEventId == linkEventId &&
@@ -145,58 +130,38 @@ class NoteScreenDataFetched extends NoteState with NoteScreenDataIdentity {
 class NoteCreated extends NoteState {
   final NoteModel note;
 
-  NoteCreated({
-    required super.origin,
-    required this.note,
-  });
+  NoteCreated({required super.origin, required this.note});
 }
 
 class NoteUpdated extends NoteState {
   final NoteModel note;
 
-  NoteUpdated({
-    required super.origin,
-    required this.note,
-  });
+  NoteUpdated({required super.origin, required this.note});
 }
 
 class NoteConflict extends NoteState {
   final int noteId;
   final NoteModel latest;
 
-  NoteConflict({
-    required super.origin,
-    required this.noteId,
-    required this.latest,
-  });
+  NoteConflict({required super.origin, required this.noteId, required this.latest});
 }
 
 class NoteMissing extends NotesError {
   final int noteId;
 
-  NoteMissing({
-    required super.origin,
-    required super.message,
-    required this.noteId,
-  });
+  NoteMissing({required super.origin, required super.message, required this.noteId});
 }
 
 class NoteRefreshed extends NoteState {
   final NoteModel note;
 
-  NoteRefreshed({
-    required super.origin,
-    required this.note,
-  });
+  NoteRefreshed({required super.origin, required this.note});
 }
 
 class NoteDeleted extends NoteState {
   final int noteId;
 
-  NoteDeleted({
-    required super.origin,
-    required this.noteId,
-  });
+  NoteDeleted({required super.origin, required this.noteId});
 }
 
 class LinkableEntitiesFetched extends NoteState {

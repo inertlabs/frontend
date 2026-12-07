@@ -60,52 +60,22 @@ void main() {
 
     group('contrastingTextColor', () {
       test('returns black for light backgrounds', () {
-        expect(
-          HeliumColors.contrastingTextColor(Colors.white),
-          Colors.black,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(Colors.yellow),
-          Colors.black,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(const Color(0xFFFFFF00)),
-          Colors.black,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(const Color(0xFFCCCCCC)),
-          Colors.black,
-        );
+        expect(HeliumColors.contrastingTextColor(Colors.white), Colors.black);
+        expect(HeliumColors.contrastingTextColor(Colors.yellow), Colors.black);
+        expect(HeliumColors.contrastingTextColor(const Color(0xFFFFFF00)), Colors.black);
+        expect(HeliumColors.contrastingTextColor(const Color(0xFFCCCCCC)), Colors.black);
       });
 
       test('returns white for dark backgrounds', () {
-        expect(
-          HeliumColors.contrastingTextColor(Colors.black),
-          Colors.white,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(const Color(0xFF333333)),
-          Colors.white,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(Colors.blue),
-          Colors.white,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(const Color(0xFF800000)),
-          Colors.white,
-        );
+        expect(HeliumColors.contrastingTextColor(Colors.black), Colors.white);
+        expect(HeliumColors.contrastingTextColor(const Color(0xFF333333)), Colors.white);
+        expect(HeliumColors.contrastingTextColor(Colors.blue), Colors.white);
+        expect(HeliumColors.contrastingTextColor(const Color(0xFF800000)), Colors.white);
       });
 
       test('handles mid-luminance colors appropriately', () {
-        expect(
-          HeliumColors.contrastingTextColor(Colors.red),
-          Colors.white,
-        );
-        expect(
-          HeliumColors.contrastingTextColor(const Color(0xFF90EE90)),
-          Colors.black,
-        );
+        expect(HeliumColors.contrastingTextColor(Colors.red), Colors.white);
+        expect(HeliumColors.contrastingTextColor(const Color(0xFF90EE90)), Colors.black);
       });
 
       test('picks whichever of black or white reads better when the OS asks for increased contrast', () {

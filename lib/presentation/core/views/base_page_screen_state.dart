@@ -67,9 +67,7 @@ class DialogModeProvider extends InheritedWidget {
 
   @override
   bool updateShouldNotify(DialogModeProvider oldWidget) {
-    return width != oldWidget.width ||
-        height != oldWidget.height ||
-        isFullScreen != oldWidget.isFullScreen;
+    return width != oldWidget.width || height != oldWidget.height || isFullScreen != oldWidget.isFullScreen;
   }
 }
 
@@ -147,9 +145,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
   bool get isContentBoxed => !DialogModeProvider.isDialogMode(context);
 
   EdgeInsets get scaffoldInsets {
-    final edge = isContentBoxed
-        ? AppConstants.pageEdgeInset
-        : AppConstants.unboxedContentInset;
+    final edge = isContentBoxed ? AppConstants.pageEdgeInset : AppConstants.unboxedContentInset;
     return EdgeInsets.fromLTRB(edge, AppConstants.contentTopInset, edge, 0);
   }
 
@@ -216,9 +212,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
   void reloadPage() {
     // App-scoped, so a rebuild leaves its failure in place.
     context.read<InfoBloc>().add(LoadInfoEvent());
-    context.read<NotificationCountBloc>().add(
-      RefreshNotificationCountEvent(origin: EventOrigin.screen),
-    );
+    context.read<NotificationCountBloc>().add(RefreshNotificationCountEvent(origin: EventOrigin.screen));
 
     final scope = ReloadScope.maybeOf(context);
     if (scope != null) {
@@ -270,9 +264,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
         })
         .catchError((Object error) async {
           // A forced logout clears the tokens before the 401 surfaces.
-          final loggedOut =
-              error is UnauthorizedException &&
-              !await dioClient.isAuthenticated();
+          final loggedOut = error is UnauthorizedException && !await dioClient.isAuthenticated();
           if (mounted) {
             setState(() {
               settingsLoaded = false;
@@ -296,11 +288,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
   /// screen stays mounted. [background] refreshes without a loading state or an
   /// error screen, keeping what is shown until the new data arrives.
   @protected
-  void loadScreenData({
-    required bool forceRefresh,
-    bool keepPlace = false,
-    bool background = false,
-  }) {}
+  void loadScreenData({required bool forceRefresh, bool keepPlace = false, bool background = false}) {}
 
   /// Whether an in-place refresh should wait, for an interaction it would
   /// disrupt.
@@ -328,10 +316,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
       ...buildListeners(context),
     ];
     if (listeners.isNotEmpty) {
-      return MultiBlocListener(
-        listeners: listeners,
-        child: buildScaffold(context),
-      );
+      return MultiBlocListener(listeners: listeners, child: buildScaffold(context));
     } else {
       return buildScaffold(context);
     }
@@ -345,11 +330,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
     return Column(
       children: [
         if (settingsError != null)
-          ErrorCard(
-            message: settingsError!,
-            source: ApiUrl.authUserUrl,
-            onReload: _reloadSettings,
-          )
+          ErrorCard(message: settingsError!, source: ApiUrl.authUserUrl, onReload: _reloadSettings)
         else if (isLoading)
           const LoadingIndicator()
         else
@@ -368,16 +349,12 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
           ? BlocBuilder<InfoBloc, InfoState>(
               builder: (context, infoState) {
                 final infoReady = infoState is InfoLoaded;
-                final infoFailure =
-                    infoState is InfoLoadFailed ? infoState : null;
+                final infoFailure = infoState is InfoLoadFailed ? infoState : null;
                 return Column(
                   children: [
                     if (settingsError != null || infoFailure != null)
                       ErrorCard(
-                        message:
-                            settingsError ??
-                            infoFailure?.message ??
-                            HeliumException.unexpectedErrorMessage,
+                        message: settingsError ?? infoFailure?.message ?? HeliumException.unexpectedErrorMessage,
                         source: _blockingErrorSource(
                           settingsFailed: settingsError != null,
                           infoFailed: infoFailure != null,
@@ -424,10 +401,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
               right: 16,
               bottom: 12,
               child: BlocBuilder<InfoBloc, InfoState>(
-                builder: (context, infoState) =>
-                    settingsLoaded &&
-                        screenError == null &&
-                        infoState is! InfoLoadFailed
+                builder: (context, infoState) => settingsLoaded && screenError == null && infoState is! InfoLoadFailed
                     ? buildFloatingActionButton()
                     : const SizedBox.shrink(),
               ),
@@ -495,12 +469,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
         child: Icon(
           Icons.add,
           color: context.colorScheme.onPrimary,
-          size: Responsive.getIconSize(
-            context,
-            mobile: 20,
-            tablet: 22,
-            desktop: 24,
-          ),
+          size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
           semanticLabel: AppLocalizations.of(context).pageAddLabel,
         ),
       ),
@@ -528,10 +497,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
     );
   }
 
-  String _blockingErrorSource({
-    required bool settingsFailed,
-    required bool infoFailed,
-  }) {
+  String _blockingErrorSource({required bool settingsFailed, required bool infoFailed}) {
     if (settingsFailed && infoFailed) return '${ApiUrl.authUserUrl}+${ApiUrl.infoUrl}';
     return settingsFailed ? ApiUrl.authUserUrl : ApiUrl.infoUrl;
   }
@@ -564,25 +530,17 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
 
   List<Widget> _buildContent(BuildContext context) {
     if (!enablePrint) {
-      return [
-        if (screenError == null) buildHeaderArea(context),
-        buildMainArea(context),
-      ];
+      return [if (screenError == null) buildHeaderArea(context), buildMainArea(context)];
     }
-    final printTitle = screenTitle.isNotEmpty
-        ? screenTitle
-        : (NavigationShellProvider.currentLabel(context) ?? '');
+    final printTitle = screenTitle.isNotEmpty ? screenTitle : (NavigationShellProvider.currentLabel(context) ?? '');
     return [
       Expanded(
         child: PrintableArea(
           title: printTitle,
-          source:
-              '/${router.routerDelegate.currentConfiguration.uri.pathSegments.first}',
+          source: '/${router.routerDelegate.currentConfiguration.uri.pathSegments.first}',
           flexColumn: enablePrintFlexColumn,
           fitsOnePage: printFitsOnePage,
-          header: screenError != null
-              ? (_) => const SizedBox.shrink()
-              : buildHeaderArea,
+          header: screenError != null ? (_) => const SizedBox.shrink() : buildHeaderArea,
           body: buildMainArea,
         ),
       ),
@@ -592,25 +550,23 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
 
 /// Shows any widget using [BasePageScreenState] as a dialog.
 Future<void> showScreenAsDialog(
-    BuildContext context, {
-      required Widget child,
-      double width = 500,
-      double? height,
-      AlignmentGeometry alignment = Alignment.center,
-      EdgeInsets insetPadding = const EdgeInsets.all(16),
-      bool? barrierDismissible,
-    }) {
+  BuildContext context, {
+  required Widget child,
+  double width = 500,
+  double? height,
+  AlignmentGeometry alignment = Alignment.center,
+  EdgeInsets insetPadding = const EdgeInsets.all(16),
+  bool? barrierDismissible,
+}) {
   final dialogMessengerKey = GlobalKey<ScaffoldMessengerState>();
-  final initialLocation = router.routerDelegate.currentConfiguration.uri
-      .toString();
+  final initialLocation = router.routerDelegate.currentConfiguration.uri.toString();
 
   final isFullScreen = insetPadding == EdgeInsets.zero;
 
   return showDialog(
     context: context,
     useSafeArea: !isFullScreen,
-    barrierDismissible:
-    barrierDismissible ?? PlatformBehavior.dismissesDialogOnBarrierTap,
+    barrierDismissible: barrierDismissible ?? PlatformBehavior.dismissesDialogOnBarrierTap,
     barrierColor: isFullScreen ? Colors.transparent : Colors.black54,
     builder: (dialogContext) {
       final mediaQuery = MediaQuery.of(dialogContext);
@@ -618,8 +574,7 @@ Future<void> showScreenAsDialog(
       final screenHeight = mediaQuery.size.height;
       final keyboardHeight = mediaQuery.viewInsets.bottom;
       // For full-screen dialogs, subtract keyboard height so content remains visible
-      final effectiveHeight = height ??
-          (isFullScreen ? screenHeight - keyboardHeight : screenHeight - 32);
+      final effectiveHeight = height ?? (isFullScreen ? screenHeight - keyboardHeight : screenHeight - 32);
       // Use screen width when infinity is passed (full-screen mobile dialogs)
       final effectiveWidth = width.isFinite ? width : screenWidth;
 
@@ -636,13 +591,9 @@ Future<void> showScreenAsDialog(
         child: Dialog(
           alignment: alignment,
           insetPadding: insetPadding,
-          backgroundColor: isFullScreen
-              ? Theme.of(dialogContext).colorScheme.surface
-              : null,
+          backgroundColor: isFullScreen ? Theme.of(dialogContext).colorScheme.surface : null,
           elevation: isFullScreen ? 0 : null,
-          shape: isFullScreen
-              ? const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
-              : null,
+          shape: isFullScreen ? const RoundedRectangleBorder(borderRadius: BorderRadius.zero) : null,
           child: SizedBox(
             width: effectiveWidth,
             height: effectiveHeight,
@@ -651,10 +602,7 @@ Future<void> showScreenAsDialog(
               // ScaffoldMessenger to ensure SnackBar is shown properly in dialogs
               child: ScaffoldMessenger(
                 key: dialogMessengerKey,
-                child: Scaffold(
-                  backgroundColor: Colors.transparent,
-                  body: dialogContent,
-                ),
+                child: Scaffold(backgroundColor: Colors.transparent, body: dialogContent),
               ),
             ),
           ),
@@ -671,10 +619,7 @@ class _DialogRouteListener extends StatefulWidget {
   final String initialLocation;
   final Widget child;
 
-  const _DialogRouteListener({
-    required this.initialLocation,
-    required this.child,
-  });
+  const _DialogRouteListener({required this.initialLocation, required this.child});
 
   @override
   State<_DialogRouteListener> createState() => _DialogRouteListenerState();
@@ -726,9 +671,7 @@ class _DialogRouteListenerState extends State<_DialogRouteListener> {
 
     // Close when query params are cleared (e.g., browser back from ?id=123 to /)
     // but not on param updates within the dialog (e.g., id=new  -->  id=123)
-    if (_initialUri.queryParameters.isNotEmpty &&
-        currentUri.queryParameters.isEmpty &&
-        mounted) {
+    if (_initialUri.queryParameters.isNotEmpty && currentUri.queryParameters.isEmpty && mounted) {
       _log.info(
         'Browser back detected (params cleared), closing dialog: '
         '${widget.initialLocation} --> ${currentUri.toString()}',

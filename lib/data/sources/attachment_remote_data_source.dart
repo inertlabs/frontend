@@ -53,19 +53,16 @@ class AttachmentRemoteDataSourceImpl extends AttachmentRemoteDataSource {
       final parentInfo = event != null
           ? 'Event $event'
           : homework != null
-              ? 'Homework $homework'
-              : course != null
-                  ? 'Course $course'
-                  : resource != null
-                      ? 'Resource $resource'
-                      : 'unknown';
+          ? 'Homework $homework'
+          : course != null
+          ? 'Course $course'
+          : resource != null
+          ? 'Resource $resource'
+          : 'unknown';
       _log.info('Creating Attachment (${fileSizeKb}KB) for $parentInfo ...');
 
       // Create FormData for file upload
-      final multipart = MultipartFile.fromBytes(
-        bytes,
-        filename: filename,
-      );
+      final multipart = MultipartFile.fromBytes(bytes, filename: filename);
 
       final formData = FormData.fromMap({
         'file[]': multipart,
@@ -89,7 +86,12 @@ class AttachmentRemoteDataSourceImpl extends AttachmentRemoteDataSource {
         final attachment = AttachmentModel.fromJson(response.data[0]);
         _log.info('... Attachment ${attachment.id} created');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.attachmentUpload, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.attachmentUpload,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         unawaited(AnalyticsService().setUserProperty(name: 'uses_attachments', value: 'true'));
         return attachment;
       } else {
@@ -117,12 +119,12 @@ class AttachmentRemoteDataSourceImpl extends AttachmentRemoteDataSource {
       final parentInfo = eventId != null
           ? 'Event $eventId'
           : homeworkId != null
-              ? 'Homework $homeworkId'
-              : courseId != null
-                  ? 'Course $courseId'
-                  : resourceId != null
-                      ? 'Resource $resourceId'
-                      : 'all';
+          ? 'Homework $homeworkId'
+          : courseId != null
+          ? 'Course $courseId'
+          : resourceId != null
+          ? 'Resource $resourceId'
+          : 'all';
       _log.info('Fetching Attachments for $parentInfo ...');
 
       final Map<String, dynamic> queryParameters = {};
@@ -139,8 +141,7 @@ class AttachmentRemoteDataSourceImpl extends AttachmentRemoteDataSource {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        final attachments =
-            data.map((json) => AttachmentModel.fromJson(json)).toList();
+        final attachments = data.map((json) => AttachmentModel.fromJson(json)).toList();
         _log.info('... fetched ${attachments.length} Attachment(s)');
         return attachments;
       } else {
@@ -160,9 +161,7 @@ class AttachmentRemoteDataSourceImpl extends AttachmentRemoteDataSource {
   Future<void> deleteAttachment(int attachmentId) async {
     try {
       _log.info('Deleting Attachment $attachmentId ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerAttachmentsDetailsUrl(attachmentId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerAttachmentsDetailsUrl(attachmentId));
 
       if (response.statusCode == 204) {
         _log.info('... Attachment $attachmentId deleted');

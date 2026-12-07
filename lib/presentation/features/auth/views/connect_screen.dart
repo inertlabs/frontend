@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heliumapp/config/analytics_event.dart';
+import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -54,6 +58,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
   OAuthAuthorizationModel? _authorization;
   String? _invalidMessage;
   bool _isReturning = false;
+  bool _isOpenLogged = false;
   bool _isAllowing = false;
   final Set<String> _approvedOptionalScopes = {};
 
@@ -83,13 +88,9 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
             setState(() {
               _authorization = state.authorization;
             });
+            _logOpen();
           } else if (state is AuthLoggedOut) {
-            context.go(
-              NextRoute.carry(
-                AppRoute.signinScreen,
-                '${AppRoute.connectScreen}?${widget.query}',
-              ),
-            );
+            context.go(NextRoute.carry(AppRoute.signinScreen, '${AppRoute.connectScreen}?${widget.query}'));
           } else if (state is AuthAuthorizationDecided) {
             _returnToClient(state.redirectUri);
           } else if (state is AuthAuthorizationRejected) {
@@ -107,12 +108,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
                 screenError = state.message ?? HeliumException.unexpectedErrorMessage;
               });
             } else {
-              showSnackBar(
-                context,
-                state.message!,
-                type: SnackType.error,
-                seconds: 6,
-              );
+              showSnackBar(context, state.message!, type: SnackType.error, seconds: 6);
             }
           }
 
@@ -129,9 +125,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(child: buildMainArea(context));
   }
 
   @override
@@ -149,14 +143,9 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
         const SizedBox(height: 25),
 
         ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: ConnectScreen.stateAreaMinHeight,
-          ),
+          constraints: const BoxConstraints(minHeight: ConnectScreen.stateAreaMinHeight),
           child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: _buildState(context),
-            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
           ),
         ),
       ],
@@ -181,18 +170,12 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
     } else if (_isReturning) {
       return _buildReturning(context);
     } else if (authorization == null) {
-      return [
-        const LoadingIndicator(expanded: false),
-        const SizedBox(height: 25 - AppConstants.containerContentInset),
-      ];
+      return [const LoadingIndicator(expanded: false), const SizedBox(height: 25 - AppConstants.containerContentInset)];
     }
     return _buildConsent(context, authorization);
   }
 
-  List<Widget> _buildConsent(
-    BuildContext context,
-    OAuthAuthorizationModel authorization,
-  ) {
+  List<Widget> _buildConsent(BuildContext context, OAuthAuthorizationModel authorization) {
     return [
       Text(
         AppLocalizations.of(context).connectRequestMessage(authorization.clientName),
@@ -207,10 +190,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 30),
           child: Column(
             children: [
-              AccountEmailField(
-                email: userEmail,
-                oauthProviders: authorization.userOAuthProviders,
-              ),
+              AccountEmailField(email: userEmail, oauthProviders: authorization.userOAuthProviders),
 
               const SizedBox(height: 4),
 
@@ -222,9 +202,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
                     onPressed: isSubmitting ? null : _switchAccount,
                     child: Text(
                       AppLocalizations.of(context).connectSwitchAccountButton,
-                      style: AppStyles.standardBodyText(
-                        context,
-                      ).copyWith(color: context.colorScheme.primary),
+                      style: AppStyles.standardBodyText(context).copyWith(color: context.colorScheme.primary),
                     ),
                   ),
                 ],
@@ -232,17 +210,13 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
             ],
           ),
         ),
-
       ],
 
       const SizedBox(height: 16),
 
       Align(
         alignment: Alignment.centerLeft,
-        child: Text(
-          AppLocalizations.of(context).connectScopesIntro,
-          style: AppStyles.standardBodyText(context),
-        ),
+        child: Text(AppLocalizations.of(context).connectScopesIntro, style: AppStyles.standardBodyText(context)),
       ),
 
       const SizedBox(height: 12),
@@ -293,17 +267,14 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
   }
 
   Widget _buildScope(BuildContext context, OAuthScopeModel scope) {
-    final approved =
-        scope.required || _approvedOptionalScopes.contains(scope.scope);
+    final approved = scope.required || _approvedOptionalScopes.contains(scope.scope);
     final onChanged = scope.required || isSubmitting
         ? null
         : (bool? value) => _setOptionalScopeApproved(scope, value == true);
 
     return MergeSemantics(
       child: InkWell(
-        key: scope.required
-            ? null
-            : Key('${ConnectScreen.optionalScopeCheckboxKeyPrefix}${scope.scope}'),
+        key: scope.required ? null : Key('${ConnectScreen.optionalScopeCheckboxKeyPrefix}${scope.scope}'),
         onTap: onChanged == null ? null : () => onChanged(!approved),
         borderRadius: BorderRadius.circular(4),
         child: Padding(
@@ -324,12 +295,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  scope.description,
-                  style: AppStyles.standardBodyText(context),
-                ),
-              ),
+              Expanded(child: Text(scope.description, style: AppStyles.standardBodyText(context))),
             ],
           ),
         ),
@@ -350,11 +316,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
   List<Widget> _buildReturning(BuildContext context) {
     final clientName = _authorization?.clientName;
     return [
-      if (kIsWeb) ...[
-        const LoadingIndicator(size: 48, strokeWidth: 4, expanded: false),
-
-        const SizedBox(height: 32),
-      ],
+      if (kIsWeb) ...[const LoadingIndicator(size: 48, strokeWidth: 4, expanded: false), const SizedBox(height: 32)],
 
       Text(
         clientName == null
@@ -364,22 +326,14 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
             : (kIsWeb
                   ? AppLocalizations.of(context).connectReturningMessage(clientName)
                   : AppLocalizations.of(context).connectReturnMessage(clientName)),
-        style: AppStyles.standardBodyText(
-          context,
-        ).copyWith(fontSize: 18.0, fontWeight: FontWeight.w500),
+        style: AppStyles.standardBodyText(context).copyWith(fontSize: 18.0, fontWeight: FontWeight.w500),
         textAlign: TextAlign.center,
       ),
     ];
   }
 
   List<Widget> _buildInvalid(BuildContext context, String message) {
-    return [
-      Text(
-        message,
-        style: AppStyles.headingText(context),
-        textAlign: TextAlign.center,
-      ),
-    ];
+    return [Text(message, style: AppStyles.headingText(context), textAlign: TextAlign.center)];
   }
 
   void _fetchScreenData() {
@@ -387,8 +341,17 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
       screenError = null;
     });
 
-    context.read<AuthBloc>().add(
-      DescribeAuthorizationEvent(query: widget.query),
+    context.read<AuthBloc>().add(DescribeAuthorizationEvent(query: widget.query));
+  }
+
+  void _logOpen() {
+    if (_isOpenLogged) return;
+    _isOpenLogged = true;
+    unawaited(
+      AnalyticsService().logEvent(
+        name: AnalyticsEvent.connectOpen,
+        parameters: {'category': AnalyticsCategory.featureInteraction.value},
+      ),
     );
   }
 
@@ -399,19 +362,14 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
     });
 
     context.read<AuthBloc>().add(
-      DecideAuthorizationEvent(
-        query: widget.query,
-        allow: allow,
-        scopes: allow ? _approvedScopes() : null,
-      ),
+      DecideAuthorizationEvent(query: widget.query, allow: allow, scopes: allow ? _approvedScopes() : null),
     );
   }
 
   List<String> _approvedScopes() {
     return [
       for (final scope in _authorization?.scopes ?? const <OAuthScopeModel>[])
-        if (scope.required || _approvedOptionalScopes.contains(scope.scope))
-          scope.scope,
+        if (scope.required || _approvedOptionalScopes.contains(scope.scope)) scope.scope,
     ];
   }
 

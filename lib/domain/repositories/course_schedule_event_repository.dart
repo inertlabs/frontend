@@ -10,27 +10,13 @@ abstract class CourseScheduleRepository {
     required DateTime to,
   });
 
-  Future<bool> hasCourseSchedules({
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  });
+  Future<bool> hasCourseSchedules({bool? shownOnCalendar, bool forceRefresh = false});
 
-  Future<List<CourseScheduleModel>> getCourseSchedules({
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  });
+  Future<List<CourseScheduleModel>> getCourseSchedules({bool? shownOnCalendar, bool forceRefresh = false});
 
-  Future<CourseScheduleModel> getCourseScheduleForCourse(
-    int groupId,
-    int courseId, {
-    bool forceRefresh = false,
-  });
+  Future<CourseScheduleModel> getCourseScheduleForCourse(int groupId, int courseId, {bool forceRefresh = false});
 
-  Future<CourseScheduleModel> createCourseSchedule(
-    int groupId,
-    int courseId,
-    CourseScheduleRequestModel request,
-  );
+  Future<CourseScheduleModel> createCourseSchedule(int groupId, int courseId, CourseScheduleRequestModel request);
 
   Future<CourseScheduleModel> updateCourseSchedule(
     int groupId,
@@ -47,11 +33,7 @@ abstract class CourseScheduleRepository {
     List<DateTime> exceptions,
   );
 
-  Future<List<CourseScheduleModel>> getCourseSchedulesForCourse(
-    int groupId,
-    int courseId, {
-    bool forceRefresh = false,
-  });
+  Future<List<CourseScheduleModel>> getCourseSchedulesForCourse(int groupId, int courseId, {bool forceRefresh = false});
 
   Future<void> deleteCourseSchedule(int groupId, int courseId, int scheduleId);
 }

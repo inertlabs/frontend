@@ -32,8 +32,7 @@ mixin AttachmentsFetchIdentity {
       this.resourceId == resourceId;
 }
 
-class AttachmentsFetchFailed extends AttachmentsError
-    with AttachmentsFetchIdentity {
+class AttachmentsFetchFailed extends AttachmentsError with AttachmentsFetchIdentity {
   @override
   final int? eventId;
   @override
@@ -43,13 +42,7 @@ class AttachmentsFetchFailed extends AttachmentsError
   @override
   final int? resourceId;
 
-  AttachmentsFetchFailed({
-    required super.message,
-    this.eventId,
-    this.homeworkId,
-    this.courseId,
-    this.resourceId,
-  });
+  AttachmentsFetchFailed({required super.message, this.eventId, this.homeworkId, this.courseId, this.resourceId});
 }
 
 class AttachmentsFetched extends AttachmentState with AttachmentsFetchIdentity {
@@ -87,11 +80,5 @@ class AttachmentDeleted extends AttachmentState {
   final int? homeworkId;
   final int? resourceId;
 
-  AttachmentDeleted({
-    required this.id,
-    this.courseId,
-    this.eventId,
-    this.homeworkId,
-    this.resourceId,
-  });
+  AttachmentDeleted({required this.id, this.courseId, this.eventId, this.homeworkId, this.resourceId});
 }

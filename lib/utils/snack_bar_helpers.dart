@@ -47,14 +47,9 @@ class SnackBarHelper {
   /// Reading time at ~22 characters/second, plus a beat to notice the snack bar,
   /// so no caller has to predict the length of server-supplied text.
   static int durationFor(String message, {bool hasAction = false}) {
-    final computed = (1.2 + message.length / 22).round().clamp(
-      _minSeconds,
-      _maxSeconds,
-    );
+    final computed = (1.2 + message.length / 22).round().clamp(_minSeconds, _maxSeconds);
 
-    return hasAction && computed < _actionMinSeconds
-        ? _actionMinSeconds
-        : computed;
+    return hasAction && computed < _actionMinSeconds ? _actionMinSeconds : computed;
   }
 
   /// [seconds] is a floor, not a replacement — it can only lengthen the wait.
@@ -70,34 +65,20 @@ class SnackBarHelper {
     bool useRootMessenger = false,
     bool copyable = true,
   }) {
-    final messenger = _resolveMessenger(
-      context,
-      useRootMessenger: useRootMessenger,
-    );
+    final messenger = _resolveMessenger(context, useRootMessenger: useRootMessenger);
     if (messenger == null) return;
 
     if (clearSnackBar) {
       messenger.clearSnackBars();
     }
 
-    final effectiveSeconds = math.max(
-      durationFor(message, hasAction: action != null),
-      seconds ?? 0,
-    );
+    final effectiveSeconds = math.max(durationFor(message, hasAction: action != null), seconds ?? 0);
 
     final controller = messenger.showSnackBar(
       SnackBar(
         content: copyable
-            ? _CopyableSnackBarContent(
-                message: message,
-                foregroundColor: type.foregroundColor(context),
-              )
-            : Text(
-                message,
-                style: AppStyles.standardBodyText(
-                  context,
-                ).copyWith(color: type.foregroundColor(context)),
-              ),
+            ? _CopyableSnackBarContent(message: message, foregroundColor: type.foregroundColor(context))
+            : Text(message, style: AppStyles.standardBodyText(context).copyWith(color: type.foregroundColor(context))),
         backgroundColor: type.backgroundColor(context),
         duration: Duration(seconds: effectiveSeconds),
         behavior: SnackBarBehavior.floating,
@@ -117,10 +98,7 @@ class SnackBarHelper {
     }
   }
 
-  static ScaffoldMessengerState? _resolveMessenger(
-    BuildContext context, {
-    required bool useRootMessenger,
-  }) {
+  static ScaffoldMessengerState? _resolveMessenger(BuildContext context, {required bool useRootMessenger}) {
     if (!useRootMessenger) {
       final local = ScaffoldMessenger.maybeOf(context);
       if (local != null) return local;
@@ -138,14 +116,10 @@ class _CopyableSnackBarContent extends StatefulWidget {
   final String message;
   final Color foregroundColor;
 
-  const _CopyableSnackBarContent({
-    required this.message,
-    required this.foregroundColor,
-  });
+  const _CopyableSnackBarContent({required this.message, required this.foregroundColor});
 
   @override
-  State<_CopyableSnackBarContent> createState() =>
-      _CopyableSnackBarContentState();
+  State<_CopyableSnackBarContent> createState() => _CopyableSnackBarContentState();
 }
 
 class _CopyableSnackBarContentState extends State<_CopyableSnackBarContent> {
@@ -175,9 +149,7 @@ class _CopyableSnackBarContentState extends State<_CopyableSnackBarContent> {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppStyles.standardBodyText(
-      context,
-    ).copyWith(color: widget.foregroundColor);
+    final style = AppStyles.standardBodyText(context).copyWith(color: widget.foregroundColor);
 
     return GestureDetector(
       onTap: _copyToClipboard,
@@ -194,12 +166,7 @@ class _CopyableSnackBarContentState extends State<_CopyableSnackBarContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      widget.message,
-                      style: style,
-                      maxLines: _maxLines,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text(widget.message, style: style, maxLines: _maxLines, overflow: TextOverflow.ellipsis),
                   ),
                   if (_copied)
                     Padding(
@@ -220,10 +187,7 @@ class _CopyableSnackBarContentState extends State<_CopyableSnackBarContent> {
                     PlatformBehavior.usesTouchInteractions
                         ? AppLocalizations.of(context).snackBarTapToCopyHint
                         : AppLocalizations.of(context).snackBarClickToCopyHint,
-                    style: style.copyWith(
-                      fontSize: (style.fontSize ?? 14) - 2,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: style.copyWith(fontSize: (style.fontSize ?? 14) - 2, fontWeight: FontWeight.w600),
                   ),
                 ),
             ],

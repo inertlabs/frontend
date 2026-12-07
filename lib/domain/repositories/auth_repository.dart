@@ -26,10 +26,7 @@ abstract class AuthRepository {
 
   Future<TokenResponseModel> loginWithGoogle(String firebaseIdToken);
 
-  Future<TokenResponseModel> loginWithApple(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  });
+  Future<TokenResponseModel> loginWithApple(String firebaseIdToken, {String? authorizationCode});
 
   Future<TokenResponseModel> loginWithMicrosoft(String firebaseIdToken);
 
@@ -39,17 +36,13 @@ abstract class AuthRepository {
 
   Future<UserModel> getUser();
 
-  Future<NoContentResponseModel> deleteAccount(
-    DeleteAccountRequestModel request,
-  );
+  Future<NoContentResponseModel> deleteAccount(DeleteAccountRequestModel request);
 
   Future<UserModel> changePassword(ChangePasswordRequestModel request);
 
   Future<UserModel> changeEmail(ChangeEmailRequestModel request);
 
-  Future<UserSettingsModel> updateUserSettings(
-    UpdateSettingsRequestModel request,
-  );
+  Future<UserSettingsModel> updateUserSettings(UpdateSettingsRequestModel request);
 
   Future<PrivateFeedModel> enablePrivateFeeds();
 
@@ -59,28 +52,17 @@ abstract class AuthRepository {
 
   Future<void> revokeApiToken();
 
-  Future<void> syncOAuthProviders(
-    String firebaseIdToken, {
-    String? authorizationCode,
-  });
+  Future<void> syncOAuthProviders(String firebaseIdToken, {String? authorizationCode});
 
   Future<void> removeOAuthProvider(String provider);
 
-  Future<NoContentResponseModel> forgotPassword(
-    ForgotPasswordRequestModel request,
-  );
+  Future<NoContentResponseModel> forgotPassword(ForgotPasswordRequestModel request);
 
-  Future<TokenResponseModel> confirmPasswordReset(
-    ResetPasswordRequestModel request,
-  );
+  Future<TokenResponseModel> confirmPasswordReset(ResetPasswordRequestModel request);
 
   Future<String?> deleteExampleSchedule();
 
   Future<OAuthAuthorizationModel> describeAuthorization(String query);
 
-  Future<String> decideAuthorization(
-    String query, {
-    required bool allow,
-    List<String>? scopes,
-  });
+  Future<String> decideAuthorization(String query, {required bool allow, List<String>? scopes});
 }

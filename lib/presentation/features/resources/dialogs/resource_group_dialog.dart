@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/base_model.dart';
@@ -20,6 +21,7 @@ import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 
 class _ResourceGroupProvidedWidget extends StatefulWidget {
   final bool isEdit;
@@ -28,15 +30,12 @@ class _ResourceGroupProvidedWidget extends StatefulWidget {
   const _ResourceGroupProvidedWidget({required this.isEdit, this.group});
 
   @override
-  State<_ResourceGroupProvidedWidget> createState() =>
-      _ResourceGroupWidgetState();
+  State<_ResourceGroupProvidedWidget> createState() => _ResourceGroupWidgetState();
 }
 
-class _ResourceGroupWidgetState
-    extends BaseDialogState<_ResourceGroupProvidedWidget>
+class _ResourceGroupWidgetState extends BaseDialogState<_ResourceGroupProvidedWidget>
     with ConflictResolvingDialog<_ResourceGroupProvidedWidget, ResourceGroupModel> {
-  final ResourceGroupFormController _formController =
-      ResourceGroupFormController();
+  final ResourceGroupFormController _formController = ResourceGroupFormController();
 
   @override
   String get dialogTitle => AppLocalizations.of(context).resourceGroupDialogTitle;
@@ -52,11 +51,7 @@ class _ResourceGroupWidgetState
       _populateScreenData(widget.group!);
       isLoading = true;
       context.read<ResourceBloc>().add(
-        FetchResourcesScreenDataEvent(
-          origin: EventOrigin.dialog,
-          forceRefresh: true,
-          passive: true,
-        ),
+        FetchResourcesScreenDataEvent(origin: EventOrigin.dialog, forceRefresh: true, passive: true),
       );
     } else {
       _formController.markChanged(userInitiated: false);
@@ -95,11 +90,8 @@ class _ResourceGroupWidgetState
               errorMessage = state.message;
               isLoading = false;
             });
-          } else if (state is ResourcesScreenDataFetched &&
-              state.origin == EventOrigin.dialog &&
-              isLoading) {
-            final group = state.resourceGroups
-                .firstWhereOrNull((g) => g.id == widget.group!.id);
+          } else if (state is ResourcesScreenDataFetched && state.origin == EventOrigin.dialog && isLoading) {
+            final group = state.resourceGroups.firstWhereOrNull((g) => g.id == widget.group!.id);
             setState(() {
               if (group == null) errorMessage = AppLocalizations.of(context).resourceGroupNotFoundMessage;
               _populateScreenData(group ?? widget.group!);
@@ -107,9 +99,7 @@ class _ResourceGroupWidgetState
             });
           } else if (state is ResourceGroupConflict) {
             resolveDialogConflict(state.latest);
-          } else if (state is ResourceGroupCreated ||
-              state is ResourceGroupUpdated ||
-              state is ResourceGroupDeleted) {
+          } else if (state is ResourceGroupCreated || state is ResourceGroupUpdated || state is ResourceGroupDeleted) {
             Navigator.pop(context);
           }
 
@@ -134,15 +124,11 @@ class _ResourceGroupWidgetState
             parentContext: context,
             item: widget.group!,
             label: widget.group!.title,
-            additionalWarning:
-                AppLocalizations.of(context).resourceGroupDeleteWarning,
+            additionalWarning: AppLocalizations.of(context).resourceGroupDeleteWarning,
             onDelete: (value) {
               setState(() => isSubmitting = true);
               context.read<ResourceBloc>().add(
-                DeleteResourceGroupEvent(
-                  origin: EventOrigin.dialog,
-                  resourceGroupId: value.id,
-                ),
+                DeleteResourceGroupEvent(origin: EventOrigin.dialog, resourceGroupId: value.id),
               );
             },
           );
@@ -164,6 +150,7 @@ class _ResourceGroupWidgetState
           label: AppLocalizations.of(context).resourceGroupTitleLabel,
           autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
           controller: _formController.titleController,
+          inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
           validator: BasicFormController.validateRequiredField,
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => handleSubmit(),
@@ -173,10 +160,7 @@ class _ResourceGroupWidgetState
           children: [
             Expanded(
               child: HeliumCheckboxListTile(
-                title: Text(
-                  AppLocalizations.of(context).resourceGroupHideLabel,
-                  style: AppStyles.formLabel(context),
-                ),
+                title: Text(AppLocalizations.of(context).resourceGroupHideLabel, style: AppStyles.formLabel(context)),
                 value: !_formController.shownOnCalendar,
                 onChanged: (value) {
                   _formController.markChanged();
@@ -218,12 +202,7 @@ class _ResourceGroupWidgetState
           ),
         );
       } else {
-        context.read<ResourceBloc>().add(
-          CreateResourceGroupEvent(
-            origin: EventOrigin.dialog,
-            request: request,
-          ),
-        );
+        context.read<ResourceBloc>().add(CreateResourceGroupEvent(origin: EventOrigin.dialog, request: request));
       }
     }
   }
@@ -237,7 +216,6 @@ Future<void> showResourceGroupDialog<T extends BaseModel>({
   return showDialog(
     context: parentContext,
     barrierDismissible: false,
-    builder: (BuildContext dialogContext) =>
-        _ResourceGroupProvidedWidget(isEdit: isEdit, group: group),
+    builder: (BuildContext dialogContext) => _ResourceGroupProvidedWidget(isEdit: isEdit, group: group),
   );
 }

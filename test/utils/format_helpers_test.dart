@@ -56,15 +56,21 @@ void main() {
     group('detectNumberFormat', () {
       test('detects a point for US, UK, and Japanese locales', () {
         for (final locale in [const Locale('en', 'US'), const Locale('en', 'GB'), const Locale('ja', 'JP')]) {
-          expect(HeliumNumber.detectNumberFormat(locale), RegionalFormatConstants.numberFormatPoint,
-              reason: locale.toString());
+          expect(
+            HeliumNumber.detectNumberFormat(locale),
+            RegionalFormatConstants.numberFormatPoint,
+            reason: locale.toString(),
+          );
         }
       });
 
       test('detects a comma for German, French, and Brazilian locales', () {
         for (final locale in [const Locale('de', 'DE'), const Locale('fr', 'FR'), const Locale('pt', 'BR')]) {
-          expect(HeliumNumber.detectNumberFormat(locale), RegionalFormatConstants.numberFormatComma,
-              reason: locale.toString());
+          expect(
+            HeliumNumber.detectNumberFormat(locale),
+            RegionalFormatConstants.numberFormatComma,
+            reason: locale.toString(),
+          );
         }
       });
 
@@ -102,13 +108,13 @@ void main() {
 
     group('format', () {
       Future<void> useSeparator(int numberFormat) => LocaleNotifier().update(
-            weekStartsOn: 0,
-            dateFormat: 0,
-            timeFormat: 0,
-            numberFormat: numberFormat,
-            language: 'en',
-            timeZone: 'UTC',
-          );
+        weekStartsOn: 0,
+        dateFormat: 0,
+        timeFormat: 0,
+        numberFormat: numberFormat,
+        language: 'en',
+        timeZone: 'UTC',
+      );
 
       tearDown(() => useSeparator(RegionalFormatConstants.numberFormatPoint));
 
@@ -147,8 +153,11 @@ void main() {
 
         // THEN
         expect(localized, '1000,5/1200');
-        expect(GradeHelper.normalizeFraction(localized), '1000.5/1200',
-            reason: 'the input field must read its own text back unchanged');
+        expect(
+          GradeHelper.normalizeFraction(localized),
+          '1000.5/1200',
+          reason: 'the input field must read its own text back unchanged',
+        );
       });
 
       test('leaves a stored grade unchanged in the point format', () async {

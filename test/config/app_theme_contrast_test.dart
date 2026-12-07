@@ -18,22 +18,22 @@ bool _isLargeText(TextStyle style) {
 }
 
 Map<String, TextStyle> _stylesOnSurface(BuildContext context) => {
-      'standardBodyText': AppStyles.standardBodyText(context),
-      'standardBodyTextLight': AppStyles.standardBodyTextLight(context),
-      'headingText': AppStyles.headingText(context),
-      'featureText': AppStyles.featureText(context),
-      'smallSecondaryText': AppStyles.smallSecondaryText(context),
-      'smallSecondaryTextLight': AppStyles.smallSecondaryTextLight(context),
-      'pageTitle': AppStyles.pageTitle(context),
-      'formText': AppStyles.formText(context),
-      'formLabel': AppStyles.formLabel(context),
-      'formHint': AppStyles.formHint(context),
-      'formErrorStyle': AppStyles.formErrorStyle(context),
-      'menuItem': AppStyles.menuItem(context),
-      'menuItemHint': AppStyles.menuItemHint(context),
-      'calendarItemText': AppStyles.calendarItemText(context),
-      'calendarItemTextLight': AppStyles.calendarItemTextLight(context),
-    };
+  'standardBodyText': AppStyles.standardBodyText(context),
+  'standardBodyTextLight': AppStyles.standardBodyTextLight(context),
+  'headingText': AppStyles.headingText(context),
+  'featureText': AppStyles.featureText(context),
+  'smallSecondaryText': AppStyles.smallSecondaryText(context),
+  'smallSecondaryTextLight': AppStyles.smallSecondaryTextLight(context),
+  'pageTitle': AppStyles.pageTitle(context),
+  'formText': AppStyles.formText(context),
+  'formLabel': AppStyles.formLabel(context),
+  'formHint': AppStyles.formHint(context),
+  'formErrorStyle': AppStyles.formErrorStyle(context),
+  'menuItem': AppStyles.menuItem(context),
+  'menuItemHint': AppStyles.menuItemHint(context),
+  'calendarItemText': AppStyles.calendarItemText(context),
+  'calendarItemTextLight': AppStyles.calendarItemTextLight(context),
+};
 
 Future<BuildContext> _pumpTheme(WidgetTester tester, ThemeData theme) async {
   late BuildContext context;
@@ -89,8 +89,9 @@ void main() {
         );
       });
 
-      testWidgets('without Increase Contrast, buttons keep the brand primary and its default label color',
-          (tester) async {
+      testWidgets('without Increase Contrast, buttons keep the brand primary and its default label color', (
+        tester,
+      ) async {
         final colorScheme = theme.colorScheme;
 
         expect(AppTheme.onPrimaryText(colorScheme), colorScheme.onPrimary);
@@ -98,8 +99,9 @@ void main() {
         expect(colorScheme.primary, mode == 'light' ? seedColor : const Color(0xff5aa2c2));
       });
 
-      testWidgets('with Increase Contrast on, button labels read at WCAG AA without moving the brand primary',
-          (tester) async {
+      testWidgets('with Increase Contrast on, button labels read at WCAG AA without moving the brand primary', (
+        tester,
+      ) async {
         ContrastService().init(true);
         addTearDown(() => ContrastService().init(false));
         final context = await _pumpTheme(tester, theme);
@@ -127,14 +129,16 @@ void main() {
         );
       });
 
-      testWidgets('without Increase Contrast, tile text keeps the brand rule (white on mid-tone colors)',
-          (tester) async {
+      testWidgets('without Increase Contrast, tile text keeps the brand rule (white on mid-tone colors)', (
+        tester,
+      ) async {
         expect(ContrastService().increaseContrast, isFalse);
         expect(PlannerTypeColors.homework.contrasting, Colors.white);
       });
 
-      testWidgets('with Increase Contrast on, text on every palette color reads at WCAG AA on tiles and badges',
-          (tester) async {
+      testWidgets('with Increase Contrast on, text on every palette color reads at WCAG AA on tiles and badges', (
+        tester,
+      ) async {
         ContrastService().init(true);
         addTearDown(() => ContrastService().init(false));
         final context = await _pumpTheme(tester, theme);
@@ -147,10 +151,7 @@ void main() {
             reason: 'tile text on $hex in $mode',
           );
           expect(
-            HeliumColors.contrastRatio(
-              BadgeColors.foreground(context, color),
-              BadgeColors.background(context, color),
-            ),
+            HeliumColors.contrastRatio(BadgeColors.foreground(context, color), BadgeColors.background(context, color)),
             greaterThanOrEqualTo(_wcagAaTextMinimum),
             reason: 'badge text on $hex in $mode',
           );

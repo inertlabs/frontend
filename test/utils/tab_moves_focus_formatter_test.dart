@@ -2,8 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/utils/tab_moves_focus_formatter.dart';
 
-TextEditingValue _value(String text, TextSelection selection) =>
-    TextEditingValue(text: text, selection: selection);
+TextEditingValue _value(String text, TextSelection selection) => TextEditingValue(text: text, selection: selection);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

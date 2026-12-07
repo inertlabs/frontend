@@ -92,9 +92,10 @@ class PlannerCountHelper {
   /// Todos view ignores `windowStart`/`windowEnd` and `filterTypes` — the UI
   /// hides the type selector and only shows homework.
   ///
-  /// `filterStatuses` containing [PlannerFilterStatus.overdue] reads the real
-  /// `DateTime.now()` (matching production); add a clock injection here if a
-  /// future test needs deterministic overdue counts.
+  /// `filterStatuses` containing [PlannerFilterStatus.overdue] matches nothing:
+  /// the data source decides each item's [FilterableItem.overdue] in the user's
+  /// time zone before filtering, which this helper doesn't replay. Set it here
+  /// if a future test needs overdue counts.
   int expectedCount({
     required PlannerSnapshot snapshot,
     required PlannerView view,
@@ -106,20 +107,10 @@ class PlannerCountHelper {
     Set<String> filterStatuses = const {},
     String searchQuery = '',
   }) {
-    final pool = _materializePool(
-      snapshot: snapshot,
-      view: view,
-      windowStart: windowStart,
-      windowEnd: windowEnd,
-    );
+    final pool = _materializePool(snapshot: snapshot, view: view, windowStart: windowStart, windowEnd: windowEnd);
 
     final inWindow = (windowStart != null && windowEnd != null)
-        ? pool
-              .where(
-                (it) =>
-                    it.start.isBefore(windowEnd) && it.end.isAfter(windowStart),
-              )
-              .toList()
+        ? pool.where((it) => it.start.isBefore(windowEnd) && it.end.isAfter(windowStart)).toList()
         : pool;
 
     final params = FilterParams(
@@ -128,16 +119,12 @@ class PlannerCountHelper {
       selectedCourseIds: selectedCourseIds,
       filterStatuses: filterStatuses,
       searchQuery: searchQuery,
-      categoryIdToTitle: {
-        for (final c in snapshot.categoriesById.values) c.id: c.title,
-      },
+      categoryIdToTitle: {for (final c in snapshot.categoriesById.values) c.id: c.title},
       completedOverrides: const {},
       selectedExternalCalendarIds: const {},
     );
 
-    return computeFilteredItems(
-      FilterComputeInput(items: inWindow, params: params),
-    ).length;
+    return computeFilteredItems(FilterComputeInput(items: inWindow, params: params)).length;
   }
 
   /// Standalone class-meeting count for [start, end) across [selectedCourseIds]
@@ -219,11 +206,7 @@ class PlannerCountHelper {
     }
 
     if (windowStart != null && windowEnd != null) {
-      for (final occ in _expandClassMeetings(
-        snapshot: snapshot,
-        windowStart: windowStart,
-        windowEnd: windowEnd,
-      )) {
+      for (final occ in _expandClassMeetings(snapshot: snapshot, windowStart: windowStart, windowEnd: windowEnd)) {
         pool.add(
           FilterableItem(
             id: idx,
@@ -257,17 +240,14 @@ class PlannerCountHelper {
     for (final sched in snapshot.schedules) {
       final course = coursesById[sched.course];
       if (course == null) continue;
-      if (selectedCourseIds.isNotEmpty &&
-          !selectedCourseIds.contains(course.id)) {
+      if (selectedCourseIds.isNotEmpty && !selectedCourseIds.contains(course.id)) {
         continue;
       }
 
       final activeDays = sched.getActiveDayIndices();
       if (activeDays.isEmpty) continue;
 
-      final lo = course.startDate.isAfter(windowStart)
-          ? course.startDate
-          : windowStart;
+      final lo = course.startDate.isAfter(windowStart) ? course.startDate : windowStart;
       final hiCourse = course.endDate.add(const Duration(days: 1));
       final hi = hiCourse.isBefore(windowEnd) ? hiCourse : windowEnd;
 
@@ -279,26 +259,9 @@ class PlannerCountHelper {
         if (activeDays.contains(dayIdx)) {
           final startTime = sched.getStartTimeForDayIndex(dayIdx);
           final endTime = sched.getEndTimeForDayIndex(dayIdx);
-          final start = DateTime(
-            d.year,
-            d.month,
-            d.day,
-            startTime.hour,
-            startTime.minute,
-          );
-          final end = DateTime(
-            d.year,
-            d.month,
-            d.day,
-            endTime.hour,
-            endTime.minute,
-          );
-          yield _ScheduleOccurrence(
-            courseId: course.id,
-            courseTitle: course.title,
-            start: start,
-            end: end,
-          );
+          final start = DateTime(d.year, d.month, d.day, startTime.hour, startTime.minute);
+          final end = DateTime(d.year, d.month, d.day, endTime.hour, endTime.minute);
+          yield _ScheduleOccurrence(courseId: course.id, courseTitle: course.title, start: start, end: end);
         }
         d = d.add(const Duration(days: 1));
       }
@@ -312,10 +275,5 @@ class _ScheduleOccurrence {
   final DateTime start;
   final DateTime end;
 
-  _ScheduleOccurrence({
-    required this.courseId,
-    required this.courseTitle,
-    required this.start,
-    required this.end,
-  });
+  _ScheduleOccurrence({required this.courseId, required this.courseTitle, required this.start, required this.end});
 }

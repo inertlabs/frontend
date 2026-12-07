@@ -80,12 +80,7 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
           child: ButtonTheme(
             alignedDropdown: true,
             child: DropdownButton<T>(
-              icon: PrintHidden(
-                child: Icon(
-                  Icons.keyboard_arrow_down,
-                  color: context.colorScheme.primary,
-                ),
-              ),
+              icon: PrintHidden(child: Icon(Icons.keyboard_arrow_down, color: context.colorScheme.primary)),
               dropdownColor: context.colorScheme.surface,
               isExpanded: true,
               underline: const SizedBox(),
@@ -165,23 +160,16 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
                         ),
                         if (!item.shownOnCalendar!) ...[
                           const SizedBox(width: 8),
-                          Icon(
-                            Icons.visibility_off_outlined,
-                            size: 18,
-                            color: context.colorScheme.primary,
-                          ),
+                          Icon(Icons.visibility_off_outlined, size: 18, color: context.colorScheme.primary),
                         ],
                       ],
                     ),
                     if (dateRange != null)
                       Text(
                         dateRange,
-                        style: AppStyles.smallSecondaryTextLight(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.6,
-                              ),
-                            ),
+                        style: AppStyles.smallSecondaryTextLight(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

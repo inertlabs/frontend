@@ -57,19 +57,13 @@ class FetchNoteScreenDataEvent extends NoteEvent {
 class FetchLinkableEntitiesEvent extends NoteEvent {
   final int? currentNoteId;
 
-  FetchLinkableEntitiesEvent({
-    required super.origin,
-    this.currentNoteId,
-  });
+  FetchLinkableEntitiesEvent({required super.origin, this.currentNoteId});
 }
 
 class CreateNoteEvent extends NoteEvent {
   final NoteRequestModel request;
 
-  CreateNoteEvent({
-    required super.origin,
-    required this.request,
-  });
+  CreateNoteEvent({required super.origin, required this.request});
 }
 
 class UpdateNoteEvent extends NoteEvent {
@@ -78,28 +72,17 @@ class UpdateNoteEvent extends NoteEvent {
 
   final String? version;
 
-  UpdateNoteEvent({
-    required super.origin,
-    required this.noteId,
-    required this.request,
-    this.version,
-  });
+  UpdateNoteEvent({required super.origin, required this.noteId, required this.request, this.version});
 }
 
 class RefreshNoteEvent extends NoteEvent {
   final int noteId;
 
-  RefreshNoteEvent({
-    required super.origin,
-    required this.noteId,
-  });
+  RefreshNoteEvent({required super.origin, required this.noteId});
 }
 
 class DeleteNoteEvent extends NoteEvent {
   final int noteId;
 
-  DeleteNoteEvent({
-    required super.origin,
-    required this.noteId,
-  });
+  DeleteNoteEvent({required super.origin, required this.noteId});
 }

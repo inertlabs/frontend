@@ -84,9 +84,7 @@ void main() {
     blocTest<NoteBloc, NoteState>(
       'emits NoteConflict with the latest note when the save is stale',
       build: () {
-        givenUpdateFails(
-          ConflictException(latest: givenNoteJson(title: 'Changed elsewhere')),
-        );
+        givenUpdateFails(ConflictException(latest: givenNoteJson(title: 'Changed elsewhere')));
         return noteBloc;
       },
       act: (bloc) => bloc.add(
@@ -119,10 +117,7 @@ void main() {
           version: version,
         ),
       ),
-      expect: () => [
-        isA<NotesLoading>(),
-        isA<NoteMissing>().having((s) => s.noteId, 'noteId', 1),
-      ],
+      expect: () => [isA<NotesLoading>(), isA<NoteMissing>().having((s) => s.noteId, 'noteId', 1)],
     );
   });
 
@@ -135,12 +130,8 @@ void main() {
         ).thenAnswer((_) async => NoteModel.fromJson(givenNoteJson()));
         return noteBloc;
       },
-      act: (bloc) => bloc.add(
-        RefreshNoteEvent(origin: EventOrigin.subScreen, noteId: 1),
-      ),
-      expect: () => [
-        isA<NoteRefreshed>().having((s) => s.note.version, 'version', version),
-      ],
+      act: (bloc) => bloc.add(RefreshNoteEvent(origin: EventOrigin.subScreen, noteId: 1)),
+      expect: () => [isA<NoteRefreshed>().having((s) => s.note.version, 'version', version)],
     );
 
     blocTest<NoteBloc, NoteState>(
@@ -151,9 +142,7 @@ void main() {
         ).thenThrow(NetworkException(message: 'offline'));
         return noteBloc;
       },
-      act: (bloc) => bloc.add(
-        RefreshNoteEvent(origin: EventOrigin.subScreen, noteId: 1),
-      ),
+      act: (bloc) => bloc.add(RefreshNoteEvent(origin: EventOrigin.subScreen, noteId: 1)),
       expect: () => <NoteState>[],
     );
   });
@@ -165,15 +154,12 @@ void main() {
         () => mockNoteRepository.getNotes(shownOnCalendar: shownOnCalendar),
       ).thenAnswer((_) async => [NoteModel.fromJson(givenNoteJson())]);
       when(
-        () =>
-            mockCourseRepository.getCourseGroups(shownOnCalendar: groupsShown),
+        () => mockCourseRepository.getCourseGroups(shownOnCalendar: groupsShown),
       ).thenAnswer((_) async => MockModels.createCourseGroups());
       when(
         () => mockCourseRepository.getCourses(shownOnCalendar: groupsShown),
       ).thenAnswer((_) async => MockModels.createCourses());
-      when(
-        () => mockResourceRepository.getResources(shownOnCalendar: groupsShown),
-      ).thenAnswer(
+      when(() => mockResourceRepository.getResources(shownOnCalendar: groupsShown)).thenAnswer(
         (_) async => [
           MockModels.createResource(courses: [1]),
         ],
@@ -189,8 +175,7 @@ void main() {
         givenScreenData();
         return noteBloc;
       },
-      act: (bloc) =>
-          bloc.add(FetchNotebookScreenDataEvent(origin: EventOrigin.screen)),
+      act: (bloc) => bloc.add(FetchNotebookScreenDataEvent(origin: EventOrigin.screen)),
       expect: () => [
         isA<NotesLoading>(),
         isA<NotebookScreenDataFetched>()
@@ -212,26 +197,13 @@ void main() {
         givenScreenData(shownOnCalendar: true);
         return noteBloc;
       },
-      act: (bloc) => bloc.add(
-        FetchNotebookScreenDataEvent(
-          origin: EventOrigin.screen,
-          shownOnCalendar: true,
-        ),
-      ),
+      act: (bloc) => bloc.add(FetchNotebookScreenDataEvent(origin: EventOrigin.screen, shownOnCalendar: true)),
       expect: () => [isA<NotesLoading>(), isA<NotebookScreenDataFetched>()],
       verify: (_) {
-        verify(
-          () => mockNoteRepository.getNotes(shownOnCalendar: true),
-        ).called(1);
-        verify(
-          () => mockCourseRepository.getCourses(shownOnCalendar: true),
-        ).called(1);
-        verify(
-          () => mockResourceRepository.getResources(shownOnCalendar: true),
-        ).called(1);
-        verify(
-          () => mockCategoryRepository.getCategories(shownOnCalendar: true),
-        ).called(1);
+        verify(() => mockNoteRepository.getNotes(shownOnCalendar: true)).called(1);
+        verify(() => mockCourseRepository.getCourses(shownOnCalendar: true)).called(1);
+        verify(() => mockResourceRepository.getResources(shownOnCalendar: true)).called(1);
+        verify(() => mockCategoryRepository.getCategories(shownOnCalendar: true)).called(1);
       },
     );
 
@@ -244,8 +216,7 @@ void main() {
         ).thenThrow(ServerException(message: 'Server error'));
         return noteBloc;
       },
-      act: (bloc) =>
-          bloc.add(FetchNotebookScreenDataEvent(origin: EventOrigin.screen)),
+      act: (bloc) => bloc.add(FetchNotebookScreenDataEvent(origin: EventOrigin.screen)),
       expect: () => [
         isA<NotesLoading>(),
         isA<NotesError>()
@@ -260,20 +231,12 @@ void main() {
       'emits [NotesLoading, NoteContentSearched] with the search it answers',
       build: () {
         when(
-          () => mockNoteRepository.getNotes(
-            search: 'mitosis',
-            shownOnCalendar: true,
-          ),
+          () => mockNoteRepository.getNotes(search: 'mitosis', shownOnCalendar: true),
         ).thenAnswer((_) async => [NoteModel.fromJson(givenNoteJson())]);
         return noteBloc;
       },
-      act: (bloc) => bloc.add(
-        SearchNoteContentEvent(
-          origin: EventOrigin.subScreen,
-          search: 'mitosis',
-          shownOnCalendar: true,
-        ),
-      ),
+      act: (bloc) =>
+          bloc.add(SearchNoteContentEvent(origin: EventOrigin.subScreen, search: 'mitosis', shownOnCalendar: true)),
       expect: () => [
         isA<NotesLoading>(),
         isA<NoteContentSearched>()
@@ -286,17 +249,10 @@ void main() {
     blocTest<NoteBloc, NoteState>(
       'emits an error for the search when it fails',
       build: () {
-        when(
-          () => mockNoteRepository.getNotes(search: 'mitosis'),
-        ).thenThrow(ServerException(message: 'Server error'));
+        when(() => mockNoteRepository.getNotes(search: 'mitosis')).thenThrow(ServerException(message: 'Server error'));
         return noteBloc;
       },
-      act: (bloc) => bloc.add(
-        SearchNoteContentEvent(
-          origin: EventOrigin.subScreen,
-          search: 'mitosis',
-        ),
-      ),
+      act: (bloc) => bloc.add(SearchNoteContentEvent(origin: EventOrigin.subScreen, search: 'mitosis')),
       expect: () => [
         isA<NotesLoading>(),
         isA<NotesError>()
@@ -311,9 +267,7 @@ void main() {
       'a failed fetch reports the link picker\'s own failure',
       build: () {
         final homeworkRepository = MockHomeworkRepository();
-        when(
-          () => homeworkRepository.getHomeworks(),
-        ).thenThrow(NetworkException(message: 'offline'));
+        when(() => homeworkRepository.getHomeworks()).thenThrow(NetworkException(message: 'offline'));
         return NoteBloc(
           noteRepository: mockNoteRepository,
           homeworkRepository: homeworkRepository,
@@ -323,9 +277,7 @@ void main() {
           categoryRepository: MockCategoryRepository(),
         );
       },
-      act: (bloc) => bloc.add(
-        FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen),
-      ),
+      act: (bloc) => bloc.add(FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen)),
       expect: () => [isA<LinkableEntitiesFailed>()],
     );
 
@@ -335,8 +287,9 @@ void main() {
         final homeworkRepository = MockHomeworkRepository();
         final eventRepository = MockEventRepository();
         final categoryRepository = MockCategoryRepository();
-        when(() => homeworkRepository.getHomeworks(shownOnCalendar: true))
-            .thenAnswer((_) async => [MockModels.createHomework(id: 30)]);
+        when(
+          () => homeworkRepository.getHomeworks(shownOnCalendar: true),
+        ).thenAnswer((_) async => [MockModels.createHomework(id: 30)]);
         when(() => eventRepository.getEvents()).thenAnswer((_) async => []);
         when(() => mockResourceRepository.getResources(shownOnCalendar: true)).thenAnswer(
           (_) async => [
@@ -344,12 +297,13 @@ void main() {
             MockModels.createResource(id: 41, notes: [99]),
           ],
         );
-        when(() => mockResourceRepository.getResourceGroups())
-            .thenAnswer((_) async => [MockModels.createResourceGroup(id: 1)]);
-        when(() => categoryRepository.getCategories(shownOnCalendar: true))
-            .thenAnswer((_) async => []);
-        when(() => mockCourseRepository.getCourseGroups())
-            .thenAnswer((_) async => [MockModels.createCourseGroup(id: 1)]);
+        when(
+          () => mockResourceRepository.getResourceGroups(),
+        ).thenAnswer((_) async => [MockModels.createResourceGroup(id: 1)]);
+        when(() => categoryRepository.getCategories(shownOnCalendar: true)).thenAnswer((_) async => []);
+        when(
+          () => mockCourseRepository.getCourseGroups(),
+        ).thenAnswer((_) async => [MockModels.createCourseGroup(id: 1)]);
         when(() => mockCourseRepository.getCourses(shownOnCalendar: true)).thenAnswer(
           (_) async => [
             MockModels.createCourse(id: 10),
@@ -366,9 +320,7 @@ void main() {
           categoryRepository: categoryRepository,
         );
       },
-      act: (bloc) => bloc.add(
-        FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen, currentNoteId: 5),
-      ),
+      act: (bloc) => bloc.add(FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen, currentNoteId: 5)),
       expect: () => [
         isA<LinkableEntitiesFetched>()
             .having((s) => s.homework.map((h) => h.id).toList(), 'assignments', [30])
@@ -391,20 +343,12 @@ void main() {
     blocTest<NoteBloc, NoteState>(
       'a new note opened for a class is pre-linked to it',
       build: () {
-        when(() => mockCourseRepository.getCourses(id: 10)).thenAnswer(
-          (_) async => [
-            MockModels.createCourse(
-              id: 10,
-              title: 'Biology',
-              color: const Color(0xFF123456),
-            ),
-          ],
-        );
+        when(
+          () => mockCourseRepository.getCourses(id: 10),
+        ).thenAnswer((_) async => [MockModels.createCourse(id: 10, title: 'Biology', color: const Color(0xFF123456))]);
         return noteBloc;
       },
-      act: (bloc) => bloc.add(
-        FetchNoteScreenDataEvent(origin: EventOrigin.subScreen, linkCourseId: 10),
-      ),
+      act: (bloc) => bloc.add(FetchNoteScreenDataEvent(origin: EventOrigin.subScreen, linkCourseId: 10)),
       expect: () => [
         isA<NotesLoading>(),
         isA<NoteScreenDataFetched>()

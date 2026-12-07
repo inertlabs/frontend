@@ -10,11 +10,11 @@ import 'package:heliumapp/core/api_url.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/dio_error_mapper.dart';
 import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/settings/share_scope.dart';
-import 'package:heliumapp/presentation/features/settings/widgets/share_counts.dart';
-import 'package:heliumapp/presentation/features/settings/widgets/share_details.dart';
-import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
+import 'package:heliumapp/presentation/features/settings/share_summary.dart';
+import 'package:heliumapp/presentation/features/settings/widgets/share_summary_card.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
@@ -23,7 +23,6 @@ import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
-import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
@@ -31,10 +30,17 @@ typedef _ShareLink = ({String shareToken, bool shareEnabled});
 
 class ShareLinksSection extends StatefulWidget {
   final ShareableSchedule? schedule;
+  final List<CategoryModel> categories;
   final ShareScope initialScope;
   final VoidCallback? onSharingChanged;
 
-  const ShareLinksSection({super.key, required this.schedule, required this.initialScope, this.onSharingChanged});
+  const ShareLinksSection({
+    super.key,
+    required this.schedule,
+    required this.categories,
+    required this.initialScope,
+    this.onSharingChanged,
+  });
 
   @override
   State<ShareLinksSection> createState() => _ShareLinksSectionState();
@@ -58,6 +64,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final items = widget.schedule?.pickerItems ?? const <DropDownItem<ShareScope>>[];
+    final shareLink = _shareLinkFor(_scope);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,94 +85,37 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
           items: items,
           onChanged: items.isEmpty ? null : (item) => setState(() => _scope = item?.value ?? _scope),
         ),
-        const SizedBox(height: 14),
-        _buildShareCard(context, _shareLinkFor(_scope)),
+        if (widget.schedule case final schedule?) ...[
+          const SizedBox(height: 14),
+          ShareSummaryCard(
+            summary: ShareSummary.fromSchedule(schedule, widget.categories, _scope),
+            trailing: _buildSharingSwitch(context, shareLink),
+          ),
+        ],
+        const SizedBox(height: 12),
+        _buildShareLink(context, shareLink, shareLink?.shareEnabled ?? false),
       ],
     );
   }
 
-  Widget _buildShareCard(BuildContext context, _ShareLink? shareLink) {
-    final l10n = AppLocalizations.of(context);
-    final isShared = shareLink?.shareEnabled ?? false;
+  Widget _buildSharingSwitch(BuildContext context, _ShareLink? shareLink) {
     final isReady = shareLink != null;
-    final (title, details, counts) = _buildScopeSummary(context);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.containerContentInset),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: title),
-                ),
-                const SizedBox(width: 8),
-                MergeSemantics(
-                  child: Row(
-                    children: [
-                      Text(l10n.shareEnabledLabel, style: AppStyles.formLabel(context)),
-                      const SizedBox(width: 4),
-                      Switch.adaptive(
-                        value: isShared,
-                        activeTrackColor: context.colorScheme.primary,
-                        onChanged: !isReady || _isUpdating || _isRotating
-                            ? null
-                            : (enabled) => _setSharing(_scope, enabled),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            details,
-            const SizedBox(height: 8),
-            counts,
-            const Divider(height: 24),
-            _buildShareLink(context, shareLink, isShared),
-          ],
-        ),
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(width: 8),
+          Text(AppLocalizations.of(context).shareEnabledLabel, style: AppStyles.formLabel(context)),
+          const SizedBox(width: 4),
+          Switch.adaptive(
+            value: shareLink?.shareEnabled ?? false,
+            activeTrackColor: context.colorScheme.primary,
+            onChanged: !isReady || _isUpdating || _isRotating ? null : (enabled) => _setSharing(_scope, enabled),
+          ),
+        ],
       ),
     );
-  }
-
-  (Widget, ShareDetails, ShareCounts) _buildScopeSummary(BuildContext context) {
-    final schedule = widget.schedule;
-    final Widget title;
-    final ShareDetails details;
-    final ShareCounts counts;
-    if (_scope.courseGroupId case final courseGroupId?) {
-      final group = schedule?.courseGroups.firstWhereOrNull((group) => group.id == courseGroupId);
-      final courses = schedule?.courses.where((course) => course.courseGroup == courseGroupId) ?? const [];
-      title = CourseTitleLabel(title: group?.title ?? '', color: context.colorScheme.primary, showIcon: false);
-      details = ShareDetails(
-        gradeScaleLabel: group == null || group.gradeScale.isEmpty
-            ? null
-            : GradeScaleTemplate.labelFor(group.gradeScaleTemplate ?? GradeScaleTemplate.custom),
-        reservesLine: true,
-      );
-      counts = ShareCounts(
-        classCount: courses.length,
-        assignmentCount: courses.fold(0, (total, course) => total + (course.numHomework ?? 0)),
-      );
-    } else {
-      final course = schedule?.courses.firstWhereOrNull((course) => course.id == _scope.courseId);
-      title = CourseTitleLabel(title: course?.title ?? '', color: course?.color ?? context.colorScheme.primary);
-      details = ShareDetails(
-        isOnline: course?.isOnline ?? false,
-        room: course?.room ?? '',
-        credits: course?.credits ?? 0,
-        gradeScaleLabel: course?.gradeScaleTemplate == null
-            ? null
-            : GradeScaleTemplate.labelFor(course!.gradeScaleTemplate!),
-        reservesLine: true,
-      );
-      counts = ShareCounts(assignmentCount: course?.numHomework ?? 0);
-    }
-
-    return (title, details, counts);
   }
 
   Widget _buildShareLink(BuildContext context, _ShareLink? shareLink, bool isShared) {
@@ -231,7 +181,10 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
         unawaited(
           AnalyticsService().logEvent(
             name: AnalyticsEvent.shareLinkEnable,
-            parameters: {'category': AnalyticsCategory.featureInteraction.value, 'scope': scope.queryParameters.keys.single},
+            parameters: {
+              'category': AnalyticsCategory.featureInteraction.value,
+              'scope': scope.queryParameters.keys.single,
+            },
           ),
         );
       }

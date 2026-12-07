@@ -21,15 +21,11 @@ class PillBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: BadgeColors.background(context, effectiveColor),
         borderRadius: BorderRadius.circular(2),
-        border: Border.all(
-          color: BadgeColors.border(context, effectiveColor),
-        ),
+        border: Border.all(color: BadgeColors.border(context, effectiveColor)),
       ),
       child: Text(
         text,
-        style: AppStyles.smallSecondaryText(context).copyWith(
-          color: BadgeColors.foreground(context, effectiveColor),
-        ),
+        style: AppStyles.smallSecondaryText(context).copyWith(color: BadgeColors.foreground(context, effectiveColor)),
       ),
     );
   }

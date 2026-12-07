@@ -33,15 +33,9 @@ void main() {
     group('getCategories', () {
       test('returns list of CategoryModel on successful response', () async {
         // GIVEN
-        final categoriesJson = [
-          givenCategoryJson(id: 1, title: 'Homework'),
-          givenCategoryJson(id: 2, title: 'Exams'),
-        ];
+        final categoriesJson = [givenCategoryJson(id: 1, title: 'Homework'), givenCategoryJson(id: 2, title: 'Exams')];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
 
         // WHEN
@@ -56,10 +50,7 @@ void main() {
       test('returns empty list when API returns empty array', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse([]));
 
         // WHEN
@@ -76,9 +67,7 @@ void main() {
           givenCategoryJson(id: 2, title: 'Exams', course: 3),
           givenCategoryJson(id: 3, title: 'Projects', course: 5),
         ];
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
 
         // WHEN - filter by courseId 5
         final result = await dataSource.getCategories(courseId: 5);
@@ -96,9 +85,7 @@ void main() {
           givenCategoryJson(id: 2, title: 'Exams'),
           givenCategoryJson(id: 3, title: 'Homework'),
         ];
-        when(
-          () => mockDio.get(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
+        when(() => mockDio.get(any())).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
 
         // WHEN - filter by title 'Homework'
         final result = await dataSource.getCategories(title: 'Homework');
@@ -111,19 +98,9 @@ void main() {
 
       test('parses category with weight and grades', () async {
         // GIVEN
-        final categoriesJson = [
-          givenCategoryJson(
-            id: 1,
-            weight: 30.0,
-            averageGrade: 92.5,
-            gradeByWeight: 27.75,
-          ),
-        ];
+        final categoriesJson = [givenCategoryJson(id: 1, weight: 30.0, averageGrade: 92.5, gradeByWeight: 27.75)];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
 
         // WHEN
@@ -139,10 +116,7 @@ void main() {
         // GIVEN
         final categoriesJson = [givenCategoryJson(id: 1, color: '#E21D55')];
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenAnswer((_) async => givenSuccessResponse(categoriesJson));
 
         // WHEN
@@ -161,11 +135,7 @@ void main() {
           () => mockDio.post(any(), data: any(named: 'data')),
         ).thenAnswer((_) async => givenSuccessResponse(json, statusCode: 201));
 
-        final request = CategoryRequestModel(
-          title: 'New Category',
-          color: '#4CAF50',
-          weight: '25.0',
-        );
+        final request = CategoryRequestModel(title: 'New Category', color: '#4CAF50', weight: '25.0');
 
         // WHEN
         final result = await dataSource.createCategory(1, 1, request);
@@ -182,37 +152,20 @@ void main() {
           }),
         );
 
-        final request = CategoryRequestModel(
-          title: '',
-          color: '#4CAF50',
-          weight: '25.0',
-        );
+        final request = CategoryRequestModel(title: '', color: '#4CAF50', weight: '25.0');
 
         // WHEN/THEN
-        expect(
-          () => dataSource.createCategory(1, 1, request),
-          throwsA(isA<ValidationException>()),
-        );
+        expect(() => dataSource.createCategory(1, 1, request), throwsA(isA<ValidationException>()));
       });
     });
 
     group('updateCategory', () {
       test('returns updated CategoryModel on 200 response', () async {
         // GIVEN
-        final json = givenCategoryJson(
-          id: 1,
-          title: 'Updated Category',
-          weight: 35.0,
-        );
-        when(
-          () => mockDio.put(any(), data: any(named: 'data')),
-        ).thenAnswer((_) async => givenSuccessResponse(json));
+        final json = givenCategoryJson(id: 1, title: 'Updated Category', weight: 35.0);
+        when(() => mockDio.put(any(), data: any(named: 'data'))).thenAnswer((_) async => givenSuccessResponse(json));
 
-        final request = CategoryRequestModel(
-          title: 'Updated Category',
-          color: '#FF5722',
-          weight: '35.0',
-        );
+        final request = CategoryRequestModel(title: 'Updated Category', color: '#FF5722', weight: '35.0');
 
         // WHEN
         final result = await dataSource.updateCategory(1, 1, 1, request);
@@ -226,9 +179,7 @@ void main() {
     group('deleteCategory', () {
       test('completes successfully on 204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 204));
 
         // WHEN/THEN
         expect(dataSource.deleteCategory(1, 1, 1), completes);
@@ -236,15 +187,10 @@ void main() {
 
       test('throws HeliumException on non-204 response', () async {
         // GIVEN
-        when(
-          () => mockDio.delete(any()),
-        ).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
+        when(() => mockDio.delete(any())).thenAnswer((_) async => givenSuccessResponse(null, statusCode: 500));
 
         // WHEN/THEN
-        expect(
-          () => dataSource.deleteCategory(1, 1, 1),
-          throwsA(isA<HeliumException>()),
-        );
+        expect(() => dataSource.deleteCategory(1, 1, 1), throwsA(isA<HeliumException>()));
       });
     });
 
@@ -252,36 +198,21 @@ void main() {
       test('throws NetworkException on connection timeout', () async {
         // GIVEN
         when(
-          () => mockDio.get(
-            any(),
-            queryParameters: any(named: 'queryParameters'),
-          ),
+          () => mockDio.get(any(), queryParameters: any(named: 'queryParameters')),
         ).thenThrow(givenNetworkException());
 
         // WHEN/THEN
-        expect(
-          () => dataSource.getCategories(),
-          throwsA(isA<NetworkException>()),
-        );
+        expect(() => dataSource.getCategories(), throwsA(isA<NetworkException>()));
       });
 
       test('throws UnauthorizedException on 401 response', () async {
         // GIVEN
-        when(
-          () => mockDio.post(any(), data: any(named: 'data')),
-        ).thenThrow(givenUnauthorizedException());
+        when(() => mockDio.post(any(), data: any(named: 'data'))).thenThrow(givenUnauthorizedException());
 
-        final request = CategoryRequestModel(
-          title: 'Test',
-          color: '#4CAF50',
-          weight: '25.0',
-        );
+        final request = CategoryRequestModel(title: 'Test', color: '#4CAF50', weight: '25.0');
 
         // WHEN/THEN
-        expect(
-          () => dataSource.createCategory(1, 1, request),
-          throwsA(isA<UnauthorizedException>()),
-        );
+        expect(() => dataSource.createCategory(1, 1, request), throwsA(isA<UnauthorizedException>()));
       });
     });
   });

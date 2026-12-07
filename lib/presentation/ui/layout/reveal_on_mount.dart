@@ -41,9 +41,6 @@ class _RevealOnMountState extends State<RevealOnMount> {
 
   void _reveal(Duration _) {
     if (!mounted) return;
-    RevealOnMount.ensureVisible(
-      context,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    );
+    RevealOnMount.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
   }
 }

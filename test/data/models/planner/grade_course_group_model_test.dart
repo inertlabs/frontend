@@ -36,10 +36,7 @@ void main() {
         final group = GradeCourseGroupModel.fromJson(json);
 
         // THEN
-        expect(
-          group.gradeScale.map((band) => band.gradePoint),
-          [0.0, 1.0, 2.0, 3.0, 4.0],
-        );
+        expect(group.gradeScale.map((band) => band.gradePoint), [0.0, 1.0, 2.0, 3.0, 4.0]);
       });
 
       test('parses each series item GPA, with no GPA yet as null', () {
@@ -56,11 +53,11 @@ void main() {
         final group = GradeCourseGroupModel.fromJson(json);
 
         // THEN
-        expect(
-          group.homeworkSeries.map((item) => item.gpa),
-          [null, 3.5, null],
-          reason: '-1 marks a point before any class with credits is graded',
-        );
+        expect(group.homeworkSeries.map((item) => item.gpa), [
+          null,
+          3.5,
+          null,
+        ], reason: '-1 marks a point before any class with credits is graded');
       });
     });
   });

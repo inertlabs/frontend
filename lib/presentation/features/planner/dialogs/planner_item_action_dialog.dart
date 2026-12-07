@@ -11,12 +11,7 @@ class PlannerItemAction {
   final VoidCallback onTap;
   final Color? iconColor;
 
-  const PlannerItemAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.iconColor,
-  });
+  const PlannerItemAction({required this.icon, required this.label, required this.onTap, this.iconColor});
 }
 
 /// Shows an adaptive action menu for a planner item that can't be edited in
@@ -91,9 +86,7 @@ Widget _buildContent(
 }) {
   return Material(
     color: menuContext.colorScheme.surface,
-    borderRadius: isMobile
-        ? const BorderRadius.vertical(top: Radius.circular(16))
-        : BorderRadius.circular(8),
+    borderRadius: isMobile ? const BorderRadius.vertical(top: Radius.circular(16)) : BorderRadius.circular(8),
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -110,18 +103,11 @@ Widget _buildContent(
                     Icon(icon, size: 14, color: color),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        title,
-                        style: AppStyles.formText(menuContext).copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: Text(title, style: AppStyles.formText(menuContext).copyWith(fontWeight: FontWeight.w600)),
                     ),
                     if (!isMobile)
                       IconButton(
-                        style: IconButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
+                        style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                         onPressed: () => Navigator.of(menuContext).pop(),
                         icon: Icon(
                           Icons.close,
@@ -138,16 +124,12 @@ Widget _buildContent(
                     Icon(
                       Icons.calendar_today_outlined,
                       size: 14,
-                      color: menuContext.colorScheme.onSurface.withValues(
-                        alpha: 0.75,
-                      ),
+                      color: menuContext.colorScheme.onSurface.withValues(alpha: 0.75),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       whenLabel,
-                      style: AppStyles.formText(menuContext).copyWith(
-                        color: menuContext.colorScheme.onSurface,
-                      ),
+                      style: AppStyles.formText(menuContext).copyWith(color: menuContext.colorScheme.onSurface),
                     ),
                   ],
                 ),
@@ -181,11 +163,7 @@ Widget _buildMenuItem({
   Color? iconColor,
 }) {
   return ListTile(
-    leading: Icon(
-      icon,
-      color: iconColor ?? context.colorScheme.primary,
-      size: 20,
-    ),
+    leading: Icon(icon, color: iconColor ?? context.colorScheme.primary, size: 20),
     title: Text(label, style: AppStyles.formText(context)),
     onTap: onTap,
     dense: true,

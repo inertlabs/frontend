@@ -6,9 +6,9 @@ enum AnalyticsCategory {
 
   String get value => switch (this) {
     AnalyticsCategory.featureInteraction => 'feature_interaction',
-    AnalyticsCategory.onboarding         => 'onboarding',
-    AnalyticsCategory.edgeCase           => 'edge_case',
-    AnalyticsCategory.operational        => 'operational',
+    AnalyticsCategory.onboarding => 'onboarding',
+    AnalyticsCategory.edgeCase => 'edge_case',
+    AnalyticsCategory.operational => 'operational',
   };
 }
 
@@ -29,6 +29,7 @@ class AnalyticsEvent {
   static const String categoryCreate = 'helium_category_create';
   static const String connectAllow = 'helium_connect_allow';
   static const String connectDeny = 'helium_connect_deny';
+  static const String connectOpen = 'helium_connect_open';
   static const String connectedAppRevoke = 'helium_connected_app_revoke';
   static const String conflictResolve = 'helium_conflict_resolve';
   static const String courseCreate = 'helium_course_create';
@@ -57,6 +58,7 @@ class AnalyticsEvent {
   static const String search = 'helium_search';
   static const String shareImport = 'helium_share_import';
   static const String shareLinkEnable = 'helium_share_link_enable';
+  static const String sharePreviewOpen = 'helium_share_preview_open';
   static const String themeSelect = 'helium_theme_select';
   static const String todosExportCsv = 'helium_todos_export_csv';
 

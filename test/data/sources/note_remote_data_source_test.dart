@@ -37,11 +37,7 @@ void main() {
           data: any(named: 'data'),
           options: any(named: 'options'),
         ),
-      ).thenAnswer(
-        (_) async => givenSuccessResponse(
-          givenNoteJson(updatedAt: '2026-10-07T12:00:05.000001Z'),
-        ),
-      );
+      ).thenAnswer((_) async => givenSuccessResponse(givenNoteJson(updatedAt: '2026-10-07T12:00:05.000001Z')));
 
       // WHEN
       final result = await dataSource.updateNote(
@@ -51,13 +47,15 @@ void main() {
       );
 
       // THEN
-      final options = verify(
-        () => mockDio.patch(
-          any(),
-          data: any(named: 'data'),
-          options: captureAny(named: 'options'),
-        ),
-      ).captured.single as Options;
+      final options =
+          verify(
+                () => mockDio.patch(
+                  any(),
+                  data: any(named: 'data'),
+                  options: captureAny(named: 'options'),
+                ),
+              ).captured.single
+              as Options;
       expect(options.headers?['If-Match'], '2026-10-07T12:00:00.123456Z');
       expect(
         result?.version,
@@ -77,10 +75,7 @@ void main() {
       ).thenAnswer((_) async => givenSuccessResponse(givenNoteJson()));
 
       // WHEN
-      await dataSource.updateNote(
-        noteId: 1,
-        request: NoteRequestModel(title: 'Note'),
-      );
+      await dataSource.updateNote(noteId: 1, request: NoteRequestModel(title: 'Note'));
 
       // THEN
       final options = verify(
@@ -114,13 +109,7 @@ void main() {
       // THEN
       await expectLater(
         call,
-        throwsA(
-          isA<ConflictException>().having(
-            (e) => e.latest['title'],
-            'latest title',
-            'Changed elsewhere',
-          ),
-        ),
+        throwsA(isA<ConflictException>().having((e) => e.latest['title'], 'latest title', 'Changed elsewhere')),
       );
     });
   });

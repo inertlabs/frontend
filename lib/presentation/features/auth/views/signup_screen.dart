@@ -77,10 +77,8 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
       _nextRoute = NextRoute.read(GoRouterState.of(context).uri.queryParameters);
     });
 
-    _termsRecognizer = TapGestureRecognizer()
-      ..onTap = () => UrlHelpers.launchWebUrl(AppConstants.termsUrl);
-    _privacyRecognizer = TapGestureRecognizer()
-      ..onTap = () => UrlHelpers.launchWebUrl(AppConstants.privacyUrl);
+    _termsRecognizer = TapGestureRecognizer()..onTap = () => UrlHelpers.launchWebUrl(AppConstants.termsUrl);
+    _privacyRecognizer = TapGestureRecognizer()..onTap = () => UrlHelpers.launchWebUrl(AppConstants.privacyUrl);
 
     _localeDetection = _formController.detectLocale();
 
@@ -117,27 +115,18 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
             // Check if account setup is complete. Default to false for OAuth
             // (new users won't have the pref yet, and the setup screen handles
             // the already-complete case by redirecting immediately).
-            final setupStateCode =
-                PrefService().getInt(SettingsPrefKey.setupState.key);
-            final isSetupComplete = setupStateCode == null
-                ? !wasOAuthFlow
-                : setupStateCode == SetupState.complete.code;
+            final setupStateCode = PrefService().getInt(SettingsPrefKey.setupState.key);
+            final isSetupComplete = setupStateCode == null ? !wasOAuthFlow : setupStateCode == SetupState.complete.code;
 
             if (!isSetupComplete) {
-              context.replace(
-                NextRoute.carry(AppRoute.setupAccountScreen, _nextRoute),
-              );
+              context.replace(NextRoute.carry(AppRoute.setupAccountScreen, _nextRoute));
             } else {
               // Redirect to intended destination or default to planner
               context.replace(_nextRoute ?? AppRoute.plannerScreen);
             }
           } else if (state is AuthRegistered) {
             TextInput.finishAutofillContext();
-            showSnackBar(
-              context,
-              AppLocalizations.of(context).signUpVerificationSentMessage,
-              seconds: 6,
-            );
+            showSnackBar(context, AppLocalizations.of(context).signUpVerificationSentMessage, seconds: 6);
 
             final email = state.email;
             if (email == null || email.isEmpty) {
@@ -151,13 +140,11 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
             }
 
             if (!context.mounted) return;
-            context.go(NextRoute.carry(
-              '${AppRoute.verifyEmailScreen}?email=${Uri.encodeComponent(email)}',
-              _nextRoute,
-            ));
+            context.go(
+              NextRoute.carry('${AppRoute.verifyEmailScreen}?email=${Uri.encodeComponent(email)}', _nextRoute),
+            );
           } else if (state is AuthError) {
-            final isLinkRequired =
-                state.code == OAuthSignInService.linkRequiredCode;
+            final isLinkRequired = state.code == OAuthSignInService.linkRequiredCode;
             showSnackBar(
               context,
               state.message!,
@@ -215,9 +202,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(child: buildMainArea(context));
   }
 
   @override
@@ -255,11 +240,9 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
                             AppLocalizations.of(context).authOrDivider,
-                            style: AppStyles.standardBodyText(context).copyWith(
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.6,
-                              ),
-                            ),
+                            style: AppStyles.standardBodyText(
+                              context,
+                            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
                           ),
                         ),
                         const Expanded(child: Divider()),
@@ -336,20 +319,13 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
                     children: [
                       Icon(
                         Icons.arrow_back,
-                        size: Responsive.getIconSize(
-                          context,
-                          mobile: 18,
-                          tablet: 20,
-                          desktop: 22,
-                        ),
+                        size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
                         color: context.colorScheme.primary,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         AppLocalizations.of(context).authBackToSignInLink,
-                        style: AppStyles.buttonText(
-                          context,
-                        ).copyWith(color: context.colorScheme.primary),
+                        style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
                       ),
                     ],
                   ),
@@ -374,9 +350,9 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
     return RichText(
       textAlign: TextAlign.center,
       text: TextSpan(
-        style: AppStyles.formText(context).copyWith(
-          color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-        ),
+        style: AppStyles.formText(
+          context,
+        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
         children: LinkedText.spans(
           l10n.signUpLegalNotice(termsOfService, privacyPolicy),
           links: {termsOfService: _termsRecognizer, privacyPolicy: _privacyRecognizer},

@@ -26,16 +26,10 @@ int? toInt(dynamic value) {
   return null;
 }
 
-List<IdOrEntity<T>> idOrEntityListFrom<T extends BaseModel>(
-  List<dynamic> data,
-  Function fromJson,
-) {
+List<IdOrEntity<T>> idOrEntityListFrom<T extends BaseModel>(List<dynamic> data, Function fromJson) {
   return data.map((item) => IdOrEntity<T>.from(item, fromJson)).toList();
 }
 
-IdOrEntity<T> idOrEntityFrom<T extends BaseModel>(
-  dynamic data,
-  Function fromJson,
-) {
+IdOrEntity<T> idOrEntityFrom<T extends BaseModel>(dynamic data, Function fromJson) {
   return IdOrEntity<T>.from(data, fromJson);
 }

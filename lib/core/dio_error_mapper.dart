@@ -27,22 +27,16 @@ class DioErrorMapper {
       case DioExceptionType.receiveTimeout:
         _log.warning('DioException occurred, timeout', e, s);
 
-        return NetworkException(
-          message: LocaleNotifier().localizations.networkTimedOutMessage,
-          code: 'TIMEOUT',
-        );
+        return NetworkException(message: LocaleNotifier().localizations.networkTimedOutMessage, code: 'TIMEOUT');
 
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
         final responseType = responseData?.runtimeType;
-        final summary =
-            'Dio bad response received, status: $statusCode, dataType: $responseType';
+        final summary = 'Dio bad response received, status: $statusCode, dataType: $responseType';
         if (statusCode == 400) {
           _log.warning(summary);
           final parsedError = ApiErrorParser.parse(responseData);
-          final errorMessage = parsedError.displayMessage.isNotEmpty
-              ? parsedError.displayMessage
-              : _serverErrorMessage;
+          final errorMessage = parsedError.displayMessage.isNotEmpty ? parsedError.displayMessage : _serverErrorMessage;
 
           return ValidationException(
             message: errorMessage,
@@ -60,66 +54,28 @@ class DioErrorMapper {
           _ => statusCode.toString(),
         };
         return switch (statusCode) {
-          401 => UnauthorizedException(
-            message: message,
-            code: code,
-            httpStatusCode: 401,
-            details: responseData,
-          ),
-          403 => UnauthorizedException(
-            message: message,
-            code: code,
-            httpStatusCode: 403,
-            details: responseData,
-          ),
-          404 => NotFoundException(
-            message: message,
-            code: code,
-            details: responseData,
-          ),
-          429 => ServerException(
-            message: message,
-            code: code,
-            httpStatusCode: 429,
-            details: responseData,
-          ),
-          500 => ServerException(
-            message: message,
-            code: code,
-            httpStatusCode: 500,
-            details: responseData,
-          ),
-          _ => ServerException(
-            message: message,
-            code: code,
-            httpStatusCode: statusCode,
-            details: responseData,
-          ),
+          401 => UnauthorizedException(message: message, code: code, httpStatusCode: 401, details: responseData),
+          403 => UnauthorizedException(message: message, code: code, httpStatusCode: 403, details: responseData),
+          404 => NotFoundException(message: message, code: code, details: responseData),
+          429 => ServerException(message: message, code: code, httpStatusCode: 429, details: responseData),
+          500 => ServerException(message: message, code: code, httpStatusCode: 500, details: responseData),
+          _ => ServerException(message: message, code: code, httpStatusCode: statusCode, details: responseData),
         };
 
       case DioExceptionType.connectionError:
         _log.warning('DioException occurred, connection error', e, s);
 
-        return NetworkException(
-          message: _unreachableMessage,
-          code: 'NETWORK_ERROR',
-        );
+        return NetworkException(message: _unreachableMessage, code: 'NETWORK_ERROR');
 
       case DioExceptionType.unknown:
         _log.severe('DioException occurred, unknown error', e, s);
 
-        return NetworkException(
-          message: _unreachableMessage,
-          code: 'NETWORK_ERROR',
-        );
+        return NetworkException(message: _unreachableMessage, code: 'NETWORK_ERROR');
 
       default:
         _log.severe('DioException occurred, unhandled type: ${e.type}', e, s);
 
-        return NetworkException(
-          message: _unreachableMessage,
-          code: 'NETWORK_ERROR',
-        );
+        return NetworkException(message: _unreachableMessage, code: 'NETWORK_ERROR');
     }
   }
 
@@ -145,9 +101,7 @@ class DioErrorMapper {
     }
 
     final parsedError = ApiErrorParser.parse(e.response?.data);
-    return parsedError.displayMessage.isNotEmpty
-        ? parsedError.displayMessage
-        : null;
+    return parsedError.displayMessage.isNotEmpty ? parsedError.displayMessage : null;
   }
 
   static String get _unreachableMessage => LocaleNotifier().localizations.networkUnreachableMessage;

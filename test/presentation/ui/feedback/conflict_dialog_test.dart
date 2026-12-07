@@ -7,10 +7,7 @@ import 'package:heliumapp/presentation/ui/feedback/conflict_dialog.dart';
 void main() {
   ConflictResolution? resolution;
 
-  Future<void> givenDialogIsOpen(
-    WidgetTester tester, {
-    bool canKeepEditing = false,
-  }) async {
+  Future<void> givenDialogIsOpen(WidgetTester tester, {bool canKeepEditing = false}) async {
     resolution = null;
     await tester.pumpWidget(
       MaterialApp(
@@ -20,12 +17,11 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () async =>
-                  resolution = await confirmConflictResolution(
-                    context,
-                    canKeepEditing: canKeepEditing,
-                    message: ConflictMessage.changedAt(AppLocalizations.of(context), null),
-                  ),
+              onPressed: () async => resolution = await confirmConflictResolution(
+                context,
+                canKeepEditing: canKeepEditing,
+                message: ConflictMessage.changedAt(AppLocalizations.of(context), null),
+              ),
               child: const Text('open'),
             ),
           ),
@@ -87,8 +83,7 @@ void main() {
     final discard = tester.getRect(find.text('Discard Changes'));
     final keepEditing = tester.getRect(find.text('Keep Editing'));
     expect(keepEditing.center.dy, discard.center.dy);
-    expect(save.top, greaterThan(discard.bottom),
-        reason: 'Saving, the answer the message asks about, has its own row');
+    expect(save.top, greaterThan(discard.bottom), reason: 'Saving, the answer the message asks about, has its own row');
   });
 
   testWidgets('tapping outside does not dismiss it', (tester) async {

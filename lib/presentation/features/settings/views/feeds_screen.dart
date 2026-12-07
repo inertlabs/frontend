@@ -37,10 +37,8 @@ class _FeedsScreenState extends State<FeedsScreen> {
     return slug != null
         ? PrivateFeedModel(
             eventsPrivateUrl: '${ApiUrl.baseUrl}/feed/private/$slug/events.ics',
-            homeworkPrivateUrl:
-                '${ApiUrl.baseUrl}/feed/private/$slug/homework.ics',
-            courseSchedulesPrivateUrl:
-                '${ApiUrl.baseUrl}/feed/private/$slug/courseschedules.ics',
+            homeworkPrivateUrl: '${ApiUrl.baseUrl}/feed/private/$slug/homework.ics',
+            courseSchedulesPrivateUrl: '${ApiUrl.baseUrl}/feed/private/$slug/courseschedules.ics',
             allPrivateUrl: '${ApiUrl.baseUrl}/feed/private/$slug/all.ics',
           )
         : null;
@@ -65,8 +63,7 @@ class _FeedsScreenState extends State<FeedsScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () =>
-                    UrlHelpers.launchWebUrl(AppConstants.supportFeedsUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportFeedsUrl),
               ),
             ),
           ),
@@ -121,21 +118,14 @@ class _FeedsScreenState extends State<FeedsScreen> {
                   child: Icon(
                     icon,
                     color: color,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 24,
-                      tablet: 26,
-                      desktop: 28,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 24, tablet: 26, desktop: 28),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: AppStyles.featureText(context)),
-                    ],
+                    children: [Text(label, style: AppStyles.featureText(context))],
                   ),
                 ),
               ],
@@ -162,12 +152,7 @@ class _FeedsScreenState extends State<FeedsScreen> {
               ),
               child: Icon(
                 Icons.block_outlined,
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 40,
-                  tablet: 44,
-                  desktop: 48,
-                ),
+                size: Responsive.getIconSize(context, mobile: 40, tablet: 44, desktop: 48),
                 color: context.colorScheme.error,
               ),
             ),
@@ -207,20 +192,12 @@ class _FeedsScreenState extends State<FeedsScreen> {
     context.read<AuthBloc>().add(DisablePrivateFeedsEvent());
   }
 
-  Widget _buildFeedsEnabledArea(
-    String allUrl,
-    String homeworkUrl,
-    String eventsUrl,
-    String courseScheduleUrl,
-  ) {
+  Widget _buildFeedsEnabledArea(String allUrl, String homeworkUrl, String eventsUrl, String courseScheduleUrl) {
     return HeliumFullScreenScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          WarningContainer(
-            text: AppLocalizations.of(context).feedsSecretWarning,
-            icon: Icons.privacy_tip_outlined,
-          ),
+          WarningContainer(text: AppLocalizations.of(context).feedsSecretWarning, icon: Icons.privacy_tip_outlined),
 
           const SizedBox(height: 12),
 

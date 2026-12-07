@@ -30,10 +30,7 @@ Future<void> main() async {
   try {
     final driver = await FlutterDriver.connect();
     _connectedDriver = driver;
-    final jsonResult = await driver.requestData(
-      null,
-      timeout: const Duration(minutes: 20),
-    );
+    final jsonResult = await driver.requestData(null, timeout: const Duration(minutes: 20));
     final response = Response.fromJson(jsonResult);
     await driver.close();
     await server.close();
@@ -48,24 +45,15 @@ Future<void> main() async {
 
 /// Starts an HTTP server that receives test results and prints them immediately.
 Future<HttpServer> _startLogServer() async {
-  final server = await HttpServer.bind(
-    InternetAddress.loopbackIPv4,
-    _logServerPort,
-  );
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, _logServerPort);
   // ignore: avoid_print
   print('${_grey}Log server started on port $_logServerPort$_reset\n');
 
   server.listen((request) async {
     // Add CORS headers for browser requests
     request.response.headers.add('Access-Control-Allow-Origin', '*');
-    request.response.headers.add(
-      'Access-Control-Allow-Methods',
-      'POST, OPTIONS',
-    );
-    request.response.headers.add(
-      'Access-Control-Allow-Headers',
-      'Content-Type',
-    );
+    request.response.headers.add('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    request.response.headers.add('Access-Control-Allow-Headers', 'Content-Type');
 
     // Handle CORS preflight
     if (request.method == 'OPTIONS') {
@@ -98,9 +86,7 @@ Future<void> _processResult(Map<String, dynamic> data) async {
   switch (type) {
     case 'init':
       // ignore: avoid_print
-      print(
-        '${_cyan}Running integration tests against: ${data['environment']}$_reset',
-      );
+      print('${_cyan}Running integration tests against: ${data['environment']}$_reset');
       // ignore: avoid_print
       print('${_cyan}API host: ${data['apiHost']}$_reset');
       // ignore: avoid_print

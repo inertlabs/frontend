@@ -37,11 +37,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
         ? MultiBlocListener(listeners: listeners, child: buildDialog(context))
         : buildDialog(context);
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: _onPopInvoked,
-      child: dialog,
-    );
+    return PopScope(canPop: false, onPopInvokedWithResult: _onPopInvoked, child: dialog);
   }
 
   List<BlocListener<dynamic, dynamic>> buildListeners(BuildContext context) {
@@ -71,8 +67,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
                 buildDialogHeader(),
                 Flexible(
                   child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        PlatformBehavior.keyboardDismissBehavior,
+                    keyboardDismissBehavior: PlatformBehavior.keyboardDismissBehavior,
                     padding: AppConstants.dialogContentPadding,
                     child: _buildForm(context),
                   ),
@@ -99,8 +94,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) => HeliumFullScreenScrollView(
-                  keyboardDismissBehavior:
-                      PlatformBehavior.keyboardDismissBehavior,
+                  keyboardDismissBehavior: PlatformBehavior.keyboardDismissBehavior,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight - HeliumFullScreenScrollView.insetOf(context),
@@ -111,10 +105,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildForm(context, includeSecondaryActions: false),
-                          ?secondaryActions,
-                        ],
+                        children: [_buildForm(context, includeSecondaryActions: false), ?secondaryActions],
                       ),
                     ),
                   ),
@@ -134,10 +125,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (isLoading)
-            _buildLoadingArea(context)
-          else
-            buildMainArea(context),
+          if (isLoading) _buildLoadingArea(context) else buildMainArea(context),
 
           if (includeSecondaryActions) ?buildSecondaryActions(),
 
@@ -177,9 +165,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
             child: buildMainArea(context),
           ),
         ),
-        const Positioned.fill(
-          child: Center(child: LoadingIndicator(expanded: false)),
-        ),
+        const Positioned.fill(child: Center(child: LoadingIndicator(expanded: false))),
       ],
     );
   }

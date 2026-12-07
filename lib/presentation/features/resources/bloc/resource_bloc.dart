@@ -36,24 +36,16 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
     on<CreateResourceEvent>(_onCreateResource);
     on<UpdateResourceEvent>(_onUpdateResource);
     on<DeleteResourceEvent>(_onDeleteResource);
-    on<ResetResourcesEvent>(
-      (event, emit) => emit(ResourcesInitial(origin: EventOrigin.bloc)),
-    );
+    on<ResetResourcesEvent>((event, emit) => emit(ResourcesInitial(origin: EventOrigin.bloc)));
   }
 
-  Future<void> _onFetchResourcesScreenData(
-    FetchResourcesScreenDataEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onFetchResourcesScreenData(FetchResourcesScreenDataEvent event, Emitter<ResourceState> emit) async {
     if (!event.passive) emit(ResourcesLoading(origin: event.origin));
     try {
       final results = await Future.wait([
         resourceRepository.getResourceGroups(forceRefresh: event.forceRefresh),
         resourceRepository.getResources(forceRefresh: event.forceRefresh),
-        courseRepository.getCourses(
-          shownOnCalendar: true,
-          forceRefresh: event.forceRefresh,
-        ),
+        courseRepository.getCourses(shownOnCalendar: true, forceRefresh: event.forceRefresh),
         noteRepository.getNotes(linkedEntityType: 'resource', includeContent: true, forceRefresh: event.forceRefresh),
         attachmentRepository.getAttachments(forceRefresh: event.forceRefresh),
       ]);
@@ -73,11 +65,7 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
         ),
       );
     } on HeliumException catch (e) {
-      emit(ResourcesError(
-        origin: event.origin,
-        message: e.message,
-        background: event.background,
-      ));
+      emit(ResourcesError(origin: event.origin, message: e.message, background: event.background));
     } catch (e) {
       emit(
         ResourcesError(
@@ -89,10 +77,7 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
     }
   }
 
-  Future<void> _onFetchResourceScreenDataEvent(
-    FetchResourceScreenDataEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onFetchResourceScreenDataEvent(FetchResourceScreenDataEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
       final results = await Future.wait([
@@ -105,11 +90,7 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
             forceRefresh: event.forceRefresh,
           ),
         if (event.resourceId != null)
-          noteRepository.getNotes(
-            resourceId: event.resourceId,
-            includeContent: true,
-            forceRefresh: event.forceRefresh,
-          ),
+          noteRepository.getNotes(resourceId: event.resourceId, includeContent: true, forceRefresh: event.forceRefresh),
       ]);
 
       final courses = results[0] as List<CourseModel>;
@@ -155,37 +136,19 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
     }
   }
 
-  Future<void> _onCreateResourceGroup(
-    CreateResourceGroupEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onCreateResourceGroup(CreateResourceGroupEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
-      final resourceGroup = await resourceRepository.createResourceGroup(
-        request: event.request,
-      );
-      emit(
-        ResourceGroupCreated(
-          origin: event.origin,
-          resourceGroup: resourceGroup,
-        ),
-      );
+      final resourceGroup = await resourceRepository.createResourceGroup(request: event.request);
+      emit(ResourceGroupCreated(origin: event.origin, resourceGroup: resourceGroup));
     } on HeliumException catch (e) {
       emit(ResourcesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ResourcesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ResourcesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateResourceGroup(
-    UpdateResourceGroupEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onUpdateResourceGroup(UpdateResourceGroupEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
       final resourceGroup = await resourceRepository.updateResourceGroup(
@@ -193,88 +156,50 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
         request: event.request,
         version: event.version,
       );
-      emit(
-        ResourceGroupUpdated(
-          origin: event.origin,
-          resourceGroup: resourceGroup,
-        ),
-      );
+      emit(ResourceGroupUpdated(origin: event.origin, resourceGroup: resourceGroup));
     } on ConflictException catch (e) {
-      emit(ResourceGroupConflict(
-        origin: event.origin,
-        latest: ResourceGroupModel.fromJson(e.latest),
-      ));
+      emit(ResourceGroupConflict(origin: event.origin, latest: ResourceGroupModel.fromJson(e.latest)));
     } on HeliumException catch (e) {
       emit(ResourcesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ResourcesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ResourcesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onDeleteResourceGroup(
-    DeleteResourceGroupEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onDeleteResourceGroup(DeleteResourceGroupEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
       await resourceRepository.deleteResourceGroup(id: event.resourceGroupId);
-      emit(
-        ResourceGroupDeleted(origin: event.origin, id: event.resourceGroupId),
-      );
+      emit(ResourceGroupDeleted(origin: event.origin, id: event.resourceGroupId));
     } on HeliumException catch (e) {
       emit(ResourcesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ResourcesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ResourcesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onCreateResource(
-    CreateResourceEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onCreateResource(CreateResourceEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
-      final resource = await resourceRepository.createResource(
-        groupId: event.resourceGroupId,
-        request: event.request,
+      final resource = await resourceRepository.createResource(groupId: event.resourceGroupId, request: event.request);
+      final linkedNoteSave = await _linkedNoteSaver.saveForNewEntity(event.noteContent, resourceId: resource.id);
+      emit(
+        ResourceCreated(
+          origin: event.origin,
+          resource: resource,
+          redirectToNotebook: event.redirectToNotebook,
+          linkedNoteId: linkedNoteSave.noteId,
+          linkedNoteSave: linkedNoteSave,
+        ),
       );
-      final linkedNoteSave = await _linkedNoteSaver.saveForNewEntity(
-        event.noteContent,
-        resourceId: resource.id,
-      );
-      emit(ResourceCreated(
-        origin: event.origin,
-        resource: resource,
-        redirectToNotebook: event.redirectToNotebook,
-        linkedNoteId: linkedNoteSave.noteId,
-        linkedNoteSave: linkedNoteSave,
-      ));
     } on HeliumException catch (e) {
       emit(ResourcesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ResourcesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ResourcesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateResource(
-    UpdateResourceEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onUpdateResource(UpdateResourceEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
       final saved = await _linkedNoteSaver.saveWithEntity(
@@ -289,60 +214,44 @@ class ResourceBloc extends Bloc<ResourceEvent, ResourceState> {
       );
       final conflict = saved.entityConflict;
       if (conflict != null) {
-        emit(ResourceConflict(
-          origin: event.origin,
-          latest: ResourceModel.fromJson(conflict.latest),
-          linkedNoteSave: saved.note,
-        ));
+        emit(
+          ResourceConflict(
+            origin: event.origin,
+            latest: ResourceModel.fromJson(conflict.latest),
+            linkedNoteSave: saved.note,
+          ),
+        );
         return;
       }
       if (saved.entityFailure case final failure?) {
-        emit(ResourcesError(
-          origin: event.origin,
-          message: failure.message,
-          linkedNoteSave: saved.note,
-        ));
+        emit(ResourcesError(origin: event.origin, message: failure.message, linkedNoteSave: saved.note));
         return;
       }
-      emit(ResourceUpdated(
-        origin: event.origin,
-        resource: saved.entity!,
-        redirectToNotebook: event.redirectToNotebook,
-        linkedNoteId: saved.note!.noteId,
-        linkedNoteSave: saved.note,
-      ));
+      emit(
+        ResourceUpdated(
+          origin: event.origin,
+          resource: saved.entity!,
+          redirectToNotebook: event.redirectToNotebook,
+          linkedNoteId: saved.note!.noteId,
+          linkedNoteSave: saved.note,
+        ),
+      );
     } on HeliumException catch (e) {
       emit(ResourcesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ResourcesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ResourcesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onDeleteResource(
-    DeleteResourceEvent event,
-    Emitter<ResourceState> emit,
-  ) async {
+  Future<void> _onDeleteResource(DeleteResourceEvent event, Emitter<ResourceState> emit) async {
     emit(ResourcesLoading(origin: event.origin));
     try {
-      await resourceRepository.deleteResource(
-        groupId: event.resourceGroupId,
-        resourceId: event.resourceId,
-      );
+      await resourceRepository.deleteResource(groupId: event.resourceGroupId, resourceId: event.resourceId);
       emit(ResourceDeleted(origin: event.origin, id: event.resourceId));
     } on HeliumException catch (e) {
       emit(ResourcesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(
-        ResourcesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-        ),
-      );
+      emit(ResourcesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 }

@@ -74,16 +74,13 @@ class HeliumColors {
     if (ContrastService().increaseContrast) {
       return highestContrastTextColor(backgroundColor);
     }
-    return backgroundColor.computeLuminance() > 0.5
-        ? Colors.black
-        : Colors.white;
+    return backgroundColor.computeLuminance() > 0.5 ? Colors.black : Colors.white;
   }
 
   /// Whichever of black or white reads better on [backgroundColor]; always
   /// clears WCAG AA (4.5:1).
   static Color highestContrastTextColor(Color backgroundColor) {
-    return contrastRatio(Colors.black, backgroundColor) >=
-            contrastRatio(Colors.white, backgroundColor)
+    return contrastRatio(Colors.black, backgroundColor) >= contrastRatio(Colors.white, backgroundColor)
         ? Colors.black
         : Colors.white;
   }
@@ -116,9 +113,9 @@ extension ContrastingColor on Color {
   /// Returns a contrasting text color (white or black) based on luminance.
   /// Results are cached by color value for efficiency.
   Color get contrasting => _cache.putIfAbsent(
-        (toARGB32() << 1) | (ContrastService().increaseContrast ? 1 : 0),
-        () => HeliumColors.contrastingTextColor(this),
-      );
+    (toARGB32() << 1) | (ContrastService().increaseContrast ? 1 : 0),
+    () => HeliumColors.contrastingTextColor(this),
+  );
 }
 
 /// Helpers for creating badge-style backgrounds that work in both light and dark mode.
@@ -128,20 +125,12 @@ class BadgeColors {
   /// Creates a subtle background tint by blending the color with the surface.
   /// Works in both light and dark mode, unlike alpha transparency.
   static Color background(BuildContext context, Color color) {
-    return Color.lerp(
-      context.colorScheme.surface,
-      color,
-      0.15,
-    )!;
+    return Color.lerp(context.colorScheme.surface, color, 0.15)!;
   }
 
   /// Creates a border color by blending the color with the surface at higher ratio
   static Color border(BuildContext context, Color color) {
-    return Color.lerp(
-      context.colorScheme.surface,
-      color,
-      0.35,
-    )!;
+    return Color.lerp(context.colorScheme.surface, color, 0.35)!;
   }
 
   /// Returns a foreground color (for text/icons) that ensures readability.

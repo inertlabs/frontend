@@ -11,10 +11,7 @@ abstract class HomeworkRepository {
     bool forceRefresh = false,
   });
 
-  Future<HomeworkModel> getHomework({
-    required int id,
-    bool forceRefresh = false,
-  });
+  Future<HomeworkModel> getHomework({required int id, bool forceRefresh = false});
 
   Future<HomeworkModel> createHomework({
     required int groupId,

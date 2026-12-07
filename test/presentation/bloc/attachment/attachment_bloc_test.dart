@@ -20,9 +20,7 @@ void main() {
 
   setUp(() {
     mockAttachmentRepository = MockAttachmentRepository();
-    attachmentBloc = AttachmentBloc(
-      attachmentRepository: mockAttachmentRepository,
-    );
+    attachmentBloc = AttachmentBloc(attachmentRepository: mockAttachmentRepository);
   });
 
   tearDown(() {
@@ -50,19 +48,11 @@ void main() {
         act: (bloc) => bloc.add(FetchAttachmentsEvent()),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsFetched>().having(
-            (s) => s.attachments.length,
-            'attachments length',
-            3,
-          ),
+          isA<AttachmentsFetched>().having((s) => s.attachments.length, 'attachments length', 3),
         ],
         verify: (_) {
           verify(
-            () => mockAttachmentRepository.getAttachments(
-              eventId: null,
-              homeworkId: null,
-              courseId: null,
-            ),
+            () => mockAttachmentRepository.getAttachments(eventId: null, homeworkId: null, courseId: null),
           ).called(1);
         },
       );
@@ -71,24 +61,14 @@ void main() {
         'emits [AttachmentsLoading, AttachmentsFetched] with homeworkId filter',
         build: () {
           when(
-            () => mockAttachmentRepository.getAttachments(
-              eventId: null,
-              homeworkId: 5,
-              courseId: null,
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createAttachments(count: 2, homeworkId: 5),
-          );
+            () => mockAttachmentRepository.getAttachments(eventId: null, homeworkId: 5, courseId: null),
+          ).thenAnswer((_) async => MockModels.createAttachments(count: 2, homeworkId: 5));
           return attachmentBloc;
         },
         act: (bloc) => bloc.add(FetchAttachmentsEvent(homeworkId: 5)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsFetched>().having(
-            (s) => s.attachments.length,
-            'attachments length',
-            2,
-          ),
+          isA<AttachmentsFetched>().having((s) => s.attachments.length, 'attachments length', 2),
         ],
       );
 
@@ -96,24 +76,14 @@ void main() {
         'emits [AttachmentsLoading, AttachmentsFetched] with eventId filter',
         build: () {
           when(
-            () => mockAttachmentRepository.getAttachments(
-              eventId: 3,
-              homeworkId: null,
-              courseId: null,
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createAttachments(count: 1, eventId: 3),
-          );
+            () => mockAttachmentRepository.getAttachments(eventId: 3, homeworkId: null, courseId: null),
+          ).thenAnswer((_) async => MockModels.createAttachments(count: 1, eventId: 3));
           return attachmentBloc;
         },
         act: (bloc) => bloc.add(FetchAttachmentsEvent(eventId: 3)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsFetched>().having(
-            (s) => s.attachments.length,
-            'attachments length',
-            1,
-          ),
+          isA<AttachmentsFetched>().having((s) => s.attachments.length, 'attachments length', 1),
         ],
       );
 
@@ -121,24 +91,14 @@ void main() {
         'emits [AttachmentsLoading, AttachmentsFetched] with courseId filter',
         build: () {
           when(
-            () => mockAttachmentRepository.getAttachments(
-              eventId: null,
-              homeworkId: null,
-              courseId: 2,
-            ),
-          ).thenAnswer(
-            (_) async => MockModels.createAttachments(count: 4, courseId: 2),
-          );
+            () => mockAttachmentRepository.getAttachments(eventId: null, homeworkId: null, courseId: 2),
+          ).thenAnswer((_) async => MockModels.createAttachments(count: 4, courseId: 2));
           return attachmentBloc;
         },
         act: (bloc) => bloc.add(FetchAttachmentsEvent(courseId: 2)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsFetched>().having(
-            (s) => s.attachments.length,
-            'attachments length',
-            4,
-          ),
+          isA<AttachmentsFetched>().having((s) => s.attachments.length, 'attachments length', 4),
         ],
       );
 
@@ -157,11 +117,7 @@ void main() {
         act: (bloc) => bloc.add(FetchAttachmentsEvent()),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsError>().having(
-            (e) => e.message,
-            'message',
-            'Server error',
-          ),
+          isA<AttachmentsError>().having((e) => e.message, 'message', 'Server error'),
         ],
       );
 
@@ -180,11 +136,7 @@ void main() {
         act: (bloc) => bloc.add(FetchAttachmentsEvent()),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<AttachmentsError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });
@@ -205,19 +157,10 @@ void main() {
           ).thenAnswer((_) async => MockModels.createAttachment());
           return attachmentBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateAttachmentEvent(
-            files: [MockModels.createAttachmentFile()],
-            homeworkId: 1,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateAttachmentEvent(files: [MockModels.createAttachmentFile()], homeworkId: 1)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsCreated>().having(
-            (s) => s.attachments.length,
-            'attachments length',
-            1,
-          ),
+          isA<AttachmentsCreated>().having((s) => s.attachments.length, 'attachments length', 1),
         ],
       );
 
@@ -235,19 +178,10 @@ void main() {
           ).thenAnswer((_) async => MockModels.createAttachment());
           return attachmentBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateAttachmentEvent(
-            files: MockModels.createAttachmentFiles(count: 3),
-            eventId: 2,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateAttachmentEvent(files: MockModels.createAttachmentFiles(count: 3), eventId: 2)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsCreated>().having(
-            (s) => s.attachments.length,
-            'attachments length',
-            3,
-          ),
+          isA<AttachmentsCreated>().having((s) => s.attachments.length, 'attachments length', 3),
         ],
         verify: (_) {
           verify(
@@ -276,19 +210,10 @@ void main() {
           ).thenAnswer((_) async => MockModels.createAttachment(course: 5));
           return attachmentBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateAttachmentEvent(
-            files: [MockModels.createAttachmentFile()],
-            courseId: 5,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateAttachmentEvent(files: [MockModels.createAttachmentFile()], courseId: 5)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsCreated>().having(
-            (s) => s.attachments.first.course,
-            'course id',
-            5,
-          ),
+          isA<AttachmentsCreated>().having((s) => s.attachments.first.course, 'course id', 5),
         ],
       );
 
@@ -303,24 +228,13 @@ void main() {
               event: any(named: 'event'),
               course: any(named: 'course'),
             ),
-          ).thenAnswer(
-            (_) async => throw ServerException(message: 'Upload failed'),
-          );
+          ).thenAnswer((_) async => throw ServerException(message: 'Upload failed'));
           return attachmentBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateAttachmentEvent(
-            files: [MockModels.createAttachmentFile()],
-            homeworkId: 1,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateAttachmentEvent(files: [MockModels.createAttachmentFile()], homeworkId: 1)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsError>().having(
-            (e) => e.message,
-            'message',
-            '1 attachment failed to upload',
-          ),
+          isA<AttachmentsError>().having((e) => e.message, 'message', '1 attachment failed to upload'),
         ],
       );
 
@@ -335,24 +249,13 @@ void main() {
               event: any(named: 'event'),
               course: any(named: 'course'),
             ),
-          ).thenAnswer(
-            (_) async => throw Exception('Network timeout'),
-          );
+          ).thenAnswer((_) async => throw Exception('Network timeout'));
           return attachmentBloc;
         },
-        act: (bloc) => bloc.add(
-          CreateAttachmentEvent(
-            files: [MockModels.createAttachmentFile()],
-            homeworkId: 1,
-          ),
-        ),
+        act: (bloc) => bloc.add(CreateAttachmentEvent(files: [MockModels.createAttachmentFile()], homeworkId: 1)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsError>().having(
-            (e) => e.message,
-            'message',
-            '1 attachment failed to upload',
-          ),
+          isA<AttachmentsError>().having((e) => e.message, 'message', '1 attachment failed to upload'),
         ],
       );
     });
@@ -363,20 +266,13 @@ void main() {
       blocTest<AttachmentBloc, AttachmentState>(
         'emits [AttachmentsLoading, AttachmentDeleted] when deletion succeeds',
         build: () {
-          when(
-            () => mockAttachmentRepository.deleteAttachment(attachmentId),
-          ).thenAnswer((_) async {});
+          when(() => mockAttachmentRepository.deleteAttachment(attachmentId)).thenAnswer((_) async {});
           return attachmentBloc;
         },
         act: (bloc) => bloc.add(DeleteAttachmentEvent(id: attachmentId)),
-        expect: () => [
-          isA<AttachmentsLoading>(),
-          isA<AttachmentDeleted>().having((s) => s.id, 'id', attachmentId),
-        ],
+        expect: () => [isA<AttachmentsLoading>(), isA<AttachmentDeleted>().having((s) => s.id, 'id', attachmentId)],
         verify: (_) {
-          verify(
-            () => mockAttachmentRepository.deleteAttachment(attachmentId),
-          ).called(1);
+          verify(() => mockAttachmentRepository.deleteAttachment(attachmentId)).called(1);
         },
       );
 
@@ -391,30 +287,20 @@ void main() {
         act: (bloc) => bloc.add(DeleteAttachmentEvent(id: attachmentId)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsError>().having(
-            (e) => e.message,
-            'message',
-            'Attachment not found',
-          ),
+          isA<AttachmentsError>().having((e) => e.message, 'message', 'Attachment not found'),
         ],
       );
 
       blocTest<AttachmentBloc, AttachmentState>(
         'emits [AttachmentsLoading, AttachmentsError] for unexpected error during deletion',
         build: () {
-          when(
-            () => mockAttachmentRepository.deleteAttachment(attachmentId),
-          ).thenThrow(Exception('Permission denied'));
+          when(() => mockAttachmentRepository.deleteAttachment(attachmentId)).thenThrow(Exception('Permission denied'));
           return attachmentBloc;
         },
         act: (bloc) => bloc.add(DeleteAttachmentEvent(id: attachmentId)),
         expect: () => [
           isA<AttachmentsLoading>(),
-          isA<AttachmentsError>().having(
-            (e) => e.message,
-            'message',
-            contains('unexpected'),
-          ),
+          isA<AttachmentsError>().having((e) => e.message, 'message', contains('unexpected')),
         ],
       );
     });

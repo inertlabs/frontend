@@ -17,20 +17,14 @@ class _ChangePasswordDialogWidget extends StatefulWidget {
   final bool passwordless;
   final bool revokesApiToken;
 
-  const _ChangePasswordDialogWidget({
-    required this.passwordless,
-    required this.revokesApiToken,
-  });
+  const _ChangePasswordDialogWidget({required this.passwordless, required this.revokesApiToken});
 
   @override
-  State<_ChangePasswordDialogWidget> createState() =>
-      _ChangePasswordDialogState();
+  State<_ChangePasswordDialogWidget> createState() => _ChangePasswordDialogState();
 }
 
-class _ChangePasswordDialogState
-    extends BaseDialogState<_ChangePasswordDialogWidget> {
-  final ChangePasswordFormController _formController =
-      ChangePasswordFormController();
+class _ChangePasswordDialogState extends BaseDialogState<_ChangePasswordDialogWidget> {
+  final ChangePasswordFormController _formController = ChangePasswordFormController();
 
   @override
   String get dialogTitle => widget.passwordless
@@ -73,9 +67,7 @@ class _ChangePasswordDialogState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.revokesApiToken) ...[
-            WarningContainer(
-              text: AppLocalizations.of(context).changePasswordRevokesTokenWarning,
-            ),
+            WarningContainer(text: AppLocalizations.of(context).changePasswordRevokesTokenWarning),
             const SizedBox(height: AppConstants.contentTopInset),
           ],
           if (!widget.passwordless) ...[
@@ -92,8 +84,7 @@ class _ChangePasswordDialogState
           ],
           HeliumPasswordField(
             label: AppLocalizations.of(context).changePasswordNewLabel,
-            autofocus:
-                widget.passwordless && PlatformBehavior.autofocusesOnOpen,
+            autofocus: widget.passwordless && PlatformBehavior.autofocusesOnOpen,
             controller: _formController.newPasswordController,
             validator: BasicFormController.validatePassword,
             onChanged: (_) => _formController.markChanged(),
@@ -123,9 +114,7 @@ class _ChangePasswordDialogState
     setState(() => errorMessage = null);
     context.read<AuthBloc>().add(
       ChangePasswordEvent(
-        oldPassword: widget.passwordless
-            ? null
-            : _formController.oldPasswordController.text,
+        oldPassword: widget.passwordless ? null : _formController.oldPasswordController.text,
         newPassword: _formController.newPasswordController.text,
       ),
     );
@@ -140,10 +129,7 @@ Future<bool> showChangePasswordDialog({
   final changed = await showDialog<bool>(
     context: parentContext,
     barrierDismissible: false,
-    builder: (_) => _ChangePasswordDialogWidget(
-      passwordless: passwordless,
-      revokesApiToken: revokesApiToken,
-    ),
+    builder: (_) => _ChangePasswordDialogWidget(passwordless: passwordless, revokesApiToken: revokesApiToken),
   );
   return changed ?? false;
 }

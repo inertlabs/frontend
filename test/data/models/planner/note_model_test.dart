@@ -16,11 +16,7 @@ void main() {
       final note = NoteModel.fromJson(json);
 
       // THEN
-      expect(
-        note.version,
-        version,
-        reason: 'Microseconds must survive; web DateTime only keeps milliseconds',
-      );
+      expect(note.version, version, reason: 'Microseconds must survive; web DateTime only keeps milliseconds');
     });
 
     test('survives copyWith', () {
@@ -32,6 +28,26 @@ void main() {
 
       // THEN
       expect(copy.version, version);
+    });
+  });
+
+  group('NoteModel.copyWith', () {
+    test('test_clears_the_linked_due_date', () {
+      // GIVEN
+      final note = NoteModel.fromJson(
+        givenNoteJson(homework: [1]),
+      ).copyWith(linkedEntityDue: DateTime.utc(2026, 11, 23));
+
+      // WHEN
+      final cleared = note.copyWith(clearLinkedEntityDue: true);
+
+      // THEN
+      expect(cleared.linkedEntityDue, isNull);
+      expect(
+        note.copyWith(title: 'Renamed').linkedEntityDue,
+        DateTime.utc(2026, 11, 23),
+        reason: 'leaving it out keeps the due date',
+      );
     });
   });
 
@@ -58,8 +74,7 @@ void main() {
       8: MockModels.createResource(id: 8, courses: []),
     };
 
-    NoteModel givenNote(Map<String, dynamic> changes) =>
-        NoteModel.fromJson({...givenNoteJson(), ...changes});
+    NoteModel givenNote(Map<String, dynamic> changes) => NoteModel.fromJson({...givenNoteJson(), ...changes});
 
     test('narrows an assignment\'s note by its class', () {
       // GIVEN
@@ -118,17 +133,11 @@ void main() {
       });
 
       // WHEN/THEN
-      for (final note in [
-        standalone,
-        event,
-        classlessResource,
-        unknownAssignmentClass,
-      ]) {
+      for (final note in [standalone, event, classlessResource, unknownAssignmentClass]) {
         expect(
           note.matchesCourseFilter({9}, resourcesById),
           isTrue,
-          reason:
-              'like the Planner, a class filter only narrows items tied to a class',
+          reason: 'like the Planner, a class filter only narrows items tied to a class',
         );
       }
     });

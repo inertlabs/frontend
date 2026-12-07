@@ -19,11 +19,9 @@ class DayChangeService {
   final List<ValueChanged<DateTime>> _deviceDayEndedListeners = [];
   Timer? _timer;
 
-  void addDeviceDayEndedListener(ValueChanged<DateTime> listener) =>
-      _deviceDayEndedListeners.add(listener);
+  void addDeviceDayEndedListener(ValueChanged<DateTime> listener) => _deviceDayEndedListeners.add(listener);
 
-  void removeDeviceDayEndedListener(ValueChanged<DateTime> listener) =>
-      _deviceDayEndedListeners.remove(listener);
+  void removeDeviceDayEndedListener(ValueChanged<DateTime> listener) => _deviceDayEndedListeners.remove(listener);
 
   /// Arms the timer for the next day start; call again when the account's
   /// time zone changes.
@@ -31,35 +29,22 @@ class DayChangeService {
     _timer?.cancel();
     final now = DateTime.now();
     final deviceDay = HeliumDateTime.dateOnly(now);
-    _timer = Timer(
-      nextDayStart(now, _accountTimeZone()).difference(now),
-      () => _onDayStarted(deviceDay),
-    );
+    _timer = Timer(nextDayStart(now, _accountTimeZone()).difference(now), () => _onDayStarted(deviceDay));
   }
 
   /// The earlier of the next device midnight and the next midnight in
   /// [timeZone].
   @visibleForTesting
   static DateTime nextDayStart(DateTime now, tz.Location? timeZone) {
-    final deviceMidnight = HeliumDateTime.addDays(
-      HeliumDateTime.dateOnly(now),
-      1,
-    );
+    final deviceMidnight = HeliumDateTime.addDays(HeliumDateTime.dateOnly(now), 1);
     if (timeZone == null) return deviceMidnight;
-    final accountMidnight = HeliumDateTime.addDays(
-      HeliumDateTime.midnightIn(now, timeZone),
-      1,
-    );
-    return accountMidnight.isBefore(deviceMidnight)
-        ? accountMidnight
-        : deviceMidnight;
+    final accountMidnight = HeliumDateTime.addDays(HeliumDateTime.midnightIn(now, timeZone), 1);
+    return accountMidnight.isBefore(deviceMidnight) ? accountMidnight : deviceMidnight;
   }
 
   void _onDayStarted(DateTime deviceDayBefore) {
     if (!DateUtils.isSameDay(DateTime.now(), deviceDayBefore)) {
-      for (final listener in List<ValueChanged<DateTime>>.of(
-        _deviceDayEndedListeners,
-      )) {
+      for (final listener in List<ValueChanged<DateTime>>.of(_deviceDayEndedListeners)) {
         listener(deviceDayBefore);
       }
     }

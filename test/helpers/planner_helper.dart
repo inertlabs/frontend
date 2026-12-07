@@ -47,6 +47,7 @@ Map<String, dynamic> givenCourseGroupJson({
     'example_schedule': exampleSchedule,
     'share_token': '0123456789abcdef0123456789abcdef',
     'share_enabled': false,
+    'num_resources': 0,
   };
 }
 
@@ -62,10 +63,7 @@ List<Map<String, dynamic>> givenGradeScaleJson() {
 }
 
 /// Verifies that a [CourseGroupModel] matches the expected JSON data.
-void verifyCourseGroupMatchesJson(
-  CourseGroupModel courseGroup,
-  Map<String, dynamic> json,
-) {
+void verifyCourseGroupMatchesJson(CourseGroupModel courseGroup, Map<String, dynamic> json) {
   expect(courseGroup.id, equals(json['id']));
   expect(courseGroup.title, equals(json['title']));
   expect(courseGroup.startDate, equals(DateTime.parse(json['start_date'] as String)));
@@ -133,19 +131,11 @@ Map<String, dynamic> givenRecurrenceGroupJson({
   String recurrenceRule = 'FREQ=WEEKLY;BYDAY=MO;UNTIL=20251215T235959Z',
   List<String> exceptionDates = const [],
 }) {
-  return {
-    'start': start,
-    'end': end,
-    'recurrence_rule': recurrenceRule,
-    'exception_dates': exceptionDates,
-  };
+  return {'start': start, 'end': end, 'recurrence_rule': recurrenceRule, 'exception_dates': exceptionDates};
 }
 
 /// Verifies that a [CourseScheduleModel] matches the expected JSON data.
-void verifyCourseScheduleMatchesJson(
-  CourseScheduleModel schedule,
-  Map<String, dynamic> json,
-) {
+void verifyCourseScheduleMatchesJson(CourseScheduleModel schedule, Map<String, dynamic> json) {
   expect(schedule.id, equals(json['id']));
   expect(schedule.daysOfWeek, equals(json['days_of_week']));
   expect(schedule.sunStartTime, equals(HeliumTime.parse(json['sun_start_time'] as String)));
@@ -218,10 +208,7 @@ void verifyCourseMatchesJson(CourseModel course, Map<String, dynamic> json) {
   expect(course.endDate, equals(DateTime.parse(json['end_date'] as String)));
   expect(course.room, equals(json['room']));
   expect(course.credits, equals(json['credits']));
-  expect(
-    HeliumColors.colorToHex(course.color).toLowerCase(),
-    equals((json['color'] as String).toLowerCase()),
-  );
+  expect(HeliumColors.colorToHex(course.color).toLowerCase(), equals((json['color'] as String).toLowerCase()));
   expect(course.website?.toString(), equals(json['website']));
   expect(course.isOnline, equals(json['is_online']));
   expect(course.courseGroup, equals(json['course_group']));
@@ -271,16 +258,10 @@ Map<String, dynamic> givenCategoryJson({
 }
 
 /// Verifies that a [CategoryModel] matches the expected JSON data.
-void verifyCategoryMatchesJson(
-  CategoryModel category,
-  Map<String, dynamic> json,
-) {
+void verifyCategoryMatchesJson(CategoryModel category, Map<String, dynamic> json) {
   expect(category.id, equals(json['id']));
   expect(category.title, equals(json['title']));
-  expect(
-    HeliumColors.colorToHex(category.color).toLowerCase(),
-    equals((json['color'] as String).toLowerCase()),
-  );
+  expect(HeliumColors.colorToHex(category.color).toLowerCase(), equals((json['color'] as String).toLowerCase()));
   expect(category.course, equals(json['course']));
   expect(category.weight, equals(json['weight']));
   expect(category.averageGrade, equals(json['average_grade']));
@@ -297,8 +278,7 @@ void verifyCategoryMatchesJson(
 Map<String, dynamic> givenAttachmentJson({
   int id = 1,
   String title = '📎 homework_solution.pdf',
-  String attachment =
-      'https://api.heliumedu.com/attachments/homework_solution.pdf',
+  String attachment = 'https://api.heliumedu.com/attachments/homework_solution.pdf',
   int size = 1024,
   int user = 1,
   int? course,
@@ -319,10 +299,7 @@ Map<String, dynamic> givenAttachmentJson({
 }
 
 /// Verifies that an [AttachmentModel] matches the expected JSON data.
-void verifyAttachmentMatchesJson(
-  AttachmentModel attachment,
-  Map<String, dynamic> json,
-) {
+void verifyAttachmentMatchesJson(AttachmentModel attachment, Map<String, dynamic> json) {
   expect(attachment.id, equals(json['id']));
   expect(attachment.title, equals(json['title']));
   expect(attachment.attachment, equals(json['attachment']));
@@ -365,10 +342,7 @@ Map<String, dynamic> givenReminderJson({
 }
 
 /// Verifies that a [ReminderModel] matches the expected JSON data.
-void verifyReminderMatchesJson(
-  ReminderModel reminder,
-  Map<String, dynamic> json,
-) {
+void verifyReminderMatchesJson(ReminderModel reminder, Map<String, dynamic> json) {
   expect(reminder.id, equals(json['id']));
   expect(reminder.message, equals(json['message']));
   expect(reminder.startOfRange, equals(DateTime.parse(json['start_of_range'] as String)));
@@ -471,10 +445,7 @@ Map<String, dynamic> givenHomeworkJson({
 }
 
 /// Verifies that a [HomeworkModel] matches the expected JSON data.
-void verifyHomeworkMatchesJson(
-  HomeworkModel homework,
-  Map<String, dynamic> json,
-) {
+void verifyHomeworkMatchesJson(HomeworkModel homework, Map<String, dynamic> json) {
   expect(homework.id, equals(json['id']));
   expect(homework.title, equals(json['title']));
   expect(homework.allDay, equals(json['all_day']));
@@ -503,19 +474,12 @@ void verifyHomeworkMatchesJson(
 // ============================================================================
 
 /// Creates JSON data representing a resource group.
-Map<String, dynamic> givenResourceGroupJson({
-  int id = 1,
-  String title = '📖 Textbooks',
-  bool shownOnCalendar = true,
-}) {
+Map<String, dynamic> givenResourceGroupJson({int id = 1, String title = '📖 Textbooks', bool shownOnCalendar = true}) {
   return {'id': id, 'title': title, 'shown_on_calendar': shownOnCalendar};
 }
 
 /// Verifies that a [ResourceGroupModel] matches the expected JSON data.
-void verifyResourceGroupMatchesJson(
-  ResourceGroupModel resourceGroup,
-  Map<String, dynamic> json,
-) {
+void verifyResourceGroupMatchesJson(ResourceGroupModel resourceGroup, Map<String, dynamic> json) {
   expect(resourceGroup.id, equals(json['id']));
   expect(resourceGroup.title, equals(json['title']));
   expect(resourceGroup.shownOnCalendar, equals(json['shown_on_calendar']));
@@ -549,10 +513,7 @@ Map<String, dynamic> givenResourceJson({
 }
 
 /// Verifies that a [ResourceModel] matches the expected JSON data.
-void verifyResourceMatchesJson(
-  ResourceModel resource,
-  Map<String, dynamic> json,
-) {
+void verifyResourceMatchesJson(ResourceModel resource, Map<String, dynamic> json) {
   expect(resource.id, equals(json['id']));
   expect(resource.title, equals(json['title']));
   expect(resource.status, equals(json['status']));
@@ -625,22 +586,13 @@ Map<String, dynamic> givenHomeworkSeriesItemJson({
 }
 
 /// Verifies that a [GradeCourseGroupModel] matches the expected JSON data.
-void verifyGradeCourseGroupMatchesJson(
-  GradeCourseGroupModel gradeCourseGroup,
-  Map<String, dynamic> json,
-) {
+void verifyGradeCourseGroupMatchesJson(GradeCourseGroupModel gradeCourseGroup, Map<String, dynamic> json) {
   expect(gradeCourseGroup.id, equals(json['id']));
   expect(gradeCourseGroup.title, equals(json['title']));
   expect(gradeCourseGroup.overallGrade, equals(json['overall_grade']));
   expect(gradeCourseGroup.numHomework, equals(json['num_homework']));
-  expect(
-    gradeCourseGroup.numHomeworkCompleted,
-    equals(json['num_homework_completed']),
-  );
-  expect(
-    gradeCourseGroup.numHomeworkGraded,
-    equals(json['num_homework_graded']),
-  );
+  expect(gradeCourseGroup.numHomeworkCompleted, equals(json['num_homework_completed']));
+  expect(gradeCourseGroup.numHomeworkGraded, equals(json['num_homework_graded']));
 }
 
 // ============================================================================
@@ -649,18 +601,11 @@ void verifyGradeCourseGroupMatchesJson(
 
 /// Creates a list of course group JSON objects.
 List<Map<String, dynamic>> givenCourseGroupListJson({int count = 2}) {
-  return List.generate(
-    count,
-    (index) =>
-        givenCourseGroupJson(id: index + 1, title: '🍂 Semester ${index + 1}'),
-  );
+  return List.generate(count, (index) => givenCourseGroupJson(id: index + 1, title: '🍂 Semester ${index + 1}'));
 }
 
 /// Creates a list of course JSON objects.
-List<Map<String, dynamic>> givenCourseListJson({
-  int count = 3,
-  int courseGroup = 1,
-}) {
+List<Map<String, dynamic>> givenCourseListJson({int count = 3, int courseGroup = 1}) {
   final titles = [
     '📚 Intro to Computer Science',
     '📐 Calculus I',
@@ -670,19 +615,12 @@ List<Map<String, dynamic>> givenCourseListJson({
   ];
   return List.generate(
     count,
-    (index) => givenCourseJson(
-      id: index + 1,
-      title: titles[index % titles.length],
-      courseGroup: courseGroup,
-    ),
+    (index) => givenCourseJson(id: index + 1, title: titles[index % titles.length], courseGroup: courseGroup),
   );
 }
 
 /// Creates a list of category JSON objects.
-List<Map<String, dynamic>> givenCategoryListJson({
-  int count = 3,
-  int course = 1,
-}) {
+List<Map<String, dynamic>> givenCategoryListJson({int count = 3, int course = 1}) {
   final titles = ['📝 Homework', '📊 Exams', '🎯 Quizzes'];
   final colors = ['#E21D55', '#4CAF50', '#2196F3'];
   final weights = [30.0, 50.0, 20.0];
@@ -792,13 +730,7 @@ Map<String, dynamic> givenExternalCalendarJson({
   String color = '#4285F4',
   bool shownOnCalendar = true,
 }) {
-  return {
-    'id': id,
-    'title': title,
-    'url': url,
-    'color': color,
-    'shown_on_calendar': shownOnCalendar,
-  };
+  return {'id': id, 'title': title, 'url': url, 'color': color, 'shown_on_calendar': shownOnCalendar};
 }
 
 // ============================================================================
@@ -849,10 +781,5 @@ ExternalCalendarRequestModel givenExternalCalendarRequestModel({
   String color = '#4285F4',
   bool shownOnCalendar = true,
 }) {
-  return ExternalCalendarRequestModel(
-    title: title,
-    url: url,
-    color: color,
-    shownOnCalendar: shownOnCalendar,
-  );
+  return ExternalCalendarRequestModel(title: title, url: url, color: color, shownOnCalendar: shownOnCalendar);
 }

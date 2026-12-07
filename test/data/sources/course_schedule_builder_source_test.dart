@@ -28,9 +28,7 @@ void main() {
 
       test('returns empty list when course has no schedules', () {
         // GIVEN
-        final course = CourseModel.fromJson(
-          givenCourseJson(id: 1, title: 'CS 101', schedules: []),
-        );
+        final course = CourseModel.fromJson(givenCourseJson(id: 1, title: 'CS 101', schedules: []));
 
         // WHEN
         final events = builderSource.buildCourseScheduleEvents(
@@ -82,8 +80,7 @@ void main() {
                   givenRecurrenceGroupJson(
                     start: '2025-08-25T09:00:00Z',
                     end: '2025-08-25T10:30:00Z',
-                    recurrenceRule:
-                        'FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20251215T235959Z',
+                    recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20251215T235959Z',
                   ),
                 ],
               ),
@@ -106,10 +103,7 @@ void main() {
         expect(event.color!.toARGB32(), equals(const Color(0xFFFF5722).toARGB32()));
         expect(event.start, equals(DateTime.utc(2025, 8, 25, 9, 0)));
         expect(event.end, equals(DateTime.utc(2025, 8, 25, 10, 30)));
-        expect(
-          event.recurrenceRule,
-          equals('FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20251215T235959Z'),
-        );
+        expect(event.recurrenceRule, equals('FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20251215T235959Z'));
         expect(event.allDay, isFalse);
         expect(event.showEndTime, isTrue);
         expect(event.comments, equals(''));
@@ -133,14 +127,12 @@ void main() {
                   givenRecurrenceGroupJson(
                     start: '2025-08-25T09:00:00Z',
                     end: '2025-08-25T10:00:00Z',
-                    recurrenceRule:
-                        'FREQ=WEEKLY;BYDAY=MO,FR;UNTIL=20251215T235959Z',
+                    recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,FR;UNTIL=20251215T235959Z',
                   ),
                   givenRecurrenceGroupJson(
                     start: '2025-08-27T14:00:00Z',
                     end: '2025-08-27T15:30:00Z',
-                    recurrenceRule:
-                        'FREQ=WEEKLY;BYDAY=WE;UNTIL=20251215T235959Z',
+                    recurrenceRule: 'FREQ=WEEKLY;BYDAY=WE;UNTIL=20251215T235959Z',
                   ),
                 ],
               ),
@@ -174,15 +166,11 @@ void main() {
             schedules: [
               givenCourseScheduleJson(
                 id: 1,
-                recurrenceGroups: [
-                  givenRecurrenceGroupJson(start: '2025-08-25T09:00:00Z'),
-                ],
+                recurrenceGroups: [givenRecurrenceGroupJson(start: '2025-08-25T09:00:00Z')],
               ),
               givenCourseScheduleJson(
                 id: 2,
-                recurrenceGroups: [
-                  givenRecurrenceGroupJson(start: '2025-08-27T14:00:00Z'),
-                ],
+                recurrenceGroups: [givenRecurrenceGroupJson(start: '2025-08-27T14:00:00Z')],
               ),
             ],
           ),
@@ -208,10 +196,7 @@ void main() {
             startDate: '2025-08-25',
             endDate: '2025-12-15',
             schedules: [
-              givenCourseScheduleJson(
-                id: 1,
-                recurrenceGroups: [givenRecurrenceGroupJson()],
-              ),
+              givenCourseScheduleJson(id: 1, recurrenceGroups: [givenRecurrenceGroupJson()]),
             ],
           ),
         );
@@ -239,12 +224,7 @@ void main() {
               givenCourseScheduleJson(
                 id: 1,
                 recurrenceGroups: [
-                  givenRecurrenceGroupJson(
-                    exceptionDates: const [
-                      '2025-11-03T09:00:00Z',
-                      '2025-11-10T09:00:00Z',
-                    ],
-                  ),
+                  givenRecurrenceGroupJson(exceptionDates: const ['2025-11-03T09:00:00Z', '2025-11-10T09:00:00Z']),
                 ],
               ),
             ],
@@ -260,13 +240,7 @@ void main() {
 
         // THEN
         expect(events.length, equals(1));
-        expect(
-          events[0].exceptionDates,
-          equals([
-            DateTime.utc(2025, 11, 3, 9, 0),
-            DateTime.utc(2025, 11, 10, 9, 0),
-          ]),
-        );
+        expect(events[0].exceptionDates, equals([DateTime.utc(2025, 11, 3, 9, 0), DateTime.utc(2025, 11, 10, 9, 0)]));
       });
 
       test('event has empty exceptionDates when the group has none', () {
@@ -278,10 +252,7 @@ void main() {
             startDate: '2025-08-25',
             endDate: '2025-12-15',
             schedules: [
-              givenCourseScheduleJson(
-                id: 1,
-                recurrenceGroups: [givenRecurrenceGroupJson()],
-              ),
+              givenCourseScheduleJson(id: 1, recurrenceGroups: [givenRecurrenceGroupJson()]),
             ],
           ),
         );
@@ -309,9 +280,7 @@ void main() {
             schedules: [
               givenCourseScheduleJson(
                 id: 1,
-                recurrenceGroups: [
-                  givenRecurrenceGroupJson(start: '2025-08-25T14:00:00Z'),
-                ],
+                recurrenceGroups: [givenRecurrenceGroupJson(start: '2025-08-25T14:00:00Z')],
               ),
             ],
           ),
@@ -325,9 +294,7 @@ void main() {
             schedules: [
               givenCourseScheduleJson(
                 id: 2,
-                recurrenceGroups: [
-                  givenRecurrenceGroupJson(start: '2025-08-25T09:00:00Z'),
-                ],
+                recurrenceGroups: [givenRecurrenceGroupJson(start: '2025-08-25T09:00:00Z')],
               ),
             ],
           ),

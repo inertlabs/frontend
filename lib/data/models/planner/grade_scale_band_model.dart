@@ -5,11 +5,7 @@ class GradeScaleBandModel {
   final double gradePoint;
   final String label;
 
-  const GradeScaleBandModel({
-    required this.minGrade,
-    required this.gradePoint,
-    required this.label,
-  });
+  const GradeScaleBandModel({required this.minGrade, required this.gradePoint, required this.label});
 
   factory GradeScaleBandModel.fromJson(Map<String, dynamic> json) {
     return GradeScaleBandModel(
@@ -20,10 +16,6 @@ class GradeScaleBandModel {
   }
 
   static List<GradeScaleBandModel> listFromJson(dynamic json) {
-    return (json as List<dynamic>)
-        .map(
-          (band) => GradeScaleBandModel.fromJson(band as Map<String, dynamic>),
-        )
-        .toList();
+    return (json as List<dynamic>).map((band) => GradeScaleBandModel.fromJson(band as Map<String, dynamic>)).toList();
   }
 }

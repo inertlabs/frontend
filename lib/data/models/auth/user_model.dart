@@ -29,12 +29,8 @@ class UserModel extends BaseModel {
       settings: UserSettingsModel.fromJson(json['settings']),
       hasUsablePassword: json['has_usable_password'] ?? true,
       hasOAuthProviders: json['has_oauth_providers'] ?? false,
-      oauthProviders: (json['oauth_providers'] as List<dynamic>? ?? [])
-          .map((p) => p['provider'] as String)
-          .toList(),
-      apiTokenCreatedAt: json['api_token_created_at'] != null
-          ? DateTime.parse(json['api_token_created_at'])
-          : null,
+      oauthProviders: (json['oauth_providers'] as List<dynamic>? ?? []).map((p) => p['provider'] as String).toList(),
+      apiTokenCreatedAt: json['api_token_created_at'] != null ? DateTime.parse(json['api_token_created_at']) : null,
     );
   }
 }

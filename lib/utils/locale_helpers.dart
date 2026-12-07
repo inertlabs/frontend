@@ -10,10 +10,7 @@ class HeliumLocale {
 
   /// Each language's name in itself, shown untranslated wherever a student
   /// picks a language; every translated language needs one.
-  static const nativeNames = {
-    'en': 'English',
-    'es': 'Español',
-  };
+  static const nativeNames = {'en': 'English', 'es': 'Español'};
 
   static List<String> languagesIn(Iterable<Locale> supported) =>
       supported.map((locale) => locale.languageCode).toSet().toList();
@@ -23,10 +20,7 @@ class HeliumLocale {
   /// Whether a student can pick a language among [languages]: never over a
   /// [stored] language this build can't offer, so saving leaves that language
   /// alone.
-  static bool offersLanguageChoice({
-    required List<String> languages,
-    required String stored,
-  }) =>
+  static bool offersLanguageChoice({required List<String> languages, required String stored}) =>
       languages.contains(stored);
 
   /// The first of the device's [preferred] languages the app is translated
@@ -34,7 +28,8 @@ class HeliumLocale {
   /// `es`); English when none is.
   static Locale resolve(List<Locale>? preferred, Iterable<Locale> supported) {
     for (final locale in preferred ?? const <Locale>[]) {
-      final match = supported.where((candidate) => candidate == locale).firstOrNull ??
+      final match =
+          supported.where((candidate) => candidate == locale).firstOrNull ??
           supported
               .where((candidate) => candidate.languageCode == locale.languageCode && candidate.countryCode == null)
               .firstOrNull;
@@ -51,6 +46,5 @@ class HeliumLocale {
   static Future<({String timeZone, String language})> detect() async =>
       (timeZone: await HeliumDateTime.detectTimeZone(), language: detectLanguage());
 
-  static String detectLanguage() =>
-      languageFor(PlatformDispatcher.instance.locales, AppLocalizations.supportedLocales);
+  static String detectLanguage() => languageFor(PlatformDispatcher.instance.locales, AppLocalizations.supportedLocales);
 }

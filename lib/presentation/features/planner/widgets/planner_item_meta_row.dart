@@ -97,16 +97,10 @@ class PlannerItemMetaRow extends StatelessWidget {
     }
 
     if (showRecurrence && PlannerHelper.isRepeatingItem(item)) {
-      entries.add(
-        _MetaEntry.iconOnly(
-          icon: Icons.repeat,
-          color: context.colorScheme.primary.withValues(alpha: 0.9),
-        ),
-      );
+      entries.add(_MetaEntry.iconOnly(icon: Icons.repeat, color: context.colorScheme.primary.withValues(alpha: 0.9)));
     }
 
-    final attachmentCount =
-        item.attachments.length + pulledThroughAttachmentCount;
+    final attachmentCount = item.attachments.length + pulledThroughAttachmentCount;
     if (attachmentCount > 0) {
       entries.add(
         _MetaEntry.count(
@@ -143,34 +137,20 @@ class PlannerItemMetaRow extends StatelessWidget {
       );
     }
 
-    final visible = maxEntries == null
-        ? entries
-        : entries.take(maxEntries!).toList();
-    double startPadding(int i) =>
-        i > 0 && visible[i].action != null ? groupGap / 2 : 0;
-    double endPadding(int i) =>
-        i < visible.length - 1 && visible[i].action != null ? groupGap / 2 : 0;
-    final verticalPadding = math.max(
-      0.0,
-      (HoverTapTarget.extentOf(context) - iconSize) / 2,
-    );
+    final visible = maxEntries == null ? entries : entries.take(maxEntries!).toList();
+    double startPadding(int i) => i > 0 && visible[i].action != null ? groupGap / 2 : 0;
+    double endPadding(int i) => i < visible.length - 1 && visible[i].action != null ? groupGap / 2 : 0;
+    final verticalPadding = math.max(0.0, (HoverTapTarget.extentOf(context) - iconSize) / 2);
 
     final children = <Widget>[];
     for (var i = 0; i < visible.length; i++) {
       if (i > 0) {
-        children.add(
-          SizedBox(width: groupGap - endPadding(i - 1) - startPadding(i)),
-        );
+        children.add(SizedBox(width: groupGap - endPadding(i - 1) - startPadding(i)));
       }
       children.add(
         _buildEntry(
           visible[i],
-          hitPadding: EdgeInsets.fromLTRB(
-            startPadding(i),
-            verticalPadding,
-            endPadding(i),
-            verticalPadding,
-          ),
+          hitPadding: EdgeInsets.fromLTRB(startPadding(i), verticalPadding, endPadding(i), verticalPadding),
         ),
       );
     }
@@ -187,10 +167,7 @@ class PlannerItemMetaRow extends StatelessWidget {
             children: [
               iconWidget,
               const SizedBox(width: 4),
-              Text(
-                '${entry.count}',
-                style: countTextStyle.copyWith(color: entry.color),
-              ),
+              Text('${entry.count}', style: countTextStyle.copyWith(color: entry.color)),
             ],
           );
 
@@ -207,10 +184,7 @@ class PlannerItemMetaRow extends StatelessWidget {
   }
 }
 
-typedef _MetaAction = ({
-  void Function(BuildContext anchorContext) onTap,
-  String tooltip,
-});
+typedef _MetaAction = ({void Function(BuildContext anchorContext) onTap, String tooltip});
 
 class _MetaEntry {
   final IconData icon;
@@ -218,16 +192,7 @@ class _MetaEntry {
   final Color color;
   final _MetaAction? action;
 
-  _MetaEntry.count({
-    required this.icon,
-    required int this.count,
-    required this.color,
-    this.action,
-  });
+  _MetaEntry.count({required this.icon, required int this.count, required this.color, this.action});
 
-  _MetaEntry.iconOnly({
-    required this.icon,
-    required this.color,
-    this.action,
-  }) : count = null;
+  _MetaEntry.iconOnly({required this.icon, required this.color, this.action}) : count = null;
 }

@@ -9,12 +9,7 @@ class GradePointLabel extends StatelessWidget {
   final double credits;
   final String? letterGrade;
 
-  const GradePointLabel({
-    super.key,
-    required this.gradePoint,
-    required this.credits,
-    this.letterGrade,
-  });
+  const GradePointLabel({super.key, required this.gradePoint, required this.credits, this.letterGrade});
 
   @override
   Widget build(BuildContext context) {
@@ -29,20 +24,18 @@ class GradePointLabel extends StatelessWidget {
       child: Tooltip(
         message: showsGradePoint
             ? (showsLetterGrade
-                ? AppLocalizations.of(context).gradePointLetterAndPointTooltip
-                : AppLocalizations.of(context).gradePointPointTooltip)
+                  ? AppLocalizations.of(context).gradePointLetterAndPointTooltip
+                  : AppLocalizations.of(context).gradePointPointTooltip)
             : AppLocalizations.of(context).gradePointLetterTooltip,
         child: Text(
           [
             if (showsLetterGrade) letterGrade!,
             if (showsGradePoint)
-              AppLocalizations.of(context).gradePointValueLabel(
-                GradeHelper.gradePointForDisplay(gradePoint!),
-              ),
+              AppLocalizations.of(context).gradePointValueLabel(GradeHelper.gradePointForDisplay(gradePoint!)),
           ].join(' • '),
-          style: AppStyles.standardBodyText(context).copyWith(
-            color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-          ),
+          style: AppStyles.standardBodyText(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
         ),
       ),
     );

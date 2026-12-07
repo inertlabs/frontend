@@ -3,10 +3,7 @@ import 'package:dio/dio.dart';
 /// A successful JSON response without its body was cut off in transit.
 class MissingBodyInterceptor extends Interceptor {
   @override
-  void onResponse(
-    Response<dynamic> response,
-    ResponseInterceptorHandler handler,
-  ) {
+  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
     final data = response.data;
     final isMissingBody =
         response.requestOptions.responseType == ResponseType.json &&

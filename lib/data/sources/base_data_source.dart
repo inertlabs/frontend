@@ -3,18 +3,13 @@ import 'package:heliumapp/core/dio_error_mapper.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 
 abstract class BaseDataSource {
-  HeliumException handleDioError(DioException e, StackTrace s) =>
-      DioErrorMapper.map(e, s);
+  HeliumException handleDioError(DioException e, StackTrace s) => DioErrorMapper.map(e, s);
 
-  Options? ifMatchOptions(String? version) =>
-      version == null ? null : Options(headers: {'If-Match': version});
+  Options? ifMatchOptions(String? version) => version == null ? null : Options(headers: {'If-Match': version});
 
   Map<String, String>? occurrenceQuery(DateTime? occurrenceStart, {required bool onlyThisOccurrence}) {
     if (occurrenceStart == null) return null;
-    return {
-      if (onlyThisOccurrence) 'scope': 'this',
-      'occurrence_start': occurrenceStart.toUtc().toIso8601String(),
-    };
+    return {if (onlyThisOccurrence) 'scope': 'this', 'occurrence_start': occurrenceStart.toUtc().toIso8601String()};
   }
 
   /// The endpoint returned a 2xx this call doesn't expect.

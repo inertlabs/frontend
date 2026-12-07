@@ -77,16 +77,8 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
       warning: Color.lerp(warning, other.warning, t)!,
       info: Color.lerp(info, other.info, t)!,
       onInfo: Color.lerp(onInfo, other.onInfo, t)!,
-      successContainer: Color.lerp(
-        successContainer,
-        other.successContainer,
-        t,
-      )!,
-      warningContainer: Color.lerp(
-        warningContainer,
-        other.warningContainer,
-        t,
-      )!,
+      successContainer: Color.lerp(successContainer, other.successContainer, t)!,
+      warningContainer: Color.lerp(warningContainer, other.warningContainer, t)!,
       infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
     );
   }

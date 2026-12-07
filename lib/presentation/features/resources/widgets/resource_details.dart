@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -25,6 +26,7 @@ import 'package:heliumapp/presentation/features/resources/controllers/resource_f
 import 'package:heliumapp/presentation/ui/components/select_field.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/resource_constants.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
@@ -60,9 +62,7 @@ class ResourceDetails extends StatefulWidget {
 }
 
 class ResourceDetailsState extends State<ResourceDetails>
-    with
-        ConflictResolvableForm<ResourceDetails>,
-        LinkedNoteForm<ResourceDetails, ResourceModel> {
+    with ConflictResolvableForm<ResourceDetails>, LinkedNoteForm<ResourceDetails, ResourceModel> {
   final ResourceFormController formController = ResourceFormController();
   final FocusNode _titleFocusNode = FocusNode();
   final FocusNode _notesFocusNode = FocusNode();
@@ -113,19 +113,14 @@ class ResourceDetailsState extends State<ResourceDetails>
   LinkedNoteFormFields get linkedNoteFields => formController;
 
   @override
-  void showSavedEntity(ResourceModel entity) =>
-      setState(() => _resource = entity);
+  void showSavedEntity(ResourceModel entity) => setState(() => _resource = entity);
 
   @override
   String get conflictItem => 'resource';
 
   @override
-  ({int? homeworkId, int? eventId, int? resourceId, int? courseId}) get linkedItem => (
-    homeworkId: null,
-    eventId: null,
-    resourceId: widget.resourceId,
-    courseId: null,
-  );
+  ({int? homeworkId, int? eventId, int? resourceId, int? courseId}) get linkedItem =>
+      (homeworkId: null, eventId: null, resourceId: widget.resourceId, courseId: null);
 
   @override
   void dispose() {
@@ -142,17 +137,11 @@ class ResourceDetailsState extends State<ResourceDetails>
     return BlocListener<ResourceBloc, ResourceState>(
       listener: (context, state) {
         if (state is ResourceScreenDataFetched &&
-            state.matches(
-              resourceGroupId: widget.resourceGroupId,
-              resourceId: widget.resourceId,
-            )) {
+            state.matches(resourceGroupId: widget.resourceGroupId, resourceId: widget.resourceId)) {
           _populateScreenData(state);
         } else if (state is ResourceScreenDataFailed &&
             isLoading &&
-            state.matches(
-              resourceGroupId: widget.resourceGroupId,
-              resourceId: widget.resourceId,
-            )) {
+            state.matches(resourceGroupId: widget.resourceGroupId, resourceId: widget.resourceId)) {
           setState(() {
             _error = state.message ?? HeliumException.unexpectedErrorMessage;
             isLoading = false;
@@ -169,12 +158,7 @@ class ResourceDetailsState extends State<ResourceDetails>
     }
 
     if (_error != null) {
-      return ErrorCard(
-        message: _error!,
-        source: 'resource_details',
-        expanded: false,
-        onReload: _fetchScreenData,
-      );
+      return ErrorCard(message: _error!, source: 'resource_details', expanded: false, onReload: _fetchScreenData);
     }
 
     return Column(
@@ -192,6 +176,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                     autofocus: PlatformBehavior.autofocusesOnOpen,
                     focusNode: _titleFocusNode,
                     controller: formController.titleController,
+                    inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                     validator: BasicFormController.validateRequiredField,
                     fieldKey: formController.getFieldKey('title'),
                     onChanged: (_) => formController.markChanged(),
@@ -212,8 +197,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                               formController.selectedResourceGroupId = value?.id;
                             });
                           },
-                    validator: (value) =>
-                        value == null ? AppLocalizations.of(context).formRequiredFieldError : null,
+                    validator: (value) => value == null ? AppLocalizations.of(context).formRequiredFieldError : null,
                   ),
                   const SizedBox(height: 14),
                   Text(AppLocalizations.of(context).resourceClassesLabel, style: AppStyles.formLabel(context)),
@@ -276,9 +260,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                     onChanged: (_) => formController.markChanged(),
                     trailingIconButton: HeliumIconButton(
                       onPressed: () {
-                        UrlHelpers.launchWebUrl(
-                          formController.urlController.text,
-                        );
+                        UrlHelpers.launchWebUrl(formController.urlController.text);
                       },
                       icon: Icons.launch_outlined,
                       label: AppLocalizations.of(context).resourcesMenuLaunchWebsiteLabel,
@@ -349,12 +331,8 @@ class ResourceDetailsState extends State<ResourceDetails>
         title: formController.titleController.text.trim(),
         status: formController.selectedStatus,
         condition: formController.selectedCondition,
-        website: formController.urlController.text.trim().isEmpty
-            ? ''
-            : formController.urlController.text.trim(),
-        price: formController.priceController.text.trim().isEmpty
-            ? ''
-            : formController.priceController.text.trim(),
+        website: formController.urlController.text.trim().isEmpty ? '' : formController.urlController.text.trim(),
+        price: formController.priceController.text.trim().isEmpty ? '' : formController.priceController.text.trim(),
         courses: formController.selectedCourses,
         resourceGroup: selectedGroupId,
       );
@@ -385,11 +363,7 @@ class ResourceDetailsState extends State<ResourceDetails>
         );
       }
     } else {
-      SnackBarHelper.show(
-        context,
-        AppLocalizations.of(context).plannerItemFixFieldsMessage,
-        type: SnackType.error,
-      );
+      SnackBarHelper.show(context, AppLocalizations.of(context).plannerItemFixFieldsMessage, type: SnackType.error);
     }
   }
 
@@ -410,9 +384,7 @@ class ResourceDetailsState extends State<ResourceDetails>
       formController.priceController.text = state.resource!.price ?? '';
       formController.selectedStatus = state.resource!.status;
       formController.selectedCondition = state.resource!.condition;
-      formController.selectedCourses = List<int>.from(
-        state.resource!.courses,
-      );
+      formController.selectedCourses = List<int>.from(state.resource!.courses);
       formController.selectedResourceGroupId = state.resource!.resourceGroup;
 
       loadLinkedNote(state.linkedNote);
@@ -446,10 +418,7 @@ class ResourceDetailsState extends State<ResourceDetails>
 
   void _onUrlFocusChange() {
     if (!formController.urlFocusNode.hasFocus) {
-      formController.urlController.text = BasicFormController.cleanUrl(
-        formController.urlController.text.trim(),
-      );
+      formController.urlController.text = BasicFormController.cleanUrl(formController.urlController.text.trim());
     }
   }
-
 }

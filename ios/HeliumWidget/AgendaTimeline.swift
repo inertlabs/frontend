@@ -36,9 +36,9 @@ struct AgendaContent {
     var upcoming: [(title: String, items: [AgendaItem])] = []
 
     for item in snapshot.items {
-      if item.completed && item.start < date { continue }
+      if item.completed && item.day < today { continue }
 
-      if !item.completed && item.start < date {
+      if !item.completed && item.day < today {
         overdue.append(item)
         continue
       }
@@ -150,9 +150,6 @@ struct AgendaProvider: TimelineProvider {
     let horizon = now.addingTimeInterval(TimeInterval(horizonDays * 24 * 60 * 60))
     let calendar = AgendaCalendar(timeZoneIdentifier: snapshot.timeZone)
     var dates = calendar.midnights(after: now, count: horizonDays)
-    for item in snapshot.items {
-      dates.append(item.start)
-    }
     for day in 1...horizonDays {
       dates.append(snapshot.generatedAt.addingTimeInterval(TimeInterval(day) * AgendaContent.staleAfter))
     }

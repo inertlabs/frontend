@@ -36,10 +36,7 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(
-      maxWidth: 350.0,
-      child: buildMainArea(context),
-    );
+    return UnauthenticatedScaffold(maxWidth: 350.0, child: buildMainArea(context));
   }
 
   @override
@@ -51,16 +48,9 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.phone_iphone_outlined,
-              color: context.colorScheme.primary,
-            ),
+            Icon(Icons.phone_iphone_outlined, color: context.colorScheme.primary),
             const SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward,
-              color: context.colorScheme.primary.withValues(alpha: 0.8),
-              size: 18.0,
-            ),
+            Icon(Icons.arrow_forward, color: context.colorScheme.primary.withValues(alpha: 0.8), size: 18.0),
             const SizedBox(width: 8),
             Icon(Icons.download_outlined, color: context.colorScheme.primary),
           ],
@@ -102,19 +92,10 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
         ..._buildStoreButtonsForDetectedPlatform(),
         if (_isOpeningStore) ...[
           const SizedBox(height: 8),
-          const Center(
-            child: SizedBox(
-              width: 18.0,
-              height: 18.0,
-              child: CircularProgressIndicator(strokeWidth: 2.0),
-            ),
-          ),
+          const Center(child: SizedBox(width: 18.0, height: 18.0, child: CircularProgressIndicator(strokeWidth: 2.0))),
         ],
         const SizedBox(height: 6),
-        TextButton(
-          onPressed: _continueOnWeb,
-          child: Text(AppLocalizations.of(context).mobileWebContinueOnWebButton),
-        ),
+        TextButton(onPressed: _continueOnWeb, child: Text(AppLocalizations.of(context).mobileWebContinueOnWebButton)),
       ],
     );
   }
@@ -139,11 +120,7 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
     return [iosButton, const SizedBox(height: 8), androidButton];
   }
 
-  Widget _buildStoreButton({
-    required Buttons button,
-    required String text,
-    required VoidCallback onPressed,
-  }) {
+  Widget _buildStoreButton({required Buttons button, required String text, required VoidCallback onPressed}) {
     return SizedBox(
       height: 40.0,
       child: IgnorePointer(
@@ -181,9 +158,9 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
               Text(title, style: AppStyles.headingText(context)),
               Text(
                 description,
-                style: AppStyles.smallSecondaryText(context).copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: 0.75),
-                ),
+                style: AppStyles.smallSecondaryText(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.75)),
               ),
             ],
           ),
@@ -198,17 +175,10 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
     // Use _self to navigate current tab instead of opening new tab.
     // This allows iOS to properly intercept and redirect to the App Store,
     // which doesn't work reliably when opening a new tab (especially in Chrome).
-    final opened = await launchUrl(
-      Uri.parse(storeUrl),
-      webOnlyWindowName: '_self',
-    );
+    final opened = await launchUrl(Uri.parse(storeUrl), webOnlyWindowName: '_self');
 
     if (!opened && mounted) {
-      showSnackBar(
-        context,
-        AppLocalizations.of(context).mobileWebStoreLinkFailedMessage,
-        type: SnackType.error,
-      );
+      showSnackBar(context, AppLocalizations.of(context).mobileWebStoreLinkFailedMessage, type: SnackType.error);
     }
 
     if (mounted) {
@@ -226,9 +196,7 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
     await PrefService().setBool('mobile_web_continue', true);
     if (!mounted) return;
 
-    final route = widget.nextRoute.isEmpty
-        ? AppRoute.landingScreen
-        : widget.nextRoute;
+    final route = widget.nextRoute.isEmpty ? AppRoute.landingScreen : widget.nextRoute;
     context.go(route);
   }
 }

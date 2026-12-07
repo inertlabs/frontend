@@ -16,20 +16,11 @@ class EventRepositoryImpl implements EventRepository {
     String? title,
     bool forceRefresh = false,
   }) async {
-    return remoteDataSource.getEvents(
-      from: from,
-      to: to,
-      search: search,
-      title: title,
-      forceRefresh: forceRefresh,
-    );
+    return remoteDataSource.getEvents(from: from, to: to, search: search, title: title, forceRefresh: forceRefresh);
   }
 
   @override
-  Future<EventModel> getEvent({
-    required int id,
-    bool forceRefresh = false,
-  }) async {
+  Future<EventModel> getEvent({required int id, bool forceRefresh = false}) async {
     return remoteDataSource.getEvent(id: id, forceRefresh: forceRefresh);
   }
 
@@ -39,14 +30,8 @@ class EventRepositoryImpl implements EventRepository {
   }
 
   @override
-  Future<EventModel> cloneEvent({
-    required int eventId,
-    DateTime? occurrenceStart,
-  }) async {
-    return remoteDataSource.cloneEvent(
-      eventId: eventId,
-      occurrenceStart: occurrenceStart,
-    );
+  Future<EventModel> cloneEvent({required int eventId, DateTime? occurrenceStart}) async {
+    return remoteDataSource.cloneEvent(eventId: eventId, occurrenceStart: occurrenceStart);
   }
 
   @override

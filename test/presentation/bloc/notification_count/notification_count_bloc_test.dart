@@ -43,10 +43,7 @@ void main() {
 
   setUp(() {
     repository = MockReminderRepository();
-    bloc = NotificationCountBloc(
-      reminderRepository: repository,
-      fcmService: MockFcmService(),
-    );
+    bloc = NotificationCountBloc(reminderRepository: repository, fcmService: MockFcmService());
   });
 
   tearDown(() => bloc.close());
@@ -66,10 +63,7 @@ void main() {
     test('setActive makes the count the number of renderable rows', () async {
       // WHEN
       bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1), _reminder(2), _reminder(3)],
-        ),
+        SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminder(2), _reminder(3)]),
       );
 
       await pumpEventQueue();
@@ -81,12 +75,7 @@ void main() {
 
     test('removing a reminder drops the count with it', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1), _reminder(2)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminder(2)]));
 
       // WHEN
       bloc.add(RemoveReminderEvent(origin: EventOrigin.screen, reminderId: 1));
@@ -103,21 +92,12 @@ void main() {
       bloc.add(
         SetActiveRemindersEvent(
           origin: EventOrigin.screen,
-          reminders: [
-            _reminder(1, eventId: 10),
-            _reminder(2, eventId: 10),
-            _reminder(3),
-          ],
+          reminders: [_reminder(1, eventId: 10), _reminder(2, eventId: 10), _reminder(3)],
         ),
       );
 
       // WHEN
-      bloc.add(
-        RemoveRemindersWhereEvent(
-          origin: EventOrigin.screen,
-          test: (reminder) => reminder.event?.id == 10,
-        ),
-      );
+      bloc.add(RemoveRemindersWhereEvent(origin: EventOrigin.screen, test: (reminder) => reminder.event?.id == 10));
 
       await pumpEventQueue();
 
@@ -126,33 +106,22 @@ void main() {
       expect(bloc.state.count, 1);
     });
 
-    test(
-      'a reminder with no startOfRange is not counted, since it is not shown',
-      () async {
-        // WHEN
-        bloc.add(
-          SetActiveRemindersEvent(
-            origin: EventOrigin.screen,
-            reminders: [_reminder(1), _reminderWithoutStartOfRange(2)],
-          ),
-        );
+    test('a reminder with no startOfRange is not counted, since it is not shown', () async {
+      // WHEN
+      bloc.add(
+        SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminderWithoutStartOfRange(2)]),
+      );
 
-        await pumpEventQueue();
+      await pumpEventQueue();
 
-        // THEN
-        expect(bloc.state.active.map((r) => r.id), [1]);
-        expect(bloc.state.count, 1);
-      },
-    );
+      // THEN
+      expect(bloc.state.active.map((r) => r.id), [1]);
+      expect(bloc.state.count, 1);
+    });
 
     test('clear empties both', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1), _reminder(2)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminder(2)]));
 
       // WHEN
       bloc.add(ClearRemindersEvent(origin: EventOrigin.screen));
@@ -168,17 +137,10 @@ void main() {
   group('upsert', () {
     test('adds a pushed reminder and raises the count', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
 
       // WHEN
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(2)),
-      );
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(2)));
 
       await pumpEventQueue();
 
@@ -188,20 +150,11 @@ void main() {
 
     test('a redelivered reminder replaces rather than double-counts', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
 
       // WHEN
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)),
-      );
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)),
-      );
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)));
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)));
 
       await pumpEventQueue();
 
@@ -212,20 +165,10 @@ void main() {
 
     test('a reminder with no startOfRange is ignored', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
 
       // WHEN
-      bloc.add(
-        UpsertReminderEvent(
-          origin: EventOrigin.screen,
-          reminder: _reminderWithoutStartOfRange(2),
-        ),
-      );
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminderWithoutStartOfRange(2)));
 
       await pumpEventQueue();
 
@@ -235,40 +178,28 @@ void main() {
   });
 
   group('an unfetched list', () {
-    test(
-      'a pushed reminder refetches the count rather than inventing a list',
-      () async {
-        // GIVEN
-        whenCount(3);
+    test('a pushed reminder refetches the count rather than inventing a list', () async {
+      // GIVEN
+      whenCount(3);
 
-        // WHEN
-        bloc.add(
-          UpsertReminderEvent(
-            origin: EventOrigin.screen,
-            reminder: _reminder(1),
-          ),
-        );
-        await Future<void>.delayed(Duration.zero);
+      // WHEN
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)));
+      await Future<void>.delayed(Duration.zero);
 
-        await pumpEventQueue();
+      await pumpEventQueue();
 
-        // THEN
-        expect(bloc.state.count, 3);
-        expect(bloc.state.active, isEmpty);
-      },
-    );
+      // THEN
+      expect(bloc.state.count, 3);
+      expect(bloc.state.active, isEmpty);
+    });
 
     test('a redelivered push cannot inflate the count', () async {
       // GIVEN
       whenCount(3);
 
       // WHEN
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)),
-      );
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)),
-      );
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)));
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(1)));
       await Future<void>.delayed(Duration.zero);
 
       await pumpEventQueue();
@@ -310,17 +241,10 @@ void main() {
   group('staleness', () {
     test('a pushed reminder marks the list for refetch', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
 
       // WHEN
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(2)),
-      );
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(2)));
 
       await pumpEventQueue();
 
@@ -331,23 +255,11 @@ void main() {
 
     test('an authoritative fetch clears the staleness', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
-      bloc.add(
-        UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(2)),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
+      bloc.add(UpsertReminderEvent(origin: EventOrigin.screen, reminder: _reminder(2)));
 
       // WHEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1), _reminder(2)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminder(2)]));
 
       await pumpEventQueue();
 
@@ -367,9 +279,7 @@ void main() {
 
     test('an empty fetch still counts as loaded', () async {
       // WHEN
-      bloc.add(
-        SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: []),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: []));
 
       await pumpEventQueue();
 
@@ -380,12 +290,7 @@ void main() {
 
     test('reset returns to never-loaded so the next open refetches', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
 
       // WHEN
       bloc.add(ResetNotificationCountEvent());
@@ -421,37 +326,24 @@ void main() {
       );
     });
 
-    test(
-      'a total that disagrees with the list drops it so the screen refetches',
-      () async {
-        // GIVEN
-        bloc.add(
-          SetActiveRemindersEvent(
-            origin: EventOrigin.screen,
-            reminders: [_reminder(1), _reminder(2)],
-          ),
-        );
-        whenCount(5);
+    test('a total that disagrees with the list drops it so the screen refetches', () async {
+      // GIVEN
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminder(2)]));
+      whenCount(5);
 
-        // WHEN
-        bloc.add(RefreshNotificationCountEvent(origin: EventOrigin.screen));
+      // WHEN
+      bloc.add(RefreshNotificationCountEvent(origin: EventOrigin.screen));
 
-        await pumpEventQueue();
+      await pumpEventQueue();
 
-        // THEN
-        expect(bloc.state.count, 5);
-        expect(bloc.state.isLoaded, isFalse);
-      },
-    );
+      // THEN
+      expect(bloc.state.count, 5);
+      expect(bloc.state.isLoaded, isFalse);
+    });
 
     test('a total that agrees with the list keeps it', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1), _reminder(2)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1), _reminder(2)]));
       whenCount(2);
 
       // WHEN
@@ -464,42 +356,34 @@ void main() {
       expect(bloc.state.active.length, 2);
     });
 
-    test(
-      'a refresh started before logout cannot repopulate after it',
-      () async {
-        // GIVEN
-        final gate = Completer<int>();
-        when(
-          () => repository.getRemindersCount(
-            sent: any(named: 'sent'),
-            dismissed: any(named: 'dismissed'),
-            type: any(named: 'type'),
-            startOfRange: any(named: 'startOfRange'),
-          ),
-        ).thenAnswer((_) => gate.future);
-        bloc.add(RefreshNotificationCountEvent(origin: EventOrigin.screen));
-        await pumpEventQueue();
+    test('a refresh started before logout cannot repopulate after it', () async {
+      // GIVEN
+      final gate = Completer<int>();
+      when(
+        () => repository.getRemindersCount(
+          sent: any(named: 'sent'),
+          dismissed: any(named: 'dismissed'),
+          type: any(named: 'type'),
+          startOfRange: any(named: 'startOfRange'),
+        ),
+      ).thenAnswer((_) => gate.future);
+      bloc.add(RefreshNotificationCountEvent(origin: EventOrigin.screen));
+      await pumpEventQueue();
 
-        // WHEN
-        bloc.add(ResetNotificationCountEvent());
-        gate.complete(4);
+      // WHEN
+      bloc.add(ResetNotificationCountEvent());
+      gate.complete(4);
 
-        await pumpEventQueue();
+      await pumpEventQueue();
 
-        // THEN
-        expect(bloc.state.count, 0);
-        expect(bloc.state.isLoaded, isFalse);
-      },
-    );
+      // THEN
+      expect(bloc.state.count, 0);
+      expect(bloc.state.isLoaded, isFalse);
+    });
 
     test('a failed fetch leaves the previous set alone', () async {
       // GIVEN
-      bloc.add(
-        SetActiveRemindersEvent(
-          origin: EventOrigin.screen,
-          reminders: [_reminder(1)],
-        ),
-      );
+      bloc.add(SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: [_reminder(1)]));
       when(
         () => repository.getRemindersCount(
           sent: any(named: 'sent'),

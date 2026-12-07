@@ -31,10 +31,7 @@ void main() {
         baseUrl: 'https://api.example.com',
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       ),
     );
 
@@ -44,11 +41,7 @@ void main() {
     // Stub cache service methods
     when(() => mockCacheService.clearAll()).thenAnswer((_) async {});
 
-    dioClient = DioClient.forTesting(
-      dio: mockDio,
-      prefService: mockPrefService,
-      cacheService: mockCacheService,
-    );
+    dioClient = DioClient.forTesting(dio: mockDio, prefService: mockPrefService, cacheService: mockCacheService);
   });
 
   tearDown(() {
@@ -60,9 +53,7 @@ void main() {
     group('isAuthenticated', () {
       test('returns true when access token exists and is not empty', () async {
         // GIVEN
-        when(
-          () => mockPrefService.getSecure('access_token'),
-        ).thenAnswer((_) async => 'valid_token');
+        when(() => mockPrefService.getSecure('access_token')).thenAnswer((_) async => 'valid_token');
 
         // WHEN
         final result = await dioClient.isAuthenticated();
@@ -73,9 +64,7 @@ void main() {
 
       test('returns false when access token is null', () async {
         // GIVEN
-        when(
-          () => mockPrefService.getSecure('access_token'),
-        ).thenAnswer((_) async => null);
+        when(() => mockPrefService.getSecure('access_token')).thenAnswer((_) async => null);
 
         // WHEN
         final result = await dioClient.isAuthenticated();
@@ -86,9 +75,7 @@ void main() {
 
       test('returns false when access token is empty', () async {
         // GIVEN
-        when(
-          () => mockPrefService.getSecure('access_token'),
-        ).thenAnswer((_) async => '');
+        when(() => mockPrefService.getSecure('access_token')).thenAnswer((_) async => '');
 
         // WHEN
         final result = await dioClient.isAuthenticated();
@@ -101,82 +88,36 @@ void main() {
     group('getSettings', () {
       test('retrieves all settings from prefService', () async {
         // GIVEN
-        when(
-          () => mockPrefService.getString('time_zone'),
-        ).thenReturn('America/New_York');
-        when(
-          () => mockPrefService.getBool('color_by_category'),
-        ).thenReturn(true);
+        when(() => mockPrefService.getString('time_zone')).thenReturn('America/New_York');
+        when(() => mockPrefService.getBool('color_by_category')).thenReturn(true);
         when(() => mockPrefService.getInt('default_view')).thenReturn(0);
         when(() => mockPrefService.getInt('color_scheme_theme')).thenReturn(1);
         when(() => mockPrefService.getInt('week_starts_on')).thenReturn(0);
-        when(
-          () => mockPrefService.getInt('whats_new_version_seen'),
-        ).thenReturn(0);
-        when(
-          () => mockPrefService.getBool('show_getting_started'),
-        ).thenReturn(false);
-        when(
-          () => mockPrefService.getBool('getting_started_due'),
-        ).thenReturn(false);
-        when(
-          () => mockPrefService.getString('events_color'),
-        ).thenReturn('#FF0000');
-        when(
-          () => mockPrefService.getString('resource_color'),
-        ).thenReturn('#00FF00');
-        when(
-          () => mockPrefService.getString('grade_color'),
-        ).thenReturn('#0000FF');
-        when(
-          () => mockPrefService.getInt('default_reminder_type'),
-        ).thenReturn(3);
-        when(
-          () => mockPrefService.getInt('default_reminder_offset'),
-        ).thenReturn(15);
-        when(
-          () => mockPrefService.getInt('default_reminder_offset_type'),
-        ).thenReturn(0);
-        when(
-          () => mockPrefService.getBool('calendar_use_category_colors'),
-        ).thenReturn(true);
-        when(
-          () => mockPrefService.getBool('show_planner_tooltips'),
-        ).thenReturn(false);
-        when(
-          () => mockPrefService.getBool('remember_filter_state'),
-        ).thenReturn(false);
-        when(
-          () => mockPrefService.getBool('drag_and_drop_on_mobile'),
-        ).thenReturn(true);
-        when(
-          () => mockPrefService.getInt('setup_state'),
-        ).thenReturn(2);
-        when(
-          () => mockPrefService.getBool('calendar_event_limit'),
-        ).thenReturn(true);
-        when(
-          () => mockPrefService.getInt('at_risk_threshold'),
-        ).thenReturn(70);
-        when(
-          () => mockPrefService.getInt('on_track_tolerance'),
-        ).thenReturn(10);
-        when(
-          () => mockPrefService.getString('prior_credits'),
-        ).thenReturn('60.0');
-        when(
-          () => mockPrefService.getString('prior_gpa'),
-        ).thenReturn('3.4');
-        when(
-          () => mockPrefService.getBool('show_week_numbers'),
-        ).thenReturn(true);
+        when(() => mockPrefService.getInt('whats_new_version_seen')).thenReturn(0);
+        when(() => mockPrefService.getBool('show_getting_started')).thenReturn(false);
+        when(() => mockPrefService.getBool('getting_started_due')).thenReturn(false);
+        when(() => mockPrefService.getString('events_color')).thenReturn('#FF0000');
+        when(() => mockPrefService.getString('resource_color')).thenReturn('#00FF00');
+        when(() => mockPrefService.getString('grade_color')).thenReturn('#0000FF');
+        when(() => mockPrefService.getInt('default_reminder_type')).thenReturn(3);
+        when(() => mockPrefService.getInt('default_reminder_offset')).thenReturn(15);
+        when(() => mockPrefService.getInt('default_reminder_offset_type')).thenReturn(0);
+        when(() => mockPrefService.getBool('calendar_use_category_colors')).thenReturn(true);
+        when(() => mockPrefService.getBool('show_planner_tooltips')).thenReturn(false);
+        when(() => mockPrefService.getBool('remember_filter_state')).thenReturn(false);
+        when(() => mockPrefService.getBool('drag_and_drop_on_mobile')).thenReturn(true);
+        when(() => mockPrefService.getInt('setup_state')).thenReturn(2);
+        when(() => mockPrefService.getBool('calendar_event_limit')).thenReturn(true);
+        when(() => mockPrefService.getInt('at_risk_threshold')).thenReturn(70);
+        when(() => mockPrefService.getInt('on_track_tolerance')).thenReturn(10);
+        when(() => mockPrefService.getString('prior_credits')).thenReturn('60.0');
+        when(() => mockPrefService.getString('prior_gpa')).thenReturn('3.4');
+        when(() => mockPrefService.getBool('show_week_numbers')).thenReturn(true);
         when(() => mockPrefService.getInt('date_format')).thenReturn(1);
         when(() => mockPrefService.getInt('time_format')).thenReturn(1);
         when(() => mockPrefService.getInt('number_format')).thenReturn(1);
         when(() => mockPrefService.getString('language')).thenReturn('en');
-        when(
-          () => mockPrefService.getBool('prompt_for_review'),
-        ).thenReturn(false);
+        when(() => mockPrefService.getBool('prompt_for_review')).thenReturn(false);
 
         // WHEN
         final settings = await dioClient.getSettings();
@@ -197,32 +138,23 @@ void main() {
         expect(settings.priorGpa, equals(3.4));
         verify(() => mockPrefService.getString('time_zone')).called(1);
         // The service reads from calendar_use_category_colors, not color_by_category
-        verify(
-          () => mockPrefService.getBool('calendar_use_category_colors'),
-        ).called(1);
+        verify(() => mockPrefService.getBool('calendar_use_category_colors')).called(1);
       });
     });
 
     group('acknowledgeReviewPrompt', () {
       test('stops the cached settings from prompting again', () async {
         // GIVEN
-        when(() => mockDio.post(any())).thenAnswer(
-          (_) async => Response(
-            requestOptions: RequestOptions(),
-            statusCode: 204,
-          ),
-        );
         when(
-          () => mockPrefService.setBool('prompt_for_review', false),
-        ).thenAnswer((_) async {});
+          () => mockDio.post(any()),
+        ).thenAnswer((_) async => Response(requestOptions: RequestOptions(), statusCode: 204));
+        when(() => mockPrefService.setBool('prompt_for_review', false)).thenAnswer((_) async {});
 
         // WHEN
         await dioClient.acknowledgeReviewPrompt();
 
         // THEN
-        verify(
-          () => mockPrefService.setBool('prompt_for_review', false),
-        ).called(1);
+        verify(() => mockPrefService.setBool('prompt_for_review', false)).called(1);
       });
     });
 
@@ -262,10 +194,7 @@ void main() {
 
         // WHEN
         final ended = await dioClient.sessionEndedWithoutRefreshTokenForTesting(
-          RequestOptions(
-            path: '/planner/homework/',
-            headers: {'Authorization': 'Bearer current'},
-          ),
+          RequestOptions(path: '/planner/homework/', headers: {'Authorization': 'Bearer current'}),
         );
 
         // THEN
@@ -416,19 +345,14 @@ void _formDataReplayTests() {
     });
   });
 
-  test(
-    'a request whose headers cannot be prepared fails instead of hanging',
-    () async {
-      // GIVEN
-      DioClient.resetForTesting();
+  test('a request whose headers cannot be prepared fails instead of hanging', () async {
+    // GIVEN
+    DioClient.resetForTesting();
 
-      // WHEN
-      final request = DioClient().dio
-          .get<dynamic>('/planner/courses/')
-          .timeout(const Duration(seconds: 5));
+    // WHEN
+    final request = DioClient().dio.get<dynamic>('/planner/courses/').timeout(const Duration(seconds: 5));
 
-      // THEN
-      await expectLater(request, throwsA(isA<DioException>()));
-    },
-  );
+    // THEN
+    await expectLater(request, throwsA(isA<DioException>()));
+  });
 }

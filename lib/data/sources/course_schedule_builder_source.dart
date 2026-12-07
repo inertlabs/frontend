@@ -29,14 +29,7 @@ class CourseScheduleBuilderSource {
       for (final schedule in course.schedules) {
         int slotIndex = 0;
         for (final group in schedule.recurrenceGroups) {
-          events.add(
-            _buildEvent(
-              course: course,
-              schedule: schedule,
-              group: group,
-              slotIndex: slotIndex,
-            ),
-          );
+          events.add(_buildEvent(course: course, schedule: schedule, group: group, slotIndex: slotIndex));
           slotIndex++;
         }
       }

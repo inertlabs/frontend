@@ -51,27 +51,17 @@ class HomeworkModel extends PlannerItemBaseModel {
       start: DateTime.parse(json['start']),
       end: DateTime.parse(json['end']),
       priority: json['priority'],
-      attachments: json['attachments'] != null
-          ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson)
-          : [],
-      reminders: json['reminders'] != null
-          ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson)
-          : [],
+      attachments: json['attachments'] != null ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson) : [],
+      reminders: json['reminders'] != null ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson) : [],
       currentGrade: json['current_grade'],
       completed: json['completed'],
       category: idOrEntityFrom(json['category'], CategoryModel.fromJson),
-      resources: json['resources'] != null
-          ? idOrEntityListFrom(json['resources'], ResourceModel.fromJson)
-          : [],
-      notes: json['notes'] != null
-          ? idOrEntityListFrom(json['notes'], NoteModel.fromJson)
-          : [],
+      resources: json['resources'] != null ? idOrEntityListFrom(json['resources'], ResourceModel.fromJson) : [],
+      notes: json['notes'] != null ? idOrEntityListFrom(json['notes'], NoteModel.fromJson) : [],
       course: idOrEntityFrom(json['course'], CourseModel.fromJson),
       courseGroup: json['course_group'],
       recurrenceRule: json['recurrence_rule'] as String?,
-      exceptionDates: PlannerItemBaseModel.parseExceptionDatesJson(
-        json['exception_dates'],
-      ),
+      exceptionDates: PlannerItemBaseModel.parseExceptionDatesJson(json['exception_dates']),
     );
   }
 

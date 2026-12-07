@@ -20,28 +20,19 @@ class ExternalCalendarsError extends ExternalCalendarState {
 class ExternalCalendarsFetched extends ExternalCalendarState {
   final List<ExternalCalendarModel> externalCalendars;
 
-  ExternalCalendarsFetched({
-    required super.origin,
-    required this.externalCalendars,
-  });
+  ExternalCalendarsFetched({required super.origin, required this.externalCalendars});
 }
 
 class ExternalCalendarCreated extends ExternalCalendarState {
   final ExternalCalendarModel externalCalendar;
 
-  ExternalCalendarCreated({
-    required super.origin,
-    required this.externalCalendar,
-  });
+  ExternalCalendarCreated({required super.origin, required this.externalCalendar});
 }
 
 class ExternalCalendarUpdated extends ExternalCalendarState {
   final ExternalCalendarModel externalCalendar;
 
-  ExternalCalendarUpdated({
-    required super.origin,
-    required this.externalCalendar,
-  });
+  ExternalCalendarUpdated({required super.origin, required this.externalCalendar});
 }
 
 class ExternalCalendarDeleted extends ExternalCalendarState {

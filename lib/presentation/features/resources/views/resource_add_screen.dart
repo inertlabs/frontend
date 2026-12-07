@@ -44,17 +44,13 @@ Future<void> showResourceAdd(
 }) {
   final id = resourceId?.toString() ?? 'new';
   final target = '${AppRoute.resourcesScreen}/$id/$initialStep';
-  final currentPath =
-      router.routerDelegate.currentConfiguration.uri.path;
+  final currentPath = router.routerDelegate.currentConfiguration.uri.path;
   if (currentPath == target) {
     // Already on this exact route; avoid duplicate push that would stack
     // a second dialog page with the same shared key.
     return Future.value();
   }
-  return context.push<void>(
-    target,
-    extra: ResourceDialogExtra(resourceGroupId: resourceGroupId),
-  );
+  return context.push<void>(target, extra: ResourceDialogExtra(resourceGroupId: resourceGroupId));
 }
 
 class ResourceAddScreen extends MultiStepContainer {
@@ -83,10 +79,7 @@ class ResourceAddScreen extends MultiStepContainer {
     this.resourceId,
     this.resourceGroupId,
     this.initialStepName = 'details',
-  }) : super(
-          isEdit: !isNew,
-          initialStep: _resolveStepIndex(initialStepName),
-        );
+  }) : super(isEdit: !isNew, initialStep: _resolveStepIndex(initialStepName));
 
   static int _resolveStepIndex(String name) {
     final idx = resourceDialogSteps.indexOf(name);
@@ -97,8 +90,7 @@ class ResourceAddScreen extends MultiStepContainer {
   State<ResourceAddScreen> createState() => _ResourceAddScreenState();
 }
 
-class _ResourceAddScreenState
-    extends MultiStepContainerState<ResourceAddScreen> {
+class _ResourceAddScreenState extends MultiStepContainerState<ResourceAddScreen> {
   final _detailsKey = GlobalKey<ResourceDetailsState>();
   final _attachmentsKey = GlobalKey<BaseAttachmentsState>();
   bool _dataLoaded = false;
@@ -122,24 +114,19 @@ class _ResourceAddScreenState
     // error state — ResourceDetails renders its Group field unset and
     // requires an explicit pick. Only the edit flow needs the group
     // resolved up front, since it addresses the resource's nested endpoint.
-    if (_currentResourceGroupId == null &&
-        !widget.isNew &&
-        _currentResourceId != null) {
+    if (_currentResourceGroupId == null && !widget.isNew && _currentResourceId != null) {
       // Edit flow without a hint — try the BLoC's cache, otherwise
       // request a fetch and wait for the listener below.
       _resolveGroupFromBlocState(context.read<ResourceBloc>().state);
       if (_currentResourceGroupId == null) {
-        context.read<ResourceBloc>().add(
-              FetchResourcesScreenDataEvent(origin: EventOrigin.dialog),
-            );
+        context.read<ResourceBloc>().add(FetchResourcesScreenDataEvent(origin: EventOrigin.dialog));
       }
     }
   }
 
   void _resolveGroupFromBlocState(ResourceState state) {
     if (state is! ResourcesScreenDataFetched) return;
-    final match = state.resources
-        .firstWhereOrNull((r) => r.id == _currentResourceId);
+    final match = state.resources.firstWhereOrNull((r) => r.id == _currentResourceId);
     if (match != null) {
       _currentResourceGroupId = match.resourceGroup;
     }
@@ -158,18 +145,10 @@ class _ResourceAddScreenState
   /// ID) this dialog with the dirty-dialog guard so URL-driven dismissals
   /// can't silently lose unsaved changes.
   void _registerDirtyGuard() {
-    final prefix =
-        '${widget.shellPath}/${_currentResourceId?.toString() ?? 'new'}';
-    final routerPath =
-        router.routerDelegate.currentConfiguration.uri.path;
-    final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix)
-        ? routerPath
-        : widget.initialFullPath;
-    DirtyDialogRegistry.register(
-      prefix: prefix,
-      fullPath: fullPath,
-      isDirty: () => isDirty,
-    );
+    final prefix = '${widget.shellPath}/${_currentResourceId?.toString() ?? 'new'}';
+    final routerPath = router.routerDelegate.currentConfiguration.uri.path;
+    final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix) ? routerPath : widget.initialFullPath;
+    DirtyDialogRegistry.register(prefix: prefix, fullPath: fullPath, isDirty: () => isDirty);
     _registeredPrefix = prefix;
   }
 
@@ -219,9 +198,7 @@ class _ResourceAddScreenState
     final groupId = _currentResourceGroupId;
     context.go(
       '${widget.shellPath}/$id/$stepName',
-      extra: groupId != null
-          ? ResourceDialogExtra(resourceGroupId: groupId)
-          : null,
+      extra: groupId != null ? ResourceDialogExtra(resourceGroupId: groupId) : null,
     );
   }
 
@@ -247,9 +224,8 @@ class _ResourceAddScreenState
   }
 
   @override
-  String get screenTitle => hasSavedEntity
-      ? AppLocalizations.of(context).resourceEditTitle
-      : AppLocalizations.of(context).resourceAddTitle;
+  String get screenTitle =>
+      hasSavedEntity ? AppLocalizations.of(context).resourceEditTitle : AppLocalizations.of(context).resourceAddTitle;
 
   bool get hasSavedEntity => _currentResourceId != null;
 
@@ -273,8 +249,7 @@ class _ResourceAddScreenState
   }
 
   @override
-  bool get deferDismissal =>
-      _attachmentsKey.currentState?.isSubmitting ?? false;
+  bool get deferDismissal => _attachmentsKey.currentState?.isSubmitting ?? false;
 
   @override
   bool get isDirty {
@@ -308,11 +283,7 @@ class _ResourceAddScreenState
     };
   }
 
-  void _resolveConflict({
-    ResourceModel? savedResource,
-    String? latestVersion,
-    LinkedNoteSave? linkedNoteSave,
-  }) {
+  void _resolveConflict({ResourceModel? savedResource, String? latestVersion, LinkedNoteSave? linkedNoteSave}) {
     setState(() => isSubmitting = false);
     resolveLinkedNoteConflict(
       context,
@@ -334,44 +305,31 @@ class _ResourceAddScreenState
 
           if (state is ResourcesError) {
             if (!_dataLoaded) {
-              showSnackBar(
-                context,
-                state.message!,
-                type: SnackType.error,
-                useRootMessenger: true,
-              );
+              showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
               closeWithoutPrompt();
               return;
             }
             if (!isShowingErrorCard) {
               showSnackBar(context, state.message!, type: SnackType.error);
             }
-            if (state.linkedNoteSave case final linkedNoteSave?
-                when state.origin == EventOrigin.subScreen) {
-              _detailsKey.currentState?.linkedNoteFields.applyLinkedNoteSave(
-                linkedNoteSave,
-              );
+            if (state.linkedNoteSave case final linkedNoteSave? when state.origin == EventOrigin.subScreen) {
+              _detailsKey.currentState?.linkedNoteFields.applyLinkedNoteSave(linkedNoteSave);
             }
             _detailsKey.currentState?.resetSubmitting();
-            setState(() { isLoading = false; isSubmitting = false; });
-          } else if (state is ResourceConflict &&
-              state.origin == EventOrigin.subScreen) {
-            _resolveConflict(
-              latestVersion: state.latest.version,
-              linkedNoteSave: state.linkedNoteSave,
-            );
+            setState(() {
+              isLoading = false;
+              isSubmitting = false;
+            });
+          } else if (state is ResourceConflict && state.origin == EventOrigin.subScreen) {
+            _resolveConflict(latestVersion: state.latest.version, linkedNoteSave: state.linkedNoteSave);
           } else if (state is ResourceUpdated &&
               state.origin == EventOrigin.subScreen &&
               !(state.linkedNoteSave?.isSaved ?? true)) {
-            _resolveConflict(
-              savedResource: state.resource,
-              linkedNoteSave: state.linkedNoteSave,
-            );
+            _resolveConflict(savedResource: state.resource, linkedNoteSave: state.linkedNoteSave);
           } else if (state is ResourcesScreenDataFetched &&
               _currentResourceGroupId == null &&
               _currentResourceId != null) {
-            final match = state.resources
-                .firstWhereOrNull((r) => r.id == _currentResourceId);
+            final match = state.resources.firstWhereOrNull((r) => r.id == _currentResourceId);
             if (match != null) {
               setState(() => _currentResourceGroupId = match.resourceGroup);
             } else {
@@ -385,33 +343,21 @@ class _ResourceAddScreenState
             router.replace(
               '${widget.shellPath}/${state.resource.id}/'
               '${resourceDialogSteps[currentStep]}',
-              extra: ResourceDialogExtra(
-                resourceGroupId: state.resource.resourceGroup,
-              ),
+              extra: ResourceDialogExtra(resourceGroupId: state.resource.resourceGroup),
             );
-            _resolveConflict(
-              savedResource: state.resource,
-              linkedNoteSave: state.linkedNoteSave,
-            );
-          } else if (state is ResourceCreated &&
-              state.origin == EventOrigin.subScreen) {
+            _resolveConflict(savedResource: state.resource, linkedNoteSave: state.linkedNoteSave);
+          } else if (state is ResourceCreated && state.origin == EventOrigin.subScreen) {
             if (state.redirectToNotebook) {
               _log.info('Resource created with notebook redirect (resourceId=${state.resource.id})');
               _detailsKey.currentState?.resetSubmitting();
               setState(() => isSubmitting = false);
-              openInNotebook(
-                context,
-                noteId: state.linkedNoteId,
-                resourceId: state.resource.id,
-              );
+              openInNotebook(context, noteId: state.linkedNoteId, resourceId: state.resource.id);
             } else {
-              _log.info('Resource created without notebook redirect (resourceId=${state.resource.id}, hasNote=${state.linkedNoteId != null})');
-              final willClose = _willCloseAfterSave();
-              showSnackBar(
-                context,
-                AppLocalizations.of(context).resourceCreatedMessage,
-                useRootMessenger: willClose,
+              _log.info(
+                'Resource created without notebook redirect (resourceId=${state.resource.id}, hasNote=${state.linkedNoteId != null})',
               );
+              final willClose = _willCloseAfterSave();
+              showSnackBar(context, AppLocalizations.of(context).resourceCreatedMessage, useRootMessenger: willClose);
               _useCreatedResource(state.resource);
               setState(() => isSubmitting = false);
               _navigateAfterSave();
@@ -419,25 +365,16 @@ class _ResourceAddScreenState
           } else if (state is ResourceDeleted) {
             showSnackBar(context, AppLocalizations.of(context).resourceDeletedMessage, useRootMessenger: true);
             closeWithoutPrompt();
-          } else if (state is ResourceUpdated &&
-              state.origin == EventOrigin.subScreen) {
+          } else if (state is ResourceUpdated && state.origin == EventOrigin.subScreen) {
             if (state.linkedNoteSave case LinkedNoteSave(isRecreated: true)) {
-              showSnackBar(
-                context,
-                noteRecreatedMessage,
-                useRootMessenger: true,
-              );
+              showSnackBar(context, noteRecreatedMessage, useRootMessenger: true);
             }
             if (state.redirectToNotebook) {
               _log.info('Resource updated with notebook redirect (resourceId=${state.resource.id})');
               _detailsKey.currentState?.resetSubmitting();
               setState(() => isSubmitting = false);
 
-              openInNotebook(
-                context,
-                noteId: state.linkedNoteId,
-                resourceId: state.resource.id,
-              );
+              openInNotebook(context, noteId: state.linkedNoteId, resourceId: state.resource.id);
             } else {
               setState(() => isSubmitting = false);
               _navigateAfterSave();
@@ -477,9 +414,7 @@ class _ResourceAddScreenState
     // create flow with no hint is valid and renders with the Group field
     // unset (see the initState comment above).
     if (!widget.isNew && _currentResourceGroupId == null) {
-      return const Expanded(
-        child: Center(child: LoadingIndicator(expanded: false)),
-      );
+      return const Expanded(child: Center(child: LoadingIndicator(expanded: false)));
     }
     return super.buildMainArea(context);
   }

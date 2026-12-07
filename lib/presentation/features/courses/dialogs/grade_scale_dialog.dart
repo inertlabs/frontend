@@ -57,22 +57,13 @@ class _GradeScaleDialog extends StatelessWidget {
     );
   }
 
-  TableRow _buildRow(
-    BuildContext context,
-    List<String> cells, {
-    bool isHeader = false,
-  }) {
-    final style = isHeader
-        ? AppStyles.standardBodyTextEmphasis(context)
-        : AppStyles.standardBodyText(context);
+  TableRow _buildRow(BuildContext context, List<String> cells, {bool isHeader = false}) {
+    final style = isHeader ? AppStyles.standardBodyTextEmphasis(context) : AppStyles.standardBodyText(context);
 
     return TableRow(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(
-            color: context.colorScheme.outlineVariant,
-            width: isHeader ? 1.5 : 0.5,
-          ),
+          bottom: BorderSide(color: context.colorScheme.outlineVariant, width: isHeader ? 1.5 : 0.5),
         ),
       ),
       children: [

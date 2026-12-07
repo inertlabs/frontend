@@ -7,7 +7,16 @@ import 'package:heliumapp/utils/grade_scale_constants.dart';
 void main() {
   group('GradeHelper', () {
     group('regional number format', () {
-      tearDown(() => LocaleNotifier().update(weekStartsOn: 0, dateFormat: 0, timeFormat: 0, numberFormat: 0, language: 'en', timeZone: 'UTC'));
+      tearDown(
+        () => LocaleNotifier().update(
+          weekStartsOn: 0,
+          dateFormat: 0,
+          timeFormat: 0,
+          numberFormat: 0,
+          language: 'en',
+          timeZone: 'UTC',
+        ),
+      );
 
       test('grades and weights display with a comma separator', () async {
         await LocaleNotifier().update(
@@ -122,12 +131,8 @@ void main() {
     group('compatiblePresets', () {
       test('offers whole letters in a term graded with +/-', () {
         // WHEN
-        final onPlusMinus = GradeHelper.compatiblePresets(
-          GradeScaleTemplate.scales[2]!,
-        );
-        final on433 = GradeHelper.compatiblePresets(
-          GradeScaleTemplate.scales[3]!,
-        );
+        final onPlusMinus = GradeHelper.compatiblePresets(GradeScaleTemplate.scales[2]!);
+        final on433 = GradeHelper.compatiblePresets(GradeScaleTemplate.scales[3]!);
 
         // THEN
         expect(onPlusMinus, [1, 2]);
@@ -136,9 +141,7 @@ void main() {
 
       test('offers no +/- in a term graded with whole letters', () {
         // WHEN
-        final presets = GradeHelper.compatiblePresets(
-          GradeScaleTemplate.scales[1]!,
-        );
+        final presets = GradeHelper.compatiblePresets(GradeScaleTemplate.scales[1]!);
 
         // THEN
         expect(presets, [1]);
@@ -146,9 +149,7 @@ void main() {
 
       test('matches grades by label as well as grade point', () {
         // WHEN
-        final presets = GradeHelper.compatiblePresets(
-          GradeScaleTemplate.scales[6]!,
-        );
+        final presets = GradeHelper.compatiblePresets(GradeScaleTemplate.scales[6]!);
 
         // THEN
         expect(presets, [6], reason: 'a 4 is an A on 4.0 but a B- on 9.0');

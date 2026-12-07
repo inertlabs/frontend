@@ -18,14 +18,9 @@ final _log = Logger('data.sources');
 abstract class ResourceRemoteDataSource extends BaseDataSource {
   Future<List<ResourceGroupModel>> getResourceGroups({bool forceRefresh = false});
 
-  Future<ResourceGroupModel> getResourceGroupById({
-    required int groupId,
-    bool forceRefresh = false,
-  });
+  Future<ResourceGroupModel> getResourceGroupById({required int groupId, bool forceRefresh = false});
 
-  Future<ResourceGroupModel> createResourceGroup({
-    required ResourceGroupRequestModel request,
-  });
+  Future<ResourceGroupModel> createResourceGroup({required ResourceGroupRequestModel request});
 
   Future<ResourceGroupModel> updateResourceGroup({
     required int groupId,
@@ -35,23 +30,11 @@ abstract class ResourceRemoteDataSource extends BaseDataSource {
 
   Future<void> deleteResourceGroup({required int groupId});
 
-  Future<List<ResourceModel>> getResources({
-    int? id,
-    int? groupId,
-    bool? shownOnCalendar,
-    bool forceRefresh = false,
-  });
+  Future<List<ResourceModel>> getResources({int? id, int? groupId, bool? shownOnCalendar, bool forceRefresh = false});
 
-  Future<ResourceModel> getResourceById({
-    required int groupId,
-    required int resourceId,
-    bool forceRefresh = false,
-  });
+  Future<ResourceModel> getResourceById({required int groupId, required int resourceId, bool forceRefresh = false});
 
-  Future<ResourceModel> createResource({
-    required int groupId,
-    required ResourceRequestModel request,
-  });
+  Future<ResourceModel> createResource({required int groupId, required ResourceRequestModel request});
 
   Future<ResourceModel> updateResource({
     required int groupId,
@@ -60,10 +43,7 @@ abstract class ResourceRemoteDataSource extends BaseDataSource {
     String? version,
   });
 
-  Future<void> deleteResource({
-    required int groupId,
-    required int resourceId,
-  });
+  Future<void> deleteResource({required int groupId, required int resourceId});
 }
 
 class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
@@ -82,16 +62,11 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
 
       if (response.statusCode == 200) {
         if (response.data is List) {
-          final groups = (response.data as List)
-              .map((group) => ResourceGroupModel.fromJson(group))
-              .toList();
+          final groups = (response.data as List).map((group) => ResourceGroupModel.fromJson(group)).toList();
           _log.info('... fetched ${groups.length} ResourceGroup(s)');
           return groups;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -107,10 +82,7 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
   }
 
   @override
-  Future<ResourceGroupModel> getResourceGroupById({
-    required int groupId,
-    bool forceRefresh = false,
-  }) async {
+  Future<ResourceGroupModel> getResourceGroupById({required int groupId, bool forceRefresh = false}) async {
     try {
       _log.info('Fetching ResourceGroup $groupId ...');
       final response = await dioClient.dio.get(
@@ -135,16 +107,11 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
   }
 
   @override
-  Future<ResourceGroupModel> createResourceGroup({
-    required ResourceGroupRequestModel request,
-  }) async {
+  Future<ResourceGroupModel> createResourceGroup({required ResourceGroupRequestModel request}) async {
     try {
       _log.info('Creating ResourceGroup ...');
 
-      final response = await dioClient.dio.post(
-        ApiUrl.plannerResourceGroupsListUrl,
-        data: request.toJson(),
-      );
+      final response = await dioClient.dio.post(ApiUrl.plannerResourceGroupsListUrl, data: request.toJson());
 
       if (response.statusCode == 201) {
         final group = ResourceGroupModel.fromJson(response.data);
@@ -200,9 +167,7 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
   Future<void> deleteResourceGroup({required int groupId}) async {
     try {
       _log.info('Deleting ResourceGroup $groupId ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerResourceGroupsDetailsUrl(groupId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerResourceGroupsDetailsUrl(groupId));
 
       if (response.statusCode == 204) {
         _log.info('... ResourceGroup $groupId deleted');
@@ -249,9 +214,7 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
 
       if (response.statusCode == 200) {
         if (response.data is List) {
-          var resources = (response.data as List)
-              .map((resource) => ResourceModel.fromJson(resource))
-              .toList();
+          var resources = (response.data as List).map((resource) => ResourceModel.fromJson(resource)).toList();
 
           // Filter by groupId client-side for cache efficiency
           if (groupId != null) {
@@ -261,10 +224,7 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
           _log.info('... fetched ${resources.length} Resource(s)');
           return resources;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -309,10 +269,7 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
   }
 
   @override
-  Future<ResourceModel> createResource({
-    required int groupId,
-    required ResourceRequestModel request,
-  }) async {
+  Future<ResourceModel> createResource({required int groupId, required ResourceRequestModel request}) async {
     try {
       _log.info('Creating Resource in ResourceGroup $groupId ...');
 
@@ -325,7 +282,12 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
         final resource = ResourceModel.fromJson(response.data);
         _log.info('... Resource ${resource.id} created in ResourceGroup $groupId');
         await dioClient.cacheService.invalidateAll();
-        unawaited(AnalyticsService().logEvent(name: AnalyticsEvent.resourceCreate, parameters: {'category': AnalyticsCategory.featureInteraction.value}));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.resourceCreate,
+            parameters: {'category': AnalyticsCategory.featureInteraction.value},
+          ),
+        );
         return resource;
       } else {
         throw unexpectedStatus(response);
@@ -373,15 +335,10 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
   }
 
   @override
-  Future<void> deleteResource({
-    required int groupId,
-    required int resourceId,
-  }) async {
+  Future<void> deleteResource({required int groupId, required int resourceId}) async {
     try {
       _log.info('Deleting Resource $resourceId in ResourceGroup $groupId ...');
-      final response = await dioClient.dio.delete(
-        ApiUrl.plannerResourceGroupsResourceDetailsUrl(groupId, resourceId),
-      );
+      final response = await dioClient.dio.delete(ApiUrl.plannerResourceGroupsResourceDetailsUrl(groupId, resourceId));
 
       if (response.statusCode == 204) {
         _log.info('... Resource $resourceId deleted');

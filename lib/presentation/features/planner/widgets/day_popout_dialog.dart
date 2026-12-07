@@ -10,14 +10,8 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 class PlannerDayPopOutDialog extends StatefulWidget {
   final DateTime date;
   final PlannerItemDataSource dataSource;
-  final bool Function(BuildContext context, PlannerItemBaseModel plannerItem)
-  onPlannerItemTap;
-  final Widget Function(
-    BuildContext context,
-    PlannerItemBaseModel plannerItem,
-    bool? completedOverride,
-  )
-  itemBuilder;
+  final bool Function(BuildContext context, PlannerItemBaseModel plannerItem) onPlannerItemTap;
+  final Widget Function(BuildContext context, PlannerItemBaseModel plannerItem, bool? completedOverride) itemBuilder;
 
   const PlannerDayPopOutDialog({
     required this.date,
@@ -40,9 +34,7 @@ class _PlannerDayPopOutDialogState extends State<PlannerDayPopOutDialog> {
         final currentItems = widget.dataSource.getItemsForDay(widget.date);
 
         return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: Container(
             width: Responsive.getDialogWidth(context),
             constraints: const BoxConstraints(maxHeight: 480),
@@ -50,21 +42,14 @@ class _PlannerDayPopOutDialogState extends State<PlannerDayPopOutDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: AppConstants.dialogHeaderPadding.copyWith(
-                    left: AppConstants.dialogContentPadding.left,
-                  ),
+                  padding: AppConstants.dialogHeaderPadding.copyWith(left: AppConstants.dialogContentPadding.left),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          HeliumDateTime.formatDateWithDay(widget.date),
-                          style: AppStyles.pageTitle(context),
-                        ),
+                        child: Text(HeliumDateTime.formatDateWithDay(widget.date), style: AppStyles.pageTitle(context)),
                       ),
                       IconButton(
-                        style: IconButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
+                        style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                         onPressed: () => Navigator.of(context).pop(),
                         icon: Icon(
                           Icons.close,
@@ -81,13 +66,10 @@ class _PlannerDayPopOutDialogState extends State<PlannerDayPopOutDialog> {
                     shrinkWrap: true,
                     padding: AppConstants.dialogContentPadding,
                     itemCount: currentItems.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 6),
+                    separatorBuilder: (context, index) => const SizedBox(height: 6),
                     itemBuilder: (_, index) {
                       final plannerItem = currentItems[index];
-                      final completedOverride = widget
-                          .dataSource
-                          .completedOverrides[plannerItem.id];
+                      final completedOverride = widget.dataSource.completedOverrides[plannerItem.id];
 
                       return GestureDetector(
                         onTap: () {
@@ -97,11 +79,7 @@ class _PlannerDayPopOutDialogState extends State<PlannerDayPopOutDialog> {
                             Navigator.of(context).removeRoute(dialogRoute);
                           }
                         },
-                        child: widget.itemBuilder(
-                          context,
-                          plannerItem,
-                          completedOverride,
-                        ),
+                        child: widget.itemBuilder(context, plannerItem, completedOverride),
                       );
                     },
                   ),

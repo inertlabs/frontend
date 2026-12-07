@@ -25,9 +25,7 @@ class EmptyCard extends StatelessWidget {
     final onSurface = context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha);
     final content = Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.containerContentInset,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppConstants.containerContentInset),
         child: SingleChildScrollView(
           child: SizedBox(
             width: double.infinity,
@@ -36,29 +34,20 @@ class EmptyCard extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 60,
-                    tablet: 64,
-                    desktop: 68,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
                   color: onSurface,
                 ),
                 const SizedBox(height: 16),
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: AppStyles.headingText(
-                    context,
-                  ).copyWith(color: onSurface),
+                  style: AppStyles.headingText(context).copyWith(color: onSurface),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: AppStyles.standardBodyTextLight(
-                    context,
-                  ).copyWith(color: onSurface),
+                  style: AppStyles.standardBodyTextLight(context).copyWith(color: onSurface),
                 ),
                 if (action != null) ...[const SizedBox(height: 20), action!],
               ],

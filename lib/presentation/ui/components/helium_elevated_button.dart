@@ -45,17 +45,11 @@ class HeliumElevatedButton extends StatefulWidget {
     double minimumHeight = minimumHeight,
   }) {
     return ButtonStyle(
-      backgroundColor: WidgetStatePropertyAll(
-        backgroundColor ?? colorScheme.primary,
-      ),
+      backgroundColor: WidgetStatePropertyAll(backgroundColor ?? colorScheme.primary),
       foregroundColor: WidgetStatePropertyAll(labelColor(colorScheme, backgroundColor)),
       minimumSize: WidgetStatePropertyAll(Size(minimumWidth, minimumHeight)),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: _buttonHorizontalPadding),
-      ),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonBorderRadius)),
-      ),
+      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: _buttonHorizontalPadding)),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonBorderRadius))),
     );
   }
 
@@ -130,22 +124,19 @@ class _HeliumElevatedButtonState extends State<HeliumElevatedButton> {
     return ElevatedButton.icon(
       onPressed: widget.isLoading || !widget.enabled ? null : _handlePress,
       icon: !widget.isLoading && widget.icon != null
-          ? Icon(
-              widget.icon,
-              size: HeliumElevatedButton._iconSize,
-              color: effectiveIconColor,
-            )
+          ? Icon(widget.icon, size: HeliumElevatedButton._iconSize, color: effectiveIconColor)
           : null,
-      style: HeliumElevatedButton.baseStyle(
-        context.colorScheme,
-        backgroundColor: effectiveBg,
-        minimumWidth: widget.fullWidth ? double.infinity : 0,
-        minimumHeight: widget.minHeight ?? HeliumElevatedButton.minimumHeight,
-      ).copyWith(
-        foregroundColor: WidgetStatePropertyAll(enabledLabelColor),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: widget.visualDensity,
-      ),
+      style:
+          HeliumElevatedButton.baseStyle(
+            context.colorScheme,
+            backgroundColor: effectiveBg,
+            minimumWidth: widget.fullWidth ? double.infinity : 0,
+            minimumHeight: widget.minHeight ?? HeliumElevatedButton.minimumHeight,
+          ).copyWith(
+            foregroundColor: WidgetStatePropertyAll(enabledLabelColor),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: widget.visualDensity,
+          ),
       label: widget.isLoading
           ? LoadingIndicator(
               size: HeliumElevatedButton.loadingIndicatorSize,
@@ -157,11 +148,9 @@ class _HeliumElevatedButtonState extends State<HeliumElevatedButton> {
               widget.buttonText,
               style: widget.enabled
                   ? AppStyles.buttonText(context).copyWith(color: enabledLabelColor)
-                  : AppStyles.buttonText(context).copyWith(
-                      color: context.colorScheme.onSurface.withValues(
-                        alpha: 0.38,
-                      ),
-                    ),
+                  : AppStyles.buttonText(
+                      context,
+                    ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38)),
             ),
     );
   }

@@ -50,28 +50,18 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     on<UpdateNoteEvent>(_onUpdateNote);
     on<RefreshNoteEvent>(_onRefreshNote);
     on<DeleteNoteEvent>(_onDeleteNote);
-    on<ResetNotesEvent>(
-      (event, emit) => emit(NoteInitial(origin: EventOrigin.bloc)),
-    );
+    on<ResetNotesEvent>((event, emit) => emit(NoteInitial(origin: EventOrigin.bloc)));
   }
 
   /// An entity is linkable if it has no notes, or its only note is the one
   /// currently being edited (which the user may have just unlinked locally).
-  static bool _isLinkableEntity(
-    List<IdOrEntity<NoteModel>> notes,
-    int? currentNoteId,
-  ) =>
-      notes.isEmpty ||
-      (currentNoteId != null && notes.every((n) => n.id == currentNoteId));
+  static bool _isLinkableEntity(List<IdOrEntity<NoteModel>> notes, int? currentNoteId) =>
+      notes.isEmpty || (currentNoteId != null && notes.every((n) => n.id == currentNoteId));
 
   static bool _isLinkableByIds(List<int> notes, int? currentNoteId) =>
-      notes.isEmpty ||
-      (currentNoteId != null && notes.every((id) => id == currentNoteId));
+      notes.isEmpty || (currentNoteId != null && notes.every((id) => id == currentNoteId));
 
-  Future<void> _onSearchNoteContent(
-    SearchNoteContentEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onSearchNoteContent(SearchNoteContentEvent event, Emitter<NoteState> emit) async {
     if (!event.background) emit(NotesLoading(origin: event.origin));
     try {
       final notes = await noteRepository.getNotes(
@@ -79,56 +69,26 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
         shownOnCalendar: event.shownOnCalendar,
         forceRefresh: event.background,
       );
-      emit(
-        NoteContentSearched(
-          origin: event.origin,
-          notes: notes,
-          search: event.search,
-        ),
-      );
+      emit(NoteContentSearched(origin: event.origin, notes: notes, search: event.search));
     } on HeliumException catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: e.message,
-        background: event.background,
-      ));
+      emit(NotesError(origin: event.origin, message: e.message, background: event.background));
     } catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: HeliumException.unexpectedErrorMessage,
-        background: event.background,
-      ));
+      emit(
+        NotesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage, background: event.background),
+      );
     }
   }
 
-  Future<void> _onFetchNotebookScreenData(
-    FetchNotebookScreenDataEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onFetchNotebookScreenData(FetchNotebookScreenDataEvent event, Emitter<NoteState> emit) async {
     if (!event.background) emit(NotesLoading(origin: event.origin));
     try {
       final shownOnCalendar = event.shownOnCalendar ? true : null;
       final results = await Future.wait([
-        noteRepository.getNotes(
-          shownOnCalendar: event.shownOnCalendar,
-          forceRefresh: event.forceRefresh,
-        ),
-        courseRepository.getCourseGroups(
-          shownOnCalendar: shownOnCalendar,
-          forceRefresh: event.forceRefresh,
-        ),
-        courseRepository.getCourses(
-          shownOnCalendar: shownOnCalendar,
-          forceRefresh: event.forceRefresh,
-        ),
-        resourceRepository.getResources(
-          shownOnCalendar: shownOnCalendar,
-          forceRefresh: event.forceRefresh,
-        ),
-        categoryRepository.getCategories(
-          shownOnCalendar: shownOnCalendar,
-          forceRefresh: event.forceRefresh,
-        ),
+        noteRepository.getNotes(shownOnCalendar: event.shownOnCalendar, forceRefresh: event.forceRefresh),
+        courseRepository.getCourseGroups(shownOnCalendar: shownOnCalendar, forceRefresh: event.forceRefresh),
+        courseRepository.getCourses(shownOnCalendar: shownOnCalendar, forceRefresh: event.forceRefresh),
+        resourceRepository.getResources(shownOnCalendar: shownOnCalendar, forceRefresh: event.forceRefresh),
+        categoryRepository.getCategories(shownOnCalendar: shownOnCalendar, forceRefresh: event.forceRefresh),
       ]);
       emit(
         NotebookScreenDataFetched(
@@ -141,40 +101,28 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
         ),
       );
     } on HeliumException catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: e.message,
-        background: event.background,
-      ));
+      emit(NotesError(origin: event.origin, message: e.message, background: event.background));
     } catch (e) {
       emit(
-        NotesError(
-          origin: event.origin,
-          message: HeliumException.unexpectedErrorMessage,
-          background: event.background,
-        ),
+        NotesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage, background: event.background),
       );
     }
   }
 
-  Future<void> _onFetchNoteScreenData(
-    FetchNoteScreenDataEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onFetchNoteScreenData(FetchNoteScreenDataEvent event, Emitter<NoteState> emit) async {
     emit(NotesLoading(origin: event.origin));
     try {
       if (event.noteId != null) {
-        final note = await noteRepository.getNote(
-          id: event.noteId!,
-          forceRefresh: true,
+        final note = await noteRepository.getNote(id: event.noteId!, forceRefresh: true);
+        emit(
+          _screenData(
+            event,
+            note: note,
+            linkedEntityType: note.linkedEntityType.isEmpty ? null : note.linkedEntityType,
+            linkedEntityTitle: note.linkedEntityTitle,
+            linkedEntityColor: note.courseColor ?? note.categoryColor,
+          ),
         );
-        emit(_screenData(
-          event,
-          note: note,
-          linkedEntityType: note.linkedEntityType.isEmpty ? null : note.linkedEntityType,
-          linkedEntityTitle: note.linkedEntityTitle,
-          linkedEntityColor: note.courseColor ?? note.categoryColor,
-        ));
         return;
       }
 
@@ -185,55 +133,44 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
         ]);
         final homework = results[0] as HomeworkModel;
         final courses = results[1] as List<CourseModel>;
-        final course = courses.cast<CourseModel?>().firstWhere(
-          (c) => c?.id == homework.course.id,
-          orElse: () => null,
+        final course = courses.cast<CourseModel?>().firstWhere((c) => c?.id == homework.course.id, orElse: () => null);
+        emit(
+          _screenData(
+            event,
+            linkedEntityType: 'homework',
+            linkedEntityTitle: homework.title,
+            linkedEntityColor: course?.color,
+            linkedEntityCompleted: homework.completed,
+          ),
         );
-        emit(_screenData(
-          event,
-          linkedEntityType: 'homework',
-          linkedEntityTitle: homework.title,
-          linkedEntityColor: course?.color,
-          linkedEntityCompleted: homework.completed,
-        ));
         return;
       }
 
       if (event.linkEventId != null) {
         final entity = await eventRepository.getEvent(id: event.linkEventId!);
-        emit(_screenData(
-          event,
-          linkedEntityType: 'event',
-          linkedEntityTitle: entity.title,
-        ));
+        emit(_screenData(event, linkedEntityType: 'event', linkedEntityTitle: entity.title));
         return;
       }
 
       if (event.linkResourceId != null) {
-        final resources = await resourceRepository.getResources(
-          id: event.linkResourceId!,
-        );
+        final resources = await resourceRepository.getResources(id: event.linkResourceId!);
         if (resources.isNotEmpty) {
-          emit(_screenData(
-            event,
-            linkedEntityType: 'resource',
-            linkedEntityTitle: resources.first.title,
-          ));
+          emit(_screenData(event, linkedEntityType: 'resource', linkedEntityTitle: resources.first.title));
           return;
         }
       }
 
       if (event.linkCourseId != null) {
-        final courses = await courseRepository.getCourses(
-          id: event.linkCourseId!,
-        );
+        final courses = await courseRepository.getCourses(id: event.linkCourseId!);
         if (courses.isNotEmpty) {
-          emit(_screenData(
-            event,
-            linkedEntityType: 'course',
-            linkedEntityTitle: courses.first.title,
-            linkedEntityColor: courses.first.color,
-          ));
+          emit(
+            _screenData(
+              event,
+              linkedEntityType: 'course',
+              linkedEntityTitle: courses.first.title,
+              linkedEntityColor: courses.first.color,
+            ),
+          );
           return;
         }
       }
@@ -267,10 +204,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     linkCourseId: event.linkCourseId,
   );
 
-  NoteScreenDataFailed _screenDataFailed(
-    FetchNoteScreenDataEvent event,
-    String? message,
-  ) => NoteScreenDataFailed(
+  NoteScreenDataFailed _screenDataFailed(FetchNoteScreenDataEvent event, String? message) => NoteScreenDataFailed(
     origin: event.origin,
     message: message,
     noteId: event.noteId,
@@ -280,12 +214,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     linkCourseId: event.linkCourseId,
   );
 
-
-
-  Future<void> _onFetchLinkableEntities(
-      FetchLinkableEntitiesEvent event,
-      Emitter<NoteState> emit,
-      ) async {
+  Future<void> _onFetchLinkableEntities(FetchLinkableEntitiesEvent event, Emitter<NoteState> emit) async {
     try {
       final results = await Future.wait([
         homeworkRepository.getHomeworks(shownOnCalendar: true),
@@ -300,61 +229,48 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
       final courses = results[4] as List<CourseModel>;
       final currentNoteId = event.currentNoteId;
 
-      emit(LinkableEntitiesFetched(
-        origin: event.origin,
-        homework: (results[0] as List<HomeworkModel>)
-            .where((h) => _isLinkableEntity(h.notes, currentNoteId))
-            .toList(),
-        events: (results[1] as List<EventModel>)
-            .where((e) => _isLinkableEntity(e.notes, currentNoteId))
-            .toList(),
-        resources: (results[2] as List<ResourceModel>)
-            .where((r) => _isLinkableByIds(r.notes, currentNoteId))
-            .toList(),
-        courses: courses,
-        linkableCourses: courses
-            .where((c) => _isLinkableByIds(c.notes, currentNoteId))
-            .toList(),
-        courseGroups: results[6] as List<CourseGroupModel>,
-        resourceGroups: results[3] as List<ResourceGroupModel>,
-        categories: results[5] as List<CategoryModel>,
-      ));
+      emit(
+        LinkableEntitiesFetched(
+          origin: event.origin,
+          homework: (results[0] as List<HomeworkModel>)
+              .where((h) => _isLinkableEntity(h.notes, currentNoteId))
+              .toList(),
+          events: (results[1] as List<EventModel>).where((e) => _isLinkableEntity(e.notes, currentNoteId)).toList(),
+          resources: (results[2] as List<ResourceModel>)
+              .where((r) => _isLinkableByIds(r.notes, currentNoteId))
+              .toList(),
+          courses: courses,
+          linkableCourses: courses.where((c) => _isLinkableByIds(c.notes, currentNoteId)).toList(),
+          courseGroups: results[6] as List<CourseGroupModel>,
+          resourceGroups: results[3] as List<ResourceGroupModel>,
+          categories: results[5] as List<CategoryModel>,
+        ),
+      );
     } on HeliumException catch (e) {
       emit(LinkableEntitiesFailed(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(LinkableEntitiesFailed(
-        origin: event.origin,
-        message: LocaleNotifier().localizations.noteLinkableItemsFailedMessage,
-      ));
+      emit(
+        LinkableEntitiesFailed(
+          origin: event.origin,
+          message: LocaleNotifier().localizations.noteLinkableItemsFailedMessage,
+        ),
+      );
     }
   }
 
-  Future<void> _onCreateNote(
-    CreateNoteEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onCreateNote(CreateNoteEvent event, Emitter<NoteState> emit) async {
     emit(NotesLoading(origin: event.origin));
     try {
       final note = await noteRepository.createNote(request: event.request);
       emit(NoteCreated(origin: event.origin, note: note));
     } on HeliumException catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: e.message,
-        canRetry: e is! ValidationException,
-      ));
+      emit(NotesError(origin: event.origin, message: e.message, canRetry: e is! ValidationException));
     } catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: HeliumException.unexpectedErrorMessage,
-      ));
+      emit(NotesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onUpdateNote(
-    UpdateNoteEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onUpdateNote(UpdateNoteEvent event, Emitter<NoteState> emit) async {
     emit(NotesLoading(origin: event.origin));
     try {
       final note = await noteRepository.updateNote(
@@ -369,50 +285,26 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
         emit(NoteUpdated(origin: event.origin, note: note));
       }
     } on ConflictException catch (e) {
-      emit(NoteConflict(
-        origin: event.origin,
-        noteId: event.noteId,
-        latest: NoteModel.fromJson(e.latest),
-      ));
+      emit(NoteConflict(origin: event.origin, noteId: event.noteId, latest: NoteModel.fromJson(e.latest)));
     } on NotFoundException catch (e) {
-      emit(NoteMissing(
-        origin: event.origin,
-        message: e.message,
-        noteId: event.noteId,
-      ));
+      emit(NoteMissing(origin: event.origin, message: e.message, noteId: event.noteId));
     } on HeliumException catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: e.message,
-        canRetry: e is! ValidationException,
-      ));
+      emit(NotesError(origin: event.origin, message: e.message, canRetry: e is! ValidationException));
     } catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: HeliumException.unexpectedErrorMessage,
-      ));
+      emit(NotesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 
-  Future<void> _onRefreshNote(
-    RefreshNoteEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onRefreshNote(RefreshNoteEvent event, Emitter<NoteState> emit) async {
     try {
-      final note = await noteRepository.getNote(
-        id: event.noteId,
-        forceRefresh: true,
-      );
+      final note = await noteRepository.getNote(id: event.noteId, forceRefresh: true);
       emit(NoteRefreshed(origin: event.origin, note: note));
     } on HeliumException catch (e) {
       _log.info('Background refresh of Note ${event.noteId} failed: ${e.runtimeType}');
     }
   }
 
-  Future<void> _onDeleteNote(
-    DeleteNoteEvent event,
-    Emitter<NoteState> emit,
-  ) async {
+  Future<void> _onDeleteNote(DeleteNoteEvent event, Emitter<NoteState> emit) async {
     if (!_deletingNoteIds.add(event.noteId)) return;
 
     emit(NotesLoading(origin: event.origin));
@@ -422,10 +314,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     } on HeliumException catch (e) {
       emit(NotesError(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(NotesError(
-        origin: event.origin,
-        message: HeliumException.unexpectedErrorMessage,
-      ));
+      emit(NotesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     } finally {
       _deletingNoteIds.remove(event.noteId);
     }

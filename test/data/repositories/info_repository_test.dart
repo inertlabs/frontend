@@ -16,17 +16,16 @@ void main() {
   });
 
   InfoModel givenInfo({int maxUploadSize = 10485760}) => InfoModel(
-        maxUploadSize: maxUploadSize,
-        importFileTypes: const ['json'],
-        oauthProviders: const ['google'],
-        reminderTypes: const [1, 3],
-      );
+    maxUploadSize: maxUploadSize,
+    importFileTypes: const ['json'],
+    oauthProviders: const ['google'],
+    reminderTypes: const [1, 3],
+  );
 
   group('InfoRepositoryImpl', () {
     test('caches result of first successful fetch', () async {
       // GIVEN
-      when(() => mockRemoteDataSource.getInfo())
-          .thenAnswer((_) async => givenInfo());
+      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo());
 
       // WHEN
       await repository.getInfo();
@@ -38,8 +37,7 @@ void main() {
 
     test('re-fetches when forceRefresh is true', () async {
       // GIVEN
-      when(() => mockRemoteDataSource.getInfo())
-          .thenAnswer((_) async => givenInfo());
+      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo());
 
       // WHEN
       await repository.getInfo();
@@ -56,8 +54,7 @@ void main() {
       // WHEN
       await expectLater(repository.getInfo(), throwsException);
 
-      when(() => mockRemoteDataSource.getInfo())
-          .thenAnswer((_) async => givenInfo());
+      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo());
       final second = await repository.getInfo();
 
       // THEN

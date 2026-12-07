@@ -269,24 +269,13 @@ private struct AgendaRow: View {
 
   var body: some View {
     HStack(spacing: 0) {
-      if item.canToggle {
-        if ProcessInfo.processInfo.isiOSAppOnMac {
-          checkboxToggle(fillsColumn: false)
-            .frame(width: AgendaLayout.markerSize)
-          opensItem(details.padding(.leading, AgendaLayout.markerColumnWidth - AgendaLayout.markerSize))
-        } else {
-          checkboxToggle(fillsColumn: true)
-          opensItem(details)
-        }
+      if ProcessInfo.processInfo.isiOSAppOnMac {
+        checkboxToggle(fillsColumn: false)
+          .frame(width: AgendaLayout.markerSize)
+        opensItem(details.padding(.leading, AgendaLayout.markerColumnWidth - AgendaLayout.markerSize))
       } else {
-        opensItem(
-          HStack(spacing: 0) {
-            AgendaMarkerColumn {
-              AgendaCheckbox(isOn: item.completed, hex: item.color)
-                .accessibilityHidden(true)
-            }
-            details
-          })
+        checkboxToggle(fillsColumn: true)
+        opensItem(details)
       }
     }
     .frame(height: AgendaLayout.rowHeight)

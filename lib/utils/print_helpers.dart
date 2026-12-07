@@ -40,15 +40,11 @@ Future<void> _sliceImageToPdf(
   int pageIndex = 0;
 
   while (startPx < image.height) {
-    double endPx =
-        (startPx + pdfPageHeightPx).clamp(0.0, image.height.toDouble());
+    double endPx = (startPx + pdfPageHeightPx).clamp(0.0, image.height.toDouble());
 
     // Snap to the last row boundary within this page (skip on final page).
     if (imageBoundaries.isNotEmpty && endPx < image.height) {
-      final candidates = imageBoundaries
-          .where((b) => b > startPx && b <= endPx)
-          .toList()
-        ..sort();
+      final candidates = imageBoundaries.where((b) => b > startPx && b <= endPx).toList()..sort();
 
       if (candidates.isNotEmpty) {
         double snap = candidates.last;
@@ -68,23 +64,15 @@ Future<void> _sliceImageToPdf(
     if (sliceHeightPx <= 0) break;
 
     final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(
-      recorder,
-      ui.Rect.fromLTWH(0, 0, image.width.toDouble(), sliceHeightPx.toDouble()),
-    );
+    final canvas = ui.Canvas(recorder, ui.Rect.fromLTWH(0, 0, image.width.toDouble(), sliceHeightPx.toDouble()));
     canvas.drawImageRect(
       image,
-      ui.Rect.fromLTWH(
-          0, startPx, image.width.toDouble(), sliceHeightPx.toDouble()),
-      ui.Rect.fromLTWH(
-          0, 0, image.width.toDouble(), sliceHeightPx.toDouble()),
+      ui.Rect.fromLTWH(0, startPx, image.width.toDouble(), sliceHeightPx.toDouble()),
+      ui.Rect.fromLTWH(0, 0, image.width.toDouble(), sliceHeightPx.toDouble()),
       ui.Paint(),
     );
-    final sliceImage = await recorder
-        .endRecording()
-        .toImage(image.width, sliceHeightPx);
-    final sliceData =
-        await sliceImage.toByteData(format: ui.ImageByteFormat.png);
+    final sliceImage = await recorder.endRecording().toImage(image.width, sliceHeightPx);
+    final sliceData = await sliceImage.toByteData(format: ui.ImageByteFormat.png);
     if (sliceData == null) throw Exception('Failed to encode page $pageIndex.');
 
     // Yield between pages so the loading spinner can animate.
@@ -114,20 +102,12 @@ void _logPreviewOpened(String source) {
   unawaited(
     AnalyticsService().logEvent(
       name: AnalyticsEvent.printPreview,
-      parameters: {
-        'category': AnalyticsCategory.featureInteraction.value,
-        'source': source,
-        'method': 'in_app',
-      },
+      parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': source, 'method': 'in_app'},
     ),
   );
 }
 
-Future<void> _addImageFittedToPage(
-  pw.Document document,
-  ui.Image image,
-  PdfPageFormat pdfPageFormat,
-) async {
+Future<void> _addImageFittedToPage(pw.Document document, ui.Image image, PdfPageFormat pdfPageFormat) async {
   final widthScale = pdfPageFormat.availableWidth / image.width;
   final heightScale = pdfPageFormat.availableHeight / image.height;
   final scale = widthScale < heightScale ? widthScale : heightScale;
@@ -170,11 +150,7 @@ Future<void> showBuiltPdfPreview(
   await showDialog(
     context: context,
     useSafeArea: false,
-    builder: (dialogContext) => _BuiltPdfPreviewDialog(
-      buildPdf: buildPdf,
-      title: title,
-      pdfFilename: filename,
-    ),
+    builder: (dialogContext) => _BuiltPdfPreviewDialog(buildPdf: buildPdf, title: title, pdfFilename: filename),
   );
 }
 
@@ -183,11 +159,7 @@ class _BuiltPdfPreviewDialog extends StatefulWidget {
   final String title;
   final String pdfFilename;
 
-  const _BuiltPdfPreviewDialog({
-    required this.buildPdf,
-    required this.title,
-    required this.pdfFilename,
-  });
+  const _BuiltPdfPreviewDialog({required this.buildPdf, required this.title, required this.pdfFilename});
 
   @override
   State<_BuiltPdfPreviewDialog> createState() => _BuiltPdfPreviewDialogState();
@@ -200,11 +172,14 @@ class _BuiltPdfPreviewDialogState extends State<_BuiltPdfPreviewDialog> {
   @override
   void initState() {
     super.initState();
-    widget.buildPdf(PrintableArea.defaultPageFormat).then((bytes) {
-      if (mounted) setState(() => _pdfBytes = bytes);
-    }).catchError((Object error) {
-      if (mounted) setState(() => _error = error);
-    });
+    widget
+        .buildPdf(PrintableArea.defaultPageFormat)
+        .then((bytes) {
+          if (mounted) setState(() => _pdfBytes = bytes);
+        })
+        .catchError((Object error) {
+          if (mounted) setState(() => _error = error);
+        });
   }
 
   @override
@@ -222,32 +197,21 @@ class _BuiltPdfPreviewDialogState extends State<_BuiltPdfPreviewDialog> {
           actions: hasBytes
               ? [
                   IconButton(
-                    icon: Icon(
-                      Icons.share_outlined,
-                      color: context.colorScheme.primary,
-                    ),
+                    icon: Icon(Icons.share_outlined, color: context.colorScheme.primary),
                     tooltip: MaterialLocalizations.of(context).shareButtonLabel,
                     onPressed: () async {
-                      await Printing.sharePdf(
-                        bytes: _pdfBytes!,
-                        filename: widget.pdfFilename,
-                      );
+                      await Printing.sharePdf(bytes: _pdfBytes!, filename: widget.pdfFilename);
                     },
                   ),
                   _TrailingActionSlot(
                     child: IconButton(
-                      icon: Icon(
-                        Icons.print_outlined,
-                        color: context.colorScheme.primary,
-                      ),
+                      icon: Icon(Icons.print_outlined, color: context.colorScheme.primary),
                       tooltip: AppLocalizations.of(context).commonPrintTooltip,
                       onPressed: () async {
                         await Printing.layoutPdf(
                           format: PrintableArea.defaultPageFormat,
                           onLayout: widget.buildPdf,
-                          name: widget.title.isNotEmpty
-                              ? widget.title
-                              : AppLocalizations.of(context).printDocumentName,
+                          name: widget.title.isNotEmpty ? widget.title : AppLocalizations.of(context).printDocumentName,
                         );
                       },
                     ),
@@ -285,8 +249,10 @@ class _TrailingActionSlot extends StatelessWidget {
   const _TrailingActionSlot({required this.child});
 
   @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: kToolbarHeight, child: Center(child: child));
+  Widget build(BuildContext context) => SizedBox(
+    width: kToolbarHeight,
+    child: Center(child: child),
+  );
 }
 
 /// Opens a full-screen PDF preview dialog.
@@ -308,12 +274,8 @@ Future<void> showPdfPreview(
   await showDialog(
     context: context,
     useSafeArea: false,
-    builder: (dialogContext) => _PdfPreviewDialog(
-      captureImage: captureImage,
-      title: title,
-      pdfFilename: filename,
-      fitsOnePage: fitsOnePage,
-    ),
+    builder: (dialogContext) =>
+        _PdfPreviewDialog(captureImage: captureImage, title: title, pdfFilename: filename, fitsOnePage: fitsOnePage),
   );
 }
 
@@ -345,22 +307,13 @@ class _PdfPreviewDialogState extends State<_PdfPreviewDialog> {
     _capture ??= await widget.captureImage();
 
     const double margin = PdfPageFormat.inch * PrintableArea.marginInches;
-    final pdfPageFormat = PdfPageFormat(
-      baseFormat.width,
-      baseFormat.height,
-      marginAll: margin,
-    );
+    final pdfPageFormat = PdfPageFormat(baseFormat.width, baseFormat.height, marginAll: margin);
 
     final document = pw.Document();
     if (widget.fitsOnePage) {
       await _addImageFittedToPage(document, _capture!.image, pdfPageFormat);
     } else {
-      await _sliceImageToPdf(
-        document,
-        _capture!.image,
-        pdfPageFormat,
-        _capture!.imageBoundaries,
-      );
+      await _sliceImageToPdf(document, _capture!.image, pdfPageFormat, _capture!.imageBoundaries);
     }
     return document.save();
   }
@@ -382,10 +335,7 @@ class _PdfPreviewDialogState extends State<_PdfPreviewDialog> {
               tooltip: MaterialLocalizations.of(context).shareButtonLabel,
               onPressed: () async {
                 final bytes = await _buildPdf(_pageFormat);
-                await Printing.sharePdf(
-                  bytes: bytes,
-                  filename: widget.pdfFilename,
-                );
+                await Printing.sharePdf(bytes: bytes, filename: widget.pdfFilename);
               },
             ),
             _TrailingActionSlot(
@@ -444,8 +394,7 @@ List<double> dataGridPdfPageBreakHints(
 }) {
   final gridBox = gridKey.currentContext?.findRenderObject() as RenderBox?;
   if (gridBox == null || !gridBox.hasSize) return [];
-  final gridTop =
-      captureBox.globalToLocal(gridBox.localToGlobal(Offset.zero)).dy;
+  final gridTop = captureBox.globalToLocal(gridBox.localToGlobal(Offset.zero)).dy;
   final gridHeight = gridBox.size.height;
   final boundaries = <double>[];
   double y = gridTop + headerRowHeight + rowHeight;
@@ -498,9 +447,7 @@ class _PrintPageBreakState extends State<PrintPageBreak> {
   List<double> _hints(RenderBox captureBox) {
     final box = _key.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return [];
-    final bottomLocal = captureBox.globalToLocal(
-      box.localToGlobal(Offset(0, box.size.height)),
-    );
+    final bottomLocal = captureBox.globalToLocal(box.localToGlobal(Offset(0, box.size.height)));
     return [bottomLocal.dy];
   }
 
@@ -523,19 +470,17 @@ class PrintableAreaScope extends InheritedWidget {
     required super.child,
     required void Function(PdfPageBreakHintsProvider) register,
     required void Function(PdfPageBreakHintsProvider) unregister,
-  })  : _register = register,
-        _unregister = unregister;
+  }) : _register = register,
+       _unregister = unregister;
 
   /// Returns the nearest [PrintableAreaScope] without establishing a rebuild
   /// dependency; suitable for one-time registration in [State.initState].
   static PrintableAreaScope? findIn(BuildContext context) =>
       context.findAncestorWidgetOfExactType<PrintableAreaScope>();
 
-  void registerHintsProvider(PdfPageBreakHintsProvider provider) =>
-      _register(provider);
+  void registerHintsProvider(PdfPageBreakHintsProvider provider) => _register(provider);
 
-  void unregisterHintsProvider(PdfPageBreakHintsProvider provider) =>
-      _unregister(provider);
+  void unregisterHintsProvider(PdfPageBreakHintsProvider provider) => _unregister(provider);
 
   @override
   bool updateShouldNotify(PrintableAreaScope oldWidget) => false;
@@ -557,8 +502,7 @@ class PrintHidden extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: PrintableArea.capturing,
-      builder: (context, isCapturing, _) =>
-          isCapturing ? const SizedBox.shrink() : child,
+      builder: (context, isCapturing, _) => isCapturing ? const SizedBox.shrink() : child,
     );
   }
 }
@@ -599,18 +543,17 @@ class PrintableArea extends StatefulWidget {
   /// device's region.
   static PdfPageFormat get defaultPageFormat =>
       RegionalFormatConstants.usLetterPaperRegions.contains(
-            WidgetsBinding.instance.platformDispatcher.locale.countryCode,
-          )
-          ? PdfPageFormat.letter
-          : PdfPageFormat.a4;
+        WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+      )
+      ? PdfPageFormat.letter
+      : PdfPageFormat.a4;
 
   // ── Timing configuration ───────────────────────────────────────────────────
 
   /// How long to wait after switching to light mode before capturing: the
   /// [MaterialApp] theme crossfade, then the [Material] surfaces' own color
   /// change, which restarts on each crossfade frame.
-  static final Duration themeCrossfadeSettle =
-      kThemeAnimationDuration + kThemeChangeDuration;
+  static final Duration themeCrossfadeSettle = kThemeAnimationDuration + kThemeChangeDuration;
 
   /// Extra settle delay on web after triggering layout changes, to allow
   /// CanvasKit to finish rasterizing before the GPU readback.
@@ -651,11 +594,9 @@ class _PrintableAreaState extends State<PrintableArea> {
   final GlobalKey _repaintKey = GlobalKey();
   final List<PdfPageBreakHintsProvider> _hintsProviders = [];
 
-  void _registerHintsProvider(PdfPageBreakHintsProvider p) =>
-      _hintsProviders.add(p);
+  void _registerHintsProvider(PdfPageBreakHintsProvider p) => _hintsProviders.add(p);
 
-  void _unregisterHintsProvider(PdfPageBreakHintsProvider p) =>
-      _hintsProviders.removeWhere((e) => identical(e, p));
+  void _unregisterHintsProvider(PdfPageBreakHintsProvider p) => _hintsProviders.removeWhere((e) => identical(e, p));
 
   // Stored once; Dart method tear-offs aren't referentially identical across
   // evaluations, so identity-based unregister requires a stable reference.
@@ -729,25 +670,19 @@ class _PrintableAreaState extends State<PrintableArea> {
   /// image is in hand; the OverflowBox and PrintHidden overrides are no
   /// longer needed once [toImage] returns.
   Future<_CaptureResult> _captureImage() async {
-    final boundary =
-        _repaintKey.currentContext?.findRenderObject()
-            as RenderRepaintBoundary?;
+    final boundary = _repaintKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) throw Exception('RepaintBoundary not available.');
 
     // Yield a frame for PrintHidden/layout re-renders and the dialog spinner.
     await WidgetsBinding.instance.endOfFrame;
     if (kIsWeb) await Future.delayed(PrintableArea.canvasKitSettle);
 
-    const double pixelRatio =
-        kIsWeb ? PrintableArea.pixelRatioWeb : PrintableArea.pixelRatioNative;
+    const double pixelRatio = kIsWeb ? PrintableArea.pixelRatioWeb : PrintableArea.pixelRatioNative;
 
     // Collect hints before the costly toImage() GPU readback;
     // convert logical px to image px by applying the pixel ratio.
-    final logicalHints = <double>[
-      for (final provider in _hintsProviders) ...provider(boundary),
-    ];
-    final imageBoundaries = logicalHints.map((y) => y * pixelRatio).toList()
-      ..sort();
+    final logicalHints = <double>[for (final provider in _hintsProviders) ...provider(boundary)];
+    final imageBoundaries = logicalHints.map((y) => y * pixelRatio).toList()..sort();
 
     final image = await boundary.toImage(pixelRatio: pixelRatio);
 
@@ -767,10 +702,7 @@ class _PrintableAreaState extends State<PrintableArea> {
         mainAxisSize: isCapturing ? MainAxisSize.min : MainAxisSize.max,
         children: [
           widget.header(context),
-          Flexible(
-            fit: isCapturing ? FlexFit.loose : FlexFit.tight,
-            child: widget.body(context),
-          ),
+          Flexible(fit: isCapturing ? FlexFit.loose : FlexFit.tight, child: widget.body(context)),
         ],
       ),
     );

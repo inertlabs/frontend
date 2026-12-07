@@ -19,15 +19,11 @@ String _proxy = _direct;
 /// environment variables, which mobile does not use.
 Future<void> refreshSystemProxy() async {
   try {
-    final settings = await _channel.invokeMapMethod<String, dynamic>(
-      'getSystemProxy',
-    );
+    final settings = await _channel.invokeMapMethod<String, dynamic>('getSystemProxy');
     final host = settings?['host'] as String?;
     final port = settings?['port'] as int?;
 
-    _proxy = host != null && host.isNotEmpty && port != null && port > 0
-        ? 'PROXY $host:$port; $_direct'
-        : _direct;
+    _proxy = host != null && host.isNotEmpty && port != null && port > 0 ? 'PROXY $host:$port; $_direct' : _direct;
   } on MissingPluginException {
     _proxy = _direct;
   } catch (e) {

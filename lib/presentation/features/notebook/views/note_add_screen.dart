@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
@@ -53,6 +54,7 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/note_pdf_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
+import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
 import 'package:heliumapp/utils/print_service.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
@@ -126,19 +128,11 @@ void openInNotebook(
 
 /// The note [noteId] in the Notebook, or a new note when it's null; the link
 /// params pre-link a new note to an item.
-String _noteRoute({
-  int? noteId,
-  int? linkHomeworkId,
-  int? linkEventId,
-  int? linkResourceId,
-  int? linkCourseId,
-}) {
+String _noteRoute({int? noteId, int? linkHomeworkId, int? linkEventId, int? linkResourceId, int? linkCourseId}) {
   final queryParameters = <String, String>{
-    if (linkHomeworkId != null)
-      DeepLinkParam.linkHomeworkId: linkHomeworkId.toString(),
+    if (linkHomeworkId != null) DeepLinkParam.linkHomeworkId: linkHomeworkId.toString(),
     if (linkEventId != null) DeepLinkParam.linkEventId: linkEventId.toString(),
-    if (linkResourceId != null)
-      DeepLinkParam.linkResourceId: linkResourceId.toString(),
+    if (linkResourceId != null) DeepLinkParam.linkResourceId: linkResourceId.toString(),
     if (linkCourseId != null) DeepLinkParam.linkCourseId: linkCourseId.toString(),
   };
   return Uri(
@@ -180,8 +174,7 @@ class NoteAddScreen extends StatefulWidget {
   State<NoteAddScreen> createState() => _NoteAddScreenState();
 }
 
-class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
-    with WidgetsBindingObserver {
+class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with WidgetsBindingObserver {
   static const _autoSaveDebounce = Duration(seconds: 1);
   static const _autoPullInterval = Duration(seconds: 30);
 
@@ -207,8 +200,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
   bool _isLinking = false;
   bool _pendingUnlink = false;
   String _linkPickerType = 'homework';
-  final TextEditingController _linkPickerSearchController =
-      TextEditingController();
+  final TextEditingController _linkPickerSearchController = TextEditingController();
   List<HomeworkModel> _linkableHomework = [];
   List<EventModel> _linkableEvents = [];
   List<ResourceModel> _linkableResources = [];
@@ -280,8 +272,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       _autoPullTimer?.cancel();
       _saveDraft();
       if (_debounceTimer?.isActive == true) {
@@ -325,14 +316,8 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     // dialog (e.g. after a new-note save); otherwise fall back to the URL
     // the pageBuilder matched on, which is authoritative for the active
     // route even when the routerDelegate hasn't caught up yet.
-    final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix)
-        ? routerPath
-        : widget.initialFullPath;
-    DirtyDialogRegistry.register(
-      prefix: prefix,
-      fullPath: fullPath,
-      isDirty: () => isDirty,
-    );
+    final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix) ? routerPath : widget.initialFullPath;
+    DirtyDialogRegistry.register(prefix: prefix, fullPath: fullPath, isDirty: () => isDirty);
     _registeredPrefix = prefix;
   }
 
@@ -356,29 +341,23 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _isClosing) return;
       _closeImmediately();
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => router.go(location, extra: extra),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => router.go(location, extra: extra));
     });
   }
 
   bool get isDirty {
-    final hasUnsavedContent =
-        _saveStatus == NoteSaveStatus.unsaved || _saveStatus == NoteSaveStatus.error;
+    final hasUnsavedContent = _saveStatus == NoteSaveStatus.unsaved || _saveStatus == NoteSaveStatus.error;
     return (hasUnsavedContent && !_isNoteEmpty) || _pendingUnlink;
   }
 
   Duration get _effectiveDebounce {
     if (_autoSaveErrorCount == 0) return _autoSaveDebounce;
-    return Duration(
-      seconds: math.min(60, 5 * (1 << (_autoSaveErrorCount - 1))),
-    );
+    return Duration(seconds: math.min(60, 5 * (1 << (_autoSaveErrorCount - 1))));
   }
 
   @override
-  String get screenTitle => hasSavedEntity
-      ? AppLocalizations.of(context).noteEditTitle
-      : AppLocalizations.of(context).noteAddTitle;
+  String get screenTitle =>
+      hasSavedEntity ? AppLocalizations.of(context).noteEditTitle : AppLocalizations.of(context).noteAddTitle;
 
   bool get hasSavedEntity => (_note?.id ?? widget.noteId) != null;
 
@@ -451,9 +430,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
         setState(() {
           isSubmitting = true;
         });
-        context.read<NoteBloc>().add(
-          DeleteNoteEvent(origin: EventOrigin.subScreen, noteId: note.id),
-        );
+        context.read<NoteBloc>().add(DeleteNoteEvent(origin: EventOrigin.subScreen, noteId: note.id));
       },
     );
   }
@@ -495,22 +472,14 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
 
     if (!_formController.validateAndScrollToError()) {
       _pendingRedirectRoute = null;
-      showSnackBar(
-        context,
-        AppLocalizations.of(context).plannerItemFixFieldsMessage,
-        type: SnackType.error,
-      );
+      showSnackBar(context, AppLocalizations.of(context).plannerItemFixFieldsMessage, type: SnackType.error);
       return;
     }
 
     // New linked note with empty body: skip stub creation
     final bodyIsEmpty = _quillController.document.toPlainText().trim().isEmpty;
     if (_note?.id == null && _linkedEntityType != null && bodyIsEmpty) {
-      showSnackBar(
-        context,
-        AppLocalizations.of(context).noteEmptyNotSavedMessage,
-        useRootMessenger: true,
-      );
+      showSnackBar(context, AppLocalizations.of(context).noteEmptyNotSavedMessage, useRootMessenger: true);
       _closeImmediately();
       return;
     }
@@ -551,16 +520,14 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
             }
           } else if (state is NotesError) {
             if (isLoading) {
-              showSnackBar(
-                context,
-                state.message!,
-                type: SnackType.error,
-                useRootMessenger: true,
-              );
+              showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
               _closeImmediately();
             } else if (_isAutoSaving) {
               if (_isLinking) {
-                setState(() { _isLinking = false; isSubmitting = false; });
+                setState(() {
+                  _isLinking = false;
+                  isSubmitting = false;
+                });
               } else if (_note == null) {
                 setState(() => isSubmitting = false);
               }
@@ -580,11 +547,9 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
               }
               _handleAutoSaveError(canRetry: state.canRetry);
             }
-          } else if (state is NoteScreenDataFailed &&
-              _isOwnScreenDataRequest(state)) {
+          } else if (state is NoteScreenDataFailed && _isOwnScreenDataRequest(state)) {
             setState(() => isLoading = false);
-          } else if (state is NoteScreenDataFetched &&
-              _isOwnScreenDataRequest(state)) {
+          } else if (state is NoteScreenDataFetched && _isOwnScreenDataRequest(state)) {
             setState(() {
               _linkedEntityType = state.linkedEntityType;
               _linkedEntityTitle = state.linkedEntityTitle;
@@ -608,8 +573,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
                 if (mounted) _titleFocusNode.requestFocus();
               });
             }
-          } else if (state is NoteCreated &&
-              state.origin == EventOrigin.subScreen) {
+          } else if (state is NoteCreated && state.origin == EventOrigin.subScreen) {
             _clearDraft(null);
             if (_isAutoSaving) {
               // Auto-save created the note - update state but don't close
@@ -631,17 +595,11 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
               }
               _registerDirtyGuard();
               if (!Responsive.isMobile(context)) {
-                context.go(
-                  '${widget.shellPath}/${state.note.id}',
-                );
+                context.go('${widget.shellPath}/${state.note.id}');
               }
               showSnackBar(context, _takeNoteCreatedMessage());
             } else {
-              showSnackBar(
-                context,
-                _takeNoteCreatedMessage(),
-                useRootMessenger: true,
-              );
+              showSnackBar(context, _takeNoteCreatedMessage(), useRootMessenger: true);
               _closeOrSaveNewerEdits(state.note);
             }
           } else if (state is LinkableEntitiesFetched) {
@@ -656,8 +614,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
               _linkableResourceGroups = state.resourceGroups;
               _linkableCategories = state.categories;
             });
-          } else if (state is NoteUpdated &&
-              state.origin == EventOrigin.subScreen) {
+          } else if (state is NoteUpdated && state.origin == EventOrigin.subScreen) {
             if (_isAutoSaving) {
               // Auto-save or link change updated the note - update state but don't close
               setState(() {
@@ -712,9 +669,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
           if (didPop) return;
           _cancelAndClose();
         },
-        child: isCompact
-            ? _buildCompactLayout(context)
-            : _buildDesktopLayout(context),
+        child: isCompact ? _buildCompactLayout(context) : _buildDesktopLayout(context),
       ),
     );
   }
@@ -722,8 +677,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
   bool _hasEditsSince(NoteModel? saved) {
     final titleChanged = _titleController.text.trim() != (saved?.title ?? '');
     if (_isContentUnrenderable) return titleChanged;
-    return titleChanged ||
-        _quillController.document.toDelta() != _editorDeltaOf(saved);
+    return titleChanged || _quillController.document.toDelta() != _editorDeltaOf(saved);
   }
 
   Delta _editorDeltaOf(NoteModel? saved) {
@@ -763,10 +717,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
   }
 
   void _triggerAutoSave() {
-    if (_saveStatus == NoteSaveStatus.saving ||
-        _isAutoSaving ||
-        _isDiscardDialogOpen ||
-        _isResolvingConflict) {
+    if (_saveStatus == NoteSaveStatus.saving || _isAutoSaving || _isDiscardDialogOpen || _isResolvingConflict) {
       return;
     }
 
@@ -792,9 +743,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     });
 
     final title = _titleController.text.trim();
-    final content = _isContentUnrenderable
-        ? null
-        : _quillController.document.toDelta().toJson();
+    final content = _isContentUnrenderable ? null : _quillController.document.toDelta().toJson();
 
     if (_note?.id == null) {
       context.read<NoteBloc>().add(
@@ -811,10 +760,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
         ),
       );
     } else {
-      _unconfirmedSaves.remember(
-        title,
-        content ?? _note!.content!['ops'] as List<dynamic>,
-      );
+      _unconfirmedSaves.remember(title, content ?? _note!.content!['ops'] as List<dynamic>);
       context.read<NoteBloc>().add(
         UpdateNoteEvent(
           origin: EventOrigin.subScreen,
@@ -859,11 +805,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     return true;
   }
 
-  Future<void> _onSaveConflict(
-    NoteModel latest, {
-    required bool wasManualSave,
-    ConflictMessage? message,
-  }) async {
+  Future<void> _onSaveConflict(NoteModel latest, {required bool wasManualSave, ConflictMessage? message}) async {
     if (_adoptOwnWrite(latest, wasManualSave: wasManualSave)) return;
 
     _debounceTimer?.cancel();
@@ -871,10 +813,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       _isAutoSaving = false;
       isSubmitting = false;
       _saveStatus = NoteSaveStatus.unsaved;
-      _conflict = _PendingConflict(
-        latest: latest,
-        wasManualSave: wasManualSave,
-      );
+      _conflict = _PendingConflict(latest: latest, wasManualSave: wasManualSave);
     });
 
     await resolveConflict(
@@ -882,9 +821,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       onLoadLatest: _loadLatestVersion,
       onOverwrite: _overwriteNewer,
       canKeepEditing: true,
-      message:
-          message ??
-          ConflictMessage.changedAt(AppLocalizations.of(context), latest.version, item: 'note'),
+      message: message ?? ConflictMessage.changedAt(AppLocalizations.of(context), latest.version, item: 'note'),
     );
   }
 
@@ -910,8 +847,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     setState(() {
       _conflict = null;
       _note = conflict.latest;
-      _pendingUnlink =
-          _pendingUnlink && conflict.latest.linkedEntityType.isNotEmpty;
+      _pendingUnlink = _pendingUnlink && conflict.latest.linkedEntityType.isNotEmpty;
       if (!_pendingUnlink) _setLinkedEntityFrom(conflict.latest);
     });
     _performSave(isAutoSave: !conflict.wasManualSave);
@@ -976,9 +912,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
 
   void _pullLatest() {
     if (!_canTakeRemoteVersion) return;
-    context.read<NoteBloc>().add(
-      RefreshNoteEvent(origin: EventOrigin.subScreen, noteId: _note!.id),
-    );
+    context.read<NoteBloc>().add(RefreshNoteEvent(origin: EventOrigin.subScreen, noteId: _note!.id));
   }
 
   void _applyRefreshedNote(NoteModel note) {
@@ -1011,9 +945,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     });
     if (keepCursor && editorOffset >= 0) {
       _quillController.updateSelection(
-        TextSelection.collapsed(
-          offset: math.min(editorOffset, document.length - 1),
-        ),
+        TextSelection.collapsed(offset: math.min(editorOffset, document.length - 1)),
         ChangeSource.silent,
       );
     }
@@ -1031,8 +963,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
   }
 
   void _setLinkedEntityFrom(NoteModel note) {
-    _linkedEntityType =
-        note.linkedEntityType.isEmpty ? null : note.linkedEntityType;
+    _linkedEntityType = note.linkedEntityType.isEmpty ? null : note.linkedEntityType;
     _linkedEntityTitle = note.linkedEntityTitle;
     _linkedEntityCompleted = note.linkedEntityCompleted;
     _linkedEntityColor = note.courseColor ?? note.categoryColor;
@@ -1075,12 +1006,12 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
   }
 
   bool _isOwnScreenDataRequest(NoteScreenDataIdentity state) => state.matches(
-        noteId: widget.noteId,
-        linkHomeworkId: widget.linkHomeworkId,
-        linkEventId: widget.linkEventId,
-        linkResourceId: widget.linkResourceId,
-        linkCourseId: widget.linkCourseId,
-      );
+    noteId: widget.noteId,
+    linkHomeworkId: widget.linkHomeworkId,
+    linkEventId: widget.linkEventId,
+    linkResourceId: widget.linkResourceId,
+    linkCourseId: widget.linkCourseId,
+  );
 
   void _populateScreenData(NoteModel note) {
     _note = note;
@@ -1089,9 +1020,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     if (note.content != null) {
       _quillController.document = _loadDocument(note);
     }
-    final draftSavedAt = NoteDraftStore().savedAtFor(
-      NoteDraftStore.keyForNote(note.id),
-    );
+    final draftSavedAt = NoteDraftStore().savedAtFor(NoteDraftStore.keyForNote(note.id));
     final isDraftRestored = _restoreDraft(note);
 
     _setupDocumentListener();
@@ -1161,9 +1090,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     final key = NoteDraftStore.keyForNote(note.id);
     final draft = NoteDraftStore().draftFor(key);
     if (draft == null) return false;
-    final document = _isContentUnrenderable
-        ? null
-        : tryParseNotesDocument({'ops': draft.ops});
+    final document = _isContentUnrenderable ? null : tryParseNotesDocument({'ops': draft.ops});
     if (document != null) {
       _titleController.text = draft.title;
       _quillController.document = document;
@@ -1202,15 +1129,8 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppConstants.pageEdgeInset,
-              ),
-              child: Column(
-                children: [
-                  _buildTitleRow(context),
-                  if (_showLinkPicker) _buildLinkPicker(context),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppConstants.pageEdgeInset),
+              child: Column(children: [_buildTitleRow(context), if (_showLinkPicker) _buildLinkPicker(context)]),
             ),
           ),
           SliverLayoutBuilder(builder: _buildCompactEditorSliver),
@@ -1219,19 +1139,12 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     );
   }
 
-  Widget _buildCompactEditorSliver(
-    BuildContext context,
-    SliverConstraints constraints,
-  ) {
+  Widget _buildCompactEditorSliver(BuildContext context, SliverConstraints constraints) {
     const double minEditorHeight = 260;
-    final remainingHeight =
-        constraints.viewportMainAxisExtent - constraints.precedingScrollExtent;
+    final remainingHeight = constraints.viewportMainAxisExtent - constraints.precedingScrollExtent;
 
     return SliverToBoxAdapter(
-      child: SizedBox(
-        height: math.max(minEditorHeight, remainingHeight),
-        child: _buildEditor(),
-      ),
+      child: SizedBox(height: math.max(minEditorHeight, remainingHeight), child: _buildEditor()),
     );
   }
 
@@ -1249,14 +1162,10 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       padding: const EdgeInsets.only(bottom: 4),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final double titleMinWidth =
-              Responsive.isNarrowMobile(context) ? 160 : 225;
+          final double titleMinWidth = Responsive.isNarrowMobile(context) ? 160 : 225;
           const double badgeMaxWidth = 250;
           const double gap = 8;
-          final effectiveBadgeMax = (constraints.maxWidth - titleMinWidth - gap * 2).clamp(
-            0.0,
-            badgeMaxWidth,
-          );
+          final effectiveBadgeMax = (constraints.maxWidth - titleMinWidth - gap * 2).clamp(0.0, badgeMaxWidth);
           return Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -1264,6 +1173,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
                 child: HeliumTextFormField(
                   hintText: AppLocalizations.of(context).noteTitleHint,
                   controller: _titleController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(PlatformLimits.maxTextLength)],
                   focusNode: _titleFocusNode,
                   autofocus: PlatformBehavior.autofocusesOnOpen,
                   validator: null,
@@ -1283,13 +1193,10 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     );
   }
 
-  bool get _isAutoSavePaused =>
-      _saveStatus == NoteSaveStatus.error || _isResolvingConflict;
+  bool get _isAutoSavePaused => _saveStatus == NoteSaveStatus.error || _isResolvingConflict;
 
   Future<void> _printNote() async {
-    final title = _titleController.text.trim().isNotEmpty
-        ? _titleController.text.trim()
-        : (_linkedEntityTitle ?? '');
+    final title = _titleController.text.trim().isNotEmpty ? _titleController.text.trim() : (_linkedEntityTitle ?? '');
     final delta = _quillController.document.toDelta();
 
     if (!mounted) return;
@@ -1316,9 +1223,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       final outlineColor = context.colorScheme.outline.withValues(alpha: 0.4);
       final textColor = context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha);
       return MouseRegion(
-        cursor: (_showLinkPicker || _isLinking)
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        cursor: (_showLinkPicker || _isLinking) ? SystemMouseCursors.basic : SystemMouseCursors.click,
         child: GestureDetector(
           onTap: (_showLinkPicker || _isLinking)
               ? null
@@ -1328,10 +1233,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
                     _isPickerLoading = true;
                   });
                   context.read<NoteBloc>().add(
-                    FetchLinkableEntitiesEvent(
-                      origin: EventOrigin.subScreen,
-                      currentNoteId: _note?.id,
-                    ),
+                    FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen, currentNoteId: _note?.id),
                   );
                 },
           child: Container(
@@ -1348,8 +1250,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
                 Flexible(
                   child: Text(
                     AppLocalizations.of(context).noteStandaloneLabel,
-                    style: AppStyles.standardBodyText(context)
-                        .copyWith(color: textColor),
+                    style: AppStyles.standardBodyText(context).copyWith(color: textColor),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1362,10 +1263,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
 
     final deleteAction = _isLinking
         ? null
-        : LabelDeleteAction(
-            onPressed: _unlinkNote,
-            label: AppLocalizations.of(context).noteUnlinkLabel,
-          );
+        : LabelDeleteAction(onPressed: _unlinkNote, label: AppLocalizations.of(context).noteUnlinkLabel);
 
     final Widget badge;
     if (entityType == 'resource') {
@@ -1378,9 +1276,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     } else if (entityType == 'course') {
       badge = CourseTitleLabel(
         title: title,
-        color: _note?.courseColor ??
-            _linkedEntityColor ??
-            FallbackConstants.fallbackColor,
+        color: _note?.courseColor ?? _linkedEntityColor ?? FallbackConstants.fallbackColor,
         deleteAction: deleteAction,
       );
     } else if (entityType == 'event') {
@@ -1394,10 +1290,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
     } else {
       final courseColor = _note?.courseColor ?? _linkedEntityColor;
       final categoryColor = _note?.categoryColor;
-      final badgeColor =
-          userSettings.colorByCategory && categoryColor != null
-          ? categoryColor
-          : courseColor;
+      final badgeColor = userSettings.colorByCategory && categoryColor != null ? categoryColor : courseColor;
       badge = GenericLabel(
         label: title,
         color: badgeColor ?? FallbackConstants.fallbackColor,
@@ -1427,10 +1320,8 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
         'event' =>
           '${AppRoute.plannerScreen}/$plannerItemEventPath/$entityId/'
               '${plannerItemDialogSteps.first}',
-        'resource' =>
-          '${AppRoute.resourcesScreen}/$entityId/${resourceDialogSteps.first}',
-        'course' =>
-          '${AppRoute.coursesScreen}/$entityId/${courseDialogSteps.first}',
+        'resource' => '${AppRoute.resourcesScreen}/$entityId/${resourceDialogSteps.first}',
+        'course' => '${AppRoute.coursesScreen}/$entityId/${courseDialogSteps.first}',
         _ => null,
       };
       if (route != null) {
@@ -1476,10 +1367,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       Color? color;
       bool? completed;
       if (type == 'homework') {
-        final homework = _linkableHomework.cast<HomeworkModel?>().firstWhere(
-          (h) => h?.id == id,
-          orElse: () => null,
-        );
+        final homework = _linkableHomework.cast<HomeworkModel?>().firstWhere((h) => h?.id == id, orElse: () => null);
         final course = _courses.cast<CourseModel?>().firstWhere(
           (c) => c?.id == homework?.course.id,
           orElse: () => null,
@@ -1488,17 +1376,12 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
           (c) => c?.id == homework?.category.id,
           orElse: () => null,
         );
-        color = userSettings.colorByCategory && category != null
-            ? category.color
-            : course?.color;
+        color = userSettings.colorByCategory && category != null ? category.color : course?.color;
         completed = homework?.completed;
       } else if (type == 'event') {
         color = userSettings.eventsColor;
       } else if (type == 'course') {
-        color = _linkableCourses
-            .cast<CourseModel?>()
-            .firstWhere((c) => c?.id == id, orElse: () => null)
-            ?.color;
+        color = _linkableCourses.cast<CourseModel?>().firstWhere((c) => c?.id == id, orElse: () => null)?.color;
       }
       setState(() {
         _pendingLinkId = id;
@@ -1528,13 +1411,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       'course' => NoteRequestModel(courseId: id),
       _ => NoteRequestModel(resourceId: id),
     };
-    context.read<NoteBloc>().add(
-      UpdateNoteEvent(
-        origin: EventOrigin.subScreen,
-        noteId: _note!.id,
-        request: request,
-      ),
-    );
+    context.read<NoteBloc>().add(UpdateNoteEvent(origin: EventOrigin.subScreen, noteId: _note!.id, request: request));
   }
 
   Widget _buildLinkPicker(BuildContext context) {
@@ -1581,23 +1458,14 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
         'course' => AppLocalizations.of(context).noteLinkClassTitle,
         _ => AppLocalizations.of(context).noteLinkAssignmentTitle,
       },
-      style: AppStyles.pageTitle(context).copyWith(
-        fontSize: Responsive.getFontSize(
-          context,
-          mobile: 14,
-          tablet: 18,
-          desktop: 22,
-        ),
-      ),
+      style: AppStyles.pageTitle(
+        context,
+      ).copyWith(fontSize: Responsive.getFontSize(context, mobile: 14, tablet: 18, desktop: 22)),
       textAlign: TextAlign.center,
     );
     final closeButton = IconButton(
-      visualDensity: isMobile
-          ? VisualDensity.compact
-          : context.theme.visualDensity,
-      style: IconButton.styleFrom(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
+      visualDensity: isMobile ? VisualDensity.compact : context.theme.visualDensity,
+      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       icon: Icon(
         Icons.close,
         size: 20,
@@ -1614,60 +1482,53 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
       margin: const EdgeInsets.only(top: 4, bottom: 4),
       decoration: BoxDecoration(
         color: context.colorScheme.surface,
-        border: Border.all(
-          color: context.colorScheme.outline.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.2)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: isMobile
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(child: title),
-                                closeButton,
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            typeSelector,
-                          ],
-                        )
-                      : Row(
-                          children: [
-                            typeSelector,
-                            Expanded(child: Center(child: title)),
-                            closeButton,
-                          ],
-                        ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: TextFieldTapRegion(
-                    onTapOutside: Responsive.isMobile(context)
-                        ? (_) => FocusScope.of(context).unfocus()
-                        : null,
-                    child: HeliumSearchField(
-                      controller: _linkPickerSearchController,
-                      onChanged: (_) => setState(() {}),
-                    ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: isMobile
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: title),
+                          closeButton,
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      typeSelector,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      typeSelector,
+                      Expanded(child: Center(child: title)),
+                      closeButton,
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 160,
-                  child: _isPickerLoading
-                      ? const Center(child: LoadingIndicator(expanded: false))
-                      : _buildPickerList(context),
-                ),
-                const SizedBox(height: 8),
-              ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: TextFieldTapRegion(
+              onTapOutside: Responsive.isMobile(context) ? (_) => FocusScope.of(context).unfocus() : null,
+              child: HeliumSearchField(controller: _linkPickerSearchController, onChanged: (_) => setState(() {})),
             ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 160,
+            child: _isPickerLoading
+                ? const Center(child: LoadingIndicator(expanded: false))
+                : _buildPickerList(context),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 
@@ -1682,207 +1543,179 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen>
         final byGroup = <int, List<HomeworkModel>>{};
         for (final h in _linkableHomework) {
           final courseTitle = courseIndex[h.course.id]?.title ?? '';
-          if (query.isEmpty ||
-              SearchHelper.matches(h.title, query) ||
-              SearchHelper.matches(courseTitle, query)) {
+          if (query.isEmpty || SearchHelper.matches(h.title, query) || SearchHelper.matches(courseTitle, query)) {
             byGroup.putIfAbsent(h.course.id, () => []).add(h);
           }
         }
         final sortedCourseIds = byGroup.keys.toList()
-          ..sort(
-            (a, b) => Sort.compareNatural(
-              courseIndex[a]?.title ?? '',
-              courseIndex[b]?.title ?? '',
-            ),
-          );
+          ..sort((a, b) => Sort.compareNatural(courseIndex[a]?.title ?? '', courseIndex[b]?.title ?? ''));
         for (final courseId in sortedCourseIds) {
           final course = courseIndex[courseId];
-          rows.add(_LinkGroupHeader(
-            title: course?.title ?? '',
-            color: course?.color,
-          ));
-          final items = byGroup[courseId]!
-            ..sort((a, b) => a.start.compareTo(b.start));
+          rows.add(_LinkGroupHeader(title: course?.title ?? '', color: course?.color));
+          final items = byGroup[courseId]!..sort((a, b) => a.start.compareTo(b.start));
           for (final h in items) {
-            rows.add(_LinkPickerItem(
-              id: h.id,
-              title: h.title,
-              date: h.start,
-              allDay: h.allDay,
-              repeats: PlannerHelper.isRepeatingItem(h),
-              color: course?.color,
-              completed: h.completed,
-            ));
+            rows.add(
+              _LinkPickerItem(
+                id: h.id,
+                title: h.title,
+                date: h.start,
+                allDay: h.allDay,
+                repeats: PlannerHelper.isRepeatingItem(h),
+                color: course?.color,
+                completed: h.completed,
+              ),
+            );
           }
         }
 
       case 'event':
-        final filteredEvents = _linkableEvents
-            .where((e) => query.isEmpty || SearchHelper.matches(e.title, query))
-            .toList()
-          ..sort((a, b) => a.start.compareTo(b.start));
+        final filteredEvents =
+            _linkableEvents.where((e) => query.isEmpty || SearchHelper.matches(e.title, query)).toList()
+              ..sort((a, b) => a.start.compareTo(b.start));
         for (final e in filteredEvents) {
-          rows.add(_LinkPickerItem(
-            id: e.id,
-            title: e.title,
-            date: e.start,
-            allDay: e.allDay,
-            repeats: PlannerHelper.isRepeatingItem(e),
-            color: userSettings.eventsColor,
-          ));
+          rows.add(
+            _LinkPickerItem(
+              id: e.id,
+              title: e.title,
+              date: e.start,
+              allDay: e.allDay,
+              repeats: PlannerHelper.isRepeatingItem(e),
+              color: userSettings.eventsColor,
+            ),
+          );
         }
 
       case 'course':
         final groupIndex = {for (final g in _linkableCourseGroups) g.id: g};
-        final filteredCourses = PlannerHelper.sortByGroupStartThenByTitle(
-          _linkableCourses,
-          _linkableCourseGroups,
-        ).where(
-          (c) =>
-              query.isEmpty ||
-              SearchHelper.matches(c.title, query) ||
-              SearchHelper.matches(groupIndex[c.courseGroup]?.title ?? '', query),
-        );
+        final filteredCourses = PlannerHelper.sortByGroupStartThenByTitle(_linkableCourses, _linkableCourseGroups)
+            .where(
+              (c) =>
+                  query.isEmpty ||
+                  SearchHelper.matches(c.title, query) ||
+                  SearchHelper.matches(groupIndex[c.courseGroup]?.title ?? '', query),
+            );
         for (final c in filteredCourses) {
           rows.add(_LinkPickerItem(id: c.id, title: c.title, color: c.color));
         }
 
       default:
-        final groupIndex = {
-          for (final g in _linkableResourceGroups) g.id: g,
-        };
+        final groupIndex = {for (final g in _linkableResourceGroups) g.id: g};
         final byGroup = <int, List<ResourceModel>>{};
         for (final r in _linkableResources) {
           final groupTitle = groupIndex[r.resourceGroup]?.title ?? '';
-          if (query.isEmpty ||
-              SearchHelper.matches(r.title, query) ||
-              SearchHelper.matches(groupTitle, query)) {
+          if (query.isEmpty || SearchHelper.matches(r.title, query) || SearchHelper.matches(groupTitle, query)) {
             byGroup.putIfAbsent(r.resourceGroup, () => []).add(r);
           }
         }
         final sortedGroupIds = byGroup.keys.toList()
-          ..sort(
-            (a, b) => Sort.compareNatural(
-              groupIndex[a]?.title ?? '',
-              groupIndex[b]?.title ?? '',
-            ),
-          );
+          ..sort((a, b) => Sort.compareNatural(groupIndex[a]?.title ?? '', groupIndex[b]?.title ?? ''));
         for (final groupId in sortedGroupIds) {
           rows.add(_LinkGroupHeader(title: groupIndex[groupId]?.title ?? ''));
-          final items = byGroup[groupId]!
-            ..sort((a, b) => Sort.compareNatural(a.title, b.title));
+          final items = byGroup[groupId]!..sort((a, b) => Sort.compareNatural(a.title, b.title));
           for (final r in items) {
-            rows.add(_LinkPickerItem(
-              id: r.id,
-              title: r.title,
-              color: userSettings.resourceColor,
-            ));
+            rows.add(_LinkPickerItem(id: r.id, title: r.title, color: userSettings.resourceColor));
           }
         }
     }
 
     if (rows.isEmpty) {
       return Center(
-        child: Text(
-          switch (_linkPickerType) {
-            'event' => query.isEmpty ? AppLocalizations.of(context).noteLinkNoEventsMessage : AppLocalizations.of(context).noteLinkNoEventsMatchMessage,
-            'resource' => query.isEmpty ? AppLocalizations.of(context).noteLinkNoResourcesMessage : AppLocalizations.of(context).noteLinkNoResourcesMatchMessage,
-            'course' => query.isEmpty ? AppLocalizations.of(context).noteLinkNoClassesMessage : AppLocalizations.of(context).noteLinkNoClassesMatchMessage,
-            _ => query.isEmpty ? AppLocalizations.of(context).noteLinkNoAssignmentsMessage : AppLocalizations.of(context).noteLinkNoAssignmentsMatchMessage,
-          },
-          style: AppStyles.standardBodyTextLight(context).copyWith(
-            color: onSurface50,
-          ),
-        ),
+        child: Text(switch (_linkPickerType) {
+          'event' =>
+            query.isEmpty
+                ? AppLocalizations.of(context).noteLinkNoEventsMessage
+                : AppLocalizations.of(context).noteLinkNoEventsMatchMessage,
+          'resource' =>
+            query.isEmpty
+                ? AppLocalizations.of(context).noteLinkNoResourcesMessage
+                : AppLocalizations.of(context).noteLinkNoResourcesMatchMessage,
+          'course' =>
+            query.isEmpty
+                ? AppLocalizations.of(context).noteLinkNoClassesMessage
+                : AppLocalizations.of(context).noteLinkNoClassesMatchMessage,
+          _ =>
+            query.isEmpty
+                ? AppLocalizations.of(context).noteLinkNoAssignmentsMessage
+                : AppLocalizations.of(context).noteLinkNoAssignmentsMatchMessage,
+        }, style: AppStyles.standardBodyTextLight(context).copyWith(color: onSurface50)),
       );
     }
 
     return Material(
       type: MaterialType.transparency,
       child: ListView.builder(
-      itemCount: rows.length,
-      itemBuilder: (context, index) {
-        final row = rows[index];
-        if (row is _LinkGroupHeader) {
-          final Widget groupBadge;
-          if (_linkPickerType == 'resource') {
-            groupBadge = ResourceTitleLabel(
-              title: row.title,
-              userSettings: userSettings,
-              compact: true,
-            );
-          } else {
-            groupBadge = CourseTitleLabel(
-              title: row.title,
-              color: row.color ?? FallbackConstants.fallbackColor,
-              compact: true,
-            );
+        itemCount: rows.length,
+        itemBuilder: (context, index) {
+          final row = rows[index];
+          if (row is _LinkGroupHeader) {
+            final Widget groupBadge;
+            if (_linkPickerType == 'resource') {
+              groupBadge = ResourceTitleLabel(title: row.title, userSettings: userSettings, compact: true);
+            } else {
+              groupBadge = CourseTitleLabel(
+                title: row.title,
+                color: row.color ?? FallbackConstants.fallbackColor,
+                compact: true,
+              );
+            }
+            return Padding(padding: EdgeInsets.fromLTRB(12, index == 0 ? 0 : 8, 12, 2), child: groupBadge);
           }
+          final item = row as _LinkPickerItem;
+          final accent = item.color ?? FallbackConstants.fallbackColor;
+          final dateText = item.date != null
+              ? () {
+                  final localDate = HeliumDateTime.toLocal(item.date!, userSettings.timeZone);
+                  final formatted = HeliumDateTime.formatDueForTodos(
+                    localDate,
+                    allDay: item.allDay,
+                    inSentence: item.repeats,
+                  );
+                  return item.repeats ? AppLocalizations.of(context).noteLinkRepeatsFromDate(formatted) : formatted;
+                }()
+              : null;
           return Padding(
-            padding: EdgeInsets.fromLTRB(12, index == 0 ? 0 : 8, 12, 2),
-            child: groupBadge,
-          );
-        }
-        final item = row as _LinkPickerItem;
-        final accent = item.color ?? FallbackConstants.fallbackColor;
-        final dateText = item.date != null
-            ? () {
-                final localDate = HeliumDateTime.toLocal(
-                  item.date!,
-                  userSettings.timeZone,
-                );
-                final formatted = item.allDay
-                    ? HeliumDateTime.formatDateForTodos(localDate, inSentence: item.repeats)
-                    : HeliumDateTime.formatDateAndTimeForTodos(localDate, inSentence: item.repeats);
-                return item.repeats ? AppLocalizations.of(context).noteLinkRepeatsFromDate(formatted) : formatted;
-              }()
-            : null;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: accent, width: 3)),
-            ),
-            child: ListTile(
-              dense: true,
-              contentPadding: const EdgeInsets.only(left: 10, right: 4),
-              title: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      item.title,
-                      style: AppStyles.formText(context).copyWith(
-                        decoration:
-                            item.completed ? TextDecoration.lineThrough : null,
-                        decorationColor: context.colorScheme.onSurface,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (item.repeats) ...[
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.repeat,
-                      size: 14,
-                      color: context.colorScheme.outline,
-                      semanticLabel: AppLocalizations.of(context).noteLinkRepeatsLabel,
-                    ),
-                  ],
-                ],
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: accent, width: 3)),
               ),
-              trailing: dateText != null
-                  ? Text(
-                      dateText,
-                      style: AppStyles.smallSecondaryText(context).copyWith(
-                        color: context.colorScheme.outline,
+              child: ListTile(
+                dense: true,
+                contentPadding: const EdgeInsets.only(left: 10, right: 4),
+                title: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        item.title,
+                        style: AppStyles.formText(context).copyWith(
+                          decoration: item.completed ? TextDecoration.lineThrough : null,
+                          decorationColor: context.colorScheme.onSurface,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    )
-                  : null,
-              onTap: () => _linkNoteTo(_linkPickerType, item.id, item.title),
+                    ),
+                    if (item.repeats) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.repeat,
+                        size: 14,
+                        color: context.colorScheme.primary.withValues(alpha: 0.9),
+                        semanticLabel: AppLocalizations.of(context).noteLinkRepeatsLabel,
+                      ),
+                    ],
+                  ],
+                ),
+                trailing: dateText != null
+                    ? Text(
+                        dateText,
+                        style: AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.outline),
+                      )
+                    : null,
+                onTap: () => _linkNoteTo(_linkPickerType, item.id, item.title),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
       ),
     );
   }

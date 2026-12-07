@@ -52,13 +52,9 @@ class NotificationsScreen extends StatelessWidget {
   /// instead of always on /planner.
   final String shellPath;
 
-  const NotificationsScreen({
-    super.key,
-    this.shellPath = AppRoute.plannerScreen,
-  });
+  const NotificationsScreen({super.key, this.shellPath = AppRoute.plannerScreen});
 
-  StatefulWidget buildScreen() =>
-      _NotificationsProvidedScreen(shellPath: shellPath);
+  StatefulWidget buildScreen() => _NotificationsProvidedScreen(shellPath: shellPath);
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +63,7 @@ class NotificationsScreen extends StatelessWidget {
         BlocProvider(
           create: (context) => ReminderBloc(
             reminderRepository: ReminderRepositoryImpl(
-              remoteDataSource: ReminderRemoteDataSourceImpl(
-                dioClient: DioClient(),
-              ),
+              remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: DioClient()),
             ),
           ),
         ),
@@ -85,12 +79,10 @@ class _NotificationsProvidedScreen extends StatefulWidget {
   const _NotificationsProvidedScreen({required this.shellPath});
 
   @override
-  State<_NotificationsProvidedScreen> createState() =>
-      _NotificationsScreenState();
+  State<_NotificationsProvidedScreen> createState() => _NotificationsScreenState();
 }
 
-class _NotificationsScreenState
-    extends BasePageScreenState<_NotificationsProvidedScreen>
+class _NotificationsScreenState extends BasePageScreenState<_NotificationsProvidedScreen>
     with SingleTickerProviderStateMixin {
   static const _swipeDuration = Duration(milliseconds: 200);
   static const _swipeResizeDuration = Duration(milliseconds: 300);
@@ -121,9 +113,7 @@ class _NotificationsScreenState
   bool get isContentBoxed => true;
 
   @override
-  EdgeInsets get scaffoldInsets => const EdgeInsets.symmetric(
-    horizontal: AppConstants.pageEdgeInset,
-  );
+  EdgeInsets get scaffoldInsets => const EdgeInsets.symmetric(horizontal: AppConstants.pageEdgeInset);
 
   @override
   List<Widget> get additionalRightHeaderButtons {
@@ -131,16 +121,12 @@ class _NotificationsScreenState
 
     return [
       IconButton(
-        style: IconButton.styleFrom(
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+        style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         tooltip: AppLocalizations.of(context).notificationsDismissAllTooltip,
         onPressed: isEnabled ? _dismissAllReminders : null,
         icon: Icon(
           Icons.clear_all,
-          color: isEnabled
-              ? context.colorScheme.secondary
-              : context.colorScheme.onSurface.withValues(alpha: 0.38),
+          color: isEnabled ? context.colorScheme.secondary : context.colorScheme.onSurface.withValues(alpha: 0.38),
         ),
       ),
     ];
@@ -149,13 +135,9 @@ class _NotificationsScreenState
   @override
   void initState() {
     super.initState();
-    _dismissAllController = AnimationController(
-      vsync: this,
-      duration: _swipeDuration,
-    )..addStatusListener(_onDismissAllStatusChanged);
-    _dismissAllOffset = _dismissAllController.drive(
-      Tween(begin: Offset.zero, end: const Offset(-1, 0)),
-    );
+    _dismissAllController = AnimationController(vsync: this, duration: _swipeDuration)
+      ..addStatusListener(_onDismissAllStatusChanged);
+    _dismissAllOffset = _dismissAllController.drive(Tween(begin: Offset.zero, end: const Offset(-1, 0)));
   }
 
   @override
@@ -164,10 +146,8 @@ class _NotificationsScreenState
     super.dispose();
   }
 
-  bool _activeChanged(
-    NotificationCountState previous,
-    NotificationCountState current,
-  ) => !identical(previous.active, current.active);
+  bool _activeChanged(NotificationCountState previous, NotificationCountState current) =>
+      !identical(previous.active, current.active);
 
   void _onActiveChanged(BuildContext context, NotificationCountState state) {
     if (!mounted) return;
@@ -179,9 +159,7 @@ class _NotificationsScreenState
   }
 
   List<NotificationModel> _mapActiveToNotifications() {
-    return context.read<NotificationCountBloc>().state.active
-        .map(_mapReminderToNotification)
-        .toList();
+    return context.read<NotificationCountBloc>().state.active.map(_mapReminderToNotification).toList();
   }
 
   @override
@@ -228,8 +206,7 @@ class _NotificationsScreenState
                 _fetchReminders(forceRefresh: true);
               }
             }
-          } else if (state is RemindersFetched &&
-              state.origin == EventOrigin.screen) {
+          } else if (state is RemindersFetched && state.origin == EventOrigin.screen) {
             _populateScreenData(state);
           } else if (state is ReminderUpdated) {
             final reminder = state.reminder;
@@ -241,28 +218,19 @@ class _NotificationsScreenState
 
             if (isActive) {
               context.read<NotificationCountBloc>().add(
-                UpsertReminderEvent(
-                  origin: EventOrigin.screen,
-                  reminder: reminder,
-                ),
+                UpsertReminderEvent(origin: EventOrigin.screen, reminder: reminder),
               );
             } else {
               if (reminder.dismissed) {
                 showSnackBar(context, AppLocalizations.of(context).notificationsReminderDismissedMessage);
               }
               context.read<NotificationCountBloc>().add(
-                RemoveReminderEvent(
-                  origin: EventOrigin.screen,
-                  reminderId: reminder.id,
-                ),
+                RemoveReminderEvent(origin: EventOrigin.screen, reminderId: reminder.id),
               );
             }
           } else if (state is ReminderDeleted) {
             context.read<NotificationCountBloc>().add(
-              RemoveReminderEvent(
-                origin: EventOrigin.screen,
-                reminderId: state.id,
-              ),
+              RemoveReminderEvent(origin: EventOrigin.screen, reminderId: state.id),
             );
           } else if (state is AllRemindersDismissed) {
             showSnackBar(context, AppLocalizations.of(context).notificationsAllRemindersDismissedMessage);
@@ -300,12 +268,7 @@ class _NotificationsScreenState
         }
 
         if (screenError != null) {
-          return ErrorCard(
-            message: screenError!,
-            source: 'notifications_screen',
-            onReload: reloadPage,
-            expanded: true,
-          );
+          return ErrorCard(message: screenError!, source: 'notifications_screen', onReload: reloadPage, expanded: true);
         }
 
         if (_notifications.isEmpty) {
@@ -317,9 +280,7 @@ class _NotificationsScreenState
                 builder: (context, constraints) => HeliumFullScreenScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
                     child: EmptyCard(
                       title: AppLocalizations.of(context).emptyCardTitle,
                       icon: icon,
@@ -357,20 +318,14 @@ class _NotificationsScreenState
         onRefresh: () async => _fetchReminders(forceRefresh: true),
         color: context.colorScheme.primary,
         child: ListView.builder(
-          padding: EdgeInsets.only(
-            bottom: HeliumFullScreenScrollView.insetOf(context),
-          ),
+          padding: EdgeInsets.only(bottom: HeliumFullScreenScrollView.insetOf(context)),
           itemCount: _notifications.length,
           itemBuilder: (context, index) {
             try {
               final notification = _notifications[index];
               return _buildNotificationRow(notification);
             } catch (e, st) {
-              ErrorHelpers.logAndReport(
-                'Failed to render notification at index $index',
-                e,
-                st,
-              );
+              ErrorHelpers.logAndReport('Failed to render notification at index $index', e, st);
               return const SizedBox.shrink();
             }
           },
@@ -381,10 +336,7 @@ class _NotificationsScreenState
 
   void _populateScreenData(RemindersFetched state) {
     context.read<NotificationCountBloc>().add(
-      SetActiveRemindersEvent(
-        origin: EventOrigin.screen,
-        reminders: state.reminders,
-      ),
+      SetActiveRemindersEvent(origin: EventOrigin.screen, reminders: state.reminders),
     );
     setState(() {
       isLoading = false;
@@ -394,10 +346,7 @@ class _NotificationsScreenState
 
   void _removeEventNotifications() {
     context.read<NotificationCountBloc>().add(
-      RemoveRemindersWhereEvent(
-        origin: EventOrigin.screen,
-        test: (reminder) => reminder.event != null,
-      ),
+      RemoveRemindersWhereEvent(origin: EventOrigin.screen, test: (reminder) => reminder.event != null),
     );
   }
 
@@ -414,17 +363,14 @@ class _NotificationsScreenState
     );
   }
 
-  Duration _offsetToDuration(ReminderModel reminder) {
-    switch (reminder.offsetType) {
-      case 1:
-        return Duration(hours: reminder.offset);
-      case 2:
-        return Duration(days: reminder.offset);
-      case 3:
-        return Duration(days: reminder.offset * 7);
-      default:
-        return Duration(minutes: reminder.offset);
-    }
+  String _formatPlannerItemTime(PlannerItemBaseModel item, ReminderModel reminder) {
+    final (start, end) = PlannerHelper.reminderItemBounds(item, reminder, userSettings.timeZone);
+    return HeliumDateTime.formatDateTimeRange(
+      HeliumDateTime.toLocal(start, userSettings.timeZone),
+      HeliumDateTime.toLocal(end, userSettings.timeZone),
+      item.showEndTime,
+      item.allDay,
+    );
   }
 
   String _formatCourseScheduleTime(ReminderModel reminder) {
@@ -432,10 +378,7 @@ class _NotificationsScreenState
 
     // Derive the actual class start by adding the offset back to startOfRange,
     // matching the backend's class_start = start_of_range + offset logic.
-    final classStartLocal = HeliumDateTime.toLocal(
-      reminder.startOfRange!.add(_offsetToDuration(reminder)),
-      userSettings.timeZone,
-    );
+    final classStartLocal = HeliumDateTime.toLocal(reminder.occurrenceStart!, userSettings.timeZone);
 
     final meetingEnd = course == null
         ? null
@@ -463,17 +406,13 @@ class _NotificationsScreenState
       final category = homework.category.entity;
       title = homework.title;
       color =
-          (settingsLoaded && userSettings.colorByCategory
-              ? category?.color
-              : course?.color) ??
+          (settingsLoaded && userSettings.colorByCategory ? category?.color : course?.color) ??
           FallbackConstants.fallbackColor;
       timestamp = homework.start.toIso8601String();
     } else if (reminder.event?.entity != null) {
       final event = reminder.event!.entity!;
       title = event.title;
-      color = settingsLoaded
-          ? userSettings.eventsColor
-          : FallbackConstants.fallbackColor;
+      color = settingsLoaded ? userSettings.eventsColor : FallbackConstants.fallbackColor;
       timestamp = event.start.toIso8601String();
     } else if (reminder.course?.entity != null) {
       final course = reminder.course!.entity!;
@@ -515,11 +454,7 @@ class _NotificationsScreenState
         child: Container(
           padding: const EdgeInsets.all(12.0),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: context.colorScheme.outline.withValues(alpha: 0.1),
-              ),
-            ),
+            border: Border(bottom: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.1))),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,10 +464,7 @@ class _NotificationsScreenState
                   width: 4.0,
                   height: 48.0,
                   margin: const EdgeInsets.only(right: 12.0),
-                  decoration: BoxDecoration(
-                    color: notification.color,
-                    borderRadius: BorderRadius.circular(2.0),
-                  ),
+                  decoration: BoxDecoration(color: notification.color, borderRadius: BorderRadius.circular(2.0)),
                 ),
               Expanded(
                 child: Column(
@@ -544,29 +476,23 @@ class _NotificationsScreenState
                         // squeezed; the badge stretches to fill the row but is
                         // capped so the title always keeps at least
                         // [_minTitleWidth].
-                        final badgeMaxWidth =
-                            (constraints.maxWidth - _minTitleWidth)
-                                .clamp(0.0, double.infinity);
+                        final badgeMaxWidth = (constraints.maxWidth - _minTitleWidth).clamp(0.0, double.infinity);
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Flexible(
                               child: Text(
                                 notification.title,
-                                style: AppStyles.standardBodyText(context)
-                                    .copyWith(fontWeight: FontWeight.w600),
+                                style: AppStyles.standardBodyText(context).copyWith(fontWeight: FontWeight.w600),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (plannerItem is HomeworkModel &&
-                                plannerItem.course.entity != null)
+                            if (plannerItem is HomeworkModel && plannerItem.course.entity != null)
                               Padding(
                                 padding: const EdgeInsets.only(left: 4),
                                 child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: badgeMaxWidth,
-                                  ),
+                                  constraints: BoxConstraints(maxWidth: badgeMaxWidth),
                                   child: CourseTitleLabel(
                                     title: plannerItem.course.entity!.title,
                                     color: plannerItem.course.entity!.color,
@@ -574,21 +500,15 @@ class _NotificationsScreenState
                                   ),
                                 ),
                               )
-                            else if (notification.reminder.course?.entity !=
-                                    null &&
-                                notification
-                                    .reminder.course!.entity!.room.isNotEmpty)
+                            else if (notification.reminder.course?.entity != null &&
+                                notification.reminder.course!.entity!.room.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(left: 4),
                                 child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: badgeMaxWidth,
-                                  ),
+                                  constraints: BoxConstraints(maxWidth: badgeMaxWidth),
                                   child: GenericLabel(
-                                    label: notification
-                                        .reminder.course!.entity!.room,
-                                    color: notification
-                                        .reminder.course!.entity!.color,
+                                    label: notification.reminder.course!.entity!.room,
+                                    color: notification.reminder.course!.entity!.color,
                                     icon: Icons.pin_drop_outlined,
                                     compact: true,
                                   ),
@@ -602,11 +522,9 @@ class _NotificationsScreenState
                     const SizedBox(height: 4),
                     HeliumSelectableText(
                       notification.body,
-                      style: AppStyles.standardBodyTextLight(context).copyWith(
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.7,
-                        ),
-                      ),
+                      style: AppStyles.standardBodyTextLight(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
                       maxLines: 1,
                     ),
                     const SizedBox(height: 4),
@@ -614,24 +532,11 @@ class _NotificationsScreenState
                       children: [
                         HeliumSelectableText(
                           plannerItem != null
-                              ? HeliumDateTime.formatDateTimeRange(
-                                  HeliumDateTime.toLocal(
-                                    plannerItem.start,
-                                    userSettings.timeZone,
-                                  ),
-                                  HeliumDateTime.toLocal(
-                                    plannerItem.end,
-                                    userSettings.timeZone,
-                                  ),
-                                  plannerItem.showEndTime,
-                                  plannerItem.allDay,
-                                )
-                              : _formatCourseScheduleTime(
-                                  notification.reminder,
-                                ),
-                          style: AppStyles.smallSecondaryTextLight(context).copyWith(
-                            color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-                          ),
+                              ? _formatPlannerItemTime(plannerItem, notification.reminder)
+                              : _formatCourseScheduleTime(notification.reminder),
+                          style: AppStyles.smallSecondaryTextLight(
+                            context,
+                          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
                           maxLines: 1,
                         ),
                       ],
@@ -643,12 +548,7 @@ class _NotificationsScreenState
                 const SizedBox(width: 4),
                 Builder(
                   builder: (context) {
-                    final iconSize = Responsive.getIconSize(
-                      context,
-                      mobile: 16,
-                      tablet: 18,
-                      desktop: 20,
-                    );
+                    final iconSize = Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20);
                     return IconButton(
                       style: IconButton.styleFrom(
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -660,8 +560,7 @@ class _NotificationsScreenState
                       onPressed: () => _dismissReminder(notification),
                       icon: Icon(
                         Icons.close,
-                        color:
-                            context.colorScheme.secondary.withValues(alpha: 0.7),
+                        color: context.colorScheme.secondary.withValues(alpha: 0.7),
                         size: iconSize,
                       ),
                     );
@@ -676,9 +575,7 @@ class _NotificationsScreenState
 
     if (!isTouchDevice) return _withDismissAllSlide(rowContent);
 
-    final resizeDuration = MotionService().effectiveDuration(
-      _swipeResizeDuration,
-    );
+    final resizeDuration = MotionService().effectiveDuration(_swipeResizeDuration);
     return _withDismissAllSlide(
       Semantics(
         customSemanticsActions: {
@@ -703,10 +600,7 @@ class _NotificationsScreenState
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: AppConstants.unboxedContentInset),
       color: context.colorScheme.secondary,
-      child: Icon(
-        Icons.close,
-        color: context.colorScheme.onSecondary,
-      ),
+      child: Icon(Icons.close, color: context.colorScheme.onSecondary),
     );
   }
 
@@ -732,23 +626,16 @@ class _NotificationsScreenState
   /// is removed before the server confirms.
   void _onRowSwiped(NotificationModel notification) {
     setState(() {
-      _notifications = _notifications
-          .where((item) => item.id != notification.id)
-          .toList();
+      _notifications = _notifications.where((item) => item.id != notification.id).toList();
     });
     context.read<NotificationCountBloc>().add(
-      RemoveReminderEvent(
-        origin: EventOrigin.screen,
-        reminderId: notification.id,
-      ),
+      RemoveReminderEvent(origin: EventOrigin.screen, reminderId: notification.id),
     );
     _dismissReminder(notification);
   }
 
   void _clearNotifications() {
-    context.read<NotificationCountBloc>().add(
-      ClearRemindersEvent(origin: EventOrigin.screen),
-    );
+    context.read<NotificationCountBloc>().add(ClearRemindersEvent(origin: EventOrigin.screen));
   }
 
   void _onDismissAllStatusChanged(AnimationStatus status) {
@@ -777,6 +664,7 @@ class _NotificationsScreenState
         homeworkId: notification.reminder.homework?.id,
         eventId: notification.reminder.event?.id,
         shellPath: widget.shellPath,
+        occurrenceStart: notification.reminder.occurrenceStart,
       );
       if (route == null) return;
 
@@ -795,19 +683,14 @@ class _NotificationsScreenState
     final req = ReminderRequestModel(dismissed: true);
 
     context.read<ReminderBloc>().add(
-      UpdateReminderEvent(
-        origin: EventOrigin.subScreen,
-        id: notification.id,
-        request: req,
-      ),
+      UpdateReminderEvent(origin: EventOrigin.subScreen, id: notification.id, request: req),
     );
   }
 
   void _dismissAllReminders() {
     if (_isDismissingAll) return;
     final slides =
-        PlatformBehavior.usesTouchInteractions &&
-        MotionService().effectiveDuration(_swipeDuration) != Duration.zero;
+        PlatformBehavior.usesTouchInteractions && MotionService().effectiveDuration(_swipeDuration) != Duration.zero;
     setState(() {
       _isDismissingAll = true;
       _isSlidingAll = slides;
@@ -815,12 +698,7 @@ class _NotificationsScreenState
     if (slides) _dismissAllController.forward(from: 0);
 
     context.read<ReminderBloc>().add(
-      DismissAllRemindersEvent(
-        origin: EventOrigin.subScreen,
-        sent: true,
-        type: 3,
-        startOfRange: DateTime.now(),
-      ),
+      DismissAllRemindersEvent(origin: EventOrigin.subScreen, sent: true, type: 3, startOfRange: DateTime.now()),
     );
   }
 }
@@ -833,15 +711,9 @@ class _TrailingRevealClipper extends CustomClipper<Rect> {
   @override
   Rect getClip(Size size) {
     final revealedWidth = size.width * reveal.value;
-    return Rect.fromLTRB(
-      size.width - revealedWidth,
-      0,
-      size.width,
-      size.height,
-    );
+    return Rect.fromLTRB(size.width - revealedWidth, 0, size.width, size.height);
   }
 
   @override
-  bool shouldReclip(_TrailingRevealClipper oldClipper) =>
-      oldClipper.reveal != reveal;
+  bool shouldReclip(_TrailingRevealClipper oldClipper) => oldClipper.reveal != reveal;
 }

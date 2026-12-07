@@ -37,20 +37,12 @@ class EventModel extends PlannerItemBaseModel {
       start: DateTime.parse(json['start']),
       end: DateTime.parse(json['end']),
       priority: json['priority'],
-      attachments: json['attachments'] != null
-          ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson)
-          : [],
-      reminders: json['reminders'] != null
-          ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson)
-          : [],
+      attachments: json['attachments'] != null ? idOrEntityListFrom(json['attachments'], AttachmentModel.fromJson) : [],
+      reminders: json['reminders'] != null ? idOrEntityListFrom(json['reminders'], ReminderModel.fromJson) : [],
       ownerId: json['owner_id'],
-      notes: json['notes'] != null
-          ? idOrEntityListFrom(json['notes'], NoteModel.fromJson)
-          : [],
+      notes: json['notes'] != null ? idOrEntityListFrom(json['notes'], NoteModel.fromJson) : [],
       recurrenceRule: json['recurrence_rule'] as String?,
-      exceptionDates: PlannerItemBaseModel.parseExceptionDatesJson(
-        json['exception_dates'],
-      ),
+      exceptionDates: PlannerItemBaseModel.parseExceptionDatesJson(json['exception_dates']),
     );
   }
 

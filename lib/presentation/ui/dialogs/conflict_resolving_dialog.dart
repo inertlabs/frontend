@@ -4,8 +4,7 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/dialogs/base_dialog_state.dart';
 import 'package:heliumapp/presentation/ui/feedback/conflict_dialog.dart';
 
-mixin ConflictResolvingDialog<W extends StatefulWidget, T extends BaseModel>
-    on BaseDialogState<W> {
+mixin ConflictResolvingDialog<W extends StatefulWidget, T extends BaseModel> on BaseDialogState<W> {
   String? _version;
   T? _conflictLatest;
   bool _isOverwriting = false;

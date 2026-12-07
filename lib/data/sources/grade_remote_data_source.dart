@@ -39,25 +39,16 @@ class GradeRemoteDataSourceImpl extends GradeRemoteDataSource {
         if (response.data is Map<String, dynamic>) {
           final responseMap = response.data as Map<String, dynamic>;
 
-          if (responseMap.containsKey('course_groups') &&
-              responseMap['course_groups'] is List) {
+          if (responseMap.containsKey('course_groups') && responseMap['course_groups'] is List) {
             final grades = GradesModel.fromJson(responseMap);
 
-            _log.info(
-              '... fetched Grades for ${grades.courseGroups.length} CourseGroup(s)',
-            );
+            _log.info('... fetched Grades for ${grades.courseGroups.length} CourseGroup(s)');
             return grades;
           } else {
-            throw ServerException(
-              message: HeliumException.unexpectedErrorMessage,
-              code: '200',
-            );
+            throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
           }
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);
@@ -94,18 +85,11 @@ class GradeRemoteDataSourceImpl extends GradeRemoteDataSource {
 
       if (response.statusCode == 200) {
         if (response.data is Map<String, dynamic>) {
-          final neededGrade = NeededGradeModel.fromJson(
-            response.data as Map<String, dynamic>,
-          );
-          _log.info(
-            '... needed Grade calculated for Course $courseId (${neededGrade.state.name})',
-          );
+          final neededGrade = NeededGradeModel.fromJson(response.data as Map<String, dynamic>);
+          _log.info('... needed Grade calculated for Course $courseId (${neededGrade.state.name})');
           return neededGrade;
         } else {
-          throw ServerException(
-            message: HeliumException.unexpectedErrorMessage,
-            code: '200',
-          );
+          throw ServerException(message: HeliumException.unexpectedErrorMessage, code: '200');
         }
       } else {
         throw unexpectedStatus(response);

@@ -48,11 +48,7 @@ class GradeCategoryModel extends BaseTitledModel {
       pointsPossible: toDouble(json['points_possible'])!,
       homeworkSeries:
           (json['homework_series'] as List<dynamic>?)
-              ?.map(
-                (item) => HomeworkSeriesItemModel.fromJson(
-                  item as Map<String, dynamic>,
-                ),
-              )
+              ?.map((item) => HomeworkSeriesItemModel.fromJson(item as Map<String, dynamic>))
               .toList() ??
           [],
     );

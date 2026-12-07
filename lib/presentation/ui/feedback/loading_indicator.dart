@@ -7,13 +7,7 @@ class LoadingIndicator extends StatelessWidget {
   final bool expanded;
   final double? strokeWidth;
 
-  const LoadingIndicator({
-    super.key,
-    this.size = 36,
-    this.strokeWidth,
-    this.color,
-    this.expanded = true,
-  });
+  const LoadingIndicator({super.key, this.size = 36, this.strokeWidth, this.color, this.expanded = true});
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +16,7 @@ class LoadingIndicator extends StatelessWidget {
       width: size,
       child: CircularProgressIndicator(
         strokeWidth: strokeWidth,
-        valueColor: AlwaysStoppedAnimation<Color>(
-          color ?? context.colorScheme.primary,
-        ),
+        valueColor: AlwaysStoppedAnimation<Color>(color ?? context.colorScheme.primary),
       ),
     );
 

@@ -12,8 +12,8 @@ object AgendaGrouping {
     fun groups(snapshot: AgendaSnapshot, now: Instant): List<AgendaGroup> {
         val today = now.atZone(snapshot.timeZone).toLocalDate()
         val (overdue, upcoming) = snapshot.items
-            .filterNot { it.completed && it.start.isBefore(now) }
-            .partition { !it.completed && it.start.isBefore(now) }
+            .filterNot { it.completed && it.day.isBefore(today) }
+            .partition { !it.completed && it.day.isBefore(today) }
         val overdueGroups = if (overdue.isEmpty() && snapshot.olderOverdueCount == 0) {
             emptyList()
         } else {
@@ -42,8 +42,7 @@ object AgendaGrouping {
         val horizon = now.plus(Duration.ofDays(HORIZON_DAYS))
         val midnights = (1..HORIZON_DAYS).map { today.plusDays(it).atStartOfDay(snapshot.timeZone).toInstant() }
         val staleMarks = (1..HORIZON_DAYS).map { snapshot.generatedAt.plus(STALE_AFTER.multipliedBy(it)) }
-        val itemTransitions = snapshot.items.map { it.start }
-        return (midnights + staleMarks + itemTransitions)
+        return (midnights + staleMarks)
             .filter { it.isAfter(now) && !it.isAfter(horizon) }
             .distinct()
             .sorted()

@@ -56,14 +56,7 @@ import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
-enum SettingsSubScreen {
-  preferences,
-  externalCalendars,
-  feeds,
-  changeEmail,
-  security,
-  importExport,
-}
+enum SettingsSubScreen { preferences, externalCalendars, feeds, changeEmail, security, importExport }
 
 class SettingsScreen extends StatefulWidget {
   // Field name constants for integration testing
@@ -81,11 +74,7 @@ class SettingsScreen extends StatefulWidget {
   /// settings → sub-screen flow.
   final String shellPath;
 
-  const SettingsScreen({
-    super.key,
-    this.initialTab,
-    this.shellPath = AppRoute.plannerScreen,
-  });
+  const SettingsScreen({super.key, this.initialTab, this.shellPath = AppRoute.plannerScreen});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -94,18 +83,14 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   @override
   List<Widget> get additionalRightHeaderButtons {
-    final sessionFailed =
-        settingsError != null ||
-        context.watch<InfoBloc>().state is InfoLoadFailed;
+    final sessionFailed = settingsError != null || context.watch<InfoBloc>().state is InfoLoadFailed;
     if (!sessionFailed) {
       return const [];
     }
 
     return [
       IconButton(
-        style: IconButton.styleFrom(
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+        style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         onPressed: () => _showLogoutDialog(force: true),
         icon: Icon(
           Icons.logout_outlined,
@@ -120,10 +105,8 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   var _changeEmailKey = GlobalKey<ChangeEmailScreenState>();
   var _externalCalendarsKey = GlobalKey<ExternalCalendarsScreenState>();
 
-  final BasicFormController _deleteAccountFormController =
-      BasicFormController();
-  final TextEditingController _deleteAccountPasswordController =
-      TextEditingController();
+  final BasicFormController _deleteAccountFormController = BasicFormController();
+  final TextEditingController _deleteAccountPasswordController = TextEditingController();
 
   final themeNotifier = ThemeNotifier();
 
@@ -183,8 +166,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   };
 
   @override
-  IconData get cancelIcon =>
-      _activeSubScreen != null ? Icons.chevron_left : Icons.close;
+  IconData get cancelIcon => _activeSubScreen != null ? Icons.chevron_left : Icons.close;
 
   @override
   Function get cancelAction => () async {
@@ -204,12 +186,10 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   };
 
   @override
-  bool get showActionButton =>
-      _activeSubScreen == SettingsSubScreen.externalCalendars;
+  bool get showActionButton => _activeSubScreen == SettingsSubScreen.externalCalendars;
 
   @override
-  VoidCallback? get actionButtonCallback =>
-      _activeSubScreen == SettingsSubScreen.externalCalendars
+  VoidCallback? get actionButtonCallback => _activeSubScreen == SettingsSubScreen.externalCalendars
       ? () => _externalCalendarsKey.currentState?.onAddCalendar()
       : null;
 
@@ -229,11 +209,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   }
 
   @override
-  void loadScreenData({
-    required bool forceRefresh,
-    bool keepPlace = false,
-    bool background = false,
-  }) {
+  void loadScreenData({required bool forceRefresh, bool keepPlace = false, bool background = false}) {
     // In-place refreshes leave the profile to the long-absence reload.
     if (keepPlace) return;
     context.read<AuthBloc>().add(FetchProfileEvent(background: background));
@@ -323,12 +299,8 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
             setState(() => _profile = state.user);
           } else if (state is AuthOAuthProviderRemoved) {
             setState(() => _profile = state.user);
-            showSnackBar(
-              context,
-              AppLocalizations.of(context).settingsProviderRemovedMessage(state.provider.label),
-            );
-          } else if (state is AuthEmailChangeRequested ||
-              state is AuthEmailChangeCancelled) {
+            showSnackBar(context, AppLocalizations.of(context).settingsProviderRemovedMessage(state.provider.label));
+          } else if (state is AuthEmailChangeRequested || state is AuthEmailChangeCancelled) {
             context.read<AuthBloc>().add(FetchProfileEvent());
           } else if (state is AuthLoggedOut) {
             if (!context.mounted) return;
@@ -359,11 +331,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   @override
   Widget buildMainArea(BuildContext context) {
     if (screenError != null) {
-      return ErrorCard(
-        message: screenError!,
-        source: 'settings_screen',
-        onReload: reloadPage,
-      );
+      return ErrorCard(message: screenError!, source: 'settings_screen', onReload: reloadPage);
     }
     if (_profile == null) {
       return const Center(child: LoadingIndicator(expanded: false));
@@ -401,9 +369,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
               onFailed: () => setState(() => isSubmitting = false),
             ),
             SettingsSubScreen.security => SecurityScreen(user: profile),
-            SettingsSubScreen.externalCalendars => ExternalCalendarsScreen(
-              key: _externalCalendarsKey,
-            ),
+            SettingsSubScreen.externalCalendars => ExternalCalendarsScreen(key: _externalCalendarsKey),
             SettingsSubScreen.feeds => FeedsScreen(user: profile),
             SettingsSubScreen.importExport => ImportExportScreen(
               userSettings: userSettings,
@@ -429,9 +395,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
       },
       child: Expanded(
         child: AnimatedSwitcher(
-          duration: MotionService().effectiveDuration(
-            AppConstants.uiAnimationDuration,
-          ),
+          duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
           transitionBuilder: _subScreenSlide(),
           layoutBuilder: _stackSubScreens,
           child: KeyedSubtree(key: ValueKey(_activeSubScreen), child: content),
@@ -442,10 +406,8 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
 
   Future<bool> _confirmDiscardActiveSubScreen() async {
     final isDirty = switch (_activeSubScreen) {
-      SettingsSubScreen.preferences =>
-        _preferencesKey.currentState?.isChanged ?? false,
-      SettingsSubScreen.changeEmail =>
-        _changeEmailKey.currentState?.isChanged ?? false,
+      SettingsSubScreen.preferences => _preferencesKey.currentState?.isChanged ?? false,
+      SettingsSubScreen.changeEmail => _changeEmailKey.currentState?.isChanged ?? false,
       _ => false,
     };
     if (!isDirty) return true;
@@ -454,12 +416,10 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   }
 
   bool _activeSubScreenIsDirty() => switch (_activeSubScreen) {
-        SettingsSubScreen.preferences =>
-          _preferencesKey.currentState?.isChanged ?? false,
-        SettingsSubScreen.changeEmail =>
-          _changeEmailKey.currentState?.isChanged ?? false,
-        _ => false,
-      };
+    SettingsSubScreen.preferences => _preferencesKey.currentState?.isChanged ?? false,
+    SettingsSubScreen.changeEmail => _changeEmailKey.currentState?.isChanged ?? false,
+    _ => false,
+  };
 
   static SettingsSubScreen? _subScreenFromTab(String? tab) => switch (tab) {
     'preferences' => SettingsSubScreen.preferences,
@@ -471,22 +431,20 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
     _ => null,
   };
 
-  static String? _tabFromSubScreen(SettingsSubScreen subScreen) =>
-      switch (subScreen) {
-        SettingsSubScreen.preferences => 'preferences',
-        SettingsSubScreen.externalCalendars => 'external-calendars',
-        SettingsSubScreen.feeds => 'feeds',
-        SettingsSubScreen.changeEmail => 'change-email',
-        SettingsSubScreen.security => 'security',
-        SettingsSubScreen.importExport => 'import-export',
-      };
+  static String? _tabFromSubScreen(SettingsSubScreen subScreen) => switch (subScreen) {
+    SettingsSubScreen.preferences => 'preferences',
+    SettingsSubScreen.externalCalendars => 'external-calendars',
+    SettingsSubScreen.feeds => 'feeds',
+    SettingsSubScreen.changeEmail => 'change-email',
+    SettingsSubScreen.security => 'security',
+    SettingsSubScreen.importExport => 'import-export',
+  };
 
   /// Base URL path for the settings dialog on the current shell tab —
   /// e.g. on `/notebook` returns `/notebook/settings`. Derived from the
   /// dialog's shellPath, which is authoritative for the active overlay
   /// route's underlying shell.
-  String _settingsBaseUrl() =>
-      '${widget.shellPath}${AppRoute.settingScreen}';
+  String _settingsBaseUrl() => '${widget.shellPath}${AppRoute.settingScreen}';
 
   /// Underlying shell tab path used as the close-fallback target when the
   /// dialog was entered via deep link and there's no history to pop.
@@ -497,16 +455,11 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
     final path = router.routerDelegate.currentConfiguration.uri.path;
     final settingsBase = _settingsBaseUrl();
     if (path.startsWith(settingsBase)) {
-      DirtyDialogRegistry.updateFullPath(
-        prefix: settingsBase,
-        fullPath: path,
-      );
+      DirtyDialogRegistry.updateFullPath(prefix: settingsBase, fullPath: path);
     }
     final segments = path.split('/').where((s) => s.isNotEmpty).toList();
     final settingsIdx = segments.indexOf('settings');
-    final tab = (settingsIdx >= 0 && settingsIdx < segments.length - 1)
-        ? segments[settingsIdx + 1]
-        : null;
+    final tab = (settingsIdx >= 0 && settingsIdx < segments.length - 1) ? segments[settingsIdx + 1] : null;
     final newSubScreen = _subScreenFromTab(tab);
     if (newSubScreen != _activeSubScreen) {
       setState(() {
@@ -541,10 +494,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   }
 
   Widget _stackSubScreens(Widget? current, List<Widget> previous) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [...previous, ?current],
-    );
+    return Stack(fit: StackFit.expand, children: [...previous, ?current]);
   }
 
   void _onNavigateRequested(String route) {
@@ -569,19 +519,12 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
           if (showDonationLink) ...[
             const SizedBox(height: 12),
 
-            SupportHeliumCard(
-              showRating: !userSettings.showGettingStarted &&
-                  PlatformBehavior.hasStoreListing,
-            ),
+            SupportHeliumCard(showRating: !userSettings.showGettingStarted && PlatformBehavior.hasStoreListing),
           ],
 
           const SizedBox(height: 12),
 
-          if (userSettings.showGettingStarted) ...[
-            _buildExampleDataArea(),
-
-            const SizedBox(height: 12),
-          ],
+          if (userSettings.showGettingStarted) ...[_buildExampleDataArea(), const SizedBox(height: 12)],
 
           _buildSubSettingsArea(),
 
@@ -593,12 +536,16 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
             Center(
               child: VersionLabel(
                 version: _version,
-                style: AppStyles.smallSecondaryText(context).copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-                ),
+                style: AppStyles.smallSecondaryText(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
                 githubUrl: Uri.parse(AppConstants.githubUrl),
                 githubLabel: AppLocalizations.of(context).settingsGithubLabel,
-                onGithubUrlError: () => SnackBarHelper.show(context, AppLocalizations.of(context).urlOpenLinkFailedMessage, type: SnackType.error),
+                onGithubUrlError: () => SnackBarHelper.show(
+                  context,
+                  AppLocalizations.of(context).urlOpenLinkFailedMessage,
+                  type: SnackType.error,
+                ),
               ),
             )
           else
@@ -646,18 +593,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                   };
 
                   context.read<AuthBloc>().add(
-                    UpdateProfileEvent(
-                      request: UpdateSettingsRequestModel(
-                        colorSchemeTheme: colorSchemeTheme,
-                      ),
-                    ),
+                    UpdateProfileEvent(request: UpdateSettingsRequestModel(colorSchemeTheme: colorSchemeTheme)),
                   );
                 },
                 showSelectedIcon: false,
               ),
               HeliumIconButton(
-                onPressed: () =>
-                    UrlHelpers.launchWebUrl(AppConstants.supportPortalUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportPortalUrl),
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).commonSupportPortalButton,
@@ -673,18 +615,14 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
               AccountEmailField(
                 email: profile.email,
                 oauthProviders: profile.oauthProviders,
-                onManageProviders:
-                    profile.hasUsablePassword ||
-                        profile.oauthProviders.length > 1
+                onManageProviders: profile.hasUsablePassword || profile.oauthProviders.length > 1
                     ? _openSignInMethodsMenu
                     : null,
               ),
               if (profile.emailChanging?.isNotEmpty ?? false) ...[
                 const SizedBox(height: 8),
                 WarningContainer(
-                  text: AppLocalizations.of(context).settingsEmailChangePendingMessage(
-                    profile.emailChanging!,
-                  ),
+                  text: AppLocalizations.of(context).settingsEmailChangePendingMessage(profile.emailChanging!),
                   icon: Icons.schedule,
                 ),
               ],
@@ -713,8 +651,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
             icon: AppConstants.externalCalendarIcon,
             label: AppLocalizations.of(context).settingsExternalCalendarsTitle,
             hint: AppLocalizations.of(context).settingsExternalCalendarsHint,
-            onTap: () =>
-                _navigateToSubSettings(SettingsSubScreen.externalCalendars),
+            onTap: () => _navigateToSubSettings(SettingsSubScreen.externalCalendars),
             iconColor: context.colorScheme.primary,
           ),
           const Divider(height: 1, indent: 68),
@@ -725,15 +662,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
             onTap: () => _navigateToSubSettings(SettingsSubScreen.feeds),
             iconColor: context.colorScheme.primary,
           ),
-          if (!profile.hasOAuthProviders)
-            const Divider(height: 1, indent: 68),
+          if (!profile.hasOAuthProviders) const Divider(height: 1, indent: 68),
           if (!profile.hasOAuthProviders)
             _buildSettingsItem(
               icon: Icons.email_outlined,
               label: AppLocalizations.of(context).settingsChangeEmailTitle,
               hint: AppLocalizations.of(context).settingsChangeEmailHint,
-              onTap: () =>
-                  _navigateToSubSettings(SettingsSubScreen.changeEmail),
+              onTap: () => _navigateToSubSettings(SettingsSubScreen.changeEmail),
               iconColor: context.colorScheme.primary,
             ),
           const Divider(height: 1, indent: 68),
@@ -759,9 +694,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
             hint: AppLocalizations.of(context).settingsSignOutHint,
             onTap: _showLogoutDialog,
             iconColor: context.semanticColors.warning,
-            iconBackgroundColor: context.colorScheme.error.withValues(
-              alpha: 0.1,
-            ),
+            iconBackgroundColor: context.colorScheme.error.withValues(alpha: 0.1),
             labelColor: context.semanticColors.warning,
             isLast: true,
           ),
@@ -803,19 +736,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
               Container(
                 padding: const EdgeInsets.all(10.0),
                 decoration: BoxDecoration(
-                  color:
-                      iconBackgroundColor ?? iconColor.withValues(alpha: 0.1),
+                  color: iconBackgroundColor ?? iconColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12.0),
                 ),
                 child: Icon(
                   icon,
                   color: iconColor,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 22,
-                    tablet: 24,
-                    desktop: 26,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 22, tablet: 24, desktop: 26),
                 ),
               ),
               const SizedBox(width: 16.0),
@@ -826,9 +753,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                     Text(
                       label,
                       style: labelColor != null
-                          ? AppStyles.menuItem(
-                              context,
-                            ).copyWith(color: labelColor)
+                          ? AppStyles.menuItem(context).copyWith(color: labelColor)
                           : AppStyles.menuItem(context),
                     ),
                     const SizedBox(height: 2.0),
@@ -839,12 +764,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
               Icon(
                 Icons.arrow_forward_ios,
                 color: context.colorScheme.onSurface.withValues(alpha: 0.3),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 16,
-                  tablet: 18,
-                  desktop: 20,
-                ),
+                size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
               ),
             ],
           ),
@@ -857,9 +777,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(
-          color: context.colorScheme.primary.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: context.colorScheme.primary.withValues(alpha: 0.2)),
       ),
       child: _buildSettingsItem(
         icon: Icons.cleaning_services_outlined,
@@ -888,10 +806,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
     showSignInMethodsMenu(
       context,
       anchorContext: anchorContext,
-      providers: profile.oauthProviders
-          .map((name) => OAuthProvider.values.asNameMap()[name])
-          .nonNulls
-          .toList(),
+      providers: profile.oauthProviders.map((name) => OAuthProvider.values.asNameMap()[name]).nonNulls.toList(),
       onRemove: _confirmRemoveSignInMethod,
     );
   }
@@ -913,13 +828,9 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(
-          color: context.colorScheme.error.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: context.colorScheme.error.withValues(alpha: 0.2)),
       ),
-      child: _dangerZoneExpanded
-          ? _buildDangerZoneExpanded()
-          : _buildDangerZoneCollapsed(),
+      child: _dangerZoneExpanded ? _buildDangerZoneExpanded() : _buildDangerZoneCollapsed(),
     );
   }
 
@@ -954,32 +865,20 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 child: Icon(
                   Icons.warning_amber,
                   color: context.colorScheme.error,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 22,
-                    tablet: 24,
-                    desktop: 26,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 22, tablet: 24, desktop: 26),
                 ),
               ),
               const SizedBox(width: 16.0),
               Expanded(
                 child: Text(
                   AppLocalizations.of(context).settingsDangerZoneTitle,
-                  style: AppStyles.menuItem(
-                    context,
-                  ).copyWith(color: context.colorScheme.error),
+                  style: AppStyles.menuItem(context).copyWith(color: context.colorScheme.error),
                 ),
               ),
               Icon(
                 Icons.arrow_forward_ios,
                 color: context.colorScheme.onSurface.withValues(alpha: 0.3),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 16,
-                  tablet: 18,
-                  desktop: 20,
-                ),
+                size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
               ),
             ],
           ),
@@ -1061,12 +960,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 child: Icon(
                   icon,
                   color: context.colorScheme.error,
-                  size: Responsive.getIconSize(
-                    context,
-                    mobile: 22,
-                    tablet: 24,
-                    desktop: 26,
-                  ),
+                  size: Responsive.getIconSize(context, mobile: 22, tablet: 24, desktop: 26),
                 ),
               ),
               const SizedBox(width: 16.0),
@@ -1074,12 +968,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      label,
-                      style: AppStyles.menuItem(
-                        context,
-                      ).copyWith(color: context.colorScheme.error),
-                    ),
+                    Text(label, style: AppStyles.menuItem(context).copyWith(color: context.colorScheme.error)),
                     if (hint != null) ...[
                       const SizedBox(height: 2.0),
                       Text(hint, style: AppStyles.menuItemHint(context)),
@@ -1090,12 +979,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
               Icon(
                 Icons.arrow_forward_ios,
                 color: context.colorScheme.onSurface.withValues(alpha: 0.3),
-                size: Responsive.getIconSize(
-                  context,
-                  mobile: 16,
-                  tablet: 18,
-                  desktop: 20,
-                ),
+                size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
               ),
             ],
           ),
@@ -1119,20 +1003,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                   Icon(
                     Icons.warning_amber,
                     color: context.colorScheme.error,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 28,
-                      tablet: 30,
-                      desktop: 32,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 28, tablet: 30, desktop: 32),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       AppLocalizations.of(context).settingsDeleteAllEventsTitle,
-                      style: AppStyles.featureText(
-                        context,
-                      ).copyWith(color: context.colorScheme.error),
+                      style: AppStyles.featureText(context).copyWith(color: context.colorScheme.error),
                     ),
                   ),
                 ],
@@ -1176,9 +1053,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                               isLoading = true;
                             });
 
-                            context.read<PlannerItemBloc>().add(
-                              DeleteAllEventsEvent(origin: EventOrigin.dialog),
-                            );
+                            context.read<PlannerItemBloc>().add(DeleteAllEventsEvent(origin: EventOrigin.dialog));
                           },
                         ),
                       ),
@@ -1228,15 +1103,11 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 isSubmitting = true;
               });
 
-              final password = profile.hasUsablePassword
-                  ? _deleteAccountPasswordController.text.trim()
-                  : null;
+              final password = profile.hasUsablePassword ? _deleteAccountPasswordController.text.trim() : null;
 
               Navigator.of(dialogContext).pop();
 
-              parentContext.read<AuthBloc>().add(
-                DeleteAccountEvent(password: password),
-              );
+              parentContext.read<AuthBloc>().add(DeleteAccountEvent(password: password));
             }
           }
 
@@ -1248,20 +1119,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                   Icon(
                     Icons.warning_amber,
                     color: context.colorScheme.error,
-                    size: Responsive.getIconSize(
-                      context,
-                      mobile: 28,
-                      tablet: 30,
-                      desktop: 32,
-                    ),
+                    size: Responsive.getIconSize(context, mobile: 28, tablet: 30, desktop: 32),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       AppLocalizations.of(context).settingsDeleteAccountTitle,
-                      style: AppStyles.featureText(
-                        context,
-                      ).copyWith(color: context.colorScheme.error),
+                      style: AppStyles.featureText(context).copyWith(color: context.colorScheme.error),
                     ),
                   ),
                 ],
@@ -1288,14 +1152,11 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                             children: [
                               Expanded(
                                 child: HeliumTextFormField(
-                                  key: const Key(
-                                    SettingsScreen.deleteAccountPasswordField,
-                                  ),
+                                  key: const Key(SettingsScreen.deleteAccountPasswordField),
                                   label: AppLocalizations.of(context).settingsPasswordLabel,
                                   autofocus: PlatformBehavior.autofocusesOnOpen,
                                   controller: _deleteAccountPasswordController,
-                                  validator:
-                                      BasicFormController.validateRequiredField,
+                                  validator: BasicFormController.validateRequiredField,
                                   onFieldSubmitted: (value) => handleSubmit(),
                                   obscureText: obscurePassword,
                                   prefixIcon: Icons.lock_outline,
@@ -1306,18 +1167,12 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                                       });
                                     },
                                     icon: Icon(
-                                      obscurePassword
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                      color: context.colorScheme.onSurface
-                                          .withValues(alpha: 0.4),
-                                      size: Responsive.getIconSize(
-                                        context,
-                                        mobile: 20,
-                                        tablet: 22,
-                                        desktop: 24,
-                                      ),
-                                      semanticLabel: obscurePassword ? AppLocalizations.of(context).passwordShowLabel : AppLocalizations.of(context).passwordHideLabel,
+                                      obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                      color: context.colorScheme.onSurface.withValues(alpha: 0.4),
+                                      size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
+                                      semanticLabel: obscurePassword
+                                          ? AppLocalizations.of(context).passwordShowLabel
+                                          : AppLocalizations.of(context).passwordHideLabel,
                                     ),
                                   ),
                                 ),

@@ -21,11 +21,7 @@ abstract class CategoryRemoteDataSource extends BaseDataSource {
     bool forceRefresh = false,
   });
 
-  Future<CategoryModel> createCategory(
-    int groupId,
-    int courseId,
-    CategoryRequestModel request,
-  );
+  Future<CategoryModel> createCategory(int groupId, int courseId, CategoryRequestModel request);
 
   Future<CategoryModel> updateCategory(
     int groupId,
@@ -68,9 +64,7 @@ class CategoryRemoteDataSourceImpl extends CategoryRemoteDataSource {
 
       if (response.statusCode == 200) {
         final List<dynamic> categoriesJson = response.data;
-        var categories = categoriesJson
-            .map((json) => CategoryModel.fromJson(json))
-            .toList();
+        var categories = categoriesJson.map((json) => CategoryModel.fromJson(json)).toList();
 
         // Filter client-side for cache efficiency
         if (courseId != null) {
@@ -96,11 +90,7 @@ class CategoryRemoteDataSourceImpl extends CategoryRemoteDataSource {
   }
 
   @override
-  Future<CategoryModel> createCategory(
-    int groupId,
-    int courseId,
-    CategoryRequestModel request,
-  ) async {
+  Future<CategoryModel> createCategory(int groupId, int courseId, CategoryRequestModel request) async {
     try {
       _log.info('Creating Category for Course $courseId ...');
       final response = await dioClient.dio.post(
@@ -113,13 +103,15 @@ class CategoryRemoteDataSourceImpl extends CategoryRemoteDataSource {
         _log.info('... Category ${category.id} created for Course $courseId');
         await dioClient.cacheService.invalidateAll();
         final weight = double.tryParse(request.weight) ?? 0.0;
-        unawaited(AnalyticsService().logEvent(
-          name: AnalyticsEvent.categoryCreate,
-          parameters: {
-            'category': AnalyticsCategory.featureInteraction.value,
-            'grade_tracking_depth': weight > 0 ? 'weighted' : 'unweighted',
-          },
-        ));
+        unawaited(
+          AnalyticsService().logEvent(
+            name: AnalyticsEvent.categoryCreate,
+            parameters: {
+              'category': AnalyticsCategory.featureInteraction.value,
+              'grade_tracking_depth': weight > 0 ? 'weighted' : 'unweighted',
+            },
+          ),
+        );
         return category;
       } else {
         throw unexpectedStatus(response);
@@ -146,11 +138,7 @@ class CategoryRemoteDataSourceImpl extends CategoryRemoteDataSource {
       _log.info('Updating Category $categoryId for Course $courseId ...');
 
       final response = await dioClient.dio.put(
-        ApiUrl.plannerCourseGroupsCoursesCategoriesDetailsUrl(
-          groupId,
-          courseId,
-          categoryId,
-        ),
+        ApiUrl.plannerCourseGroupsCoursesCategoriesDetailsUrl(groupId, courseId, categoryId),
         data: request.toJson(),
         options: ifMatchOptions(version),
       );
@@ -177,11 +165,7 @@ class CategoryRemoteDataSourceImpl extends CategoryRemoteDataSource {
     try {
       _log.info('Deleting Category $categoryId for Course $courseId ...');
       final response = await dioClient.dio.delete(
-        ApiUrl.plannerCourseGroupsCoursesCategoriesDetailsUrl(
-          groupId,
-          courseId,
-          categoryId,
-        ),
+        ApiUrl.plannerCourseGroupsCoursesCategoriesDetailsUrl(groupId, courseId, categoryId),
       );
 
       if (response.statusCode == 204) {

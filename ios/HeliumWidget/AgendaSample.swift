@@ -32,7 +32,7 @@ extension AgendaSnapshot {
       return AgendaItem(
         key: "homework:\(id)", title: title, start: start, day: dayKey.string(from: start),
         timeLabel: allDay ? "All day" : time.string(from: start), className: className, color: color,
-        completed: completed, repeating: false,
+        completed: completed,
         url: URL(string: "\(AgendaLinks.scheme)://open/planner/assignment/\(id)/details")!)
     }
 

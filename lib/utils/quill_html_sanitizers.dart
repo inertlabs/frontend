@@ -1,15 +1,11 @@
 typedef HtmlSanitizer = String Function(String html);
 
-final List<HtmlSanitizer> _sanitizers = [
-  _sanitizeGoogleDocs,
-  _sanitizeWordOnline,
-];
+final List<HtmlSanitizer> _sanitizers = [_sanitizeGoogleDocs, _sanitizeWordOnline];
 
 /// Runs all registered [HtmlSanitizer]s on [html] in order.
 /// To support additional clipboard sources, add a private sanitizer function
 /// and include it in [_sanitizers].
-String sanitizeClipboardHtml(String html) =>
-    _sanitizers.fold(html, (current, sanitize) => sanitize(current));
+String sanitizeClipboardHtml(String html) => _sanitizers.fold(html, (current, sanitize) => sanitize(current));
 
 /// Google Docs wraps all clipboard content in an outer
 /// `<b style="font-weight:normal;" id="docs-internal-guid-...">` element.
@@ -17,10 +13,7 @@ String sanitizeClipboardHtml(String html) =>
 /// content and collapsing block structure (paragraph breaks). Stripping the
 /// wrapper restores correct formatting and line breaks.
 String _sanitizeGoogleDocs(String html) {
-  final re = RegExp(
-    r'<b\b[^>]*docs-internal-guid[^>]*>([\s\S]*)<\/b>\s*$',
-    caseSensitive: false,
-  );
+  final re = RegExp(r'<b\b[^>]*docs-internal-guid[^>]*>([\s\S]*)<\/b>\s*$', caseSensitive: false);
   final match = re.firstMatch(html);
   if (match == null) return html;
   return html.substring(0, match.start) + match.group(1)!;
@@ -51,39 +44,24 @@ String _sanitizeWordOnline(String html) {
   // Step 1: Convert <p role="heading" aria-level="N"> to <hN>.
   // The lookahead ensures role="heading" is present regardless of attribute order.
   result = result.replaceAllMapped(
-    RegExp(
-      r'<p\b(?=[^>]*\brole="heading")[^>]*\baria-level="(\d+)"[^>]*>([\s\S]*?)<\/p>',
-      caseSensitive: false,
-    ),
+    RegExp(r'<p\b(?=[^>]*\brole="heading")[^>]*\baria-level="(\d+)"[^>]*>([\s\S]*?)<\/p>', caseSensitive: false),
     (match) => '<h${match.group(1)!}>${match.group(2)!}</h${match.group(1)!}>',
   );
 
   // Step 2: Unwrap ListContainerWrapper divs. Each list item lives in its own
   // wrapper div; stripping those makes the <ul>/<ol> elements adjacent.
   result = result.replaceAllMapped(
-    RegExp(
-      r'<div\b[^>]*\bListContainerWrapper\b[^>]*>([\s\S]*?)<\/div>',
-      caseSensitive: false,
-    ),
+    RegExp(r'<div\b[^>]*\bListContainerWrapper\b[^>]*>([\s\S]*?)<\/div>', caseSensitive: false),
     (match) => match.group(1)!,
   );
 
   // Step 3: Merge consecutive <ul> and <ol> elements.
-  result = result.replaceAll(
-    RegExp(r'<\/ul>\s*<ul\b[^>]*>', caseSensitive: false),
-    '',
-  );
-  result = result.replaceAll(
-    RegExp(r'<\/ol>\s*<ol\b[^>]*>', caseSensitive: false),
-    '',
-  );
+  result = result.replaceAll(RegExp(r'<\/ul>\s*<ul\b[^>]*>', caseSensitive: false), '');
+  result = result.replaceAll(RegExp(r'<\/ol>\s*<ol\b[^>]*>', caseSensitive: false), '');
 
   // Step 4: Strip <p> wrappers inside <li> elements, keeping their content.
   result = result.replaceAllMapped(
-    RegExp(
-      r'(<li\b[^>]*>)\s*<p\b[^>]*>([\s\S]*?)<\/p>\s*(<\/li>)',
-      caseSensitive: false,
-    ),
+    RegExp(r'(<li\b[^>]*>)\s*<p\b[^>]*>([\s\S]*?)<\/p>\s*(<\/li>)', caseSensitive: false),
     (match) => '${match.group(1)!}${match.group(2)!}${match.group(3)!}',
   );
 
