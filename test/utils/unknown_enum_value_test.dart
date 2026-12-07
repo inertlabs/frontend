@@ -25,5 +25,52 @@ void main() {
       ]);
       expect(records.every((record) => record.level == Level.SEVERE), isTrue);
     });
+
+    test('finds a known value without reporting it', () async {
+      // GIVEN
+      final records = <LogRecord>[];
+      final subscription = Logger.root.onRecord.listen(records.add);
+      addTearDown(subscription.cancel);
+
+      // WHEN
+      final found = UnknownEnumValue.find([1, 2, 3], (value) => value == 2, 'test.find_known', 2);
+      await Future<void>.delayed(Duration.zero);
+
+      // THEN
+      expect(found, 2);
+      expect(records, isEmpty);
+    });
+
+    test('finds nothing for an unknown value and reports it', () async {
+      // GIVEN
+      final records = <LogRecord>[];
+      final subscription = Logger.root.onRecord.listen(records.add);
+      addTearDown(subscription.cancel);
+
+      // WHEN
+      final found = UnknownEnumValue.find([1, 2, 3], (value) => value == 9, 'test.find_unknown', 9);
+      await Future<void>.delayed(Duration.zero);
+
+      // THEN
+      expect(found, isNull);
+      expect(records.map((record) => record.message), ['Unknown test.find_unknown from the API: 9']);
+    });
+
+    test('labels an index in range, and reports one out of range', () async {
+      // GIVEN
+      final records = <LogRecord>[];
+      final subscription = Logger.root.onRecord.listen(records.add);
+      addTearDown(subscription.cancel);
+
+      // WHEN
+      final known = UnknownEnumValue.labelAt(['Owned', 'Rented'], 1, 'test.label');
+      final unknown = UnknownEnumValue.labelAt(['Owned', 'Rented'], 2, 'test.label');
+      await Future<void>.delayed(Duration.zero);
+
+      // THEN
+      expect(known, 'Rented');
+      expect(unknown, isNull);
+      expect(records.map((record) => record.message), ['Unknown test.label from the API: 2']);
+    });
   });
 }

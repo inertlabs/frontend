@@ -15,6 +15,7 @@ class CourseRequestModel {
   final String room;
   final String credits;
   final int? gradeScaleTemplate;
+  final bool keepsCustomGradeScale;
   final String color;
   final String website;
   final bool isOnline;
@@ -31,6 +32,7 @@ class CourseRequestModel {
     required this.room,
     required this.credits,
     this.gradeScaleTemplate,
+    this.keepsCustomGradeScale = false,
     required this.color,
     required this.website,
     required this.isOnline,
@@ -49,6 +51,7 @@ class CourseRequestModel {
       room: room,
       credits: credits,
       gradeScaleTemplate: gradeScaleTemplate,
+      keepsCustomGradeScale: keepsCustomGradeScale,
       color: color,
       website: website,
       isOnline: isOnline,
@@ -68,6 +71,7 @@ class CourseRequestModel {
       'room': room,
       'credits': credits,
       'grade_scale_template': gradeScaleTemplate,
+      if (gradeScaleTemplate == null && !keepsCustomGradeScale) 'grade_scale': null,
       'color': color,
       'website': website,
       'is_online': isOnline,

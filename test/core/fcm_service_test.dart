@@ -2,15 +2,18 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/fcm_service.dart';
+import 'package:heliumapp/data/models/id_or_entity.dart';
 import 'package:heliumapp/data/models/notification/notification_model.dart';
 import 'package:heliumapp/data/models/planner/reminder_model.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/notification_count/notification_count_bloc.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/notification_count/notification_count_event.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import '../mocks/mock_firebase.dart';
 import '../mocks/mock_repositories.dart';
@@ -42,6 +45,7 @@ void main() {
   late FcmService fcmService;
 
   setUpAll(() async {
+    tz_data.initializeTimeZones();
     registerFallbackValue(const NotificationDetails());
     await mockFirebaseInitializeApp();
   });
@@ -82,6 +86,19 @@ void main() {
     });
 
     group('showLocalNotification', () {
+      setUp(() async {
+        await LocaleNotifier().update(
+          weekStartsOn: 0,
+          dateFormat: 0,
+          timeFormat: 0,
+          numberFormat: 0,
+          language: 'en',
+          timeZone: 'America/Los_Angeles',
+        );
+      });
+
+      tearDown(LocaleNotifier().reset);
+
       test('calls localNotifications.show with correct parameters', () async {
         // GIVEN
         final reminder = ReminderModel(
@@ -126,6 +143,57 @@ void main() {
             payload: any(named: 'payload'),
           ),
         ).called(1);
+      });
+
+      test('opens the occurrence a day-offset reminder is for, in the account time zone', () async {
+        // GIVEN
+        final notification = NotificationModel(
+          id: 43,
+          title: 'Test Title',
+          body: 'Test Body',
+          reminder: ReminderModel(
+            id: 2,
+            message: 'Reminder message',
+            startOfRange: DateTime.parse('2026-03-07T18:00:00Z'),
+            type: 0,
+            offset: 1,
+            offsetType: 2,
+            sent: false,
+            dismissed: false,
+            homework: IdOrEntity(id: 7),
+          ),
+          timestamp: '2026-03-07T18:00:00Z',
+        );
+        when(
+          () => mockLocalNotifications.show(
+            id: any(named: 'id'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            notificationDetails: any(named: 'notificationDetails'),
+            payload: any(named: 'payload'),
+          ),
+        ).thenAnswer((_) async {});
+
+        // WHEN
+        await fcmService.showLocalNotification(notification);
+
+        // THEN
+        final payload =
+            verify(
+                  () => mockLocalNotifications.show(
+                    id: any(named: 'id'),
+                    title: any(named: 'title'),
+                    body: any(named: 'body'),
+                    notificationDetails: any(named: 'notificationDetails'),
+                    payload: captureAny(named: 'payload'),
+                  ),
+                ).captured.single
+                as String;
+        expect(
+          Uri.parse(payload).queryParameters['occurrence'],
+          '2026-03-08T17:00:00.000Z',
+          reason: '10 AM Mar 7 is a day before 10 AM Mar 8 in Los Angeles, which is on summer time',
+        );
       });
     });
 

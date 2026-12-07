@@ -49,6 +49,11 @@ void main() {
         final reminder = _createReminder(offset: 2, offsetType: 3);
         expect(reminderOffset(reminder), '2 weeks');
       });
+
+      test('shows no offset for an offset type this app version does not know', () {
+        final reminder = _createReminder(offset: 2, offsetType: 99);
+        expect(reminderOffset(reminder), isNull, reason: 'never a number without its unit');
+      });
     });
   });
 

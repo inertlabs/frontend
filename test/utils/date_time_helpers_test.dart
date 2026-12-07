@@ -815,6 +815,144 @@ void main() {
     });
   });
 
+  group('recurrenceRuleEndingAt', () {
+    test('replaces a COUNT with a UTC UNTIL at the last start, keeping the other parts in order', () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+
+      // WHEN
+      final rule = HeliumDateTime.recurrenceRuleEndingAt(
+        'FREQ=WEEKLY;COUNT=10;BYDAY=MO,WE',
+        tz.TZDateTime(amsterdam, 2026, 11, 23, 16),
+      );
+
+      // THEN
+      expect(rule, 'FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261123T150000Z', reason: '4 PM in Amsterdam is 3 PM UTC');
+    });
+
+    test('replaces an existing UNTIL rather than adding a second', () {
+      // GIVEN
+      final la = tz.getLocation('America/Los_Angeles');
+
+      // WHEN
+      final rule = HeliumDateTime.recurrenceRuleEndingAt(
+        'FREQ=DAILY;UNTIL=20261231T235959Z;INTERVAL=2',
+        tz.TZDateTime(la, 2026, 12, 10, 18),
+      );
+
+      // THEN
+      expect(rule, 'FREQ=DAILY;INTERVAL=2;UNTIL=20261211T020000Z', reason: '6 PM Dec 10 in Los Angeles is Dec 11 UTC');
+    });
+  });
+
+  group('occurrenceBounds', () {
+    test("an all-day occurrence spanning a DST change ends at local midnight after the series' days", () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+      final seriesStart = tz.TZDateTime(amsterdam, 2026, 10, 17);
+      final seriesEnd = tz.TZDateTime(amsterdam, 2026, 10, 19);
+
+      // WHEN
+      final (start, end) = HeliumDateTime.occurrenceBounds(
+        seriesStart,
+        seriesEnd,
+        tz.TZDateTime(amsterdam, 2026, 10, 24),
+        allDay: true,
+        timeZone: amsterdam,
+      );
+
+      // THEN
+      expect(start.toString(), '2026-10-24 00:00:00.000+0200');
+      expect(
+        tz.TZDateTime.from(end, amsterdam).toString(),
+        '2026-10-26 00:00:00.000+0100',
+        reason: 'two days, the second 25 hours long, not 48 hours',
+      );
+    });
+
+    test('a timed occurrence spanning a DST change keeps its length in hours', () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+      final seriesStart = tz.TZDateTime(amsterdam, 2026, 10, 18, 1, 30);
+      final seriesEnd = tz.TZDateTime(amsterdam, 2026, 10, 18, 3, 30);
+      final occurrenceStart = tz.TZDateTime.from(DateTime.utc(2026, 10, 24, 23, 30), amsterdam);
+
+      // WHEN
+      final (_, end) = HeliumDateTime.occurrenceBounds(
+        seriesStart,
+        seriesEnd,
+        occurrenceStart,
+        allDay: false,
+        timeZone: amsterdam,
+      );
+
+      // THEN
+      expect(end.difference(occurrenceStart), const Duration(hours: 2));
+      expect(
+        tz.TZDateTime.from(end, amsterdam).toString(),
+        '2026-10-25 02:30:00.000+0100',
+        reason: 'two hours after the first 1:30 AM, across the hour the clocks go back',
+      );
+    });
+  });
+
+  group('wallClockIn', () {
+    test('moves a wall clock in the spring-forward gap to the hour after', () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+      final la = tz.getLocation('America/Los_Angeles');
+
+      // WHEN
+      final inAmsterdam = HeliumDateTime.wallClockIn(DateTime(2026, 3, 29, 2, 30), amsterdam);
+      final inLosAngeles = HeliumDateTime.wallClockIn(DateTime(2026, 3, 8, 2, 30), la);
+
+      // THEN
+      expect(inAmsterdam.toString(), '2026-03-29 03:30:00.000+0200');
+      expect(inLosAngeles.toString(), '2026-03-08 03:30:00.000-0700');
+    });
+
+    test('reads a wall clock in the fall-back overlap as its first instance', () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+      final la = tz.getLocation('America/Los_Angeles');
+
+      // WHEN
+      final inAmsterdam = HeliumDateTime.wallClockIn(DateTime(2026, 10, 25, 2, 30), amsterdam);
+      final inLosAngeles = HeliumDateTime.wallClockIn(DateTime(2026, 11, 1, 1, 30), la);
+
+      // THEN
+      expect(inAmsterdam.toString(), '2026-10-25 02:30:00.000+0200', reason: 'still on summer time');
+      expect(inLosAngeles.toString(), '2026-11-01 01:30:00.000-0700', reason: 'still on summer time');
+    });
+
+    test('keeps a UTC instant in the fall-back overlap where it is', () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+      final la = tz.getLocation('America/Los_Angeles');
+
+      // WHEN
+      final firstInAmsterdam = HeliumDateTime.wallClockIn(DateTime.utc(2026, 10, 25, 0, 30), amsterdam);
+      final secondInLosAngeles = HeliumDateTime.wallClockIn(DateTime.utc(2026, 11, 1, 9, 30), la);
+
+      // THEN
+      expect(firstInAmsterdam.toString(), '2026-10-25 02:30:00.000+0200');
+      expect(secondInLosAngeles.toString(), '2026-11-01 01:30:00.000-0800', reason: 'the second 1:30 AM');
+    });
+
+    test('keeps an unambiguous wall clock on either side of a DST change', () {
+      // GIVEN
+      final amsterdam = tz.getLocation('Europe/Amsterdam');
+
+      // WHEN
+      final before = HeliumDateTime.wallClockIn(DateTime(2026, 10, 25, 1, 30), amsterdam);
+      final after = HeliumDateTime.wallClockIn(DateTime(2026, 10, 25, 3, 30), amsterdam);
+
+      // THEN
+      expect(before.toString(), '2026-10-25 01:30:00.000+0200');
+      expect(after.toString(), '2026-10-25 03:30:00.000+0100');
+    });
+  });
+
   group('weekOfTerm', () {
     final termStart = DateTime(2026, 8, 31);
 

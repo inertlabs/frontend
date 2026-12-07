@@ -239,6 +239,14 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent> extends S
   }
 
   Widget _buildReminderCard(BuildContext context, ReminderModel reminder) {
+    final typeItem = ReminderConstants.itemForType(reminder.type);
+    final offset = reminderOffset(reminder);
+    final summary = switch ((typeItem?.value, offset)) {
+      ('Email', final String offset) => AppLocalizations.of(context).reminderEmailSummary(offset),
+      ('Push', final String offset) => AppLocalizations.of(context).reminderPushSummary(offset),
+      (_, final String offset) => offset,
+      (_, null) => typeItem?.label,
+    };
     return MobileGestureDetector(
       onTap: () => _onEdit(reminder),
       child: Card(
@@ -247,7 +255,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent> extends S
           child: Row(
             children: [
               Icon(
-                ReminderConstants.itemForType(reminder.type).iconData!,
+                typeItem?.iconData ?? Icons.notifications_outlined,
                 color: context.colorScheme.primary,
                 size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
               ),
@@ -256,17 +264,15 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent> extends S
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      switch (ReminderConstants.itemForType(reminder.type).value) {
-                        'Email' => AppLocalizations.of(context).reminderEmailSummary(reminderOffset(reminder)),
-                        'Push' => AppLocalizations.of(context).reminderPushSummary(reminderOffset(reminder)),
-                        final value => throw ArgumentError.value(value, 'type'),
-                      },
-                      style: AppStyles.standardBodyTextLight(
-                        context,
-                      ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.9)),
-                    ),
-                    const SizedBox(width: 40, child: Divider()),
+                    if (summary != null) ...[
+                      Text(
+                        summary,
+                        style: AppStyles.standardBodyTextLight(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.9)),
+                      ),
+                      const SizedBox(width: 40, child: Divider()),
+                    ],
                     Text(
                       reminder.message,
                       style: AppStyles.standardBodyTextLight(

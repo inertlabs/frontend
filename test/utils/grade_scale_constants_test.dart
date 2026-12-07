@@ -24,5 +24,17 @@ void main() {
       }
       expect(GradeScaleTemplate.labelFor(GradeScaleTemplate.custom), 'Custom');
     });
+
+    test('summarizes a preset this app version does not know as Custom', () {
+      // GIVEN
+      final unknownTemplate = GradeScaleTemplate.labels.keys.reduce((a, b) => a > b ? a : b) + 1;
+
+      // WHEN/THEN
+      expect(
+        GradeScaleTemplate.labelFor(unknownTemplate),
+        'Custom',
+        reason: 'a preset added on the platform after this release must not crash the app',
+      );
+    });
   });
 }

@@ -360,6 +360,7 @@
       }
     }
   },
+  "copyLinkButton": "Copy Link",
   "courseAddTitle": "Add Class",
   "courseCancellationsTitle": "Cancellations",
   "@courseCancellationsTitle": {
@@ -633,9 +634,7 @@
     "description": "Action on an external calendar event that opens the External Calendars settings. External Calendars is a feature name."
   },
   "externalEventOpenLinkAction": "Open event link",
-  "feedsAssignmentsCopiedMessage": "Assignments feed URL copied.",
   "feedsAssignmentsLabel": "Assignments",
-  "feedsClassSchedulesCopiedMessage": "Class Schedules feed URL copied.",
   "feedsClassSchedulesLabel": "Class Schedules",
   "feedsDisableAllButton": "Disable All",
   "feedsDisableButton": "Disable",
@@ -643,9 +642,7 @@
   "feedsDisableTitle": "Disable All Feeds",
   "feedsDisabledMessage": "Feeds are disabled",
   "feedsEnableButton": "Enable",
-  "feedsEventsCopiedMessage": "Events feed URL copied.",
   "feedsEventsLabel": "Events",
-  "feedsEverythingCopiedMessage": "Everything feed URL copied.",
   "feedsEverythingLabel": "Everything",
   "@feedsEverythingLabel": {
     "description": "Name of the feed holding all of the user's assignments, class schedules and events in one calendar."
@@ -654,8 +651,8 @@
   "@feedsInfo": {
     "description": "Explains the Feeds settings screen. Feeds is a feature name."
   },
-  "feedsSecretWarning": "Keep private feed URLs secret. Disabling and re-enabling a feed will regenerate its URL.",
-  "feedsShareFailedMessage": "Failed to share link.",
+  "feedsLinkCopiedMessage": "Feed link copied.",
+  "feedsSecretWarning": "Keep private feed URLs secret. Disabling and re-enabling Feeds will regenerate their URLs.",
   "forgotPasswordCheckEmailMessage": "Check your email for a link to reset your password.",
   "forgotPasswordInstructions": "Enter the email associated with your account and we'll send you a password reset link.",
   "forgotPasswordSendButton": "Send Reset Link",

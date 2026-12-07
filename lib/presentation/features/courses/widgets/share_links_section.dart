@@ -15,10 +15,10 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/settings/share_scope.dart';
 import 'package:heliumapp/presentation/features/settings/share_summary.dart';
 import 'package:heliumapp/presentation/features/settings/widgets/share_summary_card.dart';
+import 'package:heliumapp/presentation/ui/components/copy_link_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
-import 'package:heliumapp/presentation/ui/components/shareable_link.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
 import 'package:heliumapp/utils/app_globals.dart';
@@ -119,27 +119,26 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
   }
 
   Widget _buildShareLink(BuildContext context, _ShareLink? shareLink, bool isShared) {
-    final url = AppConstants.shareUrl(shareLink?.shareToken ?? '0' * 32);
+    final enabled = isShared && !_isUpdating && !_isRotating;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      spacing: 12,
       children: [
-        ShareableLink(
-          url: url,
-          copiedMessage: AppLocalizations.of(context).shareLinkCopiedMessage,
-          color: context.colorScheme.primary,
-          enabled: isShared && !_isRotating,
-          urlVisible: shareLink != null,
+        Expanded(
+          child: CopyLinkButton(
+            url: shareLink == null ? null : AppConstants.shareUrl(shareLink.shareToken),
+            copiedMessage: AppLocalizations.of(context).shareLinkCopiedMessage,
+            enabled: enabled,
+          ),
         ),
-        const SizedBox(height: 12),
-        HeliumElevatedButton(
-          onPressed: () => _rotate(_scope),
-          icon: Icons.autorenew,
-          buttonText: AppLocalizations.of(context).securityRotateButton,
-          isLoading: _isRotating,
-          enabled: isShared && !_isUpdating && !_isRotating,
-          minHeight: 36,
-          visualDensity: VisualDensity.standard,
+        Expanded(
+          child: HeliumElevatedButton(
+            onPressed: () => _rotate(_scope),
+            icon: Icons.autorenew,
+            buttonText: AppLocalizations.of(context).securityRotateButton,
+            isLoading: _isRotating,
+            enabled: enabled,
+          ),
         ),
       ],
     );

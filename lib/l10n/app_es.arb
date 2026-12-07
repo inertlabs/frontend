@@ -360,6 +360,7 @@
       }
     }
   },
+  "copyLinkButton": "Copiar enlace",
   "courseAddTitle": "Agregar clase",
   "courseCancellationsTitle": "Cancelaciones",
   "@courseCancellationsTitle": {
@@ -633,9 +634,7 @@
     "description": "Action on an external calendar event that opens the External Calendars settings. External Calendars is a feature name."
   },
   "externalEventOpenLinkAction": "Abrir enlace del evento",
-  "feedsAssignmentsCopiedMessage": "Se copió el enlace del calendario de tareas.",
   "feedsAssignmentsLabel": "Tareas",
-  "feedsClassSchedulesCopiedMessage": "Se copió el enlace del calendario de horarios de clases.",
   "feedsClassSchedulesLabel": "Horarios de clases",
   "feedsDisableAllButton": "Desactivar todo",
   "feedsDisableButton": "Desactivar",
@@ -643,9 +642,7 @@
   "feedsDisableTitle": "Desactivar todos los enlaces",
   "feedsDisabledMessage": "Los enlaces de calendario están desactivados",
   "feedsEnableButton": "Activar",
-  "feedsEventsCopiedMessage": "Se copió el enlace del calendario de eventos.",
   "feedsEventsLabel": "Eventos",
-  "feedsEverythingCopiedMessage": "Se copió el enlace del calendario completo.",
   "feedsEverythingLabel": "Todo",
   "@feedsEverythingLabel": {
     "description": "Name of the feed holding all of the user's assignments, class schedules and events in one calendar."
@@ -654,8 +651,8 @@
   "@feedsInfo": {
     "description": "Explains the Feeds settings screen. Feeds is a feature name."
   },
-  "feedsSecretWarning": "Mantén en secreto los enlaces privados. Si desactivas y vuelves a activar un enlace, se regenerará.",
-  "feedsShareFailedMessage": "No se pudo compartir el enlace.",
+  "feedsLinkCopiedMessage": "Enlace del calendario copiado.",
+  "feedsSecretWarning": "Mantén en secreto los enlaces privados. Si desactivas y vuelves a activar los enlaces de calendario, se regenerarán.",
   "forgotPasswordCheckEmailMessage": "Busca en tu correo electrónico un enlace para restablecer tu contraseña.",
   "forgotPasswordInstructions": "Escribe el correo electrónico asociado a tu cuenta y te enviaremos un enlace para restablecer la contraseña.",
   "forgotPasswordSendButton": "Enviar enlace de restablecimiento",

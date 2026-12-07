@@ -128,6 +128,34 @@ void main() {
       });
     });
 
+    group('isCompatibleGradeScale', () {
+      test('fits when the group awards every grade the class does', () {
+        // WHEN
+        final wholeOnPlusMinus = GradeHelper.isCompatibleGradeScale(
+          GradeScaleTemplate.scales[1]!,
+          GradeScaleTemplate.scales[2]!,
+        );
+        final plusMinusOnWhole = GradeHelper.isCompatibleGradeScale(
+          GradeScaleTemplate.scales[2]!,
+          GradeScaleTemplate.scales[1]!,
+        );
+
+        // THEN
+        expect(wholeOnPlusMinus, isTrue);
+        expect(plusMinusOnWhole, isFalse);
+      });
+
+      test('does not fit when either has no scale', () {
+        // WHEN
+        final noGroupScale = GradeHelper.isCompatibleGradeScale(GradeScaleTemplate.scales[1]!, const []);
+        final noClassScale = GradeHelper.isCompatibleGradeScale(const [], GradeScaleTemplate.scales[1]!);
+
+        // THEN
+        expect(noGroupScale, isFalse);
+        expect(noClassScale, isFalse);
+      });
+    });
+
     group('compatiblePresets', () {
       test('offers whole letters in a term graded with +/-', () {
         // WHEN

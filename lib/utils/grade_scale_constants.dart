@@ -51,17 +51,6 @@ class GradeScaleTemplate {
       GradeScaleBandModel(minGrade: 93.0, gradePoint: 4.0, label: 'A'),
       GradeScaleBandModel(minGrade: 97.0, gradePoint: 4.33, label: 'A+'),
     ],
-    4: [
-      GradeScaleBandModel(minGrade: 0.0, gradePoint: 0.0, label: 'F'),
-      GradeScaleBandModel(minGrade: 60.0, gradePoint: 1.0, label: 'D'),
-      GradeScaleBandModel(minGrade: 65.0, gradePoint: 1.5, label: 'D+'),
-      GradeScaleBandModel(minGrade: 70.0, gradePoint: 2.0, label: 'C'),
-      GradeScaleBandModel(minGrade: 75.0, gradePoint: 2.5, label: 'C+'),
-      GradeScaleBandModel(minGrade: 80.0, gradePoint: 3.0, label: 'B'),
-      GradeScaleBandModel(minGrade: 85.0, gradePoint: 3.5, label: 'B+'),
-      GradeScaleBandModel(minGrade: 90.0, gradePoint: 4.0, label: 'A'),
-      GradeScaleBandModel(minGrade: 95.0, gradePoint: 4.5, label: 'A+'),
-    ],
     5: [
       GradeScaleBandModel(minGrade: 0.0, gradePoint: 1.0, label: 'F'),
       GradeScaleBandModel(minGrade: 25.0, gradePoint: 2.0, label: 'F'),
@@ -127,7 +116,6 @@ class GradeScaleTemplate {
       1: '4.0',
       2: l10n.gradeScale40PlusMinus,
       3: l10n.gradeScale433PlusMinus,
-      4: '4.5',
       5: '7.0',
       6: '9.0',
       7: '10.0',
@@ -136,6 +124,5 @@ class GradeScaleTemplate {
     };
   }
 
-  static String labelFor(int template) =>
-      template == custom ? LocaleNotifier().localizations.gradeScaleCustom : labels[template]!;
+  static String labelFor(int template) => labels[template] ?? LocaleNotifier().localizations.gradeScaleCustom;
 }

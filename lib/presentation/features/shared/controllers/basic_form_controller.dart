@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
+import 'package:heliumapp/data/models/drop_down_item.dart';
 import 'package:heliumapp/presentation/ui/layout/reveal_on_mount.dart';
 
 class BasicFormController {
@@ -57,6 +58,10 @@ class BasicFormController {
       return LocaleNotifier().localizations.formRequiredFieldError;
     }
     return null;
+  }
+
+  static String? validateRequiredSelection<T>(DropDownItem<T>? item) {
+    return item == null ? LocaleNotifier().localizations.formRequiredFieldError : null;
   }
 
   static String? validateRequiredUrl(String? value) {

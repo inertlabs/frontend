@@ -19,6 +19,7 @@ import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_checkbox_list_tile.dart';
 import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
+import 'package:heliumapp/presentation/ui/layout/reveal_on_mount.dart';
 import 'package:heliumapp/presentation/ui/components/searchable_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/spinner_field.dart';
 import 'package:heliumapp/presentation/ui/components/color_selector.dart';
@@ -26,6 +27,7 @@ import 'package:heliumapp/presentation/features/planner/constants/reminder_const
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/info/info_bloc.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/info/info_state.dart';
+import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
@@ -83,8 +85,8 @@ class PreferencesScreenState extends State<PreferencesScreen> {
   late int _selectedDateFormat;
   late int _selectedTimeFormat;
   late int _selectedNumberFormat;
-  late String _selectedReminderOffsetType;
-  late String _selectedReminderType;
+  String? _selectedReminderOffsetType;
+  String? _selectedReminderType;
   late bool _isShowPlannerTooltips;
   late bool _isDragAndDropOnMobile;
   late bool _isSelectedColorByCategory;
@@ -92,6 +94,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
   late bool _isCollapseBusyDays;
   late bool _isShowWeekNumbers;
 
+  final GlobalKey<FormState> _remindersFormKey = GlobalKey<FormState>();
   String? _savedTimeZone;
   String? _savedDefaultView;
   late int _savedReminderType;
@@ -414,39 +417,49 @@ class PreferencesScreenState extends State<PreferencesScreen> {
             ),
 
             _buildSectionHeader(AppLocalizations.of(context).preferencesRemindersSection),
-            HeliumDropdown(
-              label: AppLocalizations.of(context).preferencesDefaultReminderLabel,
-              initialValue: reminderTypeItems.firstWhere((rt) => rt.value == _selectedReminderType),
-              items: reminderTypeItems,
-              onChanged: (value) {
-                // Delay state update to avoid layout exception when items list changes
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
+            Form(
+              key: _remindersFormKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HeliumDropdown(
+                    label: AppLocalizations.of(context).preferencesDefaultReminderLabel,
+                    initialValue: reminderTypeItems.where((rt) => rt.value == _selectedReminderType).firstOrNull,
+                    items: reminderTypeItems,
+                    validator: BasicFormController.validateRequiredSelection,
+                    onChanged: (value) {
+                      // Delay state update to avoid layout exception when items list changes
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted) return;
 
-                  setState(() {
-                    _selectedReminderType = value!.value!;
-                    _isChanged = true;
-                  });
-                });
-              },
-            ),
-            const SizedBox(height: 14),
-            SpinnerField(
-              label: AppLocalizations.of(context).preferencesRemindBeforeLabel,
-              controller: _reminderOffsetController,
-              maxValue: PlatformLimits.maxReminderOffset.toDouble(),
-              maxSpinnerWidth: 120,
-              trailing: HeliumDropdown(
-                initialValue: ReminderConstants.offsetTypeItems.firstWhere(
-                  (rot) => rot.value == _selectedReminderOffsetType,
-                ),
-                items: ReminderConstants.offsetTypeItems,
-                onChanged: (value) {
-                  setState(() {
-                    _selectedReminderOffsetType = value!.value!;
-                    _isChanged = true;
-                  });
-                },
+                        setState(() {
+                          _selectedReminderType = value!.value!;
+                          _isChanged = true;
+                        });
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  SpinnerField(
+                    label: AppLocalizations.of(context).preferencesRemindBeforeLabel,
+                    controller: _reminderOffsetController,
+                    maxValue: PlatformLimits.maxReminderOffset.toDouble(),
+                    maxSpinnerWidth: 120,
+                    trailing: HeliumDropdown(
+                      initialValue: ReminderConstants.offsetTypeItems
+                          .where((rot) => rot.value == _selectedReminderOffsetType)
+                          .firstOrNull,
+                      items: ReminderConstants.offsetTypeItems,
+                      validator: BasicFormController.validateRequiredSelection,
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedReminderOffsetType = value!.value!;
+                          _isChanged = true;
+                        });
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
 
@@ -459,6 +472,10 @@ class PreferencesScreenState extends State<PreferencesScreen> {
 
   void onSubmit() {
     if (_isSubmitting) return;
+    if (!_remindersFormKey.currentState!.validate()) {
+      RevealOnMount.ensureVisible(_remindersFormKey.currentContext!, alignment: 0.1);
+      return;
+    }
     setState(() => _isSubmitting = true);
     widget.onActionStarted?.call();
 
@@ -480,8 +497,8 @@ class PreferencesScreenState extends State<PreferencesScreen> {
       gradeColor = '#${gradeColor.substring(3)}';
     }
     gradeColor = gradeColor.toLowerCase();
-    final reminderType = ReminderConstants.typeForValue(_selectedReminderType);
-    final reminderOffsetType = ReminderConstants.offsetTypes.indexOf(_selectedReminderOffsetType);
+    final reminderType = ReminderConstants.typeForValue(_selectedReminderType!);
+    final reminderOffsetType = ReminderConstants.offsetTypes.indexOf(_selectedReminderOffsetType!);
     final reminderOffset = int.parse(_reminderOffsetController.text);
     final showPlannerTooltips = _isShowPlannerTooltips;
     final dragAndDropOnMobile = _isDragAndDropOnMobile;
@@ -497,7 +514,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     context.read<AuthBloc>().add(
       UpdateProfileEvent(
         request: UpdateSettingsRequestModel(
-          timeZone: timeZone,
+          timeZone: _selectedTimeZone == _savedTimeZone ? null : timeZone,
           defaultView: _selectedDefaultView == _savedDefaultView ? null : defaultView,
           weekStartsOn: weekStartsOn,
           showPlannerTooltips: showPlannerTooltips,
@@ -677,8 +694,8 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     _selectedDateFormat = settings.dateFormat;
     _selectedTimeFormat = settings.timeFormat;
     _selectedNumberFormat = settings.numberFormat;
-    _selectedReminderOffsetType = ReminderConstants.offsetTypes[settings.defaultReminderOffsetType];
-    _selectedReminderType = ReminderConstants.itemForType(settings.defaultReminderType).value!;
+    _selectedReminderOffsetType = ReminderConstants.itemForOffsetType(settings.defaultReminderOffsetType)?.value;
+    _selectedReminderType = ReminderConstants.itemForType(settings.defaultReminderType)?.value;
     _savedReminderType = settings.defaultReminderType;
     _selectedEventColor = settings.eventsColor;
     _selectedGradeColor = settings.gradeColor;

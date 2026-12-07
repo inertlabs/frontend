@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 
 class ReminderConstants {
   static const List<String> offsetTypes = ['Minutes', 'Hours', 'Days', 'Weeks'];
 
-  /// The dropdown item for a reminder type (backend enum value).
-  static DropDownItem<String> itemForType(int type) => typeItems.firstWhere((t) => t.id == type);
+  /// The dropdown item for a reminder type (backend enum value), or null for
+  /// one this app version doesn't know.
+  static DropDownItem<String>? itemForType(int type) =>
+      UnknownEnumValue.find(typeItems, (t) => t.id == type, 'reminder.type', type);
+
+  /// The dropdown item for a reminder offset type (backend enum value), or
+  /// null for one this app version doesn't know.
+  static DropDownItem<String>? itemForOffsetType(int offsetType) =>
+      UnknownEnumValue.find(offsetTypeItems, (t) => t.id == offsetType, 'reminder.offset_type', offsetType);
 
   /// The reminder type (backend enum value) for its dropdown [value].
   static int typeForValue(String value) => typeItems.firstWhere((t) => t.value == value).id;

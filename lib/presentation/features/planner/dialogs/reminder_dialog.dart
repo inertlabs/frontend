@@ -124,8 +124,9 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
         ),
         const SizedBox(height: 14),
         HeliumDropdown(
-          initialValue: typeItems.firstWhere((rt) => rt.id == _formController.reminderType),
+          initialValue: typeItems.where((rt) => rt.id == _formController.reminderType).firstOrNull,
           items: typeItems,
+          validator: BasicFormController.validateRequiredSelection,
           onChanged: (value) {
             _formController.markChanged();
             setState(() {
@@ -141,10 +142,9 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
           maxSpinnerWidth: 120,
           onChanged: (_) => _formController.markChanged(),
           trailing: HeliumDropdown(
-            initialValue: ReminderConstants.offsetTypeItems.firstWhere(
-              (ot) => ot.id == _formController.reminderOffsetType,
-            ),
+            initialValue: ReminderConstants.itemForOffsetType(_formController.reminderOffsetType),
             items: ReminderConstants.offsetTypeItems,
+            validator: BasicFormController.validateRequiredSelection,
             onChanged: (value) {
               _formController.markChanged();
               setState(() {

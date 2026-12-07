@@ -655,17 +655,19 @@ class PlannerHelper {
   }
 
   /// The start and end of what [reminder] reminds of: for a repeating [item], the occurrence it is for, in
-  /// [timeZone]; otherwise [item] itself.
-  static (DateTime, DateTime) reminderItemBounds(
+  /// [timeZone], or null when that occurrence can't be known; otherwise [item] itself.
+  static (DateTime, DateTime)? reminderItemBounds(
     PlannerItemBaseModel item,
     ReminderModel reminder,
     tz.Location timeZone,
   ) {
     if (!isRepeatingItem(item)) return (item.start, item.end);
+    final occurrenceStart = reminder.occurrenceStartIn(timeZone);
+    if (occurrenceStart == null) return null;
     return HeliumDateTime.occurrenceBounds(
       item.start,
       item.end,
-      reminder.occurrenceStart!,
+      occurrenceStart,
       allDay: item.allDay,
       timeZone: timeZone,
     );

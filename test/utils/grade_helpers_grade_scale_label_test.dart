@@ -33,6 +33,23 @@ void main() {
       expect(label, '4.0');
     });
 
+    test('calls a class\'s own scale that matches no preset Custom', () {
+      // GIVEN
+      final group = MockModels.createCourseGroup(gradeScale: plusMinus, gradeScaleTemplate: 2);
+      final course = MockModels.createCourse(
+        gradeScale: const [
+          GradeScaleBandModel(minGrade: 0, gradePoint: 0, label: 'F'),
+          GradeScaleBandModel(minGrade: 90, gradePoint: 4, label: 'A'),
+        ],
+      );
+
+      // WHEN
+      final label = GradeHelper.gradeScaleLabelFor(course, group);
+
+      // THEN
+      expect(label, 'Custom');
+    });
+
     test('calls a group scale that matches no preset Custom', () {
       // GIVEN
       final group = MockModels.createCourseGroup(

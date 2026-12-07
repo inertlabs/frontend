@@ -31,5 +31,27 @@ void main() {
       expect(settings.priorCredits, 60.5);
       expect(settings.priorGpa, 3.4);
     });
+
+    test('reads a setup state this app version does not know as complete', () {
+      // GIVEN
+      final json = givenUserSettingsJson()..['setup_state'] = 99;
+
+      // WHEN
+      final settings = UserSettingsModel.fromJson(json);
+
+      // THEN
+      expect(settings.setupState, SetupState.complete, reason: 'never runs setup again');
+    });
+
+    test('renders in UTC for a time zone this app version does not bundle', () {
+      // GIVEN
+      final json = givenUserSettingsJson(timeZone: 'Mars/Olympus_Mons');
+
+      // WHEN
+      final settings = UserSettingsModel.fromJson(json);
+
+      // THEN
+      expect(settings.timeZone.name, 'UTC');
+    });
   });
 }

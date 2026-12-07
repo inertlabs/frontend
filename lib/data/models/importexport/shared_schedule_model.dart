@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
+import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/conversion_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
@@ -85,6 +86,7 @@ class SharedCourseModel {
   final String teacherEmail;
   final String startDate;
   final String endDate;
+  final List<GradeScaleBandModel>? gradeScale;
   final int? gradeScaleTemplate;
   final int categoryCount;
   final bool hasWeightedGrading;
@@ -101,11 +103,14 @@ class SharedCourseModel {
     required this.teacherEmail,
     required this.startDate,
     required this.endDate,
+    required this.gradeScale,
     required this.gradeScaleTemplate,
     required this.categoryCount,
     required this.hasWeightedGrading,
     required this.schedules,
   });
+
+  bool get hasCustomGradeScale => gradeScale != null && gradeScaleTemplate == null;
 
   factory SharedCourseModel.fromJson(
     Map<String, dynamic> json, {
@@ -123,6 +128,7 @@ class SharedCourseModel {
       teacherEmail: json['teacher_email'],
       startDate: json['start_date'],
       endDate: json['end_date'],
+      gradeScale: json['grade_scale'] == null ? null : GradeScaleBandModel.listFromJson(json['grade_scale']),
       gradeScaleTemplate: json['grade_scale_template'],
       categoryCount: categories.length,
       hasWeightedGrading: categories.any((category) => toDouble(category['weight'])! > 0),

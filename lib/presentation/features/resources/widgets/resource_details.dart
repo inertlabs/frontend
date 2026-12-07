@@ -39,6 +39,7 @@ import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
 class ResourceDetails extends StatefulWidget {
@@ -197,7 +198,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                               formController.selectedResourceGroupId = value?.id;
                             });
                           },
-                    validator: (value) => value == null ? AppLocalizations.of(context).formRequiredFieldError : null,
+                    validator: BasicFormController.validateRequiredSelection,
                   ),
                   const SizedBox(height: 14),
                   Text(AppLocalizations.of(context).resourceClassesLabel, style: AppStyles.formLabel(context)),
@@ -225,10 +226,14 @@ class ResourceDetailsState extends State<ResourceDetails>
                   const SizedBox(height: 14),
                   HeliumDropdown(
                     label: AppLocalizations.of(context).resourceStatusLabel,
-                    initialValue: ResourceConstants.statusItems.firstWhere(
+                    initialValue: UnknownEnumValue.find(
+                      ResourceConstants.statusItems,
                       (mc) => mc.id == formController.selectedStatus,
+                      'resource.status',
+                      formController.selectedStatus,
                     ),
                     items: ResourceConstants.statusItems,
+                    validator: BasicFormController.validateRequiredSelection,
                     onChanged: (value) {
                       formController.markChanged();
                       setState(() {
@@ -239,10 +244,14 @@ class ResourceDetailsState extends State<ResourceDetails>
                   const SizedBox(height: 14),
                   HeliumDropdown(
                     label: AppLocalizations.of(context).resourceConditionLabel,
-                    initialValue: ResourceConstants.conditionItems.firstWhere(
+                    initialValue: UnknownEnumValue.find(
+                      ResourceConstants.conditionItems,
                       (mc) => mc.id == formController.selectedCondition,
+                      'resource.condition',
+                      formController.selectedCondition,
                     ),
                     items: ResourceConstants.conditionItems,
+                    validator: BasicFormController.validateRequiredSelection,
                     onChanged: (value) {
                       formController.markChanged();
                       setState(() {

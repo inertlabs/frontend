@@ -177,10 +177,12 @@ Map<String, dynamic> givenCourseJson({
   List<Map<String, dynamic>>? schedules,
   String exceptions = '',
   int? gradeScaleTemplate,
+  List<Map<String, dynamic>>? gradeScale,
 }) {
   return {
     'id': id,
     'title': title,
+    'grade_scale': gradeScale,
     'grade_scale_template': gradeScaleTemplate,
     'start_date': startDate,
     'end_date': endDate,

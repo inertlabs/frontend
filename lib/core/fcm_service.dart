@@ -23,6 +23,7 @@ import 'package:heliumapp/data/models/planner/reminder_model.dart';
 import 'package:heliumapp/data/models/notification/request/push_token_request_model.dart';
 import 'package:heliumapp/data/repositories/push_notification_repository_impl.dart';
 import 'package:heliumapp/data/sources/push_notification_remote_data_source.dart';
+import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:logging/logging.dart';
 
@@ -533,7 +534,7 @@ class FcmService with WidgetsBindingObserver {
       courseId: reminder.course?.id,
       homeworkId: reminder.homework?.id,
       eventId: reminder.event?.id,
-      occurrenceStart: reminder.occurrenceStart,
+      occurrenceStart: reminder.occurrenceStartIn(HeliumDateTime.locationFor(LocaleNotifier().timeZone!)),
     );
     if (entityRoute == null) return notificationsRoute;
 
@@ -555,6 +556,7 @@ class FcmService with WidgetsBindingObserver {
       if (initialMessage == null) return null;
 
       _log.info('App opened from terminated state via notification');
+      await LocaleNotifier().init();
       return _routeForMessage(initialMessage);
     } catch (e, s) {
       _log.warning('Failed to resolve cold-start route: ${e.runtimeType}', e, s);

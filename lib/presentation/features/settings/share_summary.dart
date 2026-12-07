@@ -56,7 +56,7 @@ sealed class ShareSummary {
       schedules: course.schedules,
       startDate: course.startDate,
       endDate: course.endDate,
-      gradeScaleTemplate: course.gradeScaleTemplate,
+      gradeScaleTemplate: course.hasCustomGradeScale ? GradeScaleTemplate.custom : course.gradeScaleTemplate,
       assignmentCount: course.numHomework!,
       resourceCount: course.numResources!,
     );
@@ -90,7 +90,7 @@ sealed class ShareSummary {
       schedules: course.schedules,
       startDate: DateTime.parse(course.startDate),
       endDate: DateTime.parse(course.endDate),
-      gradeScaleTemplate: course.gradeScaleTemplate,
+      gradeScaleTemplate: course.hasCustomGradeScale ? GradeScaleTemplate.custom : course.gradeScaleTemplate,
       assignmentCount: schedule.numHomework,
       resourceCount: schedule.numResources,
     );
