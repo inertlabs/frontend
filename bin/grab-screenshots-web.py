@@ -36,7 +36,7 @@ import sys
 import time
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
@@ -98,7 +98,7 @@ SETUP_NOTES = {
     "external-calendars": 'With Agenda view showing behind it, add a dark green named "Molecular Biology '
                           'Seminars" with URL https://mcb.berkeley.edu/seminars/mcb_seminars.ics — delete when done.',
     "share-dialog": 'Click Share on "Fall Semester", turn sharing on for "Creative Writing", and leave it selected.',
-    "share-import": 'Sign out, sign in as a second account (e.g. jamie.rivera@example.com, with a "Fall Semester" of '
+    "share-import": 'Sign out, sign in as a second account (contact@heliumedu.com, with a "Fall Semester" of '
                     'its own), and open the "Creative Writing" share link. Sign back in as yourself afterwards.',
 }
 
@@ -221,6 +221,14 @@ def center_crop(image, size):
     return crop(image, (image.width - width) // 2, (image.height - height) // 2, size)
 
 
+def content_center_crop(image, size):
+    """Crops to size centred on what differs from the background (the top-left pixel), so the margins are even."""
+    width, height = size
+    background = Image.new(image.mode, image.size, image.getpixel((0, 0)))
+    left, top, right, bottom = ImageChops.difference(image, background).convert("L").point(lambda p: p > 8).getbbox()
+    return crop(image, (left + right - width) // 2, (top + bottom - height) // 2, size)
+
+
 def capture_feature(browser, slug, route, width, crop_x, crop_y):
     if not wants_shot(slug):
         return
@@ -243,7 +251,7 @@ def capture_share(browser, slug, route, height, crop_size):
     browser.open(route, (FEATURE_SIZE[0], height), SQUARE_SCALE)
     if not confirm_capture(slug):
         return
-    save(center_crop(browser.capture(), crop_size), FEATURE_DEST / f"{slug}.png")
+    save(content_center_crop(browser.capture(), crop_size), FEATURE_DEST / f"{slug}.png")
 
 
 def frame_laptop(capture):
