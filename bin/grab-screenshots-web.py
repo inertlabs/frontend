@@ -60,7 +60,7 @@ SQUARE_CROP = (1000, 1360)
 
 # Sharing, center-cropped like the calculator square: (slug, route, viewport height, crop).
 SHARE_SHOTS = [
-    ("share-dialog", "/classes", 900, (1000, 1690)),
+    ("share-dialog", "/classes", 800, (1000, 1434)),
     ("share-import", "/planner", 1000, (1000, 1886)),
 ]
 

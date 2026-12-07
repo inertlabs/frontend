@@ -377,6 +377,7 @@ class CourseDetailsState extends State<CourseDetails>
       for (final preset in GradeHelper.compatiblePresets(group.gradeScale))
         if (preset != group.gradeScaleTemplate || preset == template) preset,
     ];
+    final isUnknownPreset = template != null && !GradeScaleTemplate.scales.containsKey(template);
     return GradeScaleField(
       items: [
         GradeScaleField.option(
@@ -390,11 +391,13 @@ class CourseDetailsState extends State<CourseDetails>
             label: GradeScaleTemplate.labels[preset]!,
             bands: GradeScaleTemplate.scales[preset]!,
           ),
+        if (isUnknownPreset)
+          GradeScaleField.option(id: template, label: GradeScaleTemplate.labelFor(template), bands: const []),
       ],
       selected: template ?? _sameAsGroup,
       enabled: presets.isNotEmpty,
       hint: _gradeScaleHint(group, groupLabel, presets),
-      bands: template == null ? group.gradeScale : GradeScaleTemplate.scales[template]!,
+      bands: template == null ? group.gradeScale : GradeScaleTemplate.scales[template] ?? const [],
       bandsTitle: template == null ? groupLabel : GradeScaleTemplate.labelFor(template),
       onChanged: _onGradeScaleChanged,
     );

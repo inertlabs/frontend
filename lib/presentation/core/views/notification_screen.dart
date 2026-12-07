@@ -363,8 +363,10 @@ class _NotificationsScreenState extends BasePageScreenState<_NotificationsProvid
     );
   }
 
-  String _formatPlannerItemTime(PlannerItemBaseModel item, ReminderModel reminder) {
-    final (start, end) = PlannerHelper.reminderItemBounds(item, reminder, userSettings.timeZone);
+  String? _formatPlannerItemTime(PlannerItemBaseModel item, ReminderModel reminder) {
+    final bounds = PlannerHelper.reminderItemBounds(item, reminder, userSettings.timeZone);
+    if (bounds == null) return null;
+    final (start, end) = bounds;
     return HeliumDateTime.formatDateTimeRange(
       HeliumDateTime.toLocal(start, userSettings.timeZone),
       HeliumDateTime.toLocal(end, userSettings.timeZone),
@@ -373,12 +375,14 @@ class _NotificationsScreenState extends BasePageScreenState<_NotificationsProvid
     );
   }
 
-  String _formatCourseScheduleTime(ReminderModel reminder) {
+  String? _formatCourseScheduleTime(ReminderModel reminder) {
     final course = reminder.course?.entity;
 
     // Derive the actual class start by adding the offset back to startOfRange,
     // matching the backend's class_start = start_of_range + offset logic.
-    final classStartLocal = HeliumDateTime.toLocal(reminder.occurrenceStart!, userSettings.timeZone);
+    final classStart = reminder.occurrenceStartIn(userSettings.timeZone);
+    if (classStart == null) return null;
+    final classStartLocal = HeliumDateTime.toLocal(classStart, userSettings.timeZone);
 
     final meetingEnd = course == null
         ? null
@@ -444,6 +448,9 @@ class _NotificationsScreenState extends BasePageScreenState<_NotificationsProvid
     } else {
       plannerItem = null;
     }
+    final itemTime = plannerItem != null
+        ? _formatPlannerItemTime(plannerItem, notification.reminder)
+        : _formatCourseScheduleTime(notification.reminder);
 
     final isTouchDevice = PlatformBehavior.usesTouchInteractions;
 
@@ -527,20 +534,20 @@ class _NotificationsScreenState extends BasePageScreenState<_NotificationsProvid
                       ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
                       maxLines: 1,
                     ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        HeliumSelectableText(
-                          plannerItem != null
-                              ? _formatPlannerItemTime(plannerItem, notification.reminder)
-                              : _formatCourseScheduleTime(notification.reminder),
-                          style: AppStyles.smallSecondaryTextLight(
-                            context,
-                          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
-                          maxLines: 1,
-                        ),
-                      ],
-                    ),
+                    if (itemTime != null) ...[
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          HeliumSelectableText(
+                            itemTime,
+                            style: AppStyles.smallSecondaryTextLight(context).copyWith(
+                              color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
+                            ),
+                            maxLines: 1,
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -664,7 +671,7 @@ class _NotificationsScreenState extends BasePageScreenState<_NotificationsProvid
         homeworkId: notification.reminder.homework?.id,
         eventId: notification.reminder.event?.id,
         shellPath: widget.shellPath,
-        occurrenceStart: notification.reminder.occurrenceStart,
+        occurrenceStart: notification.reminder.occurrenceStartIn(userSettings.timeZone),
       );
       if (route == null) return;
 

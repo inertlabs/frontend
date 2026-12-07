@@ -136,6 +136,5 @@ class GradeScaleTemplate {
     };
   }
 
-  static String labelFor(int template) =>
-      template == custom ? LocaleNotifier().localizations.gradeScaleCustom : labels[template]!;
+  static String labelFor(int template) => labels[template] ?? LocaleNotifier().localizations.gradeScaleCustom;
 }

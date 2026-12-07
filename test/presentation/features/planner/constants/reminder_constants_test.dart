@@ -32,6 +32,30 @@ void main() {
     });
   });
 
+  group('ReminderConstants.itemForType', () {
+    test('finds a type this app version knows', () {
+      // WHEN/THEN
+      expect(ReminderConstants.itemForType(1)?.value, 'Email');
+    });
+
+    test('finds nothing for a type this app version does not know', () {
+      // WHEN/THEN
+      expect(ReminderConstants.itemForType(99), isNull, reason: 'shown as no type, never as another one');
+    });
+  });
+
+  group('ReminderConstants.itemForOffsetType', () {
+    test('finds an offset type this app version knows', () {
+      // WHEN/THEN
+      expect(ReminderConstants.itemForOffsetType(2)?.value, 'Days');
+    });
+
+    test('finds nothing for an offset type this app version does not know', () {
+      // WHEN/THEN
+      expect(ReminderConstants.itemForOffsetType(99), isNull, reason: 'shown as no unit, never as another one');
+    });
+  });
+
   group('ReminderConstants.newReminderType', () {
     test("starts on the student's default type when it's delivered", () {
       // WHEN/THEN

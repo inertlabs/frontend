@@ -210,6 +210,49 @@ void main() {
       );
     });
 
+    test('is not yet the occurrence that ends this very minute', () {
+      // GIVEN
+      final daily = givenHomework(
+        5,
+        '2026-12-01T14:00:00Z',
+        end: '2026-12-01T15:00:00Z',
+        showEndTime: true,
+        rule: 'FREQ=DAILY',
+      );
+
+      // WHEN
+      final atEnd = PlannerHelper.lastOverdueOccurrence(daily, tz.TZDateTime(amsterdam, 2026, 12, 7, 16), amsterdam);
+      final aMinuteLater = PlannerHelper.lastOverdueOccurrence(
+        daily,
+        tz.TZDateTime(amsterdam, 2026, 12, 7, 16, 1),
+        amsterdam,
+      );
+
+      // THEN
+      expect(atEnd.toString(), '2026-12-06 15:00:00.000+0100', reason: "Dec 7's is due when it ends at 4 PM");
+      expect(aMinuteLater.toString(), '2026-12-07 15:00:00.000+0100');
+    });
+
+    test('keeps the last occurrence when its UTC UNTIL is still the day before in UTC', () {
+      // GIVEN
+      final daily = givenHomework(
+        6,
+        '2026-12-03T23:30:00Z',
+        showEndTime: false,
+        rule: 'FREQ=DAILY;UNTIL=20261209T233000Z',
+      );
+
+      // WHEN
+      final last = PlannerHelper.lastOverdueOccurrence(daily, DateTime.utc(2026, 12, 15), amsterdam);
+
+      // THEN
+      expect(
+        last.toString(),
+        '2026-12-10 00:30:00.000+0100',
+        reason: 'the series ends with its Dec 10 12:30 AM occurrence, which is Dec 9 in UTC',
+      );
+    });
+
     test('is null for a series not yet due', () {
       // WHEN
       final last = PlannerHelper.lastOverdueOccurrence(series, tz.TZDateTime(amsterdam, 2026, 11, 2, 15), amsterdam);
@@ -429,6 +472,96 @@ void main() {
       expect(losAngelesAgenda.items.map((item) => tz.TZDateTime.from(item.end, losAngeles).hour), everyElement(0));
     });
 
+    test('takes an occurrence at the start of the window and leaves one at its end', () {
+      // GIVEN
+      final now = DateTime.utc(2026, 11, 18, 12);
+      final atStart = givenHomework(1, '2026-11-03T23:00:00Z');
+      final atEnd = givenHomework(2, '2026-12-02T23:00:00Z');
+      final daily = givenHomework(3, '2026-10-31T23:00:00Z', rule: 'FREQ=DAILY');
+
+      // WHEN
+      final agenda = agendaAt(now, homeworks: [atStart, atEnd, daily]);
+
+      // THEN
+      final dailyStarts = agenda.items.where((item) => item.id == 3).map((item) => item.start as DateTime);
+      expect(agenda.items.where((item) => item.id != 3).map((item) => item.id), [1], reason: 'midnight Nov 4 is in');
+      expect(tz.TZDateTime.from(dailyStarts.first, amsterdam).toString(), '2026-11-04 00:00:00.000+0100');
+      expect(tz.TZDateTime.from(dailyStarts.last, amsterdam).toString(), '2026-12-02 00:00:00.000+0100');
+      expect(dailyStarts.length, 29, reason: 'Nov 4 through Dec 2; midnight Dec 3 ends the window');
+      expect(agenda.olderOverdueCount, 3, reason: 'Nov 1, 2 and 3, each counted once');
+    });
+
+    test("keeps today's occurrences of a completed repeating assignment and drops earlier ones", () {
+      // GIVEN
+      final now = DateTime.utc(2026, 11, 18, 6);
+      final series = givenHomework(1, '2026-11-10T05:00:00Z', completed: true, rule: 'FREQ=DAILY');
+
+      // WHEN
+      final inAmsterdam = agendaAt(now, homeworks: [series]);
+      final inLosAngeles = agendaAt(now, homeworks: [series], timeZone: losAngeles);
+
+      // THEN
+      expect(
+        tz.TZDateTime.from(inAmsterdam.items.first.start, amsterdam).toString(),
+        '2026-11-18 06:00:00.000+0100',
+        reason: "today's 6 AM has passed but stays until midnight",
+      );
+      expect(
+        tz.TZDateTime.from(inLosAngeles.items.first.start, losAngeles).toString(),
+        '2026-11-17 21:00:00.000-0800',
+        reason: 'it is still Nov 17 in Los Angeles',
+      );
+      expect(
+        inAmsterdam.olderOverdueCount + inLosAngeles.olderOverdueCount,
+        0,
+        reason: 'a completed one is not overdue',
+      );
+    });
+
+    test('moves an occurrence in the spring-forward gap to the hour after', () {
+      // GIVEN
+      final inAmsterdam = givenHomework(1, '2026-03-27T01:30:00Z', rule: 'FREQ=DAILY');
+      final inLosAngeles = givenHomework(2, '2026-03-06T10:30:00Z', rule: 'FREQ=DAILY');
+
+      // WHEN
+      final amsterdamAgenda = agendaAt(DateTime.utc(2026, 3, 29, 12), homeworks: [inAmsterdam]);
+      final losAngelesAgenda = agendaAt(DateTime.utc(2026, 3, 8, 20), homeworks: [inLosAngeles], timeZone: losAngeles);
+
+      // THEN
+      expect(
+        amsterdamAgenda.items.map((item) => tz.TZDateTime.from(item.start, amsterdam).toString()),
+        contains('2026-03-29 03:30:00.000+0200'),
+        reason: '2:30 AM does not exist on Mar 29 in Amsterdam',
+      );
+      expect(
+        losAngelesAgenda.items.map((item) => tz.TZDateTime.from(item.start, losAngeles).toString()),
+        contains('2026-03-08 03:30:00.000-0700'),
+        reason: '2:30 AM does not exist on Mar 8 in Los Angeles',
+      );
+    });
+
+    test('places an occurrence in the fall-back overlap at its first instance', () {
+      // GIVEN
+      final inAmsterdam = givenHomework(1, '2026-10-23T00:30:00Z', rule: 'FREQ=DAILY');
+      final inLosAngeles = givenHomework(2, '2026-10-30T08:30:00Z', rule: 'FREQ=DAILY');
+
+      // WHEN
+      final amsterdamAgenda = agendaAt(DateTime.utc(2026, 10, 25, 12), homeworks: [inAmsterdam]);
+      final losAngelesAgenda = agendaAt(DateTime.utc(2026, 11, 1, 20), homeworks: [inLosAngeles], timeZone: losAngeles);
+
+      // THEN
+      expect(
+        amsterdamAgenda.items.map((item) => (item.start as DateTime).toUtc().toIso8601String()),
+        contains('2026-10-25T00:30:00.000Z'),
+        reason: "Oct 25's 2:30 AM in Amsterdam is first on summer time, at 12:30 AM UTC",
+      );
+      expect(
+        losAngelesAgenda.items.map((item) => (item.start as DateTime).toUtc().toIso8601String()),
+        contains('2026-11-01T08:30:00.000Z'),
+        reason: "Nov 1's 1:30 AM in Los Angeles is first on summer time, at 8:30 AM UTC",
+      );
+    });
+
     test('orders days by date and each day as the Planner does', () {
       // GIVEN
       final now = DateTime.utc(2026, 11, 18, 12);
@@ -524,6 +657,40 @@ void main() {
         reason: 'midnight Nov 9 in Amsterdam',
       );
     });
+
+    test('test_an_occurrence_late_in_the_evening_west_of_utc_is_one', () {
+      // GIVEN
+      final series = givenHomework(1, '2026-11-03T07:30:00Z', rule: 'FREQ=DAILY', exceptions: ['2026-11-10T07:30:00Z']);
+
+      // THEN
+      expect(
+        PlannerHelper.isOccurrenceOf(series, DateTime.utc(2026, 11, 4, 7, 30), losAngeles),
+        isTrue,
+        reason: '11:30 PM Nov 3 in Los Angeles, already Nov 4 in UTC',
+      );
+      expect(
+        PlannerHelper.isOccurrenceOf(series, DateTime.utc(2026, 11, 10, 7, 30), losAngeles),
+        isFalse,
+        reason: "Nov 9's 11:30 PM is skipped",
+      );
+    });
+
+    test('test_an_occurrence_in_the_fall_back_overlap_is_its_first_instance', () {
+      // GIVEN
+      final series = givenHomework(1, '2026-10-23T00:30:00Z', rule: 'FREQ=DAILY');
+
+      // THEN
+      expect(
+        PlannerHelper.isOccurrenceOf(series, DateTime.utc(2026, 10, 25, 0, 30), amsterdam),
+        isTrue,
+        reason: 'the first 2:30 AM, still on summer time',
+      );
+      expect(
+        PlannerHelper.isOccurrenceOf(series, DateTime.utc(2026, 10, 25, 1, 30), amsterdam),
+        isFalse,
+        reason: 'the series is not repeated at the second 2:30 AM',
+      );
+    });
   });
 
   group('reminderItemBounds', () {
@@ -552,12 +719,12 @@ void main() {
         inAmsterdam,
         givenReminder('2026-10-31T23:00:00Z'),
         amsterdam,
-      );
+      )!;
       final (losAngelesStart, losAngelesEnd) = PlannerHelper.reminderItemBounds(
         inLosAngeles,
-        givenReminder('2026-11-01T08:00:00Z'),
+        givenReminder('2026-11-01T07:00:00Z'),
         losAngeles,
-      );
+      )!;
 
       // THEN
       expect(amsterdamStart.toUtc().toIso8601String(), '2026-11-01T23:00:00.000Z', reason: 'midnight Nov 2');
@@ -570,12 +737,26 @@ void main() {
       expect(losAngelesEnd.toUtc().toIso8601String(), '2026-11-03T08:00:00.000Z', reason: 'midnight Nov 3');
     });
 
+    test('test_a_repeating_item_has_no_bounds_for_an_offset_type_this_app_version_does_not_know', () {
+      // GIVEN
+      final series = givenHomework(1, '2026-10-26T15:00:00Z', rule: 'FREQ=WEEKLY;BYDAY=MO');
+      final reminder = ReminderModel.fromJson(
+        givenReminderJson(startOfRange: '2026-11-01T15:00:00Z', offset: 1, offsetType: 99, homework: 1),
+      );
+
+      // WHEN
+      final bounds = PlannerHelper.reminderItemBounds(series, reminder, amsterdam);
+
+      // THEN
+      expect(bounds, isNull, reason: 'which occurrence it is for can not be known');
+    });
+
     test('test_a_one_off_item_is_bounded_by_itself', () {
       // GIVEN
       final item = givenHomework(1, '2026-11-02T15:00:00Z');
 
       // WHEN
-      final (start, end) = PlannerHelper.reminderItemBounds(item, givenReminder('2026-11-01T15:00:00Z'), amsterdam);
+      final (start, end) = PlannerHelper.reminderItemBounds(item, givenReminder('2026-11-01T15:00:00Z'), amsterdam)!;
 
       // THEN
       expect(start, item.start);

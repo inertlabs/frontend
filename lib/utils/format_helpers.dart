@@ -3,21 +3,28 @@ import 'dart:ui';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/data/models/planner/reminder_model.dart';
 import 'package:heliumapp/utils/app_globals.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:intl/intl.dart';
 
 extension BytesFormatting on int {
   int get inMegabytes => this ~/ (1024 * 1024);
 }
 
-String reminderOffset(ReminderModel reminder) {
+/// Null for an offset type this app version doesn't know.
+String? reminderOffset(ReminderModel reminder) {
   final l10n = LocaleNotifier().localizations;
-  return switch (reminder.offsetType) {
-    0 => l10n.reminderOffsetMinutes(reminder.offset),
-    1 => l10n.reminderOffsetHours(reminder.offset),
-    2 => l10n.reminderOffsetDays(reminder.offset),
-    3 => l10n.reminderOffsetWeeks(reminder.offset),
-    _ => throw ArgumentError.value(reminder.offsetType, 'offsetType'),
-  };
+  switch (reminder.offsetType) {
+    case 0:
+      return l10n.reminderOffsetMinutes(reminder.offset);
+    case 1:
+      return l10n.reminderOffsetHours(reminder.offset);
+    case 2:
+      return l10n.reminderOffsetDays(reminder.offset);
+    case 3:
+      return l10n.reminderOffsetWeeks(reminder.offset);
+  }
+  UnknownEnumValue.report('reminder.offset_type', reminder.offsetType);
+  return null;
 }
 
 class HeliumNumber {

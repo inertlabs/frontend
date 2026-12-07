@@ -5,6 +5,7 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/time_zone_aliases.dart';
 import 'package:heliumapp/utils/time_zone_constants.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
@@ -278,8 +279,8 @@ class HeliumDateTime {
   /// The zone the API calls [name], from the app's bundled time zone database.
   ///
   /// The platform's zone list can be newer than that database, so a missing
-  /// zone is looked up under its IANA aliases. Throws, as
-  /// [tz.getLocation] does, when none is bundled either.
+  /// zone is looked up under its IANA aliases, and is UTC when none is bundled
+  /// either.
   static tz.Location locationFor(String name) {
     final locations = tz.timeZoneDatabase.locations;
     final location =
@@ -289,7 +290,9 @@ class HeliumDateTime {
             .map((alias) => locations[alias.key])
             .nonNulls
             .firstOrNull;
-    return location ?? tz.getLocation(name);
+    if (location != null) return location;
+    UnknownEnumValue.report('time_zone', name);
+    return tz.getLocation('UTC');
   }
 
   static DateTime toLocal(DateTime utc, tz.Location timeZone) {
@@ -335,9 +338,19 @@ class HeliumDateTime {
 
   /// Anchors [value] to [timeZone], reading a naive value as wall clock already
   /// in that zone and a UTC one as an instant. SfCalendar returns both forms.
+  /// A wall clock the zone repeats when its clocks go back is its first
+  /// instance; one it skips when they go forward moves ahead by the change.
   static tz.TZDateTime wallClockIn(DateTime value, tz.Location timeZone) {
-    final local = value.isUtc ? tz.TZDateTime.from(value, timeZone) : value;
-    return tz.TZDateTime(timeZone, local.year, local.month, local.day, local.hour, local.minute, local.second);
+    if (value.isUtc) return tz.TZDateTime.from(value, timeZone);
+    final wall = DateTime.utc(value.year, value.month, value.day, value.hour, value.minute, value.second);
+    for (final offsetFrom in [wall.subtract(const Duration(days: 1)), wall.add(const Duration(days: 1))]) {
+      final instance = tz.TZDateTime.fromMillisecondsSinceEpoch(
+        timeZone,
+        wall.millisecondsSinceEpoch - timeZone.timeZone(offsetFrom.millisecondsSinceEpoch).offset.inMilliseconds,
+      );
+      if (instance.day == value.day && instance.hour == value.hour && instance.minute == value.minute) return instance;
+    }
+    return tz.TZDateTime(timeZone, value.year, value.month, value.day, value.hour, value.minute, value.second);
   }
 
   /// Whether the device locale writes the month before the day; year-first

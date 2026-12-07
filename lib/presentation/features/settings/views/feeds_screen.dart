@@ -8,9 +8,10 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
+import 'package:heliumapp/presentation/ui/components/copy_link_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
-import 'package:heliumapp/presentation/ui/components/shareable_link.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
@@ -99,39 +100,28 @@ class _FeedsScreenState extends State<FeedsScreen> {
     required Color color,
     required String url,
     required String label,
-    required String copiedMessage,
   }) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(AppConstants.containerContentInset),
+        child: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12.0),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: Responsive.getIconSize(context, mobile: 24, tablet: 26, desktop: 28),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Text(label, style: AppStyles.featureText(context))],
-                  ),
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.all(12.0),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              child: Icon(
+                icon,
+                color: color,
+                size: Responsive.getIconSize(context, mobile: 24, tablet: 26, desktop: 28),
+              ),
             ),
-            const Divider(height: 24),
-            ShareableLink(url: url, copiedMessage: copiedMessage, color: color),
+            const SizedBox(width: 8),
+            Expanded(child: HeliumText(label, style: AppStyles.featureText(context))),
+            const SizedBox(width: 8),
+            CopyLinkButton(url: url, copiedMessage: AppLocalizations.of(context).feedsLinkCopiedMessage, color: color),
           ],
         ),
       ),
@@ -207,7 +197,6 @@ class _FeedsScreenState extends State<FeedsScreen> {
             color: context.colorScheme.primary,
             url: allUrl,
             label: AppLocalizations.of(context).feedsEverythingLabel,
-            copiedMessage: AppLocalizations.of(context).feedsEverythingCopiedMessage,
           ),
 
           _buildFeedCard(
@@ -216,7 +205,6 @@ class _FeedsScreenState extends State<FeedsScreen> {
             color: PlannerTypeColors.homework,
             url: homeworkUrl,
             label: AppLocalizations.of(context).feedsAssignmentsLabel,
-            copiedMessage: AppLocalizations.of(context).feedsAssignmentsCopiedMessage,
           ),
 
           _buildFeedCard(
@@ -225,7 +213,6 @@ class _FeedsScreenState extends State<FeedsScreen> {
             color: PlannerTypeColors.classSchedules,
             url: courseScheduleUrl,
             label: AppLocalizations.of(context).feedsClassSchedulesLabel,
-            copiedMessage: AppLocalizations.of(context).feedsClassSchedulesCopiedMessage,
           ),
 
           _buildFeedCard(
@@ -234,7 +221,6 @@ class _FeedsScreenState extends State<FeedsScreen> {
             color: widget.user.settings.eventsColor,
             url: eventsUrl,
             label: AppLocalizations.of(context).feedsEventsLabel,
-            copiedMessage: AppLocalizations.of(context).feedsEventsCopiedMessage,
           ),
 
           const Divider(height: 24),

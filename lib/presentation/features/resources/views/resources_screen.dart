@@ -47,6 +47,7 @@ import 'package:heliumapp/utils/resource_constants.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/screen_dropdown_filter_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
 class ResourcesScreen extends StatelessWidget {
@@ -469,6 +470,12 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
     final attachmentCount = attachments.length;
     final price = resource.price;
     final hasPrice = price != null && price.isNotEmpty;
+    final statusLabel = UnknownEnumValue.labelAt(ResourceConstants.statusLabels, resource.status, 'resource.status');
+    final conditionLabel = UnknownEnumValue.labelAt(
+      ResourceConstants.conditionLabels,
+      resource.condition,
+      'resource.condition',
+    );
 
     return MobileGestureDetector(
       onTap: () => _onEdit(resource),
@@ -522,12 +529,13 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
                     : CrossAxisAlignment.center,
                 children: [
                   ...[
-                    PillBadge(text: ResourceConstants.statusLabels[resource.status]),
-                    const SizedBox(width: 8),
-                    if (resource.status != ResourceConstants.statusDigital ||
-                        resource.condition != ResourceConstants.conditionDigital)
-                      PillBadge(text: ResourceConstants.conditionLabels[resource.condition]),
-                    const SizedBox(width: 8),
+                    if (statusLabel != null) ...[PillBadge(text: statusLabel), const SizedBox(width: 8)],
+                    if (conditionLabel != null &&
+                        (resource.status != ResourceConstants.statusDigital ||
+                            resource.condition != ResourceConstants.conditionDigital)) ...[
+                      PillBadge(text: conditionLabel),
+                      const SizedBox(width: 8),
+                    ],
                   ],
                   const Spacer(),
                   if (hasPrice || attachmentCount > 0) ...[

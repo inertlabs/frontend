@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/conversion_helpers.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
+import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:timezone/standalone.dart' as tz;
 
 /// An account's progress through first-time setup, mirroring the platform's
@@ -17,13 +18,10 @@ enum SetupState {
   /// The value the platform uses for this state.
   final int code;
 
-  /// Throws on a [code] the platform doesn't define rather than guessing.
-  static SetupState fromCode(int code) {
-    for (final state in values) {
-      if (state.code == code) return state;
-    }
-    throw ArgumentError.value(code, 'code', 'Unknown setup state');
-  }
+  /// The state for [code]; one this app version doesn't know reads as
+  /// [complete], so setup never runs again.
+  static SetupState fromCode(int code) =>
+      UnknownEnumValue.find(values, (state) => state.code == code, 'setup_state', code) ?? complete;
 }
 
 class UserSettingsModel {
