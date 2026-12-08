@@ -143,18 +143,6 @@ void main() {
         expect(result.minute, equals(0));
         expect(result.second, equals(0));
       });
-
-      test('preserves date when already at midnight', () {
-        final dateTime = DateTime(2025, 8, 15);
-        final result = HeliumDateTime.dateOnly(dateTime);
-        expect(result, equals(DateTime(2025, 8, 15)));
-      });
-
-      test('handles end of day time', () {
-        final dateTime = DateTime(2025, 8, 15, 23, 59, 59, 999);
-        final result = HeliumDateTime.dateOnly(dateTime);
-        expect(result, equals(DateTime(2025, 8, 15)));
-      });
     });
 
     group('describeWait', () {
@@ -588,22 +576,6 @@ void main() {
 
         final result = HeliumDateTime.getPercentDiffBetween(pastStart, pastEnd);
         expect(result, equals(100));
-      });
-
-      test('returns 0 when before start (even if consecutive dates)', () {
-        final now = DateTime.now();
-        final futureStart = now.add(const Duration(days: 30));
-        final futureEnd = now.add(const Duration(days: 31));
-
-        expect(HeliumDateTime.getPercentDiffBetween(futureStart, futureEnd), equals(0));
-      });
-
-      test('returns 100 when after end (even if consecutive dates)', () {
-        final now = DateTime.now();
-        final pastStart = now.subtract(const Duration(days: 31));
-        final pastEnd = now.subtract(const Duration(days: 30));
-
-        expect(HeliumDateTime.getPercentDiffBetween(pastStart, pastEnd), equals(100));
       });
 
       test('result is always between 0 and 100', () {

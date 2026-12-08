@@ -212,6 +212,7 @@ build-web: install
 	cp -r web/.well-known build/web/
 	rm -f build/web/.last_build_id
 	$(MAKE) update-version
+	dart bin/build_share_page.dart
 
 upload-ios-symbols: SYMBOL_DIRS := $(IOS_SYMBOL_DIRS)
 upload-android-symbols: SYMBOL_DIRS := $(ANDROID_SYMBOL_DIRS)

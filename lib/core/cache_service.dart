@@ -123,10 +123,6 @@ class CacheService with WidgetsBindingObserver {
           }
         case ResumeRefresh.inPlace:
           refreshInPlace(reason: hiddenFor == null ? 'refocus' : 'return');
-        case ResumeRefresh.quick:
-          // A push may have arrived while backgrounded; refresh cheap state
-          // without the heavy invalidate/refetch path.
-          _notifyQuickResume();
         case ResumeRefresh.none:
           break;
       }
@@ -139,8 +135,8 @@ class CacheService with WidgetsBindingObserver {
     if (hiddenFor != null && hiddenFor > inactivityThreshold) {
       return ResumeRefresh.full;
     }
-    if (sinceLastRefresh >= inPlaceRefreshInterval) return ResumeRefresh.inPlace;
-    return hiddenFor != null ? ResumeRefresh.quick : ResumeRefresh.none;
+    if (hiddenFor != null || sinceLastRefresh >= inPlaceRefreshInterval) return ResumeRefresh.inPlace;
+    return ResumeRefresh.none;
   }
 
   /// Refreshes open screens' data without moving them, for changes made on
@@ -158,8 +154,9 @@ class CacheService with WidgetsBindingObserver {
 
   void removeInactivityResumeListener(VoidCallback callback) => _inactivityResume.remove(callback);
 
-  /// Fires on [refreshInPlace]: a return after [inPlaceRefreshInterval] and a
-  /// new day. Listeners refresh their data without moving the user's place.
+  /// Fires on [refreshInPlace]: every return from the background, regaining focus
+  /// after [inPlaceRefreshInterval], and a new day. Listeners refresh their data
+  /// without moving the user's place.
   void addInPlaceRefreshListener(VoidCallback callback) => _inPlaceRefresh.add(callback);
 
   void removeInPlaceRefreshListener(VoidCallback callback) => _inPlaceRefresh.remove(callback);
@@ -236,7 +233,7 @@ class CacheService with WidgetsBindingObserver {
   Future<void> clearAll() => invalidateAll();
 }
 
-enum ResumeRefresh { none, quick, inPlace, full }
+enum ResumeRefresh { none, inPlace, full }
 
 /// A registerable set of resume callbacks, iterated over a copy so a listener
 /// can add/remove during notification.

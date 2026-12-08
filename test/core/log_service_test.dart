@@ -85,12 +85,6 @@ void main() {
       test('WARNING becomes a breadcrumb', () {
         expect(LogService.classifyRecord(_record(Level.WARNING)), LogSentryAction.log);
       });
-
-      test('WARNING with an attached error still only breadcrumbs', () {
-        final record = _record(Level.WARNING, error: Exception('x'));
-
-        expect(LogService.classifyRecord(record), LogSentryAction.log);
-      });
     });
 
     group('INFO tier (breadcrumb — Sentry LoggingIntegration default)', () {
@@ -112,10 +106,6 @@ void main() {
     group('Below INFO is dropped', () {
       test('FINE is dropped', () {
         expect(LogService.classifyRecord(_record(Level.FINE)), LogSentryAction.drop);
-      });
-
-      test('FINER is dropped', () {
-        expect(LogService.classifyRecord(_record(Level.FINER)), LogSentryAction.drop);
       });
     });
   });

@@ -46,6 +46,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 late final GoRouter router;
 final _log = Logger('config.router');
 String? _lastViewedPath;
+bool _hasOpenedBypassedLink = false;
 
 void initializeRouter({String? initialLocation}) {
   // Enable URL updates for push/pop on web. Direct URL access to sub-sub pages
@@ -844,8 +845,8 @@ Future<String?> _authRedirect(BuildContext context, GoRouterState state) async {
 bool _shouldShowMobileWebPrompt(BuildContext context, GoRouterState state) {
   if (!kIsWeb) return false;
 
-  // Connecting an app happens in the browser it started in, then returns there
-  if (_isConnectFlow(state)) return false;
+  if (MobileWebBypass.appliesTo(state.uri)) _hasOpenedBypassedLink = true;
+  if (_hasOpenedBypassedLink) return false;
 
   final hasBypassedPrompt = PrefService().getBool('mobile_web_continue') ?? false;
   if (hasBypassedPrompt) return false;
@@ -853,12 +854,6 @@ bool _shouldShowMobileWebPrompt(BuildContext context, GoRouterState state) {
   return kDebugMode
       ? MediaQuery.maybeOf(context) != null && Responsive.isMobile(context)
       : Responsive.isIOSPlatform() || Responsive.isAndroidPlatform();
-}
-
-bool _isConnectFlow(GoRouterState state) {
-  if (state.matchedLocation == AppRoute.connectScreen) return true;
-  final next = NextRoute.read(state.uri.queryParameters);
-  return next != null && Uri.parse(next).path == AppRoute.connectScreen;
 }
 
 /// Widget that redirects to a fallback route when arguments are missing

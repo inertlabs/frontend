@@ -101,4 +101,41 @@ void main() {
       expect(route, AppRoute.signupScreen);
     });
   });
+
+  group('MobileWebBypass', () {
+    test('test_links_handed_out_for_one_action_skip_the_gate', () {
+      // GIVEN
+      const locations = [
+        '/connect?client_id=abc',
+        '/share/abc123',
+        '/verify?email=student%40example.com&code=123456',
+        '/forgot/confirm?uid=MQ&token=abc-123',
+      ];
+
+      // WHEN / THEN
+      for (final location in locations) {
+        expect(MobileWebBypass.appliesTo(Uri.parse(location)), isTrue, reason: location);
+      }
+    });
+
+    test('test_other_routes_keep_the_gate', () {
+      // GIVEN
+      const locations = ['/', '/signin', '/signup', '/forgot', '/planner', '/classes/5', '/settings/feeds', '/shared'];
+
+      // WHEN / THEN
+      for (final location in locations) {
+        expect(MobileWebBypass.appliesTo(Uri.parse(location)), isFalse, reason: location);
+      }
+    });
+
+    test('test_a_link_carried_through_sign_in_still_skips_the_gate', () {
+      // GIVEN
+      final carriesShare = NextRoute.carry(AppRoute.signinScreen, '${AppRoute.shareScreen}/abc123');
+      final carriesPlanner = NextRoute.carry(AppRoute.signinScreen, AppRoute.plannerScreen);
+
+      // WHEN / THEN
+      expect(MobileWebBypass.appliesTo(Uri.parse(carriesShare)), isTrue);
+      expect(MobileWebBypass.appliesTo(Uri.parse(carriesPlanner)), isFalse);
+    });
+  });
 }

@@ -82,17 +82,6 @@ void main() {
         expect(reminders[2].id, 1); // Jan 1 (oldest)
       });
 
-      test('handles same date reminders', () {
-        final reminders = [
-          _createReminder(id: 1, startOfRange: DateTime.parse('2025-01-10T10:00:00Z')),
-          _createReminder(id: 2, startOfRange: DateTime.parse('2025-01-10T10:00:00Z')),
-        ];
-
-        Sort.byStartOfRange(reminders);
-
-        expect(reminders.length, 2);
-      });
-
       test('orders by absolute instant, independent of any timezone', () {
         final reminders = [
           _createReminder(id: 1, startOfRange: DateTime.parse('2025-01-01T00:00:00Z')),

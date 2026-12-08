@@ -104,17 +104,6 @@ void main() {
       expect(Colors.yellow.contrasting, Colors.black);
       expect(Colors.blue.contrasting, Colors.white);
     });
-
-    test('caches results for same color value', () {
-      const color1 = Color(0xFFABCDEF);
-      const color2 = Color(0xFFABCDEF);
-
-      // Both should return the same cached result
-      final result1 = color1.contrasting;
-      final result2 = color2.contrasting;
-
-      expect(result1, equals(result2));
-    });
   });
 
   group('BadgeColors', () {

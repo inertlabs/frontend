@@ -211,6 +211,7 @@ jobs:
             --delete \
             --cache-control "public, max-age=10800" \
             --exclude "index.html" \
+            --exclude "share.html" \
             --exclude "*.json" \
             --exclude "*.bin" \
             --exclude "*.png" \
@@ -219,8 +220,10 @@ jobs:
             --exclude "flutter_bootstrap.js" \
             --exclude "canvaskit/*"
 
-          aws s3 cp ./web-build/index.html "s3://${BUCKET_NAME}/index.html" \
-            --cache-control "no-cache, no-store, must-revalidate"
+          for FILE in index.html share.html; do
+            aws s3 cp "./web-build/${FILE}" "s3://${BUCKET_NAME}/${FILE}" \
+              --cache-control "no-cache, no-store, must-revalidate"
+          done
 
           # Upload Flutter runtime entrypoints with no-cache to prevent stale JS
           # being paired with newer app metadata/assets.

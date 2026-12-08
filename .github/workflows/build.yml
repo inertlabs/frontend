@@ -348,14 +348,17 @@ jobs:
             --delete \
             --cache-control "public, max-age=2592000" \
             --exclude "index.html" \
+            --exclude "share.html" \
             --exclude "*.json" \
             --exclude "main.dart.js" \
             --exclude "flutter.js" \
             --exclude "flutter_bootstrap.js" \
             --exclude "canvaskit/*"
 
-          aws s3 cp ./build/web/index.html "s3://${BUCKET_NAME}/index.html" \
-            --cache-control "no-cache, no-store, must-revalidate"
+          for FILE in index.html share.html; do
+            aws s3 cp "./build/web/${FILE}" "s3://${BUCKET_NAME}/${FILE}" \
+              --cache-control "no-cache, no-store, must-revalidate"
+          done
 
           for FILE in main.dart.js flutter.js flutter_bootstrap.js; do
             if [ -f "./build/web/${FILE}" ]; then

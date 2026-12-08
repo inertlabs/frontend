@@ -152,7 +152,16 @@ void main() {
       expect(inPlaceRefreshes, 0);
     });
 
-    test('a second return within a minute of a refresh only refreshes the cheap state', () {
+    test('returning from another app within a minute of opening refreshes in place', () {
+      // WHEN
+      returnAfter(const Duration(seconds: 30));
+
+      // THEN
+      expect(inPlaceRefreshes, 1, reason: 'A change made in another app, like a share import, must show on return');
+      expect(clockedQuickResumes, 1);
+    });
+
+    test('every return from the background refreshes in place, even within a minute of the last refresh', () {
       // GIVEN
       returnAfter(const Duration(minutes: 2));
 
@@ -160,8 +169,20 @@ void main() {
       returnAfter(const Duration(seconds: 30));
 
       // THEN
-      expect(inPlaceRefreshes, 1, reason: 'The minute counts from the last refresh');
+      expect(inPlaceRefreshes, 2);
       expect(clockedQuickResumes, 2);
+    });
+
+    test('regaining focus within a minute of a refresh from the background refreshes nothing', () {
+      // GIVEN
+      returnAfter(const Duration(minutes: 2));
+
+      // WHEN
+      returnAfter(const Duration(seconds: 30), hide: false);
+
+      // THEN
+      expect(inPlaceRefreshes, 1, reason: 'The minute counts from the last refresh');
+      expect(clockedQuickResumes, 1);
     });
   });
 
