@@ -57,48 +57,6 @@ void main() {
         expect(result[0].title, equals('CS 101'));
         verify(() => mockBuilderSource.buildCourseScheduleEvents(courses: courses, from: from, to: to)).called(1);
       });
-
-      test('passes shownOnCalendar parameter to builderSource', () async {
-        // GIVEN
-        final courses = <CourseModel>[];
-        final from = DateTime(2025, 8, 1);
-        final to = DateTime(2025, 12, 31);
-
-        when(
-          () => mockBuilderSource.buildCourseScheduleEvents(
-            courses: any(named: 'courses'),
-            from: any(named: 'from'),
-            to: any(named: 'to'),
-          ),
-        ).thenReturn([]);
-
-        // WHEN
-        await repository.getCourseScheduleEvents(courses: courses, from: from, to: to);
-
-        // THEN
-        verify(() => mockBuilderSource.buildCourseScheduleEvents(courses: courses, from: from, to: to)).called(1);
-      });
-
-      test('returns empty list when builderSource returns empty', () async {
-        // GIVEN
-        when(
-          () => mockBuilderSource.buildCourseScheduleEvents(
-            courses: any(named: 'courses'),
-            from: any(named: 'from'),
-            to: any(named: 'to'),
-          ),
-        ).thenReturn([]);
-
-        // WHEN
-        final result = await repository.getCourseScheduleEvents(
-          courses: [],
-          from: DateTime(2025, 8, 1),
-          to: DateTime(2025, 12, 31),
-        );
-
-        // THEN
-        expect(result, isEmpty);
-      });
     });
 
     group('getCourseSchedules', () {

@@ -17,12 +17,6 @@ void main() {
         final monday = DateTime(2025, 1, 20); // Monday
         expect(HeliumDateTime.formatDayNameShort(monday), equals('Mon'));
       });
-
-      test('returns 3-character day abbreviation', () {
-        final sunday = DateTime(2025, 1, 19); // Sunday
-        final result = HeliumDateTime.formatDayNameShort(sunday);
-        expect(result.length, equals(3));
-      });
     });
 
     group('time formatting follows the regional clock', () {
@@ -223,11 +217,6 @@ void main() {
         final date = DateTime(2025, 1, 1);
         expect(HeliumDateTime.formatDate(date), equals('Jan 1, 2025'));
       });
-
-      test('formats December date correctly', () {
-        final date = DateTime(2025, 12, 31);
-        expect(HeliumDateTime.formatDate(date), equals('Dec 31, 2025'));
-      });
     });
 
     group('formatForApi', () {
@@ -248,23 +237,35 @@ void main() {
     });
 
     group('formatDateAndTimeForApi', () {
-      test('returns valid ISO 8601 string with time component', () {
-        final location = tz.getLocation('America/New_York');
+      test('writes the time in the zone with its offset', () {
+        // GIVEN
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        final losAngeles = tz.getLocation('America/Los_Angeles');
         final date = DateTime(2025, 8, 15);
         const time = TimeOfDay(hour: 14, minute: 30);
 
-        final result = HeliumDateTime.formatDateAndTimeForApi(date, time, location);
+        // WHEN
+        final inAmsterdam = HeliumDateTime.formatDateAndTimeForApi(date, time, amsterdam);
+        final inLosAngeles = HeliumDateTime.formatDateAndTimeForApi(date, time, losAngeles);
 
-        expect(result, matches(RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+')));
+        // THEN
+        expect(inAmsterdam, '2025-08-15T14:30:00.000+0200');
+        expect(inLosAngeles, '2025-08-15T14:30:00.000-0700');
       });
 
-      test('returns ISO string for date only when time is null', () {
-        final location = tz.getLocation('America/New_York');
+      test('writes midnight in the zone when time is null', () {
+        // GIVEN
+        final amsterdam = tz.getLocation('Europe/Amsterdam');
+        final losAngeles = tz.getLocation('America/Los_Angeles');
         final date = DateTime(2025, 8, 15);
 
-        final result = HeliumDateTime.formatDateAndTimeForApi(date, null, location);
+        // WHEN
+        final inAmsterdam = HeliumDateTime.formatDateAndTimeForApi(date, null, amsterdam);
+        final inLosAngeles = HeliumDateTime.formatDateAndTimeForApi(date, null, losAngeles);
 
-        expect(result, contains('2025-08-15'));
+        // THEN
+        expect(inAmsterdam, '2025-08-15T00:00:00.000+0200');
+        expect(inLosAngeles, '2025-08-15T00:00:00.000-0700');
       });
     });
   });

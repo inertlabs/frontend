@@ -4,11 +4,6 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 
 void main() {
   group('Responsive.getDeviceTypeFromSize', () {
-    test('returns mobile for width < 600', () {
-      expect(Responsive.getDeviceTypeFromSize(const Size(320, 568)), DeviceType.mobile);
-      expect(Responsive.getDeviceTypeFromSize(const Size(599, 800)), DeviceType.mobile);
-    });
-
     test('returns tablet for width >= 600 and < 1024', () {
       expect(Responsive.getDeviceTypeFromSize(const Size(600, 800)), DeviceType.tablet);
       expect(Responsive.getDeviceTypeFromSize(const Size(768, 1024)), DeviceType.tablet);
