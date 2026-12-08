@@ -77,6 +77,27 @@ class NextRoute {
   }
 }
 
+/// Routes a link hands someone for one action (connecting an app, a shared class or group, an email link), which a
+/// phone browser opens without the mobile web gate's "get the app" prompt.
+class MobileWebBypass {
+  MobileWebBypass._();
+
+  static const List<String> _routes = [
+    AppRoute.connectScreen,
+    AppRoute.shareScreen,
+    AppRoute.verifyEmailScreen,
+    AppRoute.resetPasswordScreen,
+  ];
+
+  /// Whether [location], or the route it carries through sign-in as `next`, is one of the bypassed routes.
+  static bool appliesTo(Uri location) {
+    final next = NextRoute.read(location.queryParameters);
+    return _isBypassed(location.path) || (next != null && _isBypassed(Uri.parse(next).path));
+  }
+
+  static bool _isBypassed(String path) => _routes.any((route) => path == route || path.startsWith('$route/'));
+}
+
 /// Deep link query parameter name constants and parsing utilities.
 ///
 /// Naming convention:
