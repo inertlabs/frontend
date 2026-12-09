@@ -16,6 +16,9 @@ class ResponsiveCenterCard extends StatelessWidget {
 
   final double keyboardInset;
 
+  final bool alignTopOnMobile;
+  final bool fillHeightOnMobile;
+
   const ResponsiveCenterCard({
     super.key,
     required this.child,
@@ -23,6 +26,8 @@ class ResponsiveCenterCard extends StatelessWidget {
     this.showCard = true,
     this.flowIntoBottomInset = false,
     this.keyboardInset = 0,
+    this.alignTopOnMobile = false,
+    this.fillHeightOnMobile = false,
   });
 
   @override
@@ -50,7 +55,11 @@ class ResponsiveCenterCard extends StatelessWidget {
           padding: EdgeInsets.only(bottom: inset + keyboardInset),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(child: content),
+            child: switch ((isMobile, fillHeightOnMobile, alignTopOnMobile)) {
+              (true, true, _) => IntrinsicHeight(child: content),
+              (true, _, true) => Align(alignment: AlignmentDirectional.topCenter, child: content),
+              _ => Center(child: content),
+            },
           ),
         );
       },

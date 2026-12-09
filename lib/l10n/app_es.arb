@@ -308,7 +308,8 @@
   "conflictSaveChangesButton": "Guardar cambios",
   "connectAllowButton": "Permitir",
   "connectDenyButton": "Denegar",
-  "connectInvalidRequestMessage": "Esta solicitud de conexión no es válida. Vuelve a conectarte desde la aplicación que te envió aquí.",
+  "connectInvalidRequestMessage": "Vuelve a la aplicación desde la que accediste y comienza a conectarte de nuevo.",
+  "connectInvalidRequestTitle": "El enlace no funciona",
   "connectRequestMessage": "{clientName} quiere acceder a tu cuenta de Helium.",
   "@connectRequestMessage": {
     "placeholders": {
@@ -3294,6 +3295,7 @@
     "description": "Title of the screen a share link opens."
   },
   "shareUnavailableMessage": "Este enlace no está disponible. Pídele a quien lo compartió que vuelva a activar la opción de compartir o que te dé un nuevo enlace.",
+  "shareUnavailableTitle": "Enlace no disponible",
   "signInButton": "Iniciar sesión",
   "signInForgotPasswordLink": "¿Olvidaste tu contraseña?",
   "signInMethodRemoveLabel": "Eliminar {provider}",

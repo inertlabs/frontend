@@ -123,6 +123,7 @@ void initializeRouter({String? initialLocation}) {
           final code = state.uri.queryParameters['code'];
           final next = NextRoute.read(state.uri.queryParameters);
           return MaterialPage(
+            key: ValueKey(state.uri.toString()),
             child: VerifyEmailScreen(email: email, code: code, next: next),
           );
         },
@@ -136,12 +137,17 @@ void initializeRouter({String? initialLocation}) {
       ),
       GoRoute(
         path: AppRoute.connectScreen,
-        pageBuilder: (context, state) => MaterialPage(child: ConnectScreen(query: state.uri.query)),
+        pageBuilder: (context, state) => MaterialPage(
+          key: ValueKey(state.uri.toString()),
+          child: ConnectScreen(query: state.uri.query),
+        ),
       ),
       GoRoute(
         path: '${AppRoute.shareScreen}/:shareToken',
-        pageBuilder: (context, state) =>
-            MaterialPage(child: ShareScreen(shareToken: state.pathParameters['shareToken']!)),
+        pageBuilder: (context, state) => MaterialPage(
+          key: ValueKey(state.uri.toString()),
+          child: ShareScreen(shareToken: state.pathParameters['shareToken']!),
+        ),
       ),
       GoRoute(
         path: AppRoute.mobileWebScreen,

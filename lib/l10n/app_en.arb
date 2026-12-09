@@ -308,7 +308,8 @@
   "conflictSaveChangesButton": "Save Changes",
   "connectAllowButton": "Allow",
   "connectDenyButton": "Deny",
-  "connectInvalidRequestMessage": "This connection request isn't valid. Start connecting again in the app that sent you here.",
+  "connectInvalidRequestMessage": "Go back to the app you came from and start connecting again.",
+  "connectInvalidRequestTitle": "Link not working",
   "connectRequestMessage": "{clientName} wants to access your Helium account.",
   "@connectRequestMessage": {
     "placeholders": {
@@ -3307,6 +3308,7 @@
     "description": "Title of the screen a share link opens."
   },
   "shareUnavailableMessage": "This link isn't available. Ask whoever shared it to turn sharing back on, or for a new link.",
+  "shareUnavailableTitle": "Link not available",
   "signInButton": "Sign In",
   "signInForgotPasswordLink": "Forgot your password?",
   "signInMethodRemoveLabel": "Remove {provider}",

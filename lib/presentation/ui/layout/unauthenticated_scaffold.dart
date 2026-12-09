@@ -19,8 +19,17 @@ class UnauthenticatedScaffold extends StatelessWidget {
   final Widget child;
   final double maxWidth;
   final bool showCard;
+  final bool alignTopOnMobile;
+  final bool fillHeightOnMobile;
 
-  const UnauthenticatedScaffold({super.key, required this.child, this.maxWidth = 450, this.showCard = true});
+  const UnauthenticatedScaffold({
+    super.key,
+    required this.child,
+    this.maxWidth = 450,
+    this.showCard = true,
+    this.alignTopOnMobile = false,
+    this.fillHeightOnMobile = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +44,8 @@ class UnauthenticatedScaffold extends StatelessWidget {
           keyboardInset: keyboardInset,
           maxWidth: maxWidth,
           showCard: showCard,
+          alignTopOnMobile: alignTopOnMobile,
+          fillHeightOnMobile: fillHeightOnMobile,
           child: child,
         ),
       ),
