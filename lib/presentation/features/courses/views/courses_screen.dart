@@ -226,7 +226,12 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
             _applyLinkedNoteSave(state.latest.id, state.linkedNoteSave);
           } else if (state is CourseScreenDataFetched && state.course != null) {
             context.read<CourseBloc>().add(
-              FetchCoursesScreenDataEvent(origin: EventOrigin.subScreen, forceRefresh: true, passive: true),
+              FetchCoursesScreenDataEvent(
+                origin: EventOrigin.subScreen,
+                forceRefresh: true,
+                passive: true,
+                background: true,
+              ),
             );
           } else if (state is CourseDeleted) {
             showSnackBar(context, AppLocalizations.of(context).courseDeletedMessage);

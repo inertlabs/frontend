@@ -81,7 +81,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
               ),
             ),
           ),
-          Expanded(child: _buildBody()),
+          _buildBody(),
         ],
       ),
     );
@@ -143,10 +143,12 @@ class _SecurityScreenState extends State<SecurityScreen> {
   }
 
   Widget _buildCards() {
-    return HeliumFullScreenScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [_buildPasswordCard(widget.user), _buildApiTokenCard(widget.user), _buildConnectedAppsCard()],
+    return Expanded(
+      child: HeliumFullScreenScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [_buildPasswordCard(widget.user), _buildApiTokenCard(widget.user), _buildConnectedAppsCard()],
+        ),
       ),
     );
   }

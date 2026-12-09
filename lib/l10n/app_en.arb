@@ -2409,7 +2409,7 @@
   "preferencesNumberFormatLabel": "Number format",
   "preferencesOnTrackDescription": "How far off pace your work can be and still be On Track, and how far above the at-risk threshold a grade shows as a warning",
   "@preferencesOnTrackDescription": {
-    "description": "Help text under the on-track tolerance field. On Track is a grade status."
+    "description": "Help text under the on-track tolerance field. On Track is a status of the Progress vs. Pace widget on the Grades screen."
   },
   "preferencesOnTrackLabel": "On-track tolerance (%)",
   "preferencesPlannerSection": "PLANNER",
@@ -3572,7 +3572,7 @@
   "verifyEmailCodeHint": "Verification code",
   "verifyEmailCodeLengthError": "Enter the 6-digit code",
   "verifyEmailInstructions": "Enter the verification code sent to your email address to complete your registration.",
-  "verifyEmailResendButton": "Resend verification email",
+  "verifyEmailResendButton": "Resend email",
   "verifyEmailSubmitButton": "Verify & Sign In",
   "verifyEmailTitle": "Verify Email",
   "whatsNewDismissButton": "Dive In!",

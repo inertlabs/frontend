@@ -164,13 +164,18 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
             });
             if (!state.background && !_contentSearchErrorShown) {
               _contentSearchErrorShown = true;
-              showSnackBar(context, state.message!, type: SnackType.error);
+              showSnackBar(context, state.message!, type: SnackType.error, onReload: _retryContentSearch);
             }
           } else if (state is NotesError &&
               state.origin != EventOrigin.screen &&
               state.origin != EventOrigin.subScreen) {
             if (!isShowingErrorCard) {
-              showSnackBar(context, state.message!, type: SnackType.error);
+              showSnackBar(
+                context,
+                state.message!,
+                type: SnackType.error,
+                onReload: state.origin == EventOrigin.bloc ? _refetchNotes : null,
+              );
             }
           } else if (state is NotebookScreenDataFetched) {
             setState(() {
@@ -649,6 +654,11 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     });
     _saveFilterStateIfEnabled();
     _scheduleContentSearch(immediately: true);
+  }
+
+  void _retryContentSearch() {
+    _contentSearchErrorShown = false;
+    _refreshContentSearch(immediately: true);
   }
 
   void _refreshContentSearch({bool immediately = false, bool background = false}) {

@@ -516,7 +516,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
           _plannerItemDataSource!.onLoadError = (message) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted && !isShowingErrorCard) {
-                showSnackBar(context, message, type: SnackType.error);
+                showSnackBar(context, message, type: SnackType.error, onReload: _refreshVisibleCalendarSources);
               }
             });
           };

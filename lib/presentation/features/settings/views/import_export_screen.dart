@@ -476,6 +476,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   }
 
   Future<void> _loadShareableSchedule() async {
+    if (!mounted) return;
     try {
       final schedule = await ShareableSchedule.load(context);
       if (!mounted) return;
@@ -490,11 +491,13 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         context,
         AppLocalizations.of(context).importExportLoadClassesFailedMessage,
         type: SnackType.error,
+        onReload: _loadShareableSchedule,
       );
     }
   }
 
   Future<void> _loadImportTargets() async {
+    if (!mounted) return;
     setState(() {
       _isLoadingTargets = true;
     });
@@ -534,6 +537,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       context,
       AppLocalizations.of(context).importExportLoadClassesFailedMessage,
       type: SnackType.error,
+      onReload: _loadImportTargets,
     );
   }
 

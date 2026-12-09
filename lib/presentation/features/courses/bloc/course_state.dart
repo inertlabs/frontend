@@ -166,6 +166,10 @@ class CourseSchedulesFetched extends CourseState {
   CourseSchedulesFetched({required super.origin, required this.schedules});
 }
 
+class CourseScheduleScreenDataFailed extends CoursesError {
+  CourseScheduleScreenDataFailed({required super.origin, required super.message});
+}
+
 class CourseScheduleScreenDataFetched extends CourseState {
   final CourseGroupModel courseGroup;
   final CourseModel course;
