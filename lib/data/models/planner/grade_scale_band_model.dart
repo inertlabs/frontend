@@ -15,6 +15,8 @@ class GradeScaleBandModel {
     );
   }
 
+  Map<String, dynamic> toJson() => {'min_grade': minGrade, 'grade_point': gradePoint, 'label': label};
+
   static List<GradeScaleBandModel> listFromJson(dynamic json) {
     return (json as List<dynamic>).map((band) => GradeScaleBandModel.fromJson(band as Map<String, dynamic>)).toList();
   }

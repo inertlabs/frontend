@@ -31,6 +31,7 @@ import 'package:heliumapp/presentation/features/settings/widgets/share_summary_c
 import 'package:heliumapp/presentation/ui/components/account_email_field.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
+import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
@@ -38,6 +39,7 @@ import 'package:heliumapp/utils/app_assets.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
+import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:logging/logging.dart';
 
@@ -98,8 +100,14 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(child: buildMainArea(context));
+    return UnauthenticatedScaffold(
+      alignTopOnMobile: true,
+      fillHeightOnMobile: _showsStatus,
+      child: buildMainArea(context),
+    );
   }
+
+  bool get _showsStatus => _isUnavailable || screenError != null || _user == null || _schedule == null;
 
   @override
   Widget buildMainArea(BuildContext context) {
@@ -115,12 +123,19 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
 
         const SizedBox(height: 25),
 
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: ShareScreen.stateAreaMinHeight),
-          child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
+        if (_showsStatus && Responsive.isMobile(context))
+          Expanded(
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
+            ),
+          )
+        else
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: ShareScreen.stateAreaMinHeight),
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -131,12 +146,18 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
 
     if (_isUnavailable) {
       return [
-        ErrorCard(
+        EmptyCard(
+          icon: Icons.link_off,
+          title: AppLocalizations.of(context).shareUnavailableTitle,
           message: AppLocalizations.of(context).shareUnavailableMessage,
-          source: 'share_unavailable',
-          onReload: _fetchScreenData,
           expanded: false,
-          supportUrl: AppConstants.supportSharingUrl,
+          action: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: HeliumElevatedButton(
+              buttonText: MaterialLocalizations.of(context).closeButtonLabel,
+              onPressed: _close,
+            ),
+          ),
         ),
       ];
     } else if (screenError != null) {
@@ -145,6 +166,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
           message: screenError!,
           source: 'share_screen',
           onReload: _fetchScreenData,
+          onClose: _close,
           expanded: false,
           supportUrl: AppConstants.supportSharingUrl,
         ),
@@ -154,6 +176,8 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
     }
     return _buildPreview(context, user, schedule);
   }
+
+  void _close() => context.go(AppRoute.plannerScreen);
 
   List<Widget> _buildPreview(BuildContext context, UserModel user, SharedScheduleModel schedule) {
     final l10n = AppLocalizations.of(context);
@@ -432,6 +456,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         startDate: course.startDate,
         endDate: course.endDate,
         shownOnCalendar: true,
+        gradeScale: course.hasCustomGradeScale ? course.gradeScale : null,
         gradeScaleTemplate: course.gradeScaleTemplate,
       ),
     );

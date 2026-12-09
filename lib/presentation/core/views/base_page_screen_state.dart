@@ -685,9 +685,8 @@ class _DialogRouteListenerState extends State<_DialogRouteListener> {
     // GoRouter's route change notification.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final nav = Navigator.of(context, rootNavigator: true);
-      if (nav.canPop()) {
-        nav.pop();
+      if (ModalRoute.of(context)?.isCurrent ?? false) {
+        Navigator.of(context, rootNavigator: true).pop();
       }
     });
   }

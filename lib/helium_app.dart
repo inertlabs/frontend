@@ -20,6 +20,7 @@ import 'package:heliumapp/presentation/features/shared/bloc/update_gate/update_g
 import 'package:heliumapp/presentation/features/shared/widgets/core/update_gate_activity_reporter.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_pointer_behavior.dart';
 import 'package:heliumapp/update_required_app.dart';
+import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/locale_helpers.dart';
 import 'package:heliumapp/utils/material_localizations_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
@@ -85,15 +86,15 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
   // re-enters the app from SFSafariVC / Custom Tabs. Mobile-only: web and
   // desktop url_launcher implementations don't implement closeWebView and
   // would throw on every URL change.
+  //
+  // Flutter awaits this before the router's observer, registered later, sees
+  // the link, so dialogs close before the link's screen shows.
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
-    if (_isMobile) unawaited(closeInAppWebView());
-    return false;
-  }
-
-  @override
-  Future<bool> didPushRoute(String route) async {
-    if (_isMobile) unawaited(closeInAppWebView());
+    if (_isMobile) {
+      unawaited(closeInAppWebView());
+      await closeDialogsOverPage();
+    }
     return false;
   }
 

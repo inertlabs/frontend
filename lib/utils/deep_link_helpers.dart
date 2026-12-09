@@ -36,3 +36,26 @@ void navigateAndClearStack(BuildContext context, String uri, {Object? extra}) {
     router.go(uri, extra: extra);
   });
 }
+
+/// Closes the dialogs, sheets and menus opened over the current page (routes with no page), top first, as back would:
+/// one with unsaved changes asks first, and one that can't close yet stays, with those beneath it; a link that replaces
+/// the page beneath still removes them.
+Future<void> closeDialogsOverPage() async {
+  final navigator = rootNavigatorKey.currentState;
+  if (navigator == null) return;
+  while (true) {
+    final top = _topRoute(navigator);
+    if (top == null || top.settings is Page) return;
+    await navigator.maybePop();
+    if (top.isActive) return;
+  }
+}
+
+Route<dynamic>? _topRoute(NavigatorState navigator) {
+  Route<dynamic>? top;
+  navigator.popUntil((route) {
+    top = route;
+    return true;
+  });
+  return top;
+}

@@ -15,6 +15,7 @@ class ErrorCard extends StatefulWidget {
   final String message;
   final String source;
   final Function onReload;
+  final Function? onClose;
   final bool expanded;
   final String supportUrl;
 
@@ -23,6 +24,7 @@ class ErrorCard extends StatefulWidget {
     required this.message,
     required this.source,
     required this.onReload,
+    this.onClose,
     this.expanded = true,
     this.supportUrl = AppConstants.supportPortalUrl,
   });
@@ -86,6 +88,16 @@ class _ErrorCardState extends State<ErrorCard> {
                 onPressed: widget.onReload,
               ),
             ),
+            if (widget.onClose case final onClose?) ...[
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: HeliumElevatedButton(
+                  buttonText: MaterialLocalizations.of(context).closeButtonLabel,
+                  onPressed: onClose,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 200),

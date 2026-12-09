@@ -1,3 +1,4 @@
+import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/utils/course_exception_helpers.dart';
 
 class CourseGroupRequestModel {
@@ -6,6 +7,7 @@ class CourseGroupRequestModel {
   final String endDate;
   final bool shownOnCalendar;
 
+  final List<GradeScaleBandModel>? gradeScale;
   final int? gradeScaleTemplate;
   final List<DateTime> exceptions;
 
@@ -14,6 +16,7 @@ class CourseGroupRequestModel {
     required this.startDate,
     required this.endDate,
     required this.shownOnCalendar,
+    this.gradeScale,
     this.gradeScaleTemplate,
     this.exceptions = const [],
   });
@@ -25,6 +28,7 @@ class CourseGroupRequestModel {
       'end_date': endDate,
       'shown_on_calendar': shownOnCalendar,
       'exceptions': CourseExceptionHelpers.formatExceptionsCsv(exceptions),
+      if (gradeScale case final gradeScale?) 'grade_scale': gradeScale.map((band) => band.toJson()).toList(),
       if (gradeScaleTemplate != null) 'grade_scale_template': gradeScaleTemplate,
     };
   }

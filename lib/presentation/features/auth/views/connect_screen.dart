@@ -18,12 +18,14 @@ import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
 import 'package:heliumapp/presentation/ui/components/account_email_field.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
+import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
 import 'package:heliumapp/utils/app_assets.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
+import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
 /// Where a user consents to an app (a connector) acting on their Helium account.
@@ -125,8 +127,14 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(child: buildMainArea(context));
+    return UnauthenticatedScaffold(
+      alignTopOnMobile: true,
+      fillHeightOnMobile: _showsStatus,
+      child: buildMainArea(context),
+    );
   }
+
+  bool get _showsStatus => _invalidMessage != null || screenError != null || _isReturning || _authorization == null;
 
   @override
   Widget buildMainArea(BuildContext context) {
@@ -142,12 +150,19 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
 
         const SizedBox(height: 25),
 
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: ConnectScreen.stateAreaMinHeight),
-          child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
+        if (_showsStatus && Responsive.isMobile(context))
+          Expanded(
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
+            ),
+          )
+        else
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: ConnectScreen.stateAreaMinHeight),
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -163,6 +178,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
           message: screenError!,
           source: 'connect_screen',
           onReload: _fetchScreenData,
+          onClose: _close,
           expanded: false,
           supportUrl: AppConstants.supportWhereToStartUrl,
         ),
@@ -333,8 +349,24 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
   }
 
   List<Widget> _buildInvalid(BuildContext context, String message) {
-    return [Text(message, style: AppStyles.headingText(context), textAlign: TextAlign.center)];
+    return [
+      EmptyCard(
+        icon: Icons.link_off,
+        title: AppLocalizations.of(context).connectInvalidRequestTitle,
+        message: message,
+        expanded: false,
+        action: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
+          child: HeliumElevatedButton(
+            buttonText: MaterialLocalizations.of(context).closeButtonLabel,
+            onPressed: _close,
+          ),
+        ),
+      ),
+    ];
   }
+
+  void _close() => context.go(AppRoute.plannerScreen);
 
   void _fetchScreenData() {
     setState(() {
