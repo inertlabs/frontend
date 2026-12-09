@@ -9,6 +9,7 @@ import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/oauth_authorization_model.dart';
 import 'package:heliumapp/data/models/auth/oauth_scope_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -180,7 +181,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
           onReload: _fetchScreenData,
           onClose: _close,
           expanded: false,
-          supportUrl: AppConstants.supportWhereToStartUrl,
+          supportUrl: WebUrl.supportWhereToStartUrl,
         ),
       ];
     } else if (_isReturning) {
@@ -257,7 +258,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
         onPressed: () => _decide(allow: true),
       ),
 
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
 
       TextButton(
         key: const Key(ConnectScreen.denyButtonKey),

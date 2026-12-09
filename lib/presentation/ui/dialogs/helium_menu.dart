@@ -33,7 +33,7 @@ Future<void> showHeliumMenu({
   await showMenu(
     context: context,
     position: position,
-    color: context.colorScheme.surface,
+    color: context.colorScheme.surfaceContainer,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     // Open on the root navigator so the popup's tap-outside barrier covers the
     // page chrome (header, nav rail): tapping anywhere dismisses the menu.
@@ -62,7 +62,7 @@ class HeliumMenuContent extends StatelessWidget {
 
   Widget _buildFrame(BuildContext context) {
     return Material(
-      color: context.colorScheme.surface,
+      type: MaterialType.transparency,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * AppConstants.bottomSheetMaxHeightFactor,

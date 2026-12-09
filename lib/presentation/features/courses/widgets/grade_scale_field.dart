@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/courses/dialogs/grade_scale_dialog.dart';
@@ -13,7 +13,7 @@ import 'package:heliumapp/utils/grade_helpers.dart';
 /// The drop-down is disabled unless [enabled]; [hint], when given, explains
 /// why in place of the top grade.
 class GradeScaleField extends StatelessWidget {
-  final List<DropDownItem<int>> items;
+  final List<DropdownItemModel<int>> items;
   final int selected;
   final List<GradeScaleBandModel> bands;
   final String bandsTitle;
@@ -32,8 +32,12 @@ class GradeScaleField extends StatelessWidget {
     this.hint,
   });
 
-  static DropDownItem<int> option({required int id, required String label, required List<GradeScaleBandModel> bands}) {
-    return DropDownItem(id: id, value: id, label: label, suffix: GradeHelper.gradeScaleSummary(bands));
+  static DropdownItemModel<int> option({
+    required int id,
+    required String label,
+    required List<GradeScaleBandModel> bands,
+  }) {
+    return DropdownItemModel(id: id, value: id, label: label, suffix: GradeHelper.gradeScaleSummary(bands));
   }
 
   @override
@@ -58,7 +62,7 @@ class GradeScaleField extends StatelessWidget {
     showGradeScaleDialog(parentContext: context, title: bandsTitle, bands: bands);
   }
 
-  void _onItemChanged(DropDownItem<int>? item) {
+  void _onItemChanged(DropdownItemModel<int>? item) {
     if (item != null) onChanged(item.id);
   }
 

@@ -637,12 +637,10 @@
   "externalEventOpenLinkAction": "Abrir enlace del evento",
   "feedsAssignmentsLabel": "Tareas",
   "feedsClassSchedulesLabel": "Horarios de clases",
-  "feedsDisableAllButton": "Desactivar todo",
-  "feedsDisableButton": "Desactivar",
-  "feedsDisableMessage": "Desactivar los enlaces de calendario interrumpirá cualquier integración existente. Si los vuelves a activar más adelante, se generarán nuevos enlaces y no se restablecerán estas conexiones. Esta acción no se puede deshacer.",
-  "feedsDisableTitle": "Desactivar todos los enlaces",
-  "feedsDisabledMessage": "Los enlaces de calendario están desactivados",
-  "feedsEnableButton": "Activar",
+  "feedsEnabledLabel": "Enlaces de calendario",
+  "@feedsEnabledLabel": {
+    "description": "Label of the switch that turns Feeds on or off. A feature name."
+  },
   "feedsEventsLabel": "Eventos",
   "feedsEverythingLabel": "Todo",
   "@feedsEverythingLabel": {
@@ -653,7 +651,15 @@
     "description": "Explains the Feeds settings screen. Feeds is a feature name."
   },
   "feedsLinkCopiedMessage": "Enlace del calendario copiado.",
-  "feedsSecretWarning": "Mantén en secreto los enlaces privados. Si desactivas y vuelves a activar los enlaces de calendario, se regenerarán.",
+  "feedsRotateMessage": "Al renovarlos, se reemplazan tus enlaces de calendario, así que los actuales dejarán de funcionar y tendrás que volver a suscribirte con los nuevos.",
+  "feedsRotateTitle": "Renovar enlaces de calendario",
+  "feedsSecretWarning": "Mantén en secreto tus enlaces de calendario. Renuévalos si dejan de ser privados.",
+  "footerAboutLink": "Acerca de Helium",
+  "footerApiLink": "API",
+  "footerPrivacyLink": "Privacidad",
+  "footerStatusLink": "Estado del servicio",
+  "footerSupportLink": "Soporte",
+  "footerTermsLink": "Términos",
   "forgotPasswordCheckEmailMessage": "Busca en tu correo electrónico un enlace para restablecer tu contraseña.",
   "forgotPasswordInstructions": "Escribe el correo electrónico asociado a tu cuenta y te enviaremos un enlace para restablecer la contraseña.",
   "forgotPasswordSendButton": "Enviar enlace de restablecimiento",
@@ -1558,6 +1564,10 @@
   "groupAddButton": "Agregar grupo",
   "@groupAddButton": {
     "description": "Button in a group dropdown that creates a new group (a term grouping classes, or a group of resources)."
+  },
+  "groupAddMenuItem": "Agregar grupo",
+  "@groupAddMenuItem": {
+    "description": "Menu item at the end of a group dropdown's list that creates a new group (a term grouping classes, or a group of resources)."
   },
   "importExportCalendarAssignmentsOption": "Tareas",
   "importExportCalendarClassSchedulesOption": "Horarios de clases",
@@ -3271,9 +3281,10 @@
   "@shareInfo": {
     "description": "Explains the Share dialog."
   },
+  "shareLearnMoreButton": "Más información",
   "shareLinkCopiedMessage": "Enlace para compartir copiado.",
   "shareNewGroupOption": "Crear un nuevo grupo",
-  "shareRequestMessage": "{scope, select, group{¿Agregar este grupo a tu Helium?} other{¿Agregar esta clase a tu Helium?}}",
+  "shareRequestMessage": "{scope, select, group{¿Agregar una copia de este grupo a tu Helium?} other{¿Agregar una copia de esta clase a tu Helium?}}",
   "@shareRequestMessage": {
     "placeholders": {
       "scope": {

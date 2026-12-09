@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/analytics_service.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/utils/app_globals.dart';
@@ -26,7 +27,7 @@ class ErrorCard extends StatefulWidget {
     required this.onReload,
     this.onClose,
     this.expanded = true,
-    this.supportUrl = AppConstants.supportPortalUrl,
+    this.supportUrl = WebUrl.supportPortalUrl,
   });
 
   @override

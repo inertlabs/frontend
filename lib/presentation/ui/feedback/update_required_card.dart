@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/utils/app_globals.dart';
@@ -64,7 +65,7 @@ class UpdateRequiredCard extends StatelessWidget {
                 buttonText: AppLocalizations.of(context).commonSupportPortalButton,
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
-                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportPortalUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportPortalUrl),
               ),
             ),
           ],

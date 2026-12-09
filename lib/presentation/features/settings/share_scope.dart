@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_bloc.dart';
@@ -44,14 +44,14 @@ class ShareableSchedule {
     );
   }
 
-  List<DropDownItem<ShareScope>> get pickerItems {
-    final items = <DropDownItem<ShareScope>>[];
+  List<DropdownItemModel<ShareScope>> get pickerItems {
+    final items = <DropdownItemModel<ShareScope>>[];
     for (final group in courseGroups) {
-      if (items.isNotEmpty) items.add(DropDownItem(id: items.length, isDivider: true));
-      items.add(DropDownItem(id: items.length, value: ShareScope.courseGroup(group.id), label: group.title));
+      if (items.isNotEmpty) items.add(DropdownItemModel(id: items.length, isDivider: true));
+      items.add(DropdownItemModel(id: items.length, value: ShareScope.courseGroup(group.id), label: group.title));
       for (final course in courses.where((course) => course.courseGroup == group.id)) {
         items.add(
-          DropDownItem(
+          DropdownItemModel(
             id: items.length,
             value: ShareScope.course(course.id),
             label: course.title,

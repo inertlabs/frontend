@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heliumapp/config/app_route.dart';
@@ -7,10 +8,11 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
+import 'package:heliumapp/presentation/features/auth/widgets/auth_link_button.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
+import 'package:heliumapp/presentation/ui/components/helium_password_field.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
@@ -61,6 +63,7 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
       BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoggedIn) {
+            TextInput.finishAutofillContext();
             showSnackBar(context, AppLocalizations.of(context).resetPasswordSuccessMessage, seconds: 4);
 
             if (!context.mounted) return;
@@ -88,112 +91,100 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
   Widget buildMainArea(BuildContext context) {
     final bool hasValidLink = widget.uid != null && widget.token != null;
 
-    return Form(
-      key: _formController.formKey,
-      child: Column(
-        children: [
-          const SizedBox(height: 12),
-
-          Text(
-            screenTitle,
-            style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
-          ),
-
-          const SizedBox(height: 25),
-
-          Center(
-            child: Container(
-              width: AppConstants.authContainerSize,
-              height: AppConstants.authContainerSize,
-              decoration: BoxDecoration(
-                color: context.colorScheme.primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.lock_reset,
-                size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
-                color: context.colorScheme.primary,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 25),
-
-          Text(
-            hasValidLink
-                ? AppLocalizations.of(context).resetPasswordInstructions
-                : AppLocalizations.of(context).resetPasswordInvalidLinkMessage,
-            style: AppStyles.headingText(context),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 25),
-
-          if (hasValidLink) ...[
-            HeliumTextFormField(
-              hintText: AppLocalizations.of(context).resetPasswordNewPasswordHint,
-              autofocus: PlatformBehavior.autofocusesOnOpen,
-              prefixIcon: Icons.lock_outline,
-              controller: _passwordController,
-              obscureText: true,
-              validator: BasicFormController.validatePassword,
-              onFieldSubmitted: (value) => _onSubmit(),
-            ),
-
+    return AutofillGroup(
+      child: Form(
+        key: _formController.formKey,
+        child: Column(
+          children: [
             const SizedBox(height: 12),
 
-            HeliumTextFormField(
-              hintText: AppLocalizations.of(context).resetPasswordConfirmHint,
-              prefixIcon: Icons.lock_outline,
-              controller: _confirmPasswordController,
-              obscureText: true,
-              validator: (value) => BasicFormController.validateConfirmPassword(_passwordController.text, value),
-              onFieldSubmitted: (value) => _onSubmit(),
+            Text(
+              screenTitle,
+              style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
             ),
 
             const SizedBox(height: 25),
 
-            BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, state) {
-                return HeliumElevatedButton(
-                  buttonText: AppLocalizations.of(context).resetPasswordSubmitButton,
-                  isLoading: isSubmitting,
-                  onPressed: _onSubmit,
-                );
-              },
-            ),
-          ],
-
-          const SizedBox(height: 16),
-
-          Center(
-            child: TextButton(
-              onPressed: () {
-                context.go(AppRoute.signinScreen);
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.arrow_back,
-                    size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
-                    color: context.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context).authBackToSignInLink,
-                    style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
-                  ),
-                ],
+            Center(
+              child: Container(
+                width: AppConstants.authContainerSize,
+                height: AppConstants.authContainerSize,
+                decoration: BoxDecoration(
+                  color: context.colorScheme.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.lock_reset,
+                  size: Responsive.getIconSize(context, mobile: 60, tablet: 64, desktop: 68),
+                  color: context.colorScheme.primary,
+                ),
               ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 25),
+
+            Text(
+              hasValidLink
+                  ? AppLocalizations.of(context).resetPasswordInstructions
+                  : AppLocalizations.of(context).resetPasswordInvalidLinkMessage,
+              style: AppStyles.headingText(context),
+              textAlign: TextAlign.center,
+            ),
+
+            const SizedBox(height: 25),
+
+            if (hasValidLink) ...[
+              HeliumPasswordField(
+                hintText: AppLocalizations.of(context).resetPasswordNewPasswordHint,
+                autofocus: PlatformBehavior.autofocusesOnOpen,
+                controller: _passwordController,
+                validator: BasicFormController.validatePassword,
+                onFieldSubmitted: (value) => _onSubmit(),
+                autofillHints: const [AutofillHints.newPassword],
+              ),
+
+              const SizedBox(height: 12),
+
+              HeliumPasswordField(
+                hintText: AppLocalizations.of(context).resetPasswordConfirmHint,
+                prefixIcon: Icons.repeat,
+                controller: _confirmPasswordController,
+                validator: (value) => BasicFormController.validateConfirmPassword(_passwordController.text, value),
+                onFieldSubmitted: (value) => _onSubmit(),
+                autofillHints: const [AutofillHints.newPassword],
+              ),
+
+              const SizedBox(height: 16),
+
+              BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) {
+                  return SizedBox(
+                    width: AppConstants.authButtonWidth,
+                    child: HeliumElevatedButton(
+                      buttonText: AppLocalizations.of(context).resetPasswordSubmitButton,
+                      isLoading: isSubmitting,
+                      onPressed: _onSubmit,
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 12),
+            ],
+
+            AuthLinkButton(
+              onPressed: () => context.go(AppRoute.signinScreen),
+              label: AppLocalizations.of(context).authBackToSignInLink,
+              icon: Icons.arrow_back,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   void _onSubmit() {
+    if (isSubmitting) return;
     if (_formController.formKey.currentState?.validate() ?? false) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() {

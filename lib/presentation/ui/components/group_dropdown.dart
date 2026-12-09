@@ -55,20 +55,7 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
       return DropdownMenuItem(value: item, child: _buildItem(context, item));
     }).toList();
     if (!isReadOnly) {
-      items.add(
-        DropdownMenuItem<T>(
-          value: null,
-          enabled: false,
-          child: HeliumElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              onCreate!();
-            },
-            buttonText: AppLocalizations.of(context).groupAddButton,
-            icon: Icons.add,
-          ),
-        ),
-      );
+      items.add(DropdownMenuItem<T>(value: null, enabled: false, child: _buildAddGroupRow(context)));
     }
 
     return ShadowContainer(
@@ -81,7 +68,7 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
             alignedDropdown: true,
             child: DropdownButton<T>(
               icon: PrintHidden(child: Icon(Icons.keyboard_arrow_down, color: context.colorScheme.primary)),
-              dropdownColor: context.colorScheme.surface,
+              dropdownColor: context.colorScheme.surfaceContainer,
               isExpanded: true,
               underline: const SizedBox(),
               value: initialSelection,
@@ -132,6 +119,36 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ];
+  }
+
+  Widget _buildAddGroupRow(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            Navigator.pop(context);
+            onCreate!();
+          },
+          child: Row(
+            children: [
+              Icon(Icons.add, color: context.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context).groupAddMenuItem,
+                  style: AppStyles.formText(context),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildItem(BuildContext context, T item) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
-import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
@@ -46,7 +46,7 @@ class SupportHeliumCard extends StatelessWidget {
               hint: compact
                   ? AppLocalizations.of(context).supportHeliumKeepFreeCompactHint
                   : AppLocalizations.of(context).supportHeliumKeepFreeHint,
-              onTap: () => UrlHelpers.launchWebUrl(AppConstants.patreonUrl),
+              onTap: () => UrlHelpers.launchWebUrl(WebUrl.patreonUrl),
             ),
             if (showRating) ...[
               Divider(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -26,7 +27,7 @@ class EmptyCard extends StatelessWidget {
     final content = Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppConstants.containerContentInset),
-        child: SingleChildScrollView(
+        child: HeliumFullScreenScrollView(
           child: SizedBox(
             width: double.infinity,
             child: Column(

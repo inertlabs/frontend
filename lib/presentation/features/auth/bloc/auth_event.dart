@@ -68,6 +68,8 @@ class EnablePrivateFeedsEvent extends AuthEvent {}
 
 class DisablePrivateFeedsEvent extends AuthEvent {}
 
+class RotatePrivateFeedsEvent extends AuthEvent {}
+
 class CreateApiTokenEvent extends AuthEvent {}
 
 class RevokeApiTokenEvent extends AuthEvent {}

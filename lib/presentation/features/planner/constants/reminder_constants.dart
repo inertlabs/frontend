@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/utils/unknown_enum_value.dart';
 
 class ReminderConstants {
@@ -8,12 +8,12 @@ class ReminderConstants {
 
   /// The dropdown item for a reminder type (backend enum value), or null for
   /// one this app version doesn't know.
-  static DropDownItem<String>? itemForType(int type) =>
+  static DropdownItemModel<String>? itemForType(int type) =>
       UnknownEnumValue.find(typeItems, (t) => t.id == type, 'reminder.type', type);
 
   /// The dropdown item for a reminder offset type (backend enum value), or
   /// null for one this app version doesn't know.
-  static DropDownItem<String>? itemForOffsetType(int offsetType) =>
+  static DropdownItemModel<String>? itemForOffsetType(int offsetType) =>
       UnknownEnumValue.find(offsetTypeItems, (t) => t.id == offsetType, 'reminder.offset_type', offsetType);
 
   /// The reminder type (backend enum value) for its dropdown [value].
@@ -22,7 +22,7 @@ class ReminderConstants {
   /// The dropdown items for the reminder types the platform delivers, plus
   /// [current], the type a student already chose, so it reads as itself even
   /// while it isn't delivered.
-  static List<DropDownItem<String>> typeItemsFor(List<int> available, {int? current}) =>
+  static List<DropdownItemModel<String>> typeItemsFor(List<int> available, {int? current}) =>
       typeItems.where((t) => available.contains(t.id) || t.id == current).toList();
 
   /// The type a new reminder starts on: the student's [defaultType], or the
@@ -30,14 +30,14 @@ class ReminderConstants {
   static int newReminderType(int defaultType, List<int> available) =>
       available.contains(defaultType) ? defaultType : available.first;
 
-  static List<DropDownItem<String>> get typeItems => [
-    DropDownItem(
+  static List<DropdownItemModel<String>> get typeItems => [
+    DropdownItemModel(
       id: 1,
       value: 'Email',
       label: LocaleNotifier().localizations.reminderTypeEmail,
       iconData: Icons.mail_outline,
     ),
-    DropDownItem(
+    DropdownItemModel(
       id: 3,
       value: 'Push',
       label: LocaleNotifier().localizations.reminderTypePush,
@@ -45,7 +45,7 @@ class ReminderConstants {
     ),
   ];
 
-  static List<DropDownItem<String>> get offsetTypeItems {
+  static List<DropdownItemModel<String>> get offsetTypeItems {
     final l10n = LocaleNotifier().localizations;
     final labels = [
       l10n.reminderOffsetUnitMinutes,
@@ -55,7 +55,7 @@ class ReminderConstants {
     ];
     return [
       for (final (index, offsetType) in offsetTypes.indexed)
-        DropDownItem(id: index, value: offsetType, label: labels[index]),
+        DropdownItemModel(id: index, value: offsetType, label: labels[index]),
     ];
   }
 }

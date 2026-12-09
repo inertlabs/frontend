@@ -1,7 +1,7 @@
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 
-extension DropDownItemsExtension on List<String> {
-  List<DropDownItem<String>> toDropDownItems() {
-    return indexed.map((item) => DropDownItem(id: item.$1, value: item.$2)).toList();
+extension DropdownItemsExtension on List<String> {
+  List<DropdownItemModel<String>> toDropdownItems() {
+    return indexed.map((item) => DropdownItemModel(id: item.$1, value: item.$2)).toList();
   }
 }

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_cycle_slot_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/request/course_schedule_request_model.dart';
@@ -278,7 +279,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
     IconButton(
       style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       tooltip: AppLocalizations.of(context).commonLearnMoreTooltip,
-      onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportSchedulesUrl),
+      onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSchedulesUrl),
       icon: Icon(Icons.menu_book_outlined, color: context.colorScheme.primary),
     ),
   ];

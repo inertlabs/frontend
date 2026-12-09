@@ -52,7 +52,7 @@ class _SetupAccountScreenState extends BasePageScreenState<SetupAccountScreen> {
 
   @override
   Widget buildScaffold(BuildContext context) {
-    return UnauthenticatedScaffold(showCard: false, child: buildMainArea(context));
+    return UnauthenticatedScaffold(showCard: false, showFooter: false, child: buildMainArea(context));
   }
 
   @override

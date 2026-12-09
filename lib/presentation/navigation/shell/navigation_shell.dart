@@ -10,6 +10,7 @@ import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/donation_config.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/core/dio_client.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/request/update_settings_request_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
@@ -124,7 +125,7 @@ enum NavigationPage {
   notes(Icons.library_books, AppRoute.notebookScreen),
   courses(Icons.school, AppRoute.coursesScreen),
   resources(Icons.book, AppRoute.resourcesScreen),
-  grades(Icons.bar_chart, AppRoute.gradesScreen, helpUrl: AppConstants.supportGradesDashboardUrl);
+  grades(Icons.bar_chart, AppRoute.gradesScreen, helpUrl: WebUrl.supportGradesDashboardUrl);
 
   final IconData icon;
   final String route;
@@ -487,14 +488,14 @@ class _NavigationShellState extends State<NavigationShell> {
               context: context,
               icon: Icons.apple,
               tooltip: AppLocalizations.of(context).navAppStoreTooltip,
-              url: AppConstants.iosUrl,
+              url: WebUrl.iosUrl,
             ),
             const SizedBox(height: 8),
             _buildAppStoreButton(
               context: context,
               icon: Icons.android,
               tooltip: AppLocalizations.of(context).navGooglePlayTooltip,
-              url: AppConstants.androidUrl,
+              url: WebUrl.androidUrl,
             ),
             const SizedBox(height: 4),
             const SizedBox(width: 32, child: Divider()),
@@ -507,7 +508,7 @@ class _NavigationShellState extends State<NavigationShell> {
                   context: context,
                   icon: Icons.volunteer_activism,
                   tooltip: AppLocalizations.of(context).navKeepHeliumFreeTooltip,
-                  url: AppConstants.patreonUrl,
+                  url: WebUrl.patreonUrl,
                 ),
                 const SizedBox(height: 4),
                 const SizedBox(width: 40, child: Divider()),

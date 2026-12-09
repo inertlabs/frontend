@@ -7,6 +7,7 @@ import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/oauth_sign_in_service.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
 import 'package:heliumapp/presentation/features/auth/controllers/credentials_form_controller.dart';
 import 'package:heliumapp/presentation/features/auth/controllers/signup_form_controller.dart';
+import 'package:heliumapp/presentation/features/auth/widgets/auth_link_button.dart';
 import 'package:heliumapp/presentation/features/auth/widgets/oauth_relink_prompt.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/info/info_bloc.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/info/info_event.dart';
@@ -30,7 +32,6 @@ import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/linked_text_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
-import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:sign_in_button/sign_in_button.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
@@ -44,7 +45,6 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends BasePageScreenState<SignupScreen> {
-  static const _oauthButtonWidth = 250.0;
   static const _oauthButtonHeight = 40.0;
 
   @override
@@ -77,8 +77,8 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
       _nextRoute = NextRoute.read(GoRouterState.of(context).uri.queryParameters);
     });
 
-    _termsRecognizer = TapGestureRecognizer()..onTap = () => UrlHelpers.launchWebUrl(AppConstants.termsUrl);
-    _privacyRecognizer = TapGestureRecognizer()..onTap = () => UrlHelpers.launchWebUrl(AppConstants.privacyUrl);
+    _termsRecognizer = TapGestureRecognizer()..onTap = () => UrlHelpers.launchWebUrl(WebUrl.termsUrl);
+    _privacyRecognizer = TapGestureRecognizer()..onTap = () => UrlHelpers.launchWebUrl(WebUrl.privacyUrl);
 
     _localeDetection = _formController.detectLocale();
 
@@ -166,7 +166,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
 
   Widget _buildOAuthButton(OAuthProvider provider, {required bool confirmed}) {
     return SizedBox(
-      width: _oauthButtonWidth,
+      width: AppConstants.authButtonWidth,
       height: _oauthButtonHeight,
       child: IgnorePointer(
         ignoring: !confirmed || _isOAuthLoading || isSubmitting,
@@ -293,7 +293,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
             BlocBuilder<AuthBloc, AuthState>(
               builder: (context, state) {
                 return SizedBox(
-                  width: _oauthButtonWidth,
+                  width: AppConstants.authButtonWidth,
                   child: HeliumElevatedButton(
                     key: const Key(SignupScreen.signUpButtonKey),
                     buttonText: AppLocalizations.of(context).signUpButton,
@@ -307,30 +307,10 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
 
             const SizedBox(height: 12),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    context.go(NextRoute.carry(AppRoute.signinScreen, _nextRoute));
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.arrow_back,
-                        size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
-                        color: context.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        AppLocalizations.of(context).authBackToSignInLink,
-                        style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            AuthLinkButton(
+              onPressed: () => context.go(NextRoute.carry(AppRoute.signinScreen, _nextRoute)),
+              label: AppLocalizations.of(context).authBackToSignInLink,
+              icon: Icons.arrow_back,
             ),
 
             const SizedBox(height: 8),
@@ -363,6 +343,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
   }
 
   Future<void> _onSubmit() async {
+    if (isSubmitting || _isOAuthLoading) return;
     if (_formController.formKey.currentState!.validate()) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() {

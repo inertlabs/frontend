@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 
 void main() {
@@ -7,7 +7,7 @@ void main() {
     test('accepts a selection', () {
       // WHEN/THEN
       expect(
-        BasicFormController.validateRequiredSelection(DropDownItem(id: 1, value: 'Email', label: 'Email')),
+        BasicFormController.validateRequiredSelection(DropdownItemModel(id: 1, value: 'Email', label: 'Email')),
         isNull,
       );
     });

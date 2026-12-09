@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/planner/attachment_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/domain/linked_note_saver.dart';
@@ -437,7 +438,7 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
               icon: Icons.menu_book_outlined,
               backgroundColor: context.colorScheme.onSurfaceVariant,
               fullWidth: false,
-              onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportWhereToStartUrl),
+              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportWhereToStartUrl),
             ),
           );
         }
@@ -456,7 +457,7 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
               icon: Icons.menu_book_outlined,
               backgroundColor: context.colorScheme.onSurfaceVariant,
               fullWidth: false,
-              onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportWhereToStartUrl),
+              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportWhereToStartUrl),
             ),
           );
         }

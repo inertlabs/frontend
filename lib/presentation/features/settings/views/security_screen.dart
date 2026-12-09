@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/api_url.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/api_token_model.dart';
 import 'package:heliumapp/data/models/auth/connected_app_model.dart';
 import 'package:heliumapp/data/models/auth/user_model.dart';
@@ -76,7 +77,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportApiUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportApiUrl),
               ),
             ),
           ),
@@ -372,7 +373,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         icon: Icons.menu_book_outlined,
         backgroundColor: context.colorScheme.onSurfaceVariant,
         label: AppLocalizations.of(context).settingsLearnMoreLabel,
-        onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportConnectedAppsUrl),
+        onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportConnectedAppsUrl),
       ),
       body: _buildConnectedAppsBody(),
     );

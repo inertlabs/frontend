@@ -48,6 +48,8 @@ abstract class AuthRepository {
 
   Future<void> disablePrivateFeeds();
 
+  Future<void> rotatePrivateFeeds();
+
   Future<ApiTokenModel> createApiToken();
 
   Future<void> revokeApiToken();

@@ -13,6 +13,7 @@ import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/core/motion_service.dart';
 import 'package:heliumapp/core/oauth_sign_in_service.dart';
 import 'package:heliumapp/config/theme_notifier.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/request/update_settings_request_model.dart';
 import 'package:heliumapp/data/models/auth/user_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -36,7 +37,7 @@ import 'package:heliumapp/presentation/features/shared/controllers/basic_form_co
 import 'package:heliumapp/presentation/ui/components/account_email_field.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
+import 'package:heliumapp/presentation/ui/components/helium_password_field.dart';
 import 'package:heliumapp/presentation/ui/components/sign_in_methods_menu.dart';
 import 'package:heliumapp/presentation/ui/components/support_helium_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
@@ -539,7 +540,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 style: AppStyles.smallSecondaryText(
                   context,
                 ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
-                githubUrl: Uri.parse(AppConstants.githubUrl),
+                githubUrl: Uri.parse(WebUrl.githubUrl),
                 githubLabel: AppLocalizations.of(context).settingsGithubLabel,
                 onGithubUrlError: () => SnackBarHelper.show(
                   context,
@@ -599,7 +600,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 showSelectedIcon: false,
               ),
               HeliumIconButton(
-                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportPortalUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportPortalUrl),
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).commonSupportPortalButton,
@@ -1090,13 +1091,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
   void _showDeleteAccountDialog(BuildContext parentContext) {
     _deleteAccountPasswordController.text = '';
     bool isSubmitting = false;
-    bool obscurePassword = true;
 
     showDialog(
       context: parentContext,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setState) {
           void handleSubmit() {
+            if (isSubmitting) return;
             if (_deleteAccountFormController.formKey.currentState!.validate()) {
               FocusManager.instance.primaryFocus?.unfocus();
               setState(() {
@@ -1151,30 +1152,13 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: HeliumTextFormField(
+                                child: HeliumPasswordField(
                                   key: const Key(SettingsScreen.deleteAccountPasswordField),
                                   label: AppLocalizations.of(context).settingsPasswordLabel,
                                   autofocus: PlatformBehavior.autofocusesOnOpen,
                                   controller: _deleteAccountPasswordController,
                                   validator: BasicFormController.validateRequiredField,
                                   onFieldSubmitted: (value) => handleSubmit(),
-                                  obscureText: obscurePassword,
-                                  prefixIcon: Icons.lock_outline,
-                                  suffixIcon: IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        obscurePassword = !obscurePassword;
-                                      });
-                                    },
-                                    icon: Icon(
-                                      obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: context.colorScheme.onSurface.withValues(alpha: 0.4),
-                                      size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
-                                      semanticLabel: obscurePassword
-                                          ? AppLocalizations.of(context).passwordShowLabel
-                                          : AppLocalizations.of(context).passwordHideLabel,
-                                    ),
-                                  ),
                                 ),
                               ),
                             ],

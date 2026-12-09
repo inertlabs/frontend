@@ -69,7 +69,7 @@ class PlannerItemTooltip extends StatelessWidget {
       showDuration: _tooltipShowDuration,
       preferBelow: false,
       decoration: BoxDecoration(
-        color: context.colorScheme.surface,
+        color: context.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: context.colorScheme.outlineVariant),
       ),

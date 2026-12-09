@@ -11,9 +11,10 @@ import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/api_url.dart';
 import 'package:heliumapp/core/dio_error_mapper.dart';
 import 'package:heliumapp/core/helium_exception.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/user_model.dart';
 import 'package:heliumapp/data/models/base_model.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/importexport/shared_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/request/course_group_request_model.dart';
@@ -41,6 +42,7 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
+import 'package:heliumapp/utils/url_helpers.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('presentation.settings');
@@ -168,7 +170,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
           onReload: _fetchScreenData,
           onClose: _close,
           expanded: false,
-          supportUrl: AppConstants.supportSharingUrl,
+          supportUrl: WebUrl.supportSharingUrl,
         ),
       ];
     } else if (user == null || schedule == null) {
@@ -242,17 +244,28 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         onPressed: _import,
       ),
 
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
 
-      TextButton(
-        style: HeliumElevatedButton.textStyle(context.colorScheme),
-        onPressed: isSubmitting ? null : () => context.go(AppRoute.plannerScreen),
-        child: Text(
-          MaterialLocalizations.of(context).cancelButtonLabel,
-          style: AppStyles.buttonText(context).copyWith(
-            color: isSubmitting ? context.colorScheme.onSurface.withValues(alpha: 0.38) : context.colorScheme.primary,
+      Row(
+        children: [
+          Expanded(
+            child: HeliumElevatedButton(
+              buttonText: MaterialLocalizations.of(context).cancelButtonLabel,
+              backgroundColor: context.colorScheme.outline,
+              enabled: !isSubmitting,
+              onPressed: () => context.go(AppRoute.plannerScreen),
+            ),
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: HeliumElevatedButton(
+              buttonText: l10n.shareLearnMoreButton,
+              icon: Icons.menu_book_outlined,
+              backgroundColor: context.colorScheme.outline,
+              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl),
+            ),
+          ),
+        ],
       ),
     ];
   }
@@ -312,14 +325,14 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
     required ValueChanged<T?> onChanged,
     VoidCallback? onSkip,
   }) {
-    final createItem = DropDownItem<T>(id: -1, label: createLabel, iconData: Icons.add);
+    final createItem = DropdownItemModel<T>(id: -1, label: createLabel, iconData: Icons.add);
     final skipItem = skipLabel == null
         ? null
-        : DropDownItem<T>(id: -2, label: skipLabel, iconData: Icons.block_outlined);
+        : DropdownItemModel<T>(id: -2, label: skipLabel, iconData: Icons.block_outlined);
     final items = [
       createItem,
       ?skipItem,
-      for (final group in groups) DropDownItem<T>(id: group.id, value: group, label: group.title),
+      for (final group in groups) DropdownItemModel<T>(id: group.id, value: group, label: group.title),
     ];
     return HeliumDropdown<T>(
       label: label,

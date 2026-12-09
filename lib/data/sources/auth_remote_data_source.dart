@@ -54,6 +54,8 @@ abstract class AuthRemoteDataSource extends BaseDataSource {
 
   Future<void> disablePrivateFeeds();
 
+  Future<void> rotatePrivateFeeds();
+
   Future<ApiTokenModel> createApiToken();
 
   Future<void> revokeApiToken();
@@ -416,6 +418,24 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
           parameters: {'category': AnalyticsCategory.featureInteraction.value},
         ),
       );
+    } on DioException catch (e, s) {
+      throw handleDioError(e, s);
+    } on HeliumException {
+      rethrow;
+    } catch (e, s) {
+      _log.severe('An unexpected error occurred', e, s);
+      throw HeliumException(message: HeliumException.unexpectedErrorMessage);
+    }
+  }
+
+  @override
+  Future<void> rotatePrivateFeeds() async {
+    try {
+      final response = await dioClient.dio.put(ApiUrl.feedPrivateRotateUrl);
+
+      if (response.statusCode != 204) {
+        throw unexpectedStatus(response);
+      }
     } on DioException catch (e, s) {
       throw handleDioError(e, s);
     } on HeliumException {

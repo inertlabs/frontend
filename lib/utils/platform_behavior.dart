@@ -41,8 +41,8 @@ class PlatformBehavior {
 
   static bool get reservesStatusBarSpace => !isDesktopHost;
 
-  /// Whether the app can send the user to its App Store or Google Play page
-  /// to rate it: phones and tablets, not web or the iPad app on a Mac.
+  /// Whether the app can send the user to its App Store or Google Play page:
+  /// phones and tablets, not web or the iPad app on a Mac.
   static bool get hasStoreListing =>
       !kIsWeb && (hostPlatform == TargetPlatform.iOS || hostPlatform == TargetPlatform.android);
 
@@ -58,8 +58,7 @@ class PlatformBehavior {
 
   static bool get showsHoverTooltips => !support.hasTouchInput;
 
-  /// Touch users opt in to calendar drag and drop, since a drag competes with
-  /// scrolling.
+  /// Touch users opt in to drag and drop, since a drag competes with scrolling.
   static bool get allowsDragAndDropByDefault => !support.hasTouchInput;
 
   static TimePickerEntryMode get timePickerEntryMode =>
@@ -90,7 +89,7 @@ class PlatformBehavior {
   static bool get unfocusesOnBackgroundTap => !_isIPadAppOnMac;
 
   /// The iPad build on a Mac gets Tab in a text field as a typed tab
-  /// character, never as a key (flutter/flutter#172635), so fields handle it.
+  /// character, never as a key (flutter/flutter#172635).
   static bool get typesTabAsText => _isIPadAppOnMac;
 
   /// Flutter binds the arrow keys to moving focus between controls on Apple
@@ -111,8 +110,11 @@ class PlatformBehavior {
   static ScrollViewKeyboardDismissBehavior get keyboardDismissBehavior =>
       support.hasTouchInput ? ScrollViewKeyboardDismissBehavior.onDrag : ScrollViewKeyboardDismissBehavior.manual;
 
-  /// Links to the native apps, offered to pointer users of the web build.
-  static bool get showsAppStoreLinks => kIsWeb && !support.hasTouchInput;
+  static bool get showsAppStoreLinks => kIsWeb;
+
+  static bool get movesSettingsToHeaderWhenShort => kIsWeb && !support.hasTouchInput;
+
+  static bool showsSiteFooter(BuildContext context) => kIsWeb && !Responsive.useCompactLayout(context);
 
   static bool get _isIPadAppOnMac =>
       hostPlatform == TargetPlatform.macOS && defaultTargetPlatform == TargetPlatform.iOS;

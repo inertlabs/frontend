@@ -139,7 +139,7 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
           readOnly: _isUncategorized,
           validator: BasicFormController.validateRequiredField,
           onChanged: (_) => _formController.markChanged(),
-          onFieldSubmitted: (value) => handleSubmit(),
+          onFieldSubmitted: (value) => requestSubmit(),
         ),
         const SizedBox(height: 14),
         Row(

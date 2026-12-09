@@ -14,6 +14,7 @@ import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
 import 'package:heliumapp/presentation/features/auth/controllers/credentials_form_controller.dart';
+import 'package:heliumapp/presentation/features/auth/widgets/auth_link_button.dart';
 import 'package:heliumapp/presentation/features/auth/widgets/google_account_confirmation.dart';
 import 'package:heliumapp/presentation/features/auth/widgets/oauth_relink_prompt.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/info/info_bloc.dart';
@@ -25,10 +26,10 @@ import 'package:heliumapp/presentation/ui/components/helium_password_field.dart'
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
 import 'package:heliumapp/utils/app_assets.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/google_avatar_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
-import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:logging/logging.dart';
 import 'package:sign_in_button/sign_in_button.dart';
 
@@ -103,7 +104,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
 
   Widget _buildOAuthButton(OAuthProvider provider, {required bool confirmed}) {
     return SizedBox(
-      width: 250,
+      width: AppConstants.authButtonWidth,
       height: 40,
       child: IgnorePointer(
         ignoring: !confirmed || _isOAuthLoading || isSubmitting,
@@ -286,7 +287,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
                 return Column(
                   children: [
                     SizedBox(
-                      width: 250.0,
+                      width: AppConstants.authButtonWidth,
                       child: HeliumElevatedButton(
                         key: const Key(LoginScreen.signInButtonKey),
                         buttonText: AppLocalizations.of(context).signInButton,
@@ -339,28 +340,12 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
 
             const SizedBox(height: 12),
 
-            Center(
-              child: TextButton(
-                key: const Key(LoginScreen.signupLinkKey),
-                onPressed: () {
-                  context.go(NextRoute.carry(AppRoute.signupScreen, _nextRoute));
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).signInNeedAccountLink,
-                      style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.arrow_forward,
-                      size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
-                      color: context.colorScheme.primary,
-                    ),
-                  ],
-                ),
-              ),
+            AuthLinkButton(
+              key: const Key(LoginScreen.signupLinkKey),
+              onPressed: () => context.go(NextRoute.carry(AppRoute.signupScreen, _nextRoute)),
+              label: AppLocalizations.of(context).signInNeedAccountLink,
+              icon: Icons.arrow_forward,
+              iconAfterLabel: true,
             ),
           ],
         ),
@@ -385,6 +370,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
   }
 
   void _onSubmit() {
+    if (isSubmitting || _isOAuthLoading) return;
     if (_formController.formKey.currentState!.validate()) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() {

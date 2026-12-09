@@ -1,40 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart' show seedColor;
-import 'package:heliumapp/core/api_url.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
 
 class AppConstants {
   static const appName = 'Helium';
-
-  static const _heliumBaseUrl = 'https://www.heliumedu.com';
-
-  static const iosUrl = 'https://apps.apple.com/app/app-name/id6758323154';
-  static const androidUrl = 'https://play.google.com/store/apps/details?id=com.heliumedu.heliumapp';
-  static const patreonUrl = 'https://www.patreon.com/alexdlaird/membership';
-  static const githubUrl = 'https://github.com/inertlabs';
-  static const termsUrl = '$_heliumBaseUrl/terms';
-  static const privacyUrl = '$_heliumBaseUrl/privacy';
-  static const supportPortalUrl = '$_heliumBaseUrl/support';
-  static const supportWhereToStartUrl = '$_heliumBaseUrl/support/getting-started/where-to-start-with-helium';
-  static const supportExternalCalendarsUrl =
-      '$_heliumBaseUrl/support/sync-and-integration/how-to-sync-google-apple-or-other-calendars-into-helium-using-external-calendars';
-  static const supportApiUrl = '$_heliumBaseUrl/support/sync-and-integration/using-the-helium-api';
-  static const supportConnectedAppsUrl = '$supportWhereToStartUrl/#connect-your-ai-assistant';
-  static const supportFeedsUrl =
-      '$_heliumBaseUrl/support/sync-and-integration/how-to-sync-helium-out-to-google-apple-or-other-calendars-using-feeds';
-  static const supportImportExportUrl =
-      '$_heliumBaseUrl/support/import-export-and-backup/importing-and-exporting-your-data';
-  static const supportSharingUrl = '$_heliumBaseUrl/support/classes/sharing-classes';
-  static const supportGradesDashboardUrl =
-      '$_heliumBaseUrl/support/grades-and-progress/understanding-the-grades-dashboard/';
-  static const supportSchedulesUrl = '$_heliumBaseUrl/support/classes/class-meeting-schedules';
-
-  static String shareUrl(String shareToken) =>
-      '${kIsWeb ? Uri.base.origin : ApiUrl.baseUrl.replaceFirst('://api.', '://app.')}${AppRoute.shareScreen}/$shareToken';
+  static const legalName = 'Inert Labs, LLC';
 
   static const assignmentIcon = Icons.assignment_outlined;
   static const eventIcon = Icons.event_outlined;
@@ -48,6 +20,7 @@ class AppConstants {
   static const bottomSheetMaxHeightFactor = 0.5;
 
   static const authContainerSize = 120.0;
+  static const authButtonWidth = 250.0;
   static const minHeightForTrailingNav = 620.0;
   static const leftPanelDialogWidth = 500.0;
   static const notificationsDialogWidth = 420.0;
@@ -153,13 +126,13 @@ class CalendarConstants {
   static const List<String> dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   static const List<String> defaultViews = ['Month', 'Week', 'Day', 'Todos', 'Agenda', '3-Day'];
 
-  static List<DropDownItem<String>> get dayNamesItems => [
+  static List<DropdownItemModel<String>> get dayNamesItems => [
     for (final (index, dayName) in dayNames.indexed)
-      DropDownItem(id: index, value: dayName, label: HeliumDateTime.weekdayNames[index]),
+      DropdownItemModel(id: index, value: dayName, label: HeliumDateTime.weekdayNames[index]),
   ];
 
-  static List<DropDownItem<String>> get defaultViewItems => PlannerView.values.map((view) {
+  static List<DropdownItemModel<String>> get defaultViewItems => PlannerView.values.map((view) {
     final apiIndex = PlannerHelper.mapHeliumViewToApiView(view);
-    return DropDownItem(id: apiIndex, value: defaultViews[apiIndex], label: view.label);
+    return DropdownItemModel(id: apiIndex, value: defaultViews[apiIndex], label: view.label);
   }).toList();
 }

@@ -3,7 +3,7 @@
 //   platform/bin/refresh-timezones.py
 // IANA release: 2026f
 
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 
 class TimeZoneConstants {
   static final List<String> all = [
@@ -471,8 +471,8 @@ class TimeZoneConstants {
 
   static String _humanize(String tz) => tz.replaceAll('_', ' ').replaceAll('/', ' / ');
 
-  static final List<DropDownItem<String>> items = List.generate(
+  static final List<DropdownItemModel<String>> items = List.generate(
     all.length,
-    (i) => DropDownItem(id: i, value: all[i], label: _humanize(all[i])),
+    (i) => DropdownItemModel(id: i, value: all[i], label: _humanize(all[i])),
   );
 }

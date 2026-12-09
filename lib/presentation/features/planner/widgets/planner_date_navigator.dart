@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
@@ -205,16 +206,12 @@ class PlannerTodayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = Icon(
-      Icons.calendar_today_outlined,
-      size: Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24),
-      semanticLabel: showLabel ? null : AppLocalizations.of(context).plannerTodayButton,
-    );
+    final iconSize = Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24);
     if (showLabel) {
       return OutlinedButton.icon(
         key: buttonKey,
         onPressed: onPressed,
-        icon: icon,
+        icon: Icon(Icons.calendar_today_outlined, size: iconSize),
         style: ButtonStyle(
           padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 12, vertical: 0)),
           // Pin height to match the other header controls on both mobile and
@@ -231,18 +228,14 @@ class PlannerTodayButton extends StatelessWidget {
         ),
       );
     } else {
-      return IconButton.outlined(
+      return HeliumIconButton.outlined(
         key: buttonKey,
         onPressed: onPressed,
-        icon: icon,
-        style: IconButton.styleFrom(
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          minimumSize: Size(
-            PlannerDateNavigator.headerButtonSize(context),
-            PlannerDateNavigator.headerButtonSize(context),
-          ),
-          side: BorderSide(color: context.colorScheme.primary),
-        ),
+        label: AppLocalizations.of(context).plannerTodayButton,
+        showTooltip: false,
+        icon: Icons.calendar_today_outlined,
+        size: iconSize,
+        minimumSize: PlannerDateNavigator.headerButtonSize(context),
       );
     }
   }

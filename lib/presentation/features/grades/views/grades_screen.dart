@@ -31,6 +31,7 @@ import 'package:heliumapp/presentation/features/grades/dialogs/grade_calculator_
 import 'package:heliumapp/presentation/features/grades/widgets/grade_course_card.dart';
 import 'package:heliumapp/presentation/features/grades/widgets/grade_trend_chart.dart';
 import 'package:heliumapp/presentation/features/planner/views/planner_item_add_screen.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/grade_label.dart';
 import 'package:heliumapp/presentation/ui/components/group_dropdown.dart';
@@ -1179,13 +1180,9 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
             if (coursesWithCategories.isNotEmpty)
               PrintHidden(
                 child: Builder(
-                  builder: (buttonContext) => IconButton.outlined(
-                    tooltip: AppLocalizations.of(context).gradesGradeCalculatorTooltip,
-                    icon: const Icon(Icons.calculate_outlined),
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      side: BorderSide(color: context.colorScheme.primary),
-                    ),
+                  builder: (buttonContext) => HeliumIconButton.outlined(
+                    label: AppLocalizations.of(context).gradesGradeCalculatorTooltip,
+                    icon: Icons.calculate_outlined,
                     onPressed: () => _showGradeCalculatorOptions(buttonContext, gradeGroup, coursesWithCategories),
                   ),
                 ),
@@ -1194,15 +1191,10 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
             // Gear icon for settings
             PrintHidden(
               child: Builder(
-                builder: (buttonContext) => IconButton.outlined(
-                  icon: Icon(
-                    Icons.settings_outlined,
-                    semanticLabel: AppLocalizations.of(context).gradesGraphSettingsLabel,
-                  ),
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    side: BorderSide(color: context.colorScheme.primary),
-                  ),
+                builder: (buttonContext) => HeliumIconButton.outlined(
+                  label: AppLocalizations.of(context).gradesGraphSettingsLabel,
+                  showTooltip: false,
+                  icon: Icons.settings_outlined,
                   onPressed: () => _showGraphSettings(buttonContext),
                 ),
               ),
@@ -1260,7 +1252,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
                         enable: false,
                         header: '',
                         canShowMarker: true,
-                        color: context.colorScheme.surface,
+                        color: context.colorScheme.surfaceContainer,
                         borderColor: context.colorScheme.outline.withValues(alpha: 0.3),
                         borderWidth: 1,
                         elevation: 0,
@@ -1291,7 +1283,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
                         },
                         tooltipSettings: charts.InteractiveTooltip(
                           enable: true,
-                          color: context.colorScheme.surface,
+                          color: context.colorScheme.surfaceContainer,
                           borderColor: context.colorScheme.outline.withValues(alpha: 0.3),
                           borderWidth: 1,
                           textStyle: AppStyles.smallSecondaryText(
@@ -1517,7 +1509,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: context.colorScheme.surface,
+        color: context.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(5.0),
         border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.3)),
       ),

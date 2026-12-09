@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/api_url.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/private_feed_model.dart';
 import 'package:heliumapp/data/models/auth/user_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -15,7 +16,6 @@ import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
-import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
@@ -33,6 +33,9 @@ class FeedsScreen extends StatefulWidget {
 }
 
 class _FeedsScreenState extends State<FeedsScreen> {
+  bool _isUpdating = false;
+  bool _isRotating = false;
+
   PrivateFeedModel? get _feedUrls {
     final slug = widget.user.settings.privateSlug;
     return slug != null
@@ -47,8 +50,16 @@ class _FeedsScreenState extends State<FeedsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final feedUrls = _feedUrls;
+    final isEnabled = feedUrls != null;
+
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
+        if (state is! AuthProfileFetched && state is! AuthError) return;
+        setState(() {
+          _isUpdating = false;
+          _isRotating = false;
+        });
         if (state is AuthError) {
           SnackBarHelper.show(context, state.message!, type: SnackType.error);
         }
@@ -64,30 +75,87 @@ class _FeedsScreenState extends State<FeedsScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportFeedsUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportFeedsUrl),
               ),
             ),
           ),
-          BlocBuilder<AuthBloc, AuthState>(
-            builder: (context, state) {
-              if (state is AuthLoading) {
-                return const LoadingIndicator();
-              }
-
-              final feedUrls = _feedUrls;
-              if (feedUrls != null) {
-                return Expanded(
-                  child: _buildFeedsEnabledArea(
-                    feedUrls.allPrivateUrl,
-                    feedUrls.homeworkPrivateUrl,
-                    feedUrls.eventsPrivateUrl,
-                    feedUrls.courseSchedulesPrivateUrl,
+          Expanded(
+            child: HeliumFullScreenScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  WarningContainer(
+                    text: AppLocalizations.of(context).feedsSecretWarning,
+                    icon: Icons.privacy_tip_outlined,
                   ),
-                );
-              } else {
-                return Expanded(child: _buildFeedsDisabledArea());
-              }
-            },
+
+                  const SizedBox(height: 12),
+
+                  Align(alignment: AlignmentDirectional.centerEnd, child: _buildFeedsSwitch(isEnabled)),
+
+                  const SizedBox(height: 12),
+
+                  _buildFeedCard(
+                    context: context,
+                    icon: Icons.calendar_month_outlined,
+                    color: context.colorScheme.primary,
+                    url: feedUrls?.allPrivateUrl,
+                    label: AppLocalizations.of(context).feedsEverythingLabel,
+                  ),
+
+                  _buildFeedCard(
+                    context: context,
+                    icon: AppConstants.assignmentIcon,
+                    color: PlannerTypeColors.homework,
+                    url: feedUrls?.homeworkPrivateUrl,
+                    label: AppLocalizations.of(context).feedsAssignmentsLabel,
+                  ),
+
+                  _buildFeedCard(
+                    context: context,
+                    icon: AppConstants.courseScheduleIcon,
+                    color: PlannerTypeColors.classSchedules,
+                    url: feedUrls?.courseSchedulesPrivateUrl,
+                    label: AppLocalizations.of(context).feedsClassSchedulesLabel,
+                  ),
+
+                  _buildFeedCard(
+                    context: context,
+                    icon: AppConstants.eventIcon,
+                    color: widget.user.settings.eventsColor,
+                    url: feedUrls?.eventsPrivateUrl,
+                    label: AppLocalizations.of(context).feedsEventsLabel,
+                  ),
+
+                  HeliumElevatedButton(
+                    icon: Icons.autorenew,
+                    buttonText: AppLocalizations.of(context).securityRotateButton,
+                    isLoading: _isRotating,
+                    enabled: isEnabled && !_isUpdating,
+                    onPressed: _rotateFeeds,
+                  ),
+
+                  const SizedBox(height: 12),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeedsSwitch(bool isEnabled) {
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(AppLocalizations.of(context).feedsEnabledLabel, style: AppStyles.formLabel(context)),
+          const SizedBox(width: 4),
+          Switch.adaptive(
+            value: isEnabled,
+            activeTrackColor: context.colorScheme.primary,
+            onChanged: _isUpdating || _isRotating ? null : _setFeedsEnabled,
           ),
         ],
       ),
@@ -98,7 +166,7 @@ class _FeedsScreenState extends State<FeedsScreen> {
     required BuildContext context,
     required IconData icon,
     required Color color,
-    required String url,
+    required String? url,
     required String label,
   }) {
     return Card(
@@ -121,120 +189,34 @@ class _FeedsScreenState extends State<FeedsScreen> {
             const SizedBox(width: 8),
             Expanded(child: HeliumText(label, style: AppStyles.featureText(context))),
             const SizedBox(width: 8),
-            CopyLinkButton(url: url, copiedMessage: AppLocalizations.of(context).feedsLinkCopiedMessage, color: color),
+            CopyLinkButton(
+              url: url,
+              copiedMessage: AppLocalizations.of(context).feedsLinkCopiedMessage,
+              color: color,
+              enabled: !_isUpdating && !_isRotating,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildFeedsDisabledArea() {
-    return Center(
-      child: HeliumFullScreenScrollView(
-        child: Column(
-          children: [
-            Container(
-              width: 80.0,
-              height: 80.0,
-              decoration: BoxDecoration(
-                color: context.colorScheme.error.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16.0),
-              ),
-              child: Icon(
-                Icons.block_outlined,
-                size: Responsive.getIconSize(context, mobile: 40, tablet: 44, desktop: 48),
-                color: context.colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              AppLocalizations.of(context).feedsDisabledMessage,
-              style: AppStyles.headingText(context),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 25),
-
-            HeliumElevatedButton(
-              icon: Icons.link,
-              buttonText: AppLocalizations.of(context).feedsEnableButton,
-              onPressed: () {
-                context.read<AuthBloc>().add(EnablePrivateFeedsEvent());
-              },
-            ),
-
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
+  void _setFeedsEnabled(bool enabled) {
+    setState(() => _isUpdating = true);
+    context.read<AuthBloc>().add(enabled ? EnablePrivateFeedsEvent() : DisablePrivateFeedsEvent());
   }
 
-  Future<void> _showDisableFeedsDialog() async {
+  Future<void> _rotateFeeds() async {
     final confirmed = await showConfirmActionDialog(
       context: context,
-      title: AppLocalizations.of(context).feedsDisableTitle,
-      message: AppLocalizations.of(context).feedsDisableMessage,
-      actionText: AppLocalizations.of(context).feedsDisableButton,
+      title: AppLocalizations.of(context).feedsRotateTitle,
+      message: AppLocalizations.of(context).feedsRotateMessage,
+      actionText: AppLocalizations.of(context).securityRotateButton,
       cancelText: MaterialLocalizations.of(context).cancelButtonLabel,
       icon: Icons.warning_amber,
     );
     if (!confirmed || !mounted) return;
-    context.read<AuthBloc>().add(DisablePrivateFeedsEvent());
-  }
-
-  Widget _buildFeedsEnabledArea(String allUrl, String homeworkUrl, String eventsUrl, String courseScheduleUrl) {
-    return HeliumFullScreenScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          WarningContainer(text: AppLocalizations.of(context).feedsSecretWarning, icon: Icons.privacy_tip_outlined),
-
-          const SizedBox(height: 12),
-
-          _buildFeedCard(
-            context: context,
-            icon: Icons.calendar_month_outlined,
-            color: context.colorScheme.primary,
-            url: allUrl,
-            label: AppLocalizations.of(context).feedsEverythingLabel,
-          ),
-
-          _buildFeedCard(
-            context: context,
-            icon: AppConstants.assignmentIcon,
-            color: PlannerTypeColors.homework,
-            url: homeworkUrl,
-            label: AppLocalizations.of(context).feedsAssignmentsLabel,
-          ),
-
-          _buildFeedCard(
-            context: context,
-            icon: AppConstants.courseScheduleIcon,
-            color: PlannerTypeColors.classSchedules,
-            url: courseScheduleUrl,
-            label: AppLocalizations.of(context).feedsClassSchedulesLabel,
-          ),
-
-          _buildFeedCard(
-            context: context,
-            icon: AppConstants.eventIcon,
-            color: widget.user.settings.eventsColor,
-            url: eventsUrl,
-            label: AppLocalizations.of(context).feedsEventsLabel,
-          ),
-
-          const Divider(height: 24),
-
-          HeliumElevatedButton(
-            icon: Icons.link_off,
-            buttonText: AppLocalizations.of(context).feedsDisableAllButton,
-            onPressed: _showDisableFeedsDialog,
-            backgroundColor: context.colorScheme.error,
-          ),
-
-          const SizedBox(height: 12),
-        ],
-      ),
-    );
+    setState(() => _isRotating = true);
+    context.read<AuthBloc>().add(RotatePrivateFeedsEvent());
   }
 }

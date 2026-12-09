@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/utils/app_style.dart';
 
 class HeliumDropdown<T> extends StatelessWidget {
   static const _iconTextSpacing = 12.0;
+  static const _indentWidth = 12.0;
   static const _trailingButtonSize = 48.0;
   static const _trailingButtonLabelOffset = 30.0;
 
   final String? label;
   final IconData? prefixIcon;
-  final DropDownItem<T>? initialValue;
-  final List<DropDownItem<T>> items;
-  final void Function(DropDownItem<T>?)? onChanged;
-  final String? Function(DropDownItem<T>?)? validator;
+  final DropdownItemModel<T>? initialValue;
+  final List<DropdownItemModel<T>> items;
+  final void Function(DropdownItemModel<T>?)? onChanged;
+  final String? Function(DropdownItemModel<T>?)? validator;
   final Widget? trailingIconButton;
   final String? helperText;
+  final String? hint;
+  final bool isLoading;
 
   const HeliumDropdown({
     super.key,
@@ -27,9 +30,11 @@ class HeliumDropdown<T> extends StatelessWidget {
     this.validator,
     this.trailingIconButton,
     this.helperText,
+    this.hint,
+    this.isLoading = false,
   });
 
-  Widget _buildItemRow(BuildContext context, DropDownItem<T> item, Color iconColor) {
+  Widget _buildItemRow(BuildContext context, DropdownItemModel<T> item, Color iconColor) {
     final isDisabled = onChanged == null;
     final ownIconColor = item.iconColor;
     final itemIconColor = ownIconColor == null
@@ -75,7 +80,7 @@ class HeliumDropdown<T> extends StatelessWidget {
               color: isDisabled ? context.theme.scaffoldBackgroundColor : context.colorScheme.surface,
               borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius),
             ),
-            child: DropdownButtonFormField<DropDownItem<T>>(
+            child: DropdownButtonFormField<DropdownItemModel<T>>(
               initialValue: initialValue,
               decoration: AppStyles.formFieldDecoration(context).copyWith(
                 enabled: !isDisabled,
@@ -86,34 +91,57 @@ class HeliumDropdown<T> extends StatelessWidget {
                 ),
               ),
               style: AppStyles.formText(context),
-              dropdownColor: context.colorScheme.surface,
-              icon: Icon(Icons.keyboard_arrow_down, color: iconColor),
+              dropdownColor: context.colorScheme.surfaceContainer,
+              icon: isLoading
+                  ? const SizedBox.square(
+                      dimension: 24,
+                      child: Padding(padding: EdgeInsets.all(4), child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : Icon(Icons.keyboard_arrow_down, color: iconColor),
+              hint: hint == null ? null : Text(hint!, style: AppStyles.formText(context)),
               isExpanded: true,
               validator: validator,
               items: items.map((item) {
                 if (item.isDivider) {
-                  return DropdownMenuItem<DropDownItem<T>>(enabled: false, value: item, child: const Divider());
+                  return DropdownMenuItem<DropdownItemModel<T>>(enabled: false, value: item, child: const Divider());
+                }
+                if (item.isHeader) {
+                  return DropdownMenuItem<DropdownItemModel<T>>(
+                    enabled: false,
+                    value: item,
+                    child: Text(
+                      item.label,
+                      style: AppStyles.formLabel(context),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
                 }
                 final suffix = item.suffix;
-                return DropdownMenuItem<DropDownItem<T>>(
+                return DropdownMenuItem<DropdownItemModel<T>>(
                   value: item,
-                  child: suffix == null
-                      ? _buildItemRow(context, item, iconColor)
-                      : Row(
-                          children: [
-                            Expanded(child: _buildItemRow(context, item, iconColor)),
-                            const SizedBox(width: _iconTextSpacing),
-                            Text(
-                              suffix,
-                              style: AppStyles.formText(context).copyWith(
-                                color: context.colorScheme.onSurface.withValues(
-                                  alpha: isDisabled ? 0.38 : AppStyles.increasedContrastAlpha(AppStyles.mutedTextAlpha),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: item.isIndented ? _indentWidth : 0),
+                    child: suffix == null
+                        ? _buildItemRow(context, item, iconColor)
+                        : Row(
+                            children: [
+                              Expanded(child: _buildItemRow(context, item, iconColor)),
+                              const SizedBox(width: _iconTextSpacing),
+                              Text(
+                                suffix,
+                                style: AppStyles.formText(context).copyWith(
+                                  color: context.colorScheme.onSurface.withValues(
+                                    alpha: isDisabled
+                                        ? 0.38
+                                        : AppStyles.increasedContrastAlpha(AppStyles.mutedTextAlpha),
+                                  ),
                                 ),
+                                maxLines: 1,
                               ),
-                              maxLines: 1,
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                  ),
                 );
               }).toList(),
               onChanged: onChanged,

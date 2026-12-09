@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/analytics_event.dart';
-import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/helium_exception.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/grade_category_model.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
@@ -17,12 +18,12 @@ import 'package:heliumapp/presentation/features/grades/bloc/grade_state.dart';
 import 'package:heliumapp/presentation/features/grades/dialogs/grade_calculator_gpa.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_container.dart';
+import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/spinner_field.dart';
 import 'package:heliumapp/presentation/ui/feedback/success_container.dart';
 import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
 import 'package:heliumapp/presentation/ui/layout/reveal_on_mount.dart';
-import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
@@ -349,47 +350,41 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
       widget.categories.where((category) => category.id == _selectedTargetId).firstOrNull?.displayTitle ??
       AppLocalizations.of(context).gradeCalculatorThisCategoryFallback;
 
-  List<DropdownMenuItem<int>> _buildTargetItems() {
+  Widget _buildTargetDropdown() {
+    final targetItems = _buildTargetItems();
+    return HeliumDropdown<int>(
+      label: _hasExplicitWeights
+          ? AppLocalizations.of(context).gradeCalculatorCategoryLabel
+          : AppLocalizations.of(context).gradeCalculatorAssignmentLabel,
+      initialValue: targetItems.firstWhereOrNull((item) => item.value == _selectedTargetId),
+      items: targetItems,
+      onChanged: (item) => _onTargetChanged(item?.value),
+    );
+  }
+
+  List<DropdownItemModel<int>> _buildTargetItems() {
     if (!_hasExplicitWeights) {
       return _eligibleTargetAssignments.map((item) {
-        return DropdownMenuItem<int>(
+        return DropdownItemModel<int>(
+          id: item.id,
           value: item.id,
-          child: Row(
-            children: [
-              Icon(Icons.assignment_outlined, size: 14, color: widget.courseColor),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context).gradeCalculatorAssignmentOption(
-                    item.title,
-                    HeliumNumber.format(item.pointsPossible!, fractionDigits: 1, trimZeros: true),
-                  ),
-                  style: AppStyles.formText(context),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          label: AppLocalizations.of(context).gradeCalculatorAssignmentOption(
+            item.title,
+            HeliumNumber.format(item.pointsPossible!, fractionDigits: 1, trimZeros: true),
           ),
+          iconData: Icons.assignment_outlined,
+          iconColor: widget.courseColor,
         );
       }).toList();
     }
 
     return _eligibleTargetCategories.map((category) {
-      return DropdownMenuItem<int>(
+      return DropdownItemModel<int>(
+        id: category.id,
         value: category.id,
-        child: Row(
-          children: [
-            Icon(Icons.category_outlined, size: 14, color: category.color),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '${category.displayTitle} (${HeliumNumber.formatPercent(category.weight, fractionDigits: 0)})',
-                style: AppStyles.formText(context),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
+        label: '${category.displayTitle} (${HeliumNumber.formatPercent(category.weight, fractionDigits: 0)})',
+        iconData: Icons.category_outlined,
+        iconColor: category.color,
       );
     }).toList();
   }
@@ -429,35 +424,7 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  _hasExplicitWeights
-                      ? AppLocalizations.of(context).gradeCalculatorCategoryLabel
-                      : AppLocalizations.of(context).gradeCalculatorAssignmentLabel,
-                  style: AppStyles.formLabel(context),
-                ),
-                const SizedBox(height: 9),
-                DropdownButtonFormField<int>(
-                  initialValue: _selectedTargetId,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.only(left: 12),
-                    filled: true,
-                    fillColor: context.colorScheme.surface,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
-                    ),
-                  ),
-                  icon: Icon(Icons.keyboard_arrow_down, color: context.colorScheme.primary),
-                  dropdownColor: context.colorScheme.surface,
-                  style: AppStyles.formText(context),
-                  isExpanded: true,
-                  items: _buildTargetItems(),
-                  onChanged: _onTargetChanged,
-                ),
+                _buildTargetDropdown(),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,

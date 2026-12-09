@@ -10,6 +10,7 @@ import 'package:heliumapp/config/dirty_dialog_registry.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/dio_client.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:heliumapp/presentation/core/views/landing_screen.dart';
@@ -79,28 +80,24 @@ void initializeRouter({String? initialLocation}) {
       // External redirects
       GoRoute(
         path: AppRoute.statusRedirect,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: _ExternalRedirect(destination: 'https://status.heliumedu.com')),
+        pageBuilder: (context, state) => const MaterialPage(child: _ExternalRedirect(destination: WebUrl.statusUrl)),
       ),
       GoRoute(
         path: AppRoute.supportRedirect,
         pageBuilder: (context, state) =>
-            const MaterialPage(child: _ExternalRedirect(destination: 'https://www.heliumedu.com/support/')),
+            const MaterialPage(child: _ExternalRedirect(destination: WebUrl.supportPortalUrl)),
       ),
       GoRoute(
         path: AppRoute.contactRedirect,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: _ExternalRedirect(destination: 'https://www.heliumedu.com/contact')),
+        pageBuilder: (context, state) => const MaterialPage(child: _ExternalRedirect(destination: WebUrl.contactUrl)),
       ),
       GoRoute(
         path: AppRoute.docsRedirect,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: _ExternalRedirect(destination: 'https://api.heliumedu.com/docs/')),
+        pageBuilder: (context, state) => const MaterialPage(child: _ExternalRedirect(destination: WebUrl.apiDocsUrl)),
       ),
       GoRoute(
         path: AppRoute.apiRedirect,
-        pageBuilder: (context, state) =>
-            const MaterialPage(child: _ExternalRedirect(destination: 'https://api.heliumedu.com')),
+        pageBuilder: (context, state) => const MaterialPage(child: _ExternalRedirect(destination: WebUrl.apiUrl)),
       ),
       GoRoute(
         path: AppRoute.forgotPasswordScreen,

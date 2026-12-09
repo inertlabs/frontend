@@ -51,6 +51,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<UpdateProfileEvent>(_onUpdateProfile);
     on<EnablePrivateFeedsEvent>(_onEnablePrivateFeeds);
     on<DisablePrivateFeedsEvent>(_onDisablePrivateFeeds);
+    on<RotatePrivateFeedsEvent>(_onRotatePrivateFeeds);
     on<CreateApiTokenEvent>(_onCreateApiToken);
     on<RevokeApiTokenEvent>(_onRevokeApiToken);
     on<RemoveOAuthProviderEvent>(_onRemoveOAuthProvider);
@@ -527,6 +528,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     try {
       await authRepository.disablePrivateFeeds();
+      final UserModel user = await authRepository.getUser();
+
+      emit(AuthProfileFetched(user: user));
+    } on HeliumException catch (e) {
+      emit(
+        AuthError(
+          message: e.displayMessage,
+          code: e.code,
+          httpStatusCode: e.httpStatusCode,
+          parsedError: e.parsedError,
+        ),
+      );
+    } catch (e) {
+      emit(AuthError(message: HeliumException.unexpectedErrorMessage));
+    }
+  }
+
+  Future<void> _onRotatePrivateFeeds(RotatePrivateFeedsEvent event, Emitter<AuthState> emit) async {
+    emit(AuthLoading());
+
+    try {
+      await authRepository.rotatePrivateFeeds();
       final UserModel user = await authRepository.getUser();
 
       emit(AuthProfileFetched(user: user));

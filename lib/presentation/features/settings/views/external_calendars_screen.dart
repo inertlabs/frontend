@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/planner/external_calendar_model.dart';
 import 'package:heliumapp/data/models/planner/request/external_calendar_request_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -103,7 +104,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportExternalCalendarsUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportExternalCalendarsUrl),
               ),
             ),
           ),

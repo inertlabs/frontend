@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:heliumapp/presentation/ui/layout/responsive_center_card.dart';
+import 'package:heliumapp/presentation/ui/layout/unauthenticated_footer.dart';
+import 'package:heliumapp/utils/platform_behavior.dart';
 
 /// Scaffold for full-page unauthenticated screens (sign in, sign up, account
 /// setup). With no bottom navigation, content flows edge-to-edge past the
@@ -22,6 +24,10 @@ class UnauthenticatedScaffold extends StatelessWidget {
   final bool alignTopOnMobile;
   final bool fillHeightOnMobile;
 
+  /// Whether [UnauthenticatedFooter] shows below the content where
+  /// [PlatformBehavior.showsSiteFooter] allows it.
+  final bool showFooter;
+
   const UnauthenticatedScaffold({
     super.key,
     required this.child,
@@ -29,6 +35,7 @@ class UnauthenticatedScaffold extends StatelessWidget {
     this.showCard = true,
     this.alignTopOnMobile = false,
     this.fillHeightOnMobile = false,
+    this.showFooter = true,
   });
 
   @override
@@ -46,6 +53,7 @@ class UnauthenticatedScaffold extends StatelessWidget {
           showCard: showCard,
           alignTopOnMobile: alignTopOnMobile,
           fillHeightOnMobile: fillHeightOnMobile,
+          footer: showFooter && PlatformBehavior.showsSiteFooter(context) ? const UnauthenticatedFooter() : null,
           child: child,
         ),
       ),

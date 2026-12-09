@@ -637,12 +637,10 @@
   "externalEventOpenLinkAction": "Open event link",
   "feedsAssignmentsLabel": "Assignments",
   "feedsClassSchedulesLabel": "Class Schedules",
-  "feedsDisableAllButton": "Disable All",
-  "feedsDisableButton": "Disable",
-  "feedsDisableMessage": "Disabling Feeds will break any existing integrations. Enabling again later will generate new URLs, and will not re-establish these connections. This action cannot be undone.",
-  "feedsDisableTitle": "Disable All Feeds",
-  "feedsDisabledMessage": "Feeds are disabled",
-  "feedsEnableButton": "Enable",
+  "feedsEnabledLabel": "Feeds",
+  "@feedsEnabledLabel": {
+    "description": "Label of the switch that turns Feeds on or off. A feature name."
+  },
   "feedsEventsLabel": "Events",
   "feedsEverythingLabel": "Everything",
   "@feedsEverythingLabel": {
@@ -653,7 +651,27 @@
     "description": "Explains the Feeds settings screen. Feeds is a feature name."
   },
   "feedsLinkCopiedMessage": "Feed link copied.",
-  "feedsSecretWarning": "Keep private feed URLs secret. Disabling and re-enabling Feeds will regenerate their URLs.",
+  "feedsRotateMessage": "Rotating replaces your Feed URLs, so the current ones will stop working and you'll need to subscribe again with the new ones.",
+  "feedsRotateTitle": "Rotate Feed URLs",
+  "feedsSecretWarning": "Keep Feed URLs secret. Rotate them if they're no longer private.",
+  "footerAboutLink": "About Helium",
+  "footerApiLink": "API",
+  "footerPrivacyLink": "Privacy",
+  "@footerPrivacyLink": {
+    "description": "Footer link to the Privacy Policy."
+  },
+  "footerStatusLink": "Service status",
+  "@footerStatusLink": {
+    "description": "Footer link to the page that shows whether Helium is up or having an outage."
+  },
+  "footerSupportLink": "Support",
+  "@footerSupportLink": {
+    "description": "Footer link to Helium's help website."
+  },
+  "footerTermsLink": "Terms",
+  "@footerTermsLink": {
+    "description": "Footer link to the Terms of Service."
+  },
   "forgotPasswordCheckEmailMessage": "Check your email for a link to reset your password.",
   "forgotPasswordInstructions": "Enter the email associated with your account and we'll send you a password reset link.",
   "forgotPasswordSendButton": "Send Reset Link",
@@ -1558,6 +1576,10 @@
   "groupAddButton": "Add Group",
   "@groupAddButton": {
     "description": "Button in a group dropdown that creates a new group (a term grouping classes, or a group of resources)."
+  },
+  "groupAddMenuItem": "Add group",
+  "@groupAddMenuItem": {
+    "description": "Menu item at the end of a group dropdown's list that creates a new group (a term grouping classes, or a group of resources)."
   },
   "importExportCalendarAssignmentsOption": "Assignments",
   "importExportCalendarClassSchedulesOption": "Class Schedules",
@@ -3284,9 +3306,10 @@
   "@shareInfo": {
     "description": "Explains the Share dialog."
   },
+  "shareLearnMoreButton": "Learn More",
   "shareLinkCopiedMessage": "Share link copied.",
   "shareNewGroupOption": "Create a new group",
-  "shareRequestMessage": "{scope, select, group{Add this group to your Helium?} other{Add this class to your Helium?}}",
+  "shareRequestMessage": "{scope, select, group{Add a copy of this group to your Helium?} other{Add a copy of this class to your Helium?}}",
   "@shareRequestMessage": {
     "placeholders": {
       "scope": {
