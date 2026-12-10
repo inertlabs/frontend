@@ -227,7 +227,7 @@ class ExternalCalendarsScreenState extends State<ExternalCalendarsScreen> {
               const SizedBox(width: 8),
               Semantics(
                 container: true,
-                label: AppLocalizations.of(context).externalCalendarShowOnCalendarLabel,
+                label: AppLocalizations.of(context).externalCalendarEnabledLabel,
                 child: Switch.adaptive(
                   value: externalCalendar.shownOnCalendar!,
                   activeTrackColor: context.colorScheme.primary,

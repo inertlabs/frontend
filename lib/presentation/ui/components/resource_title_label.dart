@@ -10,6 +10,7 @@ class ResourceTitleLabel extends StatelessWidget {
   final UserSettingsModel userSettings;
   final bool compact;
   final LabelDeleteAction? deleteAction;
+  final bool fill;
   final TextDecoration? textDecoration;
 
   const ResourceTitleLabel({
@@ -18,6 +19,7 @@ class ResourceTitleLabel extends StatelessWidget {
     required this.userSettings,
     this.compact = false,
     this.deleteAction,
+    this.fill = false,
     this.textDecoration,
   });
 
@@ -25,7 +27,7 @@ class ResourceTitleLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return IntrinsicHeight(
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
@@ -43,6 +45,7 @@ class ResourceTitleLabel extends StatelessWidget {
             ),
           ),
           Flexible(
+            fit: fill ? FlexFit.tight : FlexFit.loose,
             child: Container(
               decoration: BoxDecoration(
                 color: BadgeColors.background(context, userSettings.resourceColor),
@@ -50,10 +53,11 @@ class ResourceTitleLabel extends StatelessWidget {
                 border: Border.all(color: BadgeColors.border(context, userSettings.resourceColor)),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Flexible(
+                    fit: fill ? FlexFit.tight : FlexFit.loose,
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: compact ? 2 : 6),
                       child: Text(

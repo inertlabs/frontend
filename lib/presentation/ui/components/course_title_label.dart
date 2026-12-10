@@ -11,6 +11,7 @@ class CourseTitleLabel extends StatelessWidget {
   final bool compact;
   final IconData? icon;
   final LabelDeleteAction? deleteAction;
+  final bool fill;
 
   const CourseTitleLabel({
     super.key,
@@ -20,13 +21,14 @@ class CourseTitleLabel extends StatelessWidget {
     this.compact = false,
     this.icon,
     this.deleteAction,
+    this.fill = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return IntrinsicHeight(
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showIcon)
@@ -45,6 +47,7 @@ class CourseTitleLabel extends StatelessWidget {
               ),
             ),
           Flexible(
+            fit: fill ? FlexFit.tight : FlexFit.loose,
             child: Container(
               decoration: BoxDecoration(
                 color: BadgeColors.background(context, color),
@@ -54,10 +57,11 @@ class CourseTitleLabel extends StatelessWidget {
                 border: Border.all(color: BadgeColors.border(context, color)),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Flexible(
+                    fit: fill ? FlexFit.tight : FlexFit.loose,
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: compact ? 2 : 6),
                       child: Text(

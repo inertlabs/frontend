@@ -1,11 +1,12 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/courses/dialogs/grade_scale_dialog.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
-import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 
 /// A grade scale picker: a drop-down of [items], a button showing the
@@ -48,12 +49,15 @@ class GradeScaleField extends StatelessWidget {
       initialValue: items.firstWhereOrNull((item) => item.id == selected),
       items: items,
       onChanged: enabled ? _onItemChanged : null,
-      trailingIconButton: HeliumIconButton(
-        onPressed: () => _showBands(context),
-        enabled: bands.isNotEmpty,
-        icon: Icons.table_rows_outlined,
-        label: AppLocalizations.of(context).gradeScaleViewLabel,
-      ),
+      suffixActions: [
+        HeliumFieldAction(
+          icon: Icons.table_rows_outlined,
+          tooltip: AppLocalizations.of(context).gradeScaleViewLabel,
+          color: context.colorScheme.primary,
+          onPressed: () => _showBands(context),
+          enabled: bands.isNotEmpty,
+        ),
+      ],
       helperText: hint ?? (bands.isEmpty ? '' : _topBandSummary(context, bands.last)),
     );
   }

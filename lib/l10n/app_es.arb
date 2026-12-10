@@ -622,16 +622,15 @@
   "externalCalendarCreatedMessage": "Calendario externo creado.",
   "externalCalendarDeletedMessage": "Calendario externo eliminado.",
   "externalCalendarDialogTitle": "Calendario externo",
+  "externalCalendarEnabledLabel": "Activado",
+  "@externalCalendarEnabledLabel": {
+    "description": "Label of the switch that turns an external calendar on or off. An adjective: the calendar is enabled."
+  },
   "externalCalendarNameLabel": "Nombre",
   "externalCalendarNotFoundMessage": "No se encontró el calendario externo.",
-  "externalCalendarShowLabel": "Mostrar",
-  "@externalCalendarShowLabel": {
-    "description": "Short label of the switch that shows the external calendar in the Planner, used on narrow phones."
-  },
-  "externalCalendarShowOnCalendarLabel": "Mostrar en el calendario",
-  "externalCalendarUrlLabel": "URL (iCal)",
+  "externalCalendarUrlLabel": "URL",
   "@externalCalendarUrlLabel": {
-    "description": "Label of the external calendar's web address field. iCal is a calendar file format."
+    "description": "Label of the external calendar's web address field."
   },
   "externalCalendarsAddLabel": "Agregar calendario externo",
   "externalCalendarsEmptyMessage": "Haz clic en \"+\" para agregar un calendario externo",
@@ -1096,7 +1095,7 @@
   },
   "gradeCalculatorTitle": "Calculadora de calif.",
   "@gradeCalculatorTitle": {
-    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name."
+    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name. Keep it to 21 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeCalculatorWhatCouldIGetTab": "¿Qué obtendría?",
   "@gradeCalculatorWhatCouldIGetTab": {
@@ -1282,9 +1281,9 @@
     }
   },
   "gradeScaleFieldLabel": "Escala de calificaciones",
-  "gradeScaleGradeColumn": "Calificación",
+  "gradeScaleGradeColumn": "Calif.",
   "@gradeScaleGradeColumn": {
-    "description": "Grade scale column: the lowest percent for each band."
+    "description": "Grade scale column: the lowest percent for each band. Keep it to 10 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeScaleLetterColumn": "Letra",
   "@gradeScaleLetterColumn": {
@@ -1314,7 +1313,7 @@
   "@gradeScalePointsColumn": {
     "description": "Grade scale column: the grade points for each band."
   },
-  "gradeScaleTopBand": "Calificación máxima: {minGrade} = {points}",
+  "gradeScaleTopBand": "Calif. máxima: {minGrade} = {points}",
   "@gradeScaleTopBand": {
     "description": "Summary of a grade scale's top band: its lowest percent and grade points.",
     "placeholders": {
@@ -1330,7 +1329,7 @@
       }
     }
   },
-  "gradeScaleTopBandWithLetter": "Calificación máxima: {letter} desde {minGrade} = {points}",
+  "gradeScaleTopBandWithLetter": "Calif. máxima: {letter} desde {minGrade} = {points}",
   "@gradeScaleTopBandWithLetter": {
     "description": "Summary of a grade scale's top band: its letter, lowest percent and grade points.",
     "placeholders": {
@@ -1445,7 +1444,7 @@
   "gradesGradeTrendTitle": "Tendencia de calificaciones",
   "gradesGradedColumn": "Calif.",
   "@gradesGradedColumn": {
-    "description": "Column for how many of the category's assignments are graded. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Column for how many of the category's assignments are graded. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesGradedCount": "{count, plural, =1{1 calificada} other{{count} calificadas}}",
   "@gradesGradedCount": {
@@ -1555,14 +1554,9 @@
       }
     }
   },
-  "gradesUngradedAssignmentsLabel": "{count, plural, =1{tarea sin calificar} other{tareas sin calificar}}",
-  "@gradesUngradedAssignmentsLabel": {
-    "description": "Under the count of ungraded assignments, which is shown separately above it; only the words.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "gradesUngradedLabel": "sin calificar",
+  "@gradesUngradedLabel": {
+    "description": "Under the count of ungraded assignments, which is shown separately above it. Keep it to 18 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesUngradedInClassLabel": "{count} en {className}",
   "@gradesUngradedInClassLabel": {
@@ -1577,10 +1571,6 @@
         "description": "The class's title."
       }
     }
-  },
-  "gradesUngradedShortLabel": "sin calificar",
-  "@gradesUngradedShortLabel": {
-    "description": "Under the count of ungraded assignments, on narrow phones."
   },
   "importExportCalendarAssignmentsOption": "Tareas",
   "importExportCalendarClassSchedulesOption": "Horarios de clases",
@@ -1888,7 +1878,7 @@
   },
   "navGradesTabLabel": "Calif.",
   "@navGradesTabLabel": {
-    "description": "Name of the grades tab in the navigation bar and side rail, where space is tight: an abbreviation ending in a period is fine. The screen's title uses the full name."
+    "description": "Name of the grades tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "navKeepHeliumFreeTooltip": "Mantén Helium gratis",
   "@navKeepHeliumFreeTooltip": {
@@ -2008,9 +1998,9 @@
   "@noteSemanticsLabel": {
     "description": "Spoken name of a note's text area."
   },
-  "noteStandaloneLabel": "Independiente",
+  "noteStandaloneLabel": "Sin vincular",
   "@noteStandaloneLabel": {
-    "description": "Label for a note that isn't linked to an assignment, class, event or resource."
+    "description": "Label for a note that isn't linked to an assignment, class, event or resource. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "noteTitleHint": "Título",
   "noteUnlinkLabel": "Desvincular",
@@ -3631,7 +3621,7 @@
   },
   "todosDueColumnHeader": "Entrega",
   "@todosDueColumnHeader": {
-    "description": "Todos and Notebook table column heading for the due date. The column is narrow: keep it short."
+    "description": "Todos and Notebook table column heading for the due date. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "todosEmptyTitle": "Aún no has agregado ninguna tarea",
   "todosExportCsvButton": "Exportar CSV",
@@ -3651,7 +3641,7 @@
   },
   "todosGradeColumnHeader": "Calif.",
   "@todosGradeColumnHeader": {
-    "description": "Todos table column heading for the grade. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Todos table column heading for the grade. Keep it to 6 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "todosHasRemindersTooltip": "Tiene recordatorios",
   "todosNoMatchesMessage": "Ninguna tarea coincide con los filtros o la búsqueda aplicados",

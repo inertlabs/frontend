@@ -622,16 +622,15 @@
   "externalCalendarCreatedMessage": "External calendar created.",
   "externalCalendarDeletedMessage": "External calendar deleted.",
   "externalCalendarDialogTitle": "External Calendar",
+  "externalCalendarEnabledLabel": "Enabled",
+  "@externalCalendarEnabledLabel": {
+    "description": "Label of the switch that turns an external calendar on or off. An adjective: the calendar is enabled."
+  },
   "externalCalendarNameLabel": "Name",
   "externalCalendarNotFoundMessage": "External calendar not found.",
-  "externalCalendarShowLabel": "Show",
-  "@externalCalendarShowLabel": {
-    "description": "Short label of the switch that shows the external calendar in the Planner, used on narrow phones."
-  },
-  "externalCalendarShowOnCalendarLabel": "Show on calendar",
-  "externalCalendarUrlLabel": "URL (iCal)",
+  "externalCalendarUrlLabel": "URL",
   "@externalCalendarUrlLabel": {
-    "description": "Label of the external calendar's web address field. iCal is a calendar file format."
+    "description": "Label of the external calendar's web address field."
   },
   "externalCalendarsAddLabel": "Add external calendar",
   "externalCalendarsEmptyMessage": "Click \"+\" to add an external calendar",
@@ -1096,7 +1095,7 @@
   },
   "gradeCalculatorTitle": "Grade Calculator",
   "@gradeCalculatorTitle": {
-    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name."
+    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name. Keep it to 21 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeCalculatorWhatCouldIGetTab": "What Could I Get?",
   "@gradeCalculatorWhatCouldIGetTab": {
@@ -1284,7 +1283,7 @@
   "gradeScaleFieldLabel": "Grade scale",
   "gradeScaleGradeColumn": "Grade",
   "@gradeScaleGradeColumn": {
-    "description": "Grade scale column: the lowest percent for each band."
+    "description": "Grade scale column: the lowest percent for each band. Keep it to 10 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeScaleLetterColumn": "Letter",
   "@gradeScaleLetterColumn": {
@@ -1445,7 +1444,7 @@
   "gradesGradeTrendTitle": "Grade Trend",
   "gradesGradedColumn": "Graded",
   "@gradesGradedColumn": {
-    "description": "Column for how many of the category's assignments are graded. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Column for how many of the category's assignments are graded. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesGradedCount": "{count, plural, =1{1 graded} other{{count} graded}}",
   "@gradesGradedCount": {
@@ -1555,14 +1554,9 @@
       }
     }
   },
-  "gradesUngradedAssignmentsLabel": "{count, plural, =1{ungraded assignment} other{ungraded assignments}}",
-  "@gradesUngradedAssignmentsLabel": {
-    "description": "Under the count of ungraded assignments, which is shown separately above it; only the words.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "gradesUngradedLabel": "ungraded",
+  "@gradesUngradedLabel": {
+    "description": "Under the count of ungraded assignments, which is shown separately above it. Keep it to 18 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesUngradedInClassLabel": "{count} in {className}",
   "@gradesUngradedInClassLabel": {
@@ -1577,10 +1571,6 @@
         "description": "The class's title."
       }
     }
-  },
-  "gradesUngradedShortLabel": "ungraded",
-  "@gradesUngradedShortLabel": {
-    "description": "Under the count of ungraded assignments, on narrow phones."
   },
   "importExportCalendarAssignmentsOption": "Assignments",
   "importExportCalendarClassSchedulesOption": "Class Schedules",
@@ -1888,7 +1878,7 @@
   },
   "navGradesTabLabel": "Grades",
   "@navGradesTabLabel": {
-    "description": "Name of the grades tab in the navigation bar and side rail, where space is tight: an abbreviation ending in a period is fine. The screen's title uses the full name."
+    "description": "Name of the grades tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "navKeepHeliumFreeTooltip": "Keep Helium Free",
   "@navKeepHeliumFreeTooltip": {
@@ -2010,7 +2000,7 @@
   },
   "noteStandaloneLabel": "Standalone",
   "@noteStandaloneLabel": {
-    "description": "Label for a note that isn't linked to an assignment, class, event or resource."
+    "description": "Label for a note that isn't linked to an assignment, class, event or resource. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "noteTitleHint": "Title",
   "noteUnlinkLabel": "Unlink",
@@ -3631,7 +3621,7 @@
   },
   "todosDueColumnHeader": "Due",
   "@todosDueColumnHeader": {
-    "description": "Todos and Notebook table column heading for the due date. The column is narrow: keep it short."
+    "description": "Todos and Notebook table column heading for the due date. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "todosEmptyTitle": "You haven't added any assignments yet",
   "todosExportCsvButton": "Export CSV",
@@ -3651,7 +3641,7 @@
   },
   "todosGradeColumnHeader": "Grade",
   "@todosGradeColumnHeader": {
-    "description": "Todos table column heading for the grade. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Todos table column heading for the grade. Keep it to 6 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "todosHasRemindersTooltip": "Has reminders",
   "todosNoMatchesMessage": "No assignments match the applied filters or search",
