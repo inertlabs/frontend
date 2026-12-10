@@ -3,7 +3,9 @@
 //   platform/bin/refresh-timezones.py
 // IANA release: 2026f
 
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
+import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/utils/time_zone_names.dart';
 
 class TimeZoneConstants {
   static final List<String> all = [
@@ -469,10 +471,18 @@ class TimeZoneConstants {
     'UTC',
   ];
 
-  static String _humanize(String tz) => tz.replaceAll('_', ' ').replaceAll('/', ' / ');
+  static final Map<String, List<DropdownItemModel<String>>> _itemsByLocale = {};
 
-  static final List<DropDownItem<String>> items = List.generate(
-    all.length,
-    (i) => DropDownItem(id: i, value: all[i], label: _humanize(all[i])),
+  static List<DropdownItemModel<String>> itemsFor(AppLocalizations l10n) => _itemsByLocale.putIfAbsent(
+    l10n.localeName,
+    () => List.generate(
+      all.length,
+      (i) => DropdownItemModel(
+        id: i,
+        value: all[i],
+        label: TimeZoneNames.labelFor(l10n, all[i]),
+        searchText: TimeZoneNames.englishLabelFor(all[i]),
+      ),
+    ),
   );
 }

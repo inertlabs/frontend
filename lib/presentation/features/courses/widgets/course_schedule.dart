@@ -171,8 +171,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
 
   /// A list-load failure, as opposed to a create/delete failure (which must not
   /// discard the loaded list).
-  bool _isFetchFailure(CourseState state) =>
-      state is CoursesError && state.origin == EventOrigin.subScreen && _isLoading;
+  bool _isFetchFailure(CourseState state) => state is CourseScheduleScreenDataFailed && _isLoading;
 
   Widget _buildContent(BuildContext context) {
     if (_isLoading) {

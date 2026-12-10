@@ -14,6 +14,7 @@ import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/dirty_dialog_registry.dart';
 import 'package:heliumapp/core/analytics_service.dart';
+import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/core/note_draft_store.dart';
 import 'package:heliumapp/core/unconfirmed_note_saves.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
@@ -46,6 +47,7 @@ import 'package:heliumapp/presentation/ui/components/resource_title_label.dart';
 import 'package:heliumapp/presentation/features/shared/widgets/core/linked_note_form.dart';
 import 'package:heliumapp/presentation/ui/feedback/conflict_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/discard_changes_scope.dart';
+import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
@@ -257,6 +259,11 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
     _registerDirtyGuard();
     router.routerDelegate.addListener(_syncFromUrl);
 
+    _fetchScreenData();
+    _startAutoPull();
+  }
+
+  void _fetchScreenData() {
     context.read<NoteBloc>().add(
       FetchNoteScreenDataEvent(
         origin: EventOrigin.subScreen,
@@ -267,7 +274,14 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         linkCourseId: widget.linkCourseId,
       ),
     );
-    _startAutoPull();
+  }
+
+  void _reloadScreenData() {
+    setState(() {
+      screenError = null;
+      isLoading = true;
+    });
+    _fetchScreenData();
   }
 
   @override
@@ -516,8 +530,13 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
               _showLinkPicker = false;
             });
             if (!isShowingErrorCard) {
-              showSnackBar(context, state.message!, type: SnackType.error);
+              showSnackBar(context, state.message!, type: SnackType.error, onReload: _openLinkPicker);
             }
+          } else if (state is NoteScreenDataFailed && _isOwnScreenDataRequest(state)) {
+            setState(() {
+              isLoading = false;
+              screenError = state.message ?? HeliumException.unexpectedErrorMessage;
+            });
           } else if (state is NotesError) {
             if (isLoading) {
               showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
@@ -547,8 +566,6 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
               }
               _handleAutoSaveError(canRetry: state.canRetry);
             }
-          } else if (state is NoteScreenDataFailed && _isOwnScreenDataRequest(state)) {
-            setState(() => isLoading = false);
           } else if (state is NoteScreenDataFetched && _isOwnScreenDataRequest(state)) {
             setState(() {
               _linkedEntityType = state.linkedEntityType;
@@ -658,6 +675,10 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
   Widget buildMainArea(BuildContext context) {
     if (isLoading) {
       return const LoadingIndicator();
+    }
+
+    if (screenError != null) {
+      return ErrorCard(message: screenError!, source: 'note_add_screen', onReload: _reloadScreenData);
     }
 
     final isCompact = Responsive.useCompactLayout(context);
@@ -962,6 +983,15 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
     );
   }
 
+  void _openLinkPicker() {
+    if (!mounted || _showLinkPicker || _isLinking) return;
+    setState(() {
+      _showLinkPicker = true;
+      _isPickerLoading = true;
+    });
+    context.read<NoteBloc>().add(FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen, currentNoteId: _note?.id));
+  }
+
   void _setLinkedEntityFrom(NoteModel note) {
     _linkedEntityType = note.linkedEntityType.isEmpty ? null : note.linkedEntityType;
     _linkedEntityTitle = note.linkedEntityTitle;
@@ -1225,17 +1255,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
       return MouseRegion(
         cursor: (_showLinkPicker || _isLinking) ? SystemMouseCursors.basic : SystemMouseCursors.click,
         child: GestureDetector(
-          onTap: (_showLinkPicker || _isLinking)
-              ? null
-              : () {
-                  setState(() {
-                    _showLinkPicker = true;
-                    _isPickerLoading = true;
-                  });
-                  context.read<NoteBloc>().add(
-                    FetchLinkableEntitiesEvent(origin: EventOrigin.subScreen, currentNoteId: _note?.id),
-                  );
-                },
+          onTap: (_showLinkPicker || _isLinking) ? null : _openLinkPicker,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(

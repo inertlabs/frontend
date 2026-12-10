@@ -3,7 +3,7 @@
 //   platform/bin/sync-shared-constants.py
 
 import 'package:heliumapp/config/locale_notifier.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/utils/dropdown_extensions.dart';
 
 class ResourceConstants {
@@ -25,7 +25,7 @@ class ResourceConstants {
     ];
   }
 
-  static List<DropDownItem<String>> get statusItems => statusLabels.toDropDownItems();
+  static List<DropdownItemModel<String>> get statusItems => statusLabels.toDropdownItems();
 
   static List<String> get conditionLabels {
     final l10n = LocaleNotifier().localizations;
@@ -42,5 +42,5 @@ class ResourceConstants {
     ];
   }
 
-  static List<DropDownItem<String>> get conditionItems => conditionLabels.toDropDownItems();
+  static List<DropdownItemModel<String>> get conditionItems => conditionLabels.toDropdownItems();
 }

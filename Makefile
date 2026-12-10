@@ -19,8 +19,10 @@ else
 endif
 ifeq ($(ENVIRONMENT),dev-local)
     PROJECT_API_HOST ?= http://localhost:8000
+    PROJECT_APP_HOST ?= http://localhost:8080
 else
     PROJECT_API_HOST ?= https://api.$(ENVIRONMENT_PREFIX)heliumedu.com
+    PROJECT_APP_HOST ?= https://app.$(ENVIRONMENT_PREFIX)heliumedu.com
 endif
 
 RELEASE_ARGS :=
@@ -40,6 +42,11 @@ ifeq ($(origin PROJECT_API_HOST),command line)
     RELEASE_ARGS += --dart-define=PROJECT_API_HOST=$(PROJECT_API_HOST)
 else ifndef RELEASE_VERSION
     RELEASE_ARGS += --dart-define=PROJECT_API_HOST=$(PROJECT_API_HOST)
+endif
+ifeq ($(origin PROJECT_APP_HOST),command line)
+    RELEASE_ARGS += --dart-define=PROJECT_APP_HOST=$(PROJECT_APP_HOST)
+else ifndef RELEASE_VERSION
+    RELEASE_ARGS += --dart-define=PROJECT_APP_HOST=$(PROJECT_APP_HOST)
 endif
 ifdef SENTRY_ENVIRONMENT
     RELEASE_ARGS += --dart-define=SENTRY_ENVIRONMENT=$(SENTRY_ENVIRONMENT)
@@ -72,6 +79,7 @@ ifneq ($(HEADLESS),false)
     RUN_ARGS += -d web-server
 endif
 RUN_ARGS += --dart-define=PROJECT_API_HOST=$(PROJECT_API_HOST)
+RUN_ARGS += --dart-define=PROJECT_APP_HOST=$(PROJECT_APP_HOST)
 ifdef LOG_LEVEL
     RUN_ARGS += --dart-define=LOG_LEVEL=$(LOG_LEVEL)
 endif
@@ -257,14 +265,17 @@ check: install
 	$(FLUTTER_DART) format --output=none --set-exit-if-changed $(DART_SOURCES)
 	flutter gen-l10n
 	python3 bin/check-ui-literals.py
+	python3 bin/check-helium-widgets.py
 	python3 bin/check-unused-messages.py
 	python3 bin/check-untranslated-messages.py
+	python3 bin/sync-arb-metadata.py --check
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart .dart_tool/forwarding_localizations.dart
 	@diff -u lib/utils/forwarding_localizations.dart .dart_tool/forwarding_localizations.dart || \
 		{ echo "lib/utils/forwarding_localizations.dart is out of date: run make generate-forwarding-localizations"; exit 1; }
 
 format: install
 	$(FLUTTER_DART) format $(DART_SOURCES)
+	python3 bin/sync-arb-metadata.py
 
 generate-forwarding-localizations: install
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart

@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_theme.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/data/models/planner/resource_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
@@ -69,7 +69,7 @@ class ResourceDetailsState extends State<ResourceDetails>
   final FocusNode _notesFocusNode = FocusNode();
 
   List<CourseModel> _courses = [];
-  List<DropDownItem<ResourceGroupModel>> _groupItems = [];
+  List<DropdownItemModel<ResourceGroupModel>> _groupItems = [];
   ResourceModel? _resource;
   bool isLoading = true;
   String? _error;
@@ -383,7 +383,7 @@ class ResourceDetailsState extends State<ResourceDetails>
     final List<ResourceGroupModel> resourceGroups = state.resourceGroups;
     Sort.byTitle(resourceGroups);
     _groupItems = resourceGroups
-        .map((g) => DropDownItem<ResourceGroupModel>(id: g.id, value: g, label: g.title))
+        .map((g) => DropdownItemModel<ResourceGroupModel>(id: g.id, value: g, label: g.title))
         .toList();
 
     if (widget.isEdit) {

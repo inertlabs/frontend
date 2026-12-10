@@ -17,6 +17,9 @@ class HeliumIconButton extends StatelessWidget {
   final double? minimumSize;
   final VisualDensity? visualDensity;
   final bool filled;
+  final bool selected;
+  final bool showBorder;
+  final bool _outlined;
 
   const HeliumIconButton({
     super.key,
@@ -32,13 +35,36 @@ class HeliumIconButton extends StatelessWidget {
     this.minimumSize,
     this.visualDensity,
     this.filled = true,
-  });
+  }) : selected = false,
+       showBorder = true,
+       _outlined = false;
+
+  const HeliumIconButton.outlined({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+    this.showTooltip = true,
+    this.size,
+    this.minimumSize,
+    this.selected = false,
+    this.showBorder = true,
+  }) : enabled = true,
+       color = null,
+       backgroundColor = null,
+       iconColor = null,
+       visualDensity = null,
+       filled = false,
+       _outlined = true;
 
   static double defaultIconSize(BuildContext context) =>
       Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24);
 
   @override
   Widget build(BuildContext context) {
+    if (_outlined) {
+      return _buildOutlined(context);
+    }
     final useSize = size ?? defaultIconSize(context);
 
     // Solid-fill variant: callers pass `backgroundColor` to mirror
@@ -75,6 +101,21 @@ class HeliumIconButton extends StatelessWidget {
           ? BoxConstraints(minWidth: minimumSize!, minHeight: minimumSize!)
           : const BoxConstraints(),
       visualDensity: visualDensity,
+    );
+  }
+
+  Widget _buildOutlined(BuildContext context) {
+    return IconButton.outlined(
+      onPressed: onPressed,
+      tooltip: showTooltip ? label : null,
+      icon: Icon(icon, size: size, semanticLabel: showTooltip ? null : label),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: minimumSize == null ? null : Size.square(minimumSize!),
+        backgroundColor: selected ? context.colorScheme.primary : null,
+        foregroundColor: selected ? context.colorScheme.onPrimary : null,
+        side: showBorder ? BorderSide(color: context.colorScheme.primary) : BorderSide.none,
+      ),
     );
   }
 }

@@ -277,10 +277,10 @@ packages:
     dependency: "direct main"
     description:
       name: double_feature
-      sha256: "88394e8965a18d371b3b02bbeb904aa3d277321e81421b4d0195d75c8e316ac5"
+      sha256: "892a0283a65e48f7545fc284cf23d4217977cebc414a3c37e4160ac54e0d4253"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.1.1"
   equatable:
     dependency: transitive
     description:

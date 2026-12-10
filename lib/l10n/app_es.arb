@@ -231,6 +231,7 @@
   },
   "commonReloadButton": "Recargar",
   "commonRemoveLabel": "Eliminar",
+  "commonRotatedMessage": "Renovación completada.",
   "commonSearchHint": "Buscar ...",
   "commonSupportPortalButton": "Portal de soporte",
   "@commonSupportPortalButton": {
@@ -637,12 +638,10 @@
   "externalEventOpenLinkAction": "Abrir enlace del evento",
   "feedsAssignmentsLabel": "Tareas",
   "feedsClassSchedulesLabel": "Horarios de clases",
-  "feedsDisableAllButton": "Desactivar todo",
-  "feedsDisableButton": "Desactivar",
-  "feedsDisableMessage": "Desactivar los enlaces de calendario interrumpirá cualquier integración existente. Si los vuelves a activar más adelante, se generarán nuevos enlaces y no se restablecerán estas conexiones. Esta acción no se puede deshacer.",
-  "feedsDisableTitle": "Desactivar todos los enlaces",
-  "feedsDisabledMessage": "Los enlaces de calendario están desactivados",
-  "feedsEnableButton": "Activar",
+  "feedsEnabledLabel": "Enlaces de calendario",
+  "@feedsEnabledLabel": {
+    "description": "Label of the switch that turns Feeds on or off. A feature name."
+  },
   "feedsEventsLabel": "Eventos",
   "feedsEverythingLabel": "Todo",
   "@feedsEverythingLabel": {
@@ -653,10 +652,30 @@
     "description": "Explains the Feeds settings screen. Feeds is a feature name."
   },
   "feedsLinkCopiedMessage": "Enlace del calendario copiado.",
-  "feedsSecretWarning": "Mantén en secreto los enlaces privados. Si desactivas y vuelves a activar los enlaces de calendario, se regenerarán.",
+  "feedsRotateMessage": "Al renovarlos, se reemplazan tus enlaces de calendario, así que los actuales dejarán de funcionar y tendrás que volver a suscribirte con los nuevos.",
+  "feedsRotateTitle": "Renovar enlaces de calendario",
+  "feedsSecretWarning": "Mantén en secreto tus enlaces de calendario. Renuévalos si dejan de ser privados.",
+  "footerAboutLink": "Acerca de Helium",
+  "footerApiLink": "API",
+  "footerPrivacyLink": "Privacidad",
+  "@footerPrivacyLink": {
+    "description": "Footer link to the Privacy Policy."
+  },
+  "footerStatusLink": "Estado del servicio",
+  "@footerStatusLink": {
+    "description": "Footer link to the page that shows whether Helium is up or having an outage."
+  },
+  "footerSupportLink": "Soporte",
+  "@footerSupportLink": {
+    "description": "Footer link to Helium's help website."
+  },
+  "footerTermsLink": "Términos",
+  "@footerTermsLink": {
+    "description": "Footer link to the Terms of Service."
+  },
   "forgotPasswordCheckEmailMessage": "Busca en tu correo electrónico un enlace para restablecer tu contraseña.",
   "forgotPasswordInstructions": "Escribe el correo electrónico asociado a tu cuenta y te enviaremos un enlace para restablecer la contraseña.",
-  "forgotPasswordSendButton": "Enviar enlace de restablecimiento",
+  "forgotPasswordSendButton": "Enviar enlace",
   "forgotPasswordSentDetail": "Si existe una cuenta con contraseña para esa dirección, recibirás en breve un enlace para restablecerla.",
   "forgotPasswordTitle": "¿Olvidaste tu contraseña?",
   "formConfirmPasswordRequiredError": "Vuelve a escribir la contraseña",
@@ -1559,6 +1578,10 @@
   "@groupAddButton": {
     "description": "Button in a group dropdown that creates a new group (a term grouping classes, or a group of resources)."
   },
+  "groupAddMenuItem": "Agregar grupo",
+  "@groupAddMenuItem": {
+    "description": "Menu item at the end of a group dropdown's list that creates a new group (a term grouping classes, or a group of resources)."
+  },
   "importExportCalendarAssignmentsOption": "Tareas",
   "importExportCalendarClassSchedulesOption": "Horarios de clases",
   "importExportCalendarEventsOption": "Eventos",
@@ -2387,7 +2410,7 @@
   "preferencesNumberFormatLabel": "Formato de número",
   "preferencesOnTrackDescription": "Cuánto puede desviarse tu trabajo del ritmo y seguir en buen camino, y cuánto por encima del umbral de riesgo una calificación se muestra como advertencia",
   "@preferencesOnTrackDescription": {
-    "description": "Help text under the on-track tolerance field. On Track is a grade status."
+    "description": "Help text under the on-track tolerance field. On Track is a status of the Progress vs. Pace widget on the Grades screen."
   },
   "preferencesOnTrackLabel": "Margen para ir en buen camino (%)",
   "preferencesPlannerSection": "PLANIFICADOR",
@@ -2720,7 +2743,20 @@
   "recurrenceScopeMoveEventTitle": "Mover evento recurrente",
   "recurrenceScopeThisOption": "Esta repetición",
   "recurrenceStopRepeatingMessage": "{item, select, assignment{Se eliminarán las demás repeticiones de esta tarea. Se conservarán las que hayas completado o modificado por separado.} event{Se eliminarán las demás repeticiones de este evento. Se conservarán las que hayas modificado por separado.} other{Se eliminarán las demás repeticiones. Se conservarán las que hayas modificado por separado.}}",
+  "@recurrenceStopRepeatingMessage": {
+    "description": "Confirms setting an occurrence of a repeating item to Does not repeat, which keeps only that occurrence.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What stops repeating: assignment or event."
+      }
+    }
+  },
   "recurrenceStopRepeatingTitle": "Dejar de repetir",
+  "@recurrenceStopRepeatingTitle": {
+    "description": "Title and confirm button of the dialog shown before a repeating item stops repeating."
+  },
   "recurrenceTimes": "{schedule}, {count, plural, =1{una vez} other{{count} veces}}",
   "@recurrenceTimes": {
     "description": "Adds how many times an item repeats before stopping.",
@@ -3156,7 +3192,7 @@
   "securityRevokeTokenTitle": "Revocar token de API",
   "securityRotateButton": "Renovar",
   "@securityRotateButton": {
-    "description": "Button that replaces the API token with a new one."
+    "description": "Button that replaces an API token or share link with a new one, so the old one stops working."
   },
   "securityRotateTokenMessage": "Al renovarlo, se reemplaza tu token actual, así que todo lo que lo use dejará de funcionar hasta que le des el nuevo.",
   "securityRotateTokenTitle": "Renovar token de API",
@@ -3271,9 +3307,10 @@
   "@shareInfo": {
     "description": "Explains the Share dialog."
   },
+  "shareLearnMoreButton": "Más información",
   "shareLinkCopiedMessage": "Enlace para compartir copiado.",
   "shareNewGroupOption": "Crear un nuevo grupo",
-  "shareRequestMessage": "{scope, select, group{¿Agregar este grupo a tu Helium?} other{¿Agregar esta clase a tu Helium?}}",
+  "shareRequestMessage": "{scope, select, group{¿Agregar una copia de este grupo a tu Helium?} other{¿Agregar una copia de esta clase a tu Helium?}}",
   "@shareRequestMessage": {
     "placeholders": {
       "scope": {
@@ -3448,6 +3485,106 @@
   },
   "supportHeliumRateHint": "Ayuda a otros estudiantes a encontrar Helium.",
   "supportHeliumRateTitle": "Califica Helium",
+  "timeZoneNameAlaska": "Alaska",
+  "@timeZoneNameAlaska": {
+    "description": "Time zone (Alaska Time)."
+  },
+  "timeZoneNameArizona": "Arizona",
+  "@timeZoneNameArizona": {
+    "description": "Time zone (Arizona Time)."
+  },
+  "timeZoneNameAtlantic": "Atlántico",
+  "@timeZoneNameAtlantic": {
+    "description": "Time zone (Atlantic Time)."
+  },
+  "timeZoneNameCentral": "Central",
+  "@timeZoneNameCentral": {
+    "description": "Time zone (Central Time)."
+  },
+  "timeZoneNameEastern": "Este",
+  "@timeZoneNameEastern": {
+    "description": "Time zone (Eastern Time)."
+  },
+  "timeZoneNameHawaii": "Hawái",
+  "@timeZoneNameHawaii": {
+    "description": "Time zone (Hawaii Time)."
+  },
+  "timeZoneNameMountain": "Montaña",
+  "@timeZoneNameMountain": {
+    "description": "Time zone (Mountain Time)."
+  },
+  "timeZoneNameNewfoundland": "Terranova",
+  "@timeZoneNameNewfoundland": {
+    "description": "Time zone (Newfoundland Time)."
+  },
+  "timeZoneNamePacific": "Pacífico",
+  "@timeZoneNamePacific": {
+    "description": "Time zone (Pacific Time)."
+  },
+  "timeZoneRegionAfrica": "África",
+  "@timeZoneRegionAfrica": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAmerica": "América",
+  "@timeZoneRegionAmerica": {
+    "description": "Time zone region (the Americas)."
+  },
+  "timeZoneRegionAntarctica": "Antártida",
+  "@timeZoneRegionAntarctica": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionArctic": "Ártico",
+  "@timeZoneRegionArctic": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAsia": "Asia",
+  "@timeZoneRegionAsia": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAtlantic": "Atlántico",
+  "@timeZoneRegionAtlantic": {
+    "description": "Time zone region (the Atlantic Ocean)."
+  },
+  "timeZoneRegionAustralia": "Australia",
+  "@timeZoneRegionAustralia": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionCanada": "Canadá",
+  "@timeZoneRegionCanada": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionEurope": "Europa",
+  "@timeZoneRegionEurope": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionIndian": "Índico",
+  "@timeZoneRegionIndian": {
+    "description": "Time zone region (the Indian Ocean)."
+  },
+  "timeZoneRegionPacific": "Pacífico",
+  "@timeZoneRegionPacific": {
+    "description": "Time zone region (the Pacific Ocean)."
+  },
+  "timeZoneRegionUs": "EE. UU.",
+  "@timeZoneRegionUs": {
+    "description": "Time zone region (the United States). Use the short form."
+  },
+  "timeZoneSubregionArgentina": "Argentina",
+  "@timeZoneSubregionArgentina": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionIndiana": "Indiana",
+  "@timeZoneSubregionIndiana": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionKentucky": "Kentucky",
+  "@timeZoneSubregionKentucky": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionNorthDakota": "Dakota del Norte",
+  "@timeZoneSubregionNorthDakota": {
+    "description": "Time zone subregion."
+  },
   "todosCategoryColumn": "Categoría",
   "todosClassColumn": "Clase",
   "todosCompletedColumn": "Completada",
@@ -3536,7 +3673,7 @@
   "verifyEmailCodeHint": "Código de verificación",
   "verifyEmailCodeLengthError": "Introduce el código de 6 dígitos",
   "verifyEmailInstructions": "Introduce el código de verificación que te hemos enviado por correo electrónico para completar tu registro.",
-  "verifyEmailResendButton": "Reenviar correo electrónico de verificación",
+  "verifyEmailResendButton": "Reenviar correo",
   "verifyEmailSubmitButton": "Verificar e iniciar sesión",
   "verifyEmailTitle": "Verificar correo electrónico",
   "whatsNewDismissButton": "¡Adelante!",

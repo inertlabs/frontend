@@ -95,7 +95,8 @@ Google, Apple, and Microsoft sign-in go through Firebase. To offer them:
 The sign-in and sign-up screens only show the providers your `platform` lists in `/info/`, so without Firebase only
 email and password sign-in appears.
 
-The mobile apps use the same build variables, but publishing them also means your own app IDs (in place of
+The mobile apps use the same build variables, plus `PROJECT_APP_HOST`, the host your web app is served from, which
+their share links point to (the web app uses its own host). Publishing them also means your own app IDs (in place of
 `com.heliumedu.heliumapp`), Firebase config files (`ios/Runner/GoogleService-Info.plist`,
 `android/app/google-services.json`), app-link domains (`ios/Runner/Runner.entitlements`,
 `android/app/src/main/AndroidManifest.xml`) and their verification files (`web/.well-known/`), signing, and store

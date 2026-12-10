@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/helium_exception.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
@@ -123,11 +123,11 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   List<CourseGroupModel> _courseGroups = [];
   bool _isOutsideTodosWindow = false;
   List<CourseModel> _courses = [];
-  List<DropDownItem<CourseModel>> _courseItems = [];
+  List<DropdownItemModel<CourseModel>> _courseItems = [];
   CourseModel? _itemCourse;
   List<CourseScheduleModel> _courseSchedules = [];
   List<CategoryModel> _categories = [];
-  List<DropDownItem<CategoryModel>> _categoryItems = [];
+  List<DropdownItemModel<CategoryModel>> _categoryItems = [];
   Set<int> _weightedCourseIds = {};
   List<ResourceModel> _resources = [];
   String? _preferredCategoryName;
@@ -949,17 +949,17 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       for (int i = 0; i < sortedCourses.length; i++) {
         final course = sortedCourses[i];
         if (i > 0 && course.courseGroup != sortedCourses[i - 1].courseGroup) {
-          _courseItems.add(DropDownItem(id: -1, isDivider: true));
+          _courseItems.add(DropdownItemModel(id: -1, isDivider: true));
         }
         _courseItems.add(
-          DropDownItem(id: course.id, value: course, iconData: Icons.school_outlined, iconColor: course.color),
+          DropdownItemModel(id: course.id, value: course, iconData: Icons.school_outlined, iconColor: course.color),
         );
       }
       _itemCourse = state.itemCourse;
       final itemCourse = _itemCourse;
       if (itemCourse != null && !_courseItems.any((item) => item.id == itemCourse.id)) {
         _courseItems.add(
-          DropDownItem(
+          DropdownItemModel(
             id: itemCourse.id,
             value: itemCourse,
             iconData: Icons.school_outlined,
@@ -973,7 +973,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       _weightedCourseIds = _categories.where((c) => c.weight > 0).map((c) => c.course).toSet();
       _categoryItems = _categories
           .map(
-            (c) => DropDownItem(
+            (c) => DropdownItemModel(
               id: c.id,
               value: c,
               label: _weightedCourseIds.contains(c.course)

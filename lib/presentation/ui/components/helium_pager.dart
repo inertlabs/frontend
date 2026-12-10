@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -209,14 +209,14 @@ class HeliumPager extends StatelessWidget {
   }
 
   Widget _buildItemsPerPageDropdown(BuildContext context) {
-    final dropDownItems = itemsPerPageOptions.map((value) {
-      return DropDownItem<String>(
+    final dropdownItems = itemsPerPageOptions.map((value) {
+      return DropdownItemModel<String>(
         id: value,
         value: value == -1 ? AppLocalizations.of(context).pagerAllOption : value.toString(),
       );
     }).toList();
 
-    final currentItem = dropDownItems.firstWhere((item) => item.id == itemsPerPage, orElse: () => dropDownItems.first);
+    final currentItem = dropdownItems.firstWhere((item) => item.id == itemsPerPage, orElse: () => dropdownItems.first);
 
     return Row(
       children: [
@@ -231,7 +231,7 @@ class HeliumPager extends StatelessWidget {
           width: 100,
           child: HeliumDropdown<String>(
             initialValue: currentItem,
-            items: dropDownItems,
+            items: dropdownItems,
             onChanged: (newItem) {
               if (newItem != null) {
                 onItemsPerPageChanged!(newItem.id);

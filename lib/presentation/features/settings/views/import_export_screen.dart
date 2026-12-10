@@ -15,8 +15,9 @@ import 'package:heliumapp/core/api_url.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/dio_error_mapper.dart';
 import 'package:heliumapp/core/helium_exception.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -30,8 +31,8 @@ import 'package:heliumapp/presentation/features/shared/bloc/info/info_state.dart
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
+import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -85,7 +86,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return HeliumFullScreenScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -97,7 +98,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportImportExportUrl),
+                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportImportExportUrl),
               ),
             ),
           ),
@@ -185,141 +186,100 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     );
   }
 
-  InputDecoration _pickerDecoration(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
-    );
-    return InputDecoration(
-      contentPadding: const EdgeInsets.only(left: 12),
-      filled: true,
-      fillColor: context.colorScheme.surface,
-      enabledBorder: border,
-      focusedBorder: border,
-      disabledBorder: border,
-    );
-  }
-
   Widget _buildTargetPicker(BuildContext context) {
+    final items = _buildTargetItems(context);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(AppLocalizations.of(context).importExportDestinationLabel, style: AppStyles.formLabel(context)),
-          const SizedBox(height: 9),
-          // The same field while loading (disabled, a spinner for its arrow), so the
-          // layout doesn't shift when the destinations arrive.
-          DropdownButtonFormField<_ImportTarget>(
-            key: ValueKey((_selectedFileName, _isLoadingTargets)),
-            initialValue: _selectedTarget,
-            isExpanded: true,
-            hint: Text(AppLocalizations.of(context).importExportDestinationHint, style: AppStyles.formText(context)),
-            decoration: _pickerDecoration(context),
-            icon: _isLoadingTargets
-                ? const SizedBox.square(
-                    dimension: 24,
-                    child: Padding(padding: EdgeInsets.all(4), child: CircularProgressIndicator(strokeWidth: 2)),
-                  )
-                : Icon(Icons.keyboard_arrow_down, color: context.colorScheme.primary),
-            dropdownColor: context.colorScheme.surface,
-            style: AppStyles.formText(context),
-            items: _buildTargetItems(context),
-            onChanged: _isLoadingTargets
-                ? null
-                : (target) {
-                    if (target == null) return;
-                    setState(() => _selectedTarget = target);
-                  },
-          ),
-        ],
+      // The same field while loading (disabled, a spinner for its arrow), so the
+      // layout doesn't shift when the destinations arrive.
+      child: HeliumDropdown<_ImportTarget>(
+        key: ValueKey((_selectedFileName, _isLoadingTargets)),
+        label: AppLocalizations.of(context).importExportDestinationLabel,
+        hint: AppLocalizations.of(context).importExportDestinationHint,
+        isLoading: _isLoadingTargets,
+        initialValue: items.firstWhereOrNull((item) => !item.isDivider && item.value == _selectedTarget),
+        items: items,
+        onChanged: _isLoadingTargets
+            ? null
+            : (item) {
+                final target = item?.value;
+                if (target == null) return;
+                setState(() => _selectedTarget = target);
+              },
       ),
     );
   }
 
-  List<DropdownMenuItem<_ImportTarget>> _buildTargetItems(BuildContext context) {
+  List<DropdownItemModel<_ImportTarget>> _buildTargetItems(BuildContext context) {
     if (!_selectedIsIcs) return _buildCourseGroupTargetItems(context);
 
-    final items = <DropdownMenuItem<_ImportTarget>>[];
+    final items = <DropdownItemModel<_ImportTarget>>[];
 
     for (var i = 0; i < _courseGroups.length; i++) {
       final group = _courseGroups[i];
-      if (i > 0) items.add(_dividerItem(context));
+      if (i > 0) items.add(DropdownItemModel(id: items.length, isDivider: true));
       items.add(
-        DropdownMenuItem(
-          enabled: false,
+        DropdownItemModel(
+          id: items.length,
           value: _ImportTarget(_TargetKind.header, group.id),
-          child: Text(group.title, style: AppStyles.formLabel(context)),
+          label: group.title,
+          isHeader: true,
         ),
       );
       items.add(
-        DropdownMenuItem(
+        DropdownItemModel(
+          id: items.length,
           value: _ImportTarget(_TargetKind.newCourse, group.id),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Row(
-              children: [
-                Icon(Icons.add, size: 16, color: context.colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(AppLocalizations.of(context).importExportCreateClassOption, style: AppStyles.formText(context)),
-              ],
-            ),
-          ),
+          label: AppLocalizations.of(context).importExportCreateClassOption,
+          iconData: Icons.add,
+          isIndented: true,
         ),
       );
       for (final course in _courses.where((c) => c.courseGroup == group.id)) {
         items.add(
-          DropdownMenuItem(
+          DropdownItemModel(
+            id: items.length,
             value: _ImportTarget(_TargetKind.existingCourse, course.id),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text(course.title, style: AppStyles.formText(context), overflow: TextOverflow.ellipsis),
-            ),
+            label: course.title,
+            isIndented: true,
           ),
         );
       }
     }
 
     // Offset "Import as Events" from the class groups above.
-    if (_courseGroups.isNotEmpty) items.add(_dividerItem(context));
+    if (_courseGroups.isNotEmpty) items.add(DropdownItemModel(id: items.length, isDivider: true));
 
     items.add(
-      DropdownMenuItem(
+      DropdownItemModel(
+        id: items.length,
         value: const _ImportTarget(_TargetKind.events),
-        child: Row(
-          children: [
-            Icon(AppConstants.eventIcon, size: 16, color: context.colorScheme.primary),
-            const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).importExportImportAsEventsOption, style: AppStyles.formText(context)),
-          ],
-        ),
+        label: AppLocalizations.of(context).importExportImportAsEventsOption,
+        iconData: AppConstants.eventIcon,
       ),
     );
 
     return items;
   }
 
-  List<DropdownMenuItem<_ImportTarget>> _buildCourseGroupTargetItems(BuildContext context) {
-    final items = <DropdownMenuItem<_ImportTarget>>[
-      DropdownMenuItem(
+  List<DropdownItemModel<_ImportTarget>> _buildCourseGroupTargetItems(BuildContext context) {
+    final items = <DropdownItemModel<_ImportTarget>>[
+      DropdownItemModel(
+        id: 0,
         value: const _ImportTarget(_TargetKind.newCourseGroups),
-        child: Row(
-          children: [
-            Icon(Icons.add, size: 16, color: context.colorScheme.primary),
-            const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).importExportCreateGroupsOption, style: AppStyles.formText(context)),
-          ],
-        ),
+        label: AppLocalizations.of(context).importExportCreateGroupsOption,
+        iconData: Icons.add,
       ),
     ];
 
-    if (_courseGroups.isNotEmpty) items.add(_dividerItem(context));
+    if (_courseGroups.isNotEmpty) items.add(DropdownItemModel(id: items.length, isDivider: true));
 
     for (final group in _courseGroups) {
       items.add(
-        DropdownMenuItem(
+        DropdownItemModel(
+          id: items.length,
           value: _ImportTarget(_TargetKind.existingCourseGroup, group.id),
-          child: Text(group.title, style: AppStyles.formText(context), overflow: TextOverflow.ellipsis),
+          label: group.title,
         ),
       );
     }
@@ -327,15 +287,9 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     return items;
   }
 
-  DropdownMenuItem<_ImportTarget> _dividerItem(BuildContext context) {
-    return DropdownMenuItem<_ImportTarget>(
-      enabled: false,
-      child: Divider(height: 1, color: context.colorScheme.outline.withValues(alpha: 0.2)),
-    );
-  }
-
   Widget _buildExportSection(BuildContext context) {
-    final scopeItems = _shareableSchedule?.pickerItems ?? const <DropDownItem<ShareScope>>[];
+    final scopeItems = _shareableSchedule?.pickerItems ?? const <DropdownItemModel<ShareScope>>[];
+    final exportItems = _buildExportItems(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -346,17 +300,12 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           style: AppStyles.standardBodyTextLight(context),
         ),
         const SizedBox(height: 16),
-        Text(AppLocalizations.of(context).importExportExportAsLabel, style: AppStyles.formLabel(context)),
-        const SizedBox(height: 9),
-        DropdownButtonFormField<_ExportFormat>(
-          initialValue: _exportFormat,
-          isExpanded: true,
-          decoration: _pickerDecoration(context),
-          icon: Icon(Icons.keyboard_arrow_down, color: context.colorScheme.primary),
-          dropdownColor: context.colorScheme.surface,
-          style: AppStyles.formText(context),
-          items: _buildExportItems(context),
-          onChanged: (format) {
+        HeliumDropdown<_ExportFormat>(
+          label: AppLocalizations.of(context).importExportExportAsLabel,
+          initialValue: exportItems.firstWhereOrNull((item) => item.value == _exportFormat),
+          items: exportItems,
+          onChanged: (item) {
+            final format = item?.value;
             if (format == null) return;
             setState(() => _exportFormat = format);
             if (format == _ExportFormat.sharedFile && _shareableSchedule == null) {
@@ -385,36 +334,37 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     );
   }
 
-  List<DropdownMenuItem<_ExportFormat>> _buildExportItems(BuildContext context) {
+  List<DropdownItemModel<_ExportFormat>> _buildExportItems(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return [
-      DropdownMenuItem(
-        value: _ExportFormat.heliumFile,
-        child: HeliumText(l10n.importExportHeliumFileOption, style: AppStyles.formText(context)),
+      DropdownItemModel(id: 0, value: _ExportFormat.heliumFile, label: l10n.importExportHeliumFileOption),
+      DropdownItemModel(id: 1, value: _ExportFormat.sharedFile, label: l10n.importExportSharedFileOption),
+      DropdownItemModel(id: 2, label: l10n.importExportCalendarHeader, isHeader: true),
+      DropdownItemModel(
+        id: 3,
+        value: _ExportFormat.everything,
+        label: l10n.importExportCalendarEverythingOption,
+        isIndented: true,
       ),
-      DropdownMenuItem(
-        value: _ExportFormat.sharedFile,
-        child: HeliumText(l10n.importExportSharedFileOption, style: AppStyles.formText(context)),
+      DropdownItemModel(
+        id: 4,
+        value: _ExportFormat.assignments,
+        label: l10n.importExportCalendarAssignmentsOption,
+        isIndented: true,
       ),
-      DropdownMenuItem(
-        enabled: false,
-        child: HeliumText(l10n.importExportCalendarHeader, style: AppStyles.formLabel(context)),
+      DropdownItemModel(
+        id: 5,
+        value: _ExportFormat.classSchedules,
+        label: l10n.importExportCalendarClassSchedulesOption,
+        isIndented: true,
       ),
-      _calendarExportItem(context, _ExportFormat.everything, l10n.importExportCalendarEverythingOption),
-      _calendarExportItem(context, _ExportFormat.assignments, l10n.importExportCalendarAssignmentsOption),
-      _calendarExportItem(context, _ExportFormat.classSchedules, l10n.importExportCalendarClassSchedulesOption),
-      _calendarExportItem(context, _ExportFormat.events, l10n.importExportCalendarEventsOption),
+      DropdownItemModel(
+        id: 6,
+        value: _ExportFormat.events,
+        label: l10n.importExportCalendarEventsOption,
+        isIndented: true,
+      ),
     ];
-  }
-
-  DropdownMenuItem<_ExportFormat> _calendarExportItem(BuildContext context, _ExportFormat format, String label) {
-    return DropdownMenuItem(
-      value: format,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: HeliumText(label, style: AppStyles.formText(context)),
-      ),
-    );
   }
 
   Widget _buildExampleScheduleSection(BuildContext context) {
@@ -526,6 +476,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   }
 
   Future<void> _loadShareableSchedule() async {
+    if (!mounted) return;
     try {
       final schedule = await ShareableSchedule.load(context);
       if (!mounted) return;
@@ -540,11 +491,13 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         context,
         AppLocalizations.of(context).importExportLoadClassesFailedMessage,
         type: SnackType.error,
+        onReload: _loadShareableSchedule,
       );
     }
   }
 
   Future<void> _loadImportTargets() async {
+    if (!mounted) return;
     setState(() {
       _isLoadingTargets = true;
     });
@@ -584,6 +537,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       context,
       AppLocalizations.of(context).importExportLoadClassesFailedMessage,
       type: SnackType.error,
+      onReload: _loadImportTargets,
     );
   }
 

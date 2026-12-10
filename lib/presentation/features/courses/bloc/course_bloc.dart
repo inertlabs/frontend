@@ -208,9 +208,9 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
         ),
       );
     } on HeliumException catch (e) {
-      emit(CoursesError(origin: event.origin, message: e.message));
+      emit(CourseScheduleScreenDataFailed(origin: event.origin, message: e.message));
     } catch (e) {
-      emit(CoursesError(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
+      emit(CourseScheduleScreenDataFailed(origin: event.origin, message: HeliumException.unexpectedErrorMessage));
     }
   }
 

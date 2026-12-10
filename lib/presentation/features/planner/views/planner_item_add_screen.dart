@@ -178,10 +178,14 @@ class _PlannerItemAddScreenState extends MultiStepContainerState<PlannerItemAddS
     // source of truth for the active step and entity type.
     router.routerDelegate.addListener(_syncFromUrl);
     if (!widget.isNew && widget.isHomework && widget.initialStep != 0) {
-      context.read<PlannerItemBloc>().add(
-        FetchPlannerItemScreenDataEvent(origin: EventOrigin.dialog, homeworkId: _currentEntityId, forceRefresh: true),
-      );
+      _fetchSavedHomework();
     }
+  }
+
+  void _fetchSavedHomework() {
+    context.read<PlannerItemBloc>().add(
+      FetchPlannerItemScreenDataEvent(origin: EventOrigin.dialog, homeworkId: _currentEntityId, forceRefresh: true),
+    );
   }
 
   @override
@@ -457,7 +461,10 @@ class _PlannerItemAddScreenState extends MultiStepContainerState<PlannerItemAddS
             setState(() => _itemRepeats = PlannerHelper.isRepeatingItem(item));
           }
 
-          if (state is PlannerItemScreenDataFailed && state.origin == EventOrigin.dialog) {
+          if (state is PlannerItemScreenDataFailed) {
+            if (state.origin == EventOrigin.dialog && !isShowingErrorCard) {
+              showSnackBar(context, state.message!, type: SnackType.error, onReload: _fetchSavedHomework);
+            }
             return;
           }
           if (state is PlannerItemsError) {

@@ -103,6 +103,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> rotatePrivateFeeds() async {
+    return remoteDataSource.rotatePrivateFeeds();
+  }
+
+  @override
   Future<ApiTokenModel> createApiToken() async {
     return remoteDataSource.createApiToken();
   }

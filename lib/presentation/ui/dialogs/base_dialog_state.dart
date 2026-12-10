@@ -142,7 +142,7 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
       isDialog: true,
       isLoading: isSubmitting,
       cancelAction: handleClose,
-      saveAction: _onSavePressed,
+      saveAction: requestSubmit,
       additionalLeftButtons: additionalHeaderButtons,
       additionalRightButtons: additionalRightHeaderButtons,
     );
@@ -211,8 +211,8 @@ abstract class BaseDialogState<T extends StatefulWidget> extends State<T> {
     handleClose();
   }
 
-  void _onSavePressed() {
-    if (!isLoading) handleSubmit();
+  void requestSubmit() {
+    if (!isLoading && !isSubmitting) handleSubmit();
   }
 
   @mustBeOverridden

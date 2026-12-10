@@ -7,10 +7,10 @@ import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/analytics_service.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
-import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:sign_in_button/sign_in_button.dart';
@@ -107,12 +107,12 @@ class _MobileWebScreenState extends BasePageScreenState<MobileWebScreen> {
     final iosButton = _buildStoreButton(
       button: Buttons.apple,
       text: AppLocalizations.of(context).mobileWebAppStoreButton,
-      onPressed: () => _openStore(AppConstants.iosUrl),
+      onPressed: () => _openStore(WebUrl.iosUrl),
     );
     final androidButton = _buildStoreButton(
       button: Buttons.googleDark,
       text: AppLocalizations.of(context).mobileWebGooglePlayButton,
-      onPressed: () => _openStore(AppConstants.androidUrl),
+      onPressed: () => _openStore(WebUrl.androidUrl),
     );
 
     if (isIOS) return [iosButton];

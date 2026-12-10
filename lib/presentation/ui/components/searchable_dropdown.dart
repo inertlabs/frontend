@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
@@ -9,9 +9,9 @@ import 'package:heliumapp/utils/tab_moves_focus_formatter.dart';
 
 class SearchableDropdown<T> extends StatefulWidget {
   final String? label;
-  final DropDownItem<T> initialValue;
-  final List<DropDownItem<T>> items;
-  final void Function(DropDownItem<T>?)? onChanged;
+  final DropdownItemModel<T> initialValue;
+  final List<DropdownItemModel<T>> items;
+  final void Function(DropdownItemModel<T>?)? onChanged;
 
   const SearchableDropdown({
     super.key,
@@ -32,13 +32,17 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
   static final _nonAlphanumeric = RegExp(r'[^a-z0-9]');
 
   static const double _optionItemExtent = 56.0;
+  static const _cornerRadius = Radius.circular(AppStyles.formFieldBorderRadius);
+  static const _openFieldRadius = BorderRadius.vertical(top: _cornerRadius);
+  static const _trayRadius = BorderRadius.vertical(bottom: _cornerRadius);
 
   TextEditingController? _fieldController;
   FocusNode? _focusNode;
   final ScrollController _optionsScrollController = ScrollController();
+  final ValueNotifier<bool> _isTrayOpen = ValueNotifier(false);
 
-  List<DropDownItem<T>> _filteredOptions = [];
-  DropDownItem<T>? _selectedItem;
+  List<DropdownItemModel<T>> _filteredOptions = [];
+  DropdownItemModel<T>? _selectedItem;
   bool _scrollToSelectedPending = false;
 
   @override
@@ -61,6 +65,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
   void dispose() {
     _focusNode?.removeListener(_onFocusChange);
     _optionsScrollController.dispose();
+    _isTrayOpen.dispose();
     super.dispose();
   }
 
@@ -121,6 +126,16 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
     });
   }
 
+  bool _keepPageFromDismissingKeyboard(ScrollNotification notification) => true;
+
+  void _onTrayOpenChanged(bool isOpen) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _isTrayOpen.value = isOpen;
+      }
+    });
+  }
+
   void _setupFocusListener(FocusNode focusNode) {
     if (_focusNode != focusNode) {
       _focusNode?.removeListener(_onFocusChange);
@@ -156,7 +171,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
       children: [
         if (widget.label != null) ExcludeSemantics(child: Text(widget.label!, style: AppStyles.formLabel(context))),
         if (widget.label != null) const SizedBox(height: 9),
-        Autocomplete<DropDownItem<T>>(
+        Autocomplete<DropdownItemModel<T>>(
           key: ValueKey(widget.initialValue.value),
           initialValue: TextEditingValue(text: widget.initialValue.label),
           optionsBuilder: (textEditingValue) {
@@ -172,7 +187,13 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
             if (query.isEmpty) {
               _filteredOptions = widget.items;
             } else {
-              _filteredOptions = widget.items.where((item) => _normalize(item.label).contains(query)).toList();
+              _filteredOptions = widget.items
+                  .where(
+                    (item) =>
+                        _normalize(item.label).contains(query) ||
+                        (item.searchText != null && _normalize(item.searchText!).contains(query)),
+                  )
+                  .toList();
             }
             return _filteredOptions;
           },
@@ -184,49 +205,56 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
           fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
             _fieldController = textEditingController;
             _setupFocusListener(focusNode);
-            return Container(
-              decoration: BoxDecoration(
-                color: isDisabled ? context.theme.scaffoldBackgroundColor : context.colorScheme.surface,
-                borderRadius: BorderRadius.circular(AppStyles.formFieldBorderRadius),
-              ),
-              child: Semantics(
-                label: widget.label,
-                child: TextFormField(
-                  controller: textEditingController,
-                  focusNode: focusNode,
-                  enabled: !isDisabled,
-                  mouseCursor: isDisabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-                  style: isDisabled
-                      ? AppStyles.formText(
+            return ValueListenableBuilder<bool>(
+              valueListenable: _isTrayOpen,
+              builder: (context, isTrayOpen, _) => Container(
+                decoration: BoxDecoration(
+                  color: isDisabled ? context.theme.scaffoldBackgroundColor : context.colorScheme.surface,
+                  borderRadius: isTrayOpen ? _openFieldRadius : BorderRadius.circular(AppStyles.formFieldBorderRadius),
+                ),
+                child: Semantics(
+                  label: widget.label,
+                  child: TextFormField(
+                    controller: textEditingController,
+                    focusNode: focusNode,
+                    enabled: !isDisabled,
+                    mouseCursor: isDisabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+                    style: isDisabled
+                        ? AppStyles.formText(
+                            context,
+                          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38))
+                        : AppStyles.formText(context),
+                    onFieldSubmitted: (_) => _commitSingleMatchOrRevert(),
+                    onTapOutside: (_) => focusNode.unfocus(),
+                    inputFormatters: [if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter()],
+                    decoration:
+                        AppStyles.formFieldDecoration(
                           context,
-                        ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38))
-                      : AppStyles.formText(context),
-                  onFieldSubmitted: (_) => _commitSingleMatchOrRevert(),
-                  onTapOutside: (_) => focusNode.unfocus(),
-                  inputFormatters: [if (PlatformBehavior.typesTabAsText) const TabMovesFocusFormatter()],
-                  decoration: AppStyles.formFieldDecoration(context).copyWith(
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        Icons.keyboard_arrow_down,
-                        color: iconColor,
-                        semanticLabel: AppLocalizations.of(context).dropdownShowOptionsLabel,
-                      ),
-                      mouseCursor: SystemMouseCursors.basic,
-                      hoverColor: Colors.transparent,
-                      splashColor: Colors.transparent,
-                      highlightColor: Colors.transparent,
-                      focusColor: Colors.transparent,
-                      style: const ButtonStyle(overlayColor: WidgetStatePropertyAll(Colors.transparent)),
-                      onPressed: isDisabled
-                          ? null
-                          : () {
-                              if (focusNode.hasFocus) {
-                                focusNode.unfocus();
-                              } else {
-                                focusNode.requestFocus();
-                              }
-                            },
-                    ),
+                          borderRadius: isTrayOpen ? _openFieldRadius : null,
+                        ).copyWith(
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              Icons.keyboard_arrow_down,
+                              color: iconColor,
+                              semanticLabel: AppLocalizations.of(context).dropdownShowOptionsLabel,
+                            ),
+                            mouseCursor: SystemMouseCursors.basic,
+                            hoverColor: Colors.transparent,
+                            splashColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
+                            focusColor: Colors.transparent,
+                            style: const ButtonStyle(overlayColor: WidgetStatePropertyAll(Colors.transparent)),
+                            onPressed: isDisabled
+                                ? null
+                                : () {
+                                    if (focusNode.hasFocus) {
+                                      focusNode.unfocus();
+                                    } else {
+                                      focusNode.requestFocus();
+                                    }
+                                  },
+                          ),
+                        ),
                   ),
                 ),
               ),
@@ -234,61 +262,64 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
           },
           optionsViewBuilder: (context, onSelected, options) {
             _maybeScrollToSelected();
-            return ExcludeFocus(
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: Transform.translate(
-                  offset: const Offset(0, -1),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: context.colorScheme.surface,
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(8),
-                        bottomRight: Radius.circular(8),
+            return _OptionsTray(
+              onOpenChanged: _onTrayOpenChanged,
+              child: ExcludeFocus(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Transform.translate(
+                    offset: const Offset(0, -1),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: context.colorScheme.surface,
+                        borderRadius: _trayRadius,
+                        border: Border(
+                          left: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
+                          right: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
+                          bottom: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
+                        ),
                       ),
-                      border: Border(
-                        left: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
-                        right: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
-                        bottom: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2)),
-                      ),
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 300),
-                      child: ListView.builder(
-                        controller: _optionsScrollController,
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        itemExtent: _optionItemExtent,
-                        itemCount: options.length,
-                        itemBuilder: (context, index) {
-                          final item = options.elementAt(index);
-                          final isSelected = item.value == _selectedItem?.value;
-                          return ListTile(
-                            leading: item.iconData != null
-                                ? Icon(item.iconData, color: item.iconColor ?? iconColor)
-                                : null,
-                            title: Text(
-                              item.label,
-                              style: AppStyles.formText(
-                                context,
-                              ).copyWith(fontWeight: isSelected ? FontWeight.bold : null),
-                            ),
-                            trailing: isSelected
-                                ? Icon(Icons.check, color: context.colorScheme.primary, size: 20)
-                                : null,
-                            onTap: () {
-                              if (isSelected) {
-                                // Autocomplete._select bails out when the new
-                                // selection equals the current one, so the
-                                // overlay would stay open. Drive the close
-                                // via focus loss instead.
-                                _focusNode?.unfocus();
-                              } else {
-                                onSelected(item);
-                              }
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 300),
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: _keepPageFromDismissingKeyboard,
+                          child: ListView.builder(
+                            controller: _optionsScrollController,
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemExtent: _optionItemExtent,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final item = options.elementAt(index);
+                              final isSelected = item.value == _selectedItem?.value;
+                              return ListTile(
+                                leading: item.iconData != null
+                                    ? Icon(item.iconData, color: item.iconColor ?? iconColor)
+                                    : null,
+                                title: Text(
+                                  item.label,
+                                  style: AppStyles.formText(
+                                    context,
+                                  ).copyWith(fontWeight: isSelected ? FontWeight.bold : null),
+                                ),
+                                trailing: isSelected
+                                    ? Icon(Icons.check, color: context.colorScheme.primary, size: 20)
+                                    : null,
+                                onTap: () {
+                                  if (isSelected) {
+                                    // Autocomplete._select bails out when the new
+                                    // selection equals the current one, so the
+                                    // overlay would stay open. Drive the close
+                                    // via focus loss instead.
+                                    _focusNode?.unfocus();
+                                  } else {
+                                    onSelected(item);
+                                  }
+                                },
+                              );
                             },
-                          );
-                        },
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -300,4 +331,37 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
       ],
     );
   }
+}
+
+class _OptionsTray extends StatefulWidget {
+  final ValueChanged<bool> onOpenChanged;
+  final Widget child;
+
+  const _OptionsTray({required this.onOpenChanged, required this.child});
+
+  @override
+  State<_OptionsTray> createState() => _OptionsTrayState();
+}
+
+class _OptionsTrayState extends State<_OptionsTray> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onOpenChanged(true);
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    widget.onOpenChanged(true);
+  }
+
+  @override
+  void deactivate() {
+    widget.onOpenChanged(false);
+    super.deactivate();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

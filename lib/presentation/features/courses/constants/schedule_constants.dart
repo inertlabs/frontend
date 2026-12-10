@@ -1,5 +1,5 @@
 import 'package:heliumapp/config/locale_notifier.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 
 /// Schedule-template presets, mirroring the backend `enums.SCHEDULE_TEMPLATES`
@@ -58,35 +58,35 @@ class ScheduleTemplate {
   /// it is never offered for a new schedule. [customItem] is injected into the
   /// dropdown only when editing a schedule that already carries a raw custom
   /// rotation (created via the API or an import).
-  static List<DropDownItem<int>> get items => [
-    DropDownItem(id: abDay, value: abDay, label: LocaleNotifier().localizations.scheduleTemplateAbDay),
-    DropDownItem(
+  static List<DropdownItemModel<int>> get items => [
+    DropdownItemModel(id: abDay, value: abDay, label: LocaleNotifier().localizations.scheduleTemplateAbDay),
+    DropdownItemModel(
       id: sixDayCycle,
       value: sixDayCycle,
       label: LocaleNotifier().localizations.scheduleTemplateSixDayCycle,
     ),
-    DropDownItem(
+    DropdownItemModel(
       id: sevenDayCycle,
       value: sevenDayCycle,
       label: LocaleNotifier().localizations.scheduleTemplateSevenDayCycle,
     ),
-    DropDownItem(
+    DropdownItemModel(
       id: eightDayCycle,
       value: eightDayCycle,
       label: LocaleNotifier().localizations.scheduleTemplateEightDayCycle,
     ),
-    DropDownItem(
+    DropdownItemModel(
       id: tenDayCycle,
       value: tenDayCycle,
       label: LocaleNotifier().localizations.scheduleTemplateTenDayCycle,
     ),
-    DropDownItem(id: weekAb, value: weekAb, label: LocaleNotifier().localizations.scheduleTemplateWeekAb),
+    DropdownItemModel(id: weekAb, value: weekAb, label: LocaleNotifier().localizations.scheduleTemplateWeekAb),
   ];
 
   /// Dropdown item for a cycle whose length isn't one of the presets, shown by
   /// its length (e.g. "3-Day Cycle"). Injected only when editing such a schedule
   /// (created via the API or an import); never offered when creating a new one.
-  static DropDownItem<int> customCycleItem(int cycleLength) => DropDownItem(
+  static DropdownItemModel<int> customCycleItem(int cycleLength) => DropdownItemModel(
     id: custom,
     value: custom,
     label: LocaleNotifier().localizations.scheduleTemplateCustomCycle(cycleLength),

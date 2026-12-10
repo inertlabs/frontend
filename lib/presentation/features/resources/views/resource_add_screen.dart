@@ -303,7 +303,20 @@ class _ResourceAddScreenState extends MultiStepContainerState<ResourceAddScreen>
             _dataLoaded = true;
           }
 
-          if (state is ResourcesError) {
+          if (state is ResourcesError &&
+              state.origin == EventOrigin.dialog &&
+              !widget.isNew &&
+              _currentResourceId != null &&
+              _currentResourceGroupId == null) {
+            showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
+            closeWithoutPrompt();
+            return;
+          }
+
+          if (state is ResourcesError &&
+              state.origin != EventOrigin.dialog &&
+              !state.background &&
+              state is! ResourceScreenDataFailed) {
             if (!_dataLoaded) {
               showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
               closeWithoutPrompt();

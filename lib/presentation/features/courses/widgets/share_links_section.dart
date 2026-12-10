@@ -9,7 +9,8 @@ import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/api_url.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/dio_error_mapper.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/core/web_url.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/settings/share_scope.dart';
@@ -21,7 +22,6 @@ import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
-import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
@@ -63,7 +63,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final items = widget.schedule?.pickerItems ?? const <DropDownItem<ShareScope>>[];
+    final items = widget.schedule?.pickerItems ?? const <DropdownItemModel<ShareScope>>[];
     final shareLink = _shareLinkFor(_scope);
 
     return Column(
@@ -75,7 +75,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
             icon: Icons.menu_book_outlined,
             backgroundColor: context.colorScheme.onSurfaceVariant,
             label: l10n.settingsLearnMoreLabel,
-            onPressed: () => UrlHelpers.launchWebUrl(AppConstants.supportSharingUrl),
+            onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl),
           ),
         ),
         const SizedBox(height: 12),
@@ -126,7 +126,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
       children: [
         Expanded(
           child: CopyLinkButton(
-            url: shareLink == null ? null : AppConstants.shareUrl(shareLink.shareToken),
+            url: shareLink == null ? null : WebUrl.shareUrl(shareLink.shareToken),
             copiedMessage: AppLocalizations.of(context).shareLinkCopiedMessage,
             enabled: enabled,
           ),
@@ -214,6 +214,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
       await _dioClient.cacheService.invalidateAll();
       if (!mounted) return;
       _replaceShareLink(scope, response.data['share_token'], _shareLinkFor(scope)!.shareEnabled);
+      SnackBarHelper.show(context, l10n.commonRotatedMessage);
     } on DioException catch (e, s) {
       DioErrorMapper.map(e, s);
       if (!mounted) return;

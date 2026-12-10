@@ -7,6 +7,7 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
+import 'package:heliumapp/presentation/features/auth/widgets/auth_link_button.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
@@ -147,38 +148,24 @@ class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScree
                   keyboardType: TextInputType.emailAddress,
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 16),
 
-                HeliumElevatedButton(
-                  buttonText: AppLocalizations.of(context).forgotPasswordSendButton,
-                  isLoading: isSubmitting,
-                  onPressed: _onSubmit,
-                ),
-              ],
-
-              const SizedBox(height: 25),
-
-              Center(
-                child: TextButton(
-                  onPressed: () {
-                    context.go(AppRoute.signinScreen);
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.arrow_back,
-                        size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
-                        color: context.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        AppLocalizations.of(context).authBackToSignInLink,
-                        style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
-                      ),
-                    ],
+                SizedBox(
+                  width: AppConstants.authButtonWidth,
+                  child: HeliumElevatedButton(
+                    buttonText: AppLocalizations.of(context).forgotPasswordSendButton,
+                    isLoading: isSubmitting,
+                    onPressed: _onSubmit,
                   ),
                 ),
+
+                const SizedBox(height: 12),
+              ],
+
+              AuthLinkButton(
+                onPressed: () => context.go(AppRoute.signinScreen),
+                label: AppLocalizations.of(context).authBackToSignInLink,
+                icon: Icons.arrow_back,
               ),
             ],
           ),
@@ -188,6 +175,7 @@ class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScree
   }
 
   Future<void> _onSubmit() async {
+    if (isSubmitting) return;
     if (_formController.formKey.currentState?.validate() ?? false) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() {

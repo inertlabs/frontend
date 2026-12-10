@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_checkbox_list_tile.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
@@ -120,10 +120,11 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
     if (_countController.text != count) _countController.text = count;
   }
 
-  List<DropDownItem<RecurrenceFrequency>> get _frequencyItems => [
-    if (widget.draft == null) DropDownItem(id: _customId, label: AppLocalizations.of(context).recurrenceCustomOption),
+  List<DropdownItemModel<RecurrenceFrequency>> get _frequencyItems => [
+    if (widget.draft == null)
+      DropdownItemModel(id: _customId, label: AppLocalizations.of(context).recurrenceCustomOption),
     for (final frequency in RecurrenceFrequency.values)
-      DropDownItem(id: frequency.index, value: frequency, label: _frequencyLabel(frequency)),
+      DropdownItemModel(id: frequency.index, value: frequency, label: _frequencyLabel(frequency)),
   ];
 
   String _frequencyLabel(RecurrenceFrequency frequency) {
@@ -148,20 +149,20 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
     };
   }
 
-  List<DropDownItem<RecurrenceEnd>> get _endItems => [
-    DropDownItem(
+  List<DropdownItemModel<RecurrenceEnd>> get _endItems => [
+    DropdownItemModel(
       id: RecurrenceEnd.defaultEnd.index,
       value: RecurrenceEnd.defaultEnd,
       label: widget.isEvent
           ? AppLocalizations.of(context).recurrenceEndNeverOption
           : AppLocalizations.of(context).recurrenceEndOfClassOption,
     ),
-    DropDownItem(
+    DropdownItemModel(
       id: RecurrenceEnd.onDate.index,
       value: RecurrenceEnd.onDate,
       label: AppLocalizations.of(context).recurrenceEndOnDateOption,
     ),
-    DropDownItem(
+    DropdownItemModel(
       id: RecurrenceEnd.afterCount.index,
       value: RecurrenceEnd.afterCount,
       label: AppLocalizations.of(context).recurrenceEndAfterOption,
@@ -308,7 +309,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
 
   RecurrenceDraft get _current => widget.draft ?? const RecurrenceDraft();
 
-  void _onFrequencyChanged(DropDownItem<RecurrenceFrequency>? item) {
+  void _onFrequencyChanged(DropdownItemModel<RecurrenceFrequency>? item) {
     final frequency = item?.value;
     if (frequency == null) return;
     final current = widget.draft;
@@ -338,7 +339,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
     widget.onChanged(_current.copyWith(lastDayOfMonth: value ?? false));
   }
 
-  void _onEndChanged(DropDownItem<RecurrenceEnd>? item) {
+  void _onEndChanged(DropdownItemModel<RecurrenceEnd>? item) {
     final end = item?.value;
     if (end == null) return;
     widget.onChanged(

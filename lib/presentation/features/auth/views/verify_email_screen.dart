@@ -10,6 +10,7 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
+import 'package:heliumapp/presentation/features/auth/widgets/auth_link_button.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
 import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
@@ -188,88 +189,72 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
           ),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: 16),
 
           BlocBuilder<AuthBloc, AuthState>(
             builder: (context, state) {
-              return HeliumElevatedButton(
-                buttonText: AppLocalizations.of(context).verifyEmailSubmitButton,
-                isLoading: isSubmitting,
-                onPressed: _onSubmit,
+              return SizedBox(
+                width: AppConstants.authButtonWidth,
+                child: HeliumElevatedButton(
+                  buttonText: AppLocalizations.of(context).verifyEmailSubmitButton,
+                  isLoading: isSubmitting,
+                  onPressed: _onSubmit,
+                ),
               );
             },
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
-          Center(
-            child: TextButton(
-              onPressed: _canResend ? _onResend : null,
-              child: _isResending
-                  ? SizedBox(
-                      width: _resendSpinnerSize,
-                      height: _resendSpinnerSize,
-                      child: CircularProgressIndicator(
-                        strokeWidth: _resendSpinnerStrokeWidth,
-                        color: context.colorScheme.primary,
+          AuthLinkButton.custom(
+            onPressed: _canResend ? _onResend : null,
+            child: _isResending
+                ? SizedBox(
+                    width: _resendSpinnerSize,
+                    height: _resendSpinnerSize,
+                    child: CircularProgressIndicator(
+                      strokeWidth: _resendSpinnerStrokeWidth,
+                      color: context.colorScheme.primary,
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.refresh,
+                        size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
+                        color: _canResend
+                            ? context.colorScheme.primary
+                            : context.colorScheme.onSurface.withValues(alpha: 0.38),
                       ),
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.refresh,
-                          size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
+                      const SizedBox(width: 8),
+                      Text(
+                        AppLocalizations.of(context).verifyEmailResendButton,
+                        style: AppStyles.buttonText(context).copyWith(
                           color: _canResend
                               ? context.colorScheme.primary
                               : context.colorScheme.onSurface.withValues(alpha: 0.38),
                         ),
+                      ),
+                      if (_resendCountdown > 0) ...[
                         const SizedBox(width: 8),
                         Text(
-                          AppLocalizations.of(context).verifyEmailResendButton,
-                          style: AppStyles.buttonText(context).copyWith(
-                            color: _canResend
-                                ? context.colorScheme.primary
-                                : context.colorScheme.onSurface.withValues(alpha: 0.38),
-                          ),
+                          '($_resendCountdown)',
+                          style: AppStyles.buttonText(
+                            context,
+                          ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38)),
                         ),
-                        if (_resendCountdown > 0) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            '($_resendCountdown)',
-                            style: AppStyles.buttonText(
-                              context,
-                            ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.38)),
-                          ),
-                        ],
                       ],
-                    ),
-            ),
+                    ],
+                  ),
           ),
 
           const SizedBox(height: 12),
 
-          Center(
-            child: TextButton(
-              onPressed: () {
-                context.go(NextRoute.carry(AppRoute.signinScreen, widget.next));
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.arrow_back,
-                    size: Responsive.getIconSize(context, mobile: 18, tablet: 20, desktop: 22),
-                    color: context.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context).authBackToSignInLink,
-                    style: AppStyles.buttonText(context).copyWith(color: context.colorScheme.primary),
-                  ),
-                ],
-              ),
-            ),
+          AuthLinkButton(
+            onPressed: () => context.go(NextRoute.carry(AppRoute.signinScreen, widget.next)),
+            label: AppLocalizations.of(context).authBackToSignInLink,
+            icon: Icons.arrow_back,
           ),
         ],
       ),
@@ -287,6 +272,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
   }
 
   void _onSubmit() {
+    if (isSubmitting) return;
     if (_formController.formKey.currentState?.validate() ?? false) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() {

@@ -58,6 +58,7 @@ class ApiUrl {
   // External Calendars & Feeds
   static const feedPrivateEnableUrl = '/feed/private/enable/';
   static const feedPrivateDisableUrl = '/feed/private/disable/';
+  static const feedPrivateRotateUrl = '/feed/private/rotate/';
   static const externalCalendarsListUrl = '/feed/externalcalendars/';
 
   static String externalCalendarDetailUrl(int externalCalendarId) => '/feed/externalcalendars/$externalCalendarId/';

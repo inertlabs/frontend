@@ -21,6 +21,10 @@ extension AppStyles on BuildContext {
   /// The height every single-line form field shares, its border included.
   static const double formFieldHeight = kMinInteractiveDimension;
 
+  /// The height of a dense single-line field, such as search, its border
+  /// included.
+  static const double denseFormFieldHeight = 40;
+
   static const double formFieldBorderWidth = 1;
 
   /// The height inside a single-line form field's border.
@@ -158,9 +162,13 @@ extension AppStyles on BuildContext {
   // Used for text fields and spinners. The outline has to live in the
   // decoration: with InputBorder.none the decorator lays single-line text out
   // off center.
-  static InputDecoration formFieldDecoration(BuildContext context, {bool readOnly = false}) {
+  static InputDecoration formFieldDecoration(
+    BuildContext context, {
+    bool readOnly = false,
+    BorderRadius? borderRadius,
+  }) {
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(formFieldBorderRadius),
+      borderRadius: borderRadius ?? BorderRadius.circular(formFieldBorderRadius),
       borderSide: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2), width: formFieldBorderWidth),
     );
     return InputDecoration(

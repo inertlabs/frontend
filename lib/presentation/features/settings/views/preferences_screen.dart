@@ -7,7 +7,7 @@ import 'package:heliumapp/core/motion_service.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/data/models/auth/request/update_settings_request_model.dart';
 import 'package:heliumapp/data/models/auth/user_model.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
@@ -188,11 +188,11 @@ class PreferencesScreenState extends State<PreferencesScreen> {
             SearchableDropdown(
               label: AppLocalizations.of(context).preferencesTimeZoneLabel,
               key: const Key(PreferencesScreen.timeZoneField),
-              initialValue: TimeZoneConstants.items.firstWhere(
+              initialValue: _timeZoneItems.firstWhere(
                 (tz) => tz.value == _selectedTimeZone,
-                orElse: () => TimeZoneConstants.items.firstWhere((tz) => tz.value == 'UTC'),
+                orElse: () => _timeZoneItems.firstWhere((tz) => tz.value == 'UTC'),
               ),
-              items: TimeZoneConstants.items,
+              items: _timeZoneItems,
               onChanged: (value) {
                 setState(() {
                   _selectedTimeZone = value!.value!;
@@ -624,7 +624,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     final l10n = AppLocalizations.of(context);
     final items = [
       for (final (index, language) in HeliumLocale.supportedLanguages.indexed)
-        DropDownItem<String>(id: index, value: language, label: HeliumLocale.nativeNames[language]!),
+        DropdownItemModel<String>(id: index, value: language, label: HeliumLocale.nativeNames[language]!),
     ];
     return HeliumDropdown<String>(
       key: const Key(PreferencesScreen.languageField),
@@ -663,8 +663,9 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     );
   }
 
-  String? _timeZoneLabel(String? timeZone) =>
-      TimeZoneConstants.items.firstWhereOrNull((item) => item.value == timeZone)?.label;
+  List<DropdownItemModel<String>> get _timeZoneItems => TimeZoneConstants.itemsFor(AppLocalizations.of(context));
+
+  String? _timeZoneLabel(String? timeZone) => _timeZoneItems.firstWhereOrNull((item) => item.value == timeZone)?.label;
 
   Widget _buildSectionHeader(String title) {
     return Padding(

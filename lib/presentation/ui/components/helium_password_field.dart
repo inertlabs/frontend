@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 
@@ -47,26 +46,22 @@ class _HeliumPasswordFieldState extends State<HeliumPasswordField> {
       obscureText: !_isVisible,
       autofocus: widget.autofocus,
       autofillHints: widget.autofillHints,
-      suffixIcon: ExcludeFocus(
-        excluding: true,
-        child: Padding(
-          padding: const EdgeInsets.only(right: 4.0),
-          child: IconButton(
-            onPressed: () {
-              setState(() {
-                _isVisible = !_isVisible;
-              });
-            },
-            icon: Icon(
-              _isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-              color: context.colorScheme.onSurface,
-              semanticLabel: _isVisible
-                  ? AppLocalizations.of(context).passwordHideLabel
-                  : AppLocalizations.of(context).passwordShowLabel,
-            ),
-          ),
+      suffixActions: [
+        HeliumFieldAction(
+          icon: _isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          tooltip: _isVisible
+              ? AppLocalizations.of(context).passwordHideLabel
+              : AppLocalizations.of(context).passwordShowLabel,
+          onPressed: _toggleVisibility,
+          focusable: false,
         ),
-      ),
+      ],
     );
+  }
+
+  void _toggleVisibility() {
+    setState(() {
+      _isVisible = !_isVisible;
+    });
   }
 }

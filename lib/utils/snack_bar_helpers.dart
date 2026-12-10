@@ -43,16 +43,15 @@ class SnackBarHelper {
 
   /// An action has to outlive reading — the user still has to reach the button.
   static const int _actionMinSeconds = 6;
+  static const double _actionDurationMultiplier = 1.5;
 
   /// Reading time at ~22 characters/second, plus a beat to notice the snack bar,
   /// so no caller has to predict the length of server-supplied text.
-  static int durationFor(String message, {bool hasAction = false}) {
-    final computed = (1.2 + message.length / 22).round().clamp(_minSeconds, _maxSeconds);
+  static int durationFor(String message) => (1.2 + message.length / 22).round().clamp(_minSeconds, _maxSeconds);
 
-    return hasAction && computed < _actionMinSeconds ? _actionMinSeconds : computed;
-  }
-
-  /// [seconds] is a floor, not a replacement — it can only lengthen the wait.
+  /// [seconds] is a floor, not a replacement — it can only lengthen the wait. With an [action], the wait is
+  /// longer, so there's time to reach the button. [onReload] adds a Reload
+  /// action, as on an ErrorCard, for a failed load; it can't be combined with [action].
   /// [copyable] is false for a snack bar confirming a copy, so tapping it
   /// can't replace what was just copied.
   static void show(
@@ -62,9 +61,21 @@ class SnackBarHelper {
     SnackType type = SnackType.success,
     bool clearSnackBar = true,
     SnackBarAction? action,
+    VoidCallback? onReload,
     bool useRootMessenger = false,
     bool copyable = true,
   }) {
+    assert(action == null || onReload == null, 'A snack bar has one action: pass action or onReload, not both.');
+    final effectiveAction =
+        action ??
+        (onReload == null
+            ? null
+            : SnackBarAction(
+                label: AppLocalizations.of(context).commonReloadButton,
+                textColor: type.foregroundColor(context),
+                onPressed: onReload,
+              ));
+
     final messenger = _resolveMessenger(context, useRootMessenger: useRootMessenger);
     if (messenger == null) return;
 
@@ -72,7 +83,15 @@ class SnackBarHelper {
       messenger.clearSnackBars();
     }
 
-    final effectiveSeconds = math.max(durationFor(message, hasAction: action != null), seconds ?? 0);
+    final readingSeconds = math.max(durationFor(message), seconds ?? 0);
+    final duration = effectiveAction == null
+        ? Duration(seconds: readingSeconds)
+        : Duration(
+            milliseconds: math.max(
+              (readingSeconds * _actionDurationMultiplier * 1000).round(),
+              _actionMinSeconds * 1000,
+            ),
+          );
 
     final controller = messenger.showSnackBar(
       SnackBar(
@@ -80,15 +99,15 @@ class SnackBarHelper {
             ? _CopyableSnackBarContent(message: message, foregroundColor: type.foregroundColor(context))
             : Text(message, style: AppStyles.standardBodyText(context).copyWith(color: type.foregroundColor(context))),
         backgroundColor: type.backgroundColor(context),
-        duration: Duration(seconds: effectiveSeconds),
+        duration: duration,
         behavior: SnackBarBehavior.floating,
-        action: action,
+        action: effectiveAction,
       ),
     );
 
     // SnackBar won't automatically close with an action, so set a callback.
-    if (action != null) {
-      Future.delayed(Duration(seconds: effectiveSeconds), () {
+    if (effectiveAction != null) {
+      Future.delayed(duration, () {
         try {
           controller.close();
         } catch (_) {

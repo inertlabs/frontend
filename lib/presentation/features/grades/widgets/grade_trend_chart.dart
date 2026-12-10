@@ -407,7 +407,7 @@ class GradeTrendTooltip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: context.colorScheme.surface,
+        color: context.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(5.0),
         border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.3)),
       ),

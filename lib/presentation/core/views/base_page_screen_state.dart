@@ -483,6 +483,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
     SnackType type = SnackType.success,
     bool clearSnackBar = true,
     SnackBarAction? action,
+    VoidCallback? onReload,
     bool useRootMessenger = false,
   }) {
     if (!mounted) return;
@@ -493,6 +494,7 @@ abstract class BasePageScreenState<T extends StatefulWidget> extends State<T> {
       type: type,
       clearSnackBar: clearSnackBar,
       action: action,
+      onReload: onReload,
       useRootMessenger: useRootMessenger,
     );
   }

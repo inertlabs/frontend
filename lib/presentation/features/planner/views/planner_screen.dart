@@ -85,6 +85,7 @@ import 'package:heliumapp/presentation/features/planner/widgets/planner_mobile_m
 import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_search_field.dart';
 import 'package:heliumapp/presentation/ui/dialogs/date_picker_dialog.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
@@ -515,7 +516,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
           _plannerItemDataSource!.onLoadError = (message) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted && !isShowingErrorCard) {
-                showSnackBar(context, message, type: SnackType.error);
+                showSnackBar(context, message, type: SnackType.error, onReload: _refreshVisibleCalendarSources);
               }
             });
           };
@@ -1405,19 +1406,12 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
       children: [
         Builder(
           builder: (context) {
-            return IconButton.outlined(
+            return HeliumIconButton.outlined(
               key: const Key(PlannerScreen.viewSwitcherButtonKey),
               onPressed: () => _openViewMenu(context),
-              tooltip: AppLocalizations.of(context).plannerChangeViewTooltip,
-              icon: const Icon(Icons.calendar_month_outlined),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                minimumSize: Size(
-                  PlannerDateNavigator.headerButtonSize(context),
-                  PlannerDateNavigator.headerButtonSize(context),
-                ),
-                side: BorderSide(color: context.colorScheme.primary),
-              ),
+              label: AppLocalizations.of(context).plannerChangeViewTooltip,
+              icon: Icons.calendar_month_outlined,
+              minimumSize: PlannerDateNavigator.headerButtonSize(context),
             );
           },
         ),
@@ -1427,21 +1421,13 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
             final hasFilters =
                 PlannerFilterMenuContent.hasCoursesFilter(_plannerItemDataSource) ||
                 PlannerFilterMenuContent.hasStatusFilters(_plannerItemDataSource);
-            return IconButton.outlined(
+            return HeliumIconButton.outlined(
               key: const Key(PlannerScreen.filterButtonKey),
               onPressed: () => _openFilterMenu(context),
-              tooltip: AppLocalizations.of(context).plannerFiltersTitle,
-              icon: const Icon(Icons.filter_alt_outlined),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                minimumSize: Size(
-                  PlannerDateNavigator.headerButtonSize(context),
-                  PlannerDateNavigator.headerButtonSize(context),
-                ),
-                backgroundColor: hasFilters ? context.colorScheme.primary : null,
-                foregroundColor: hasFilters ? context.colorScheme.onPrimary : null,
-                side: BorderSide(color: context.colorScheme.primary),
-              ),
+              label: AppLocalizations.of(context).plannerFiltersTitle,
+              icon: Icons.filter_alt_outlined,
+              minimumSize: PlannerDateNavigator.headerButtonSize(context),
+              selected: hasFilters,
             );
           },
         ),
@@ -1450,7 +1436,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
           Builder(
             builder: (context) {
               final hasSearchQuery = _hasSearchQuery();
-              return IconButton.outlined(
+              return HeliumIconButton.outlined(
                 key: const Key(PlannerScreen.searchButtonKey),
                 onPressed: () {
                   setState(() {
@@ -1458,17 +1444,12 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
                     _isSearchExpanded = true;
                   });
                 },
-                icon: Icon(Icons.search, semanticLabel: MaterialLocalizations.of(context).searchFieldLabel),
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  minimumSize: Size(
-                    PlannerDateNavigator.headerButtonSize(context),
-                    PlannerDateNavigator.headerButtonSize(context),
-                  ),
-                  backgroundColor: hasSearchQuery ? context.colorScheme.primary : null,
-                  foregroundColor: hasSearchQuery ? context.colorScheme.onPrimary : null,
-                  side: _isSearchExpanded ? BorderSide.none : BorderSide(color: context.colorScheme.primary),
-                ),
+                label: MaterialLocalizations.of(context).searchFieldLabel,
+                showTooltip: false,
+                icon: Icons.search,
+                minimumSize: PlannerDateNavigator.headerButtonSize(context),
+                selected: hasSearchQuery,
+                showBorder: !_isSearchExpanded,
               );
             },
           ),

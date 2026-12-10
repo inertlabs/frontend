@@ -43,8 +43,10 @@ import 'package:heliumapp/presentation/features/planner/bloc/planneritem_state.d
 import 'package:heliumapp/presentation/features/planner/dialogs/confirm_delete_dialog.dart';
 import 'package:heliumapp/presentation/features/resources/bloc/resource_bloc.dart';
 import 'package:heliumapp/presentation/features/resources/bloc/resource_state.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_checkbox_list_tile.dart';
 import 'package:heliumapp/presentation/ui/components/helium_search_field.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/layout/shadow_container.dart';
@@ -162,13 +164,18 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
             });
             if (!state.background && !_contentSearchErrorShown) {
               _contentSearchErrorShown = true;
-              showSnackBar(context, state.message!, type: SnackType.error);
+              showSnackBar(context, state.message!, type: SnackType.error, onReload: _retryContentSearch);
             }
           } else if (state is NotesError &&
               state.origin != EventOrigin.screen &&
               state.origin != EventOrigin.subScreen) {
             if (!isShowingErrorCard) {
-              showSnackBar(context, state.message!, type: SnackType.error);
+              showSnackBar(
+                context,
+                state.message!,
+                type: SnackType.error,
+                onReload: state.origin == EventOrigin.bloc ? _refetchNotes : null,
+              );
             }
           } else if (state is NotebookScreenDataFetched) {
             setState(() {
@@ -371,7 +378,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
                       },
                       onSubmitted: (_) => _scheduleContentSearch(immediately: true),
                       prefixIcon: _buildSearchPrefixIcon(context),
-                      trailing: HeliumSearchFieldButton(
+                      trailing: HeliumFieldAction(
                         icon: Icons.manage_search,
                         tooltip: _searchNoteContent
                             ? AppLocalizations.of(context).notebookStopSearchingContentTooltip
@@ -386,16 +393,11 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
                 Builder(
                   builder: (context) {
                     final hasFilters = _filterEntityTypes.isNotEmpty || _filterCourseIds.isNotEmpty || _shownOnCalendar;
-                    return IconButton.outlined(
+                    return HeliumIconButton.outlined(
                       onPressed: () => _openFilterMenu(context),
-                      tooltip: AppLocalizations.of(context).plannerFiltersTitle,
-                      icon: const Icon(Icons.filter_alt_outlined),
-                      style: IconButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: hasFilters ? context.colorScheme.primary : null,
-                        foregroundColor: hasFilters ? context.colorScheme.onPrimary : null,
-                        side: BorderSide(color: context.colorScheme.primary),
-                      ),
+                      label: AppLocalizations.of(context).plannerFiltersTitle,
+                      icon: Icons.filter_alt_outlined,
+                      selected: hasFilters,
                     );
                   },
                 ),
@@ -652,6 +654,11 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
     });
     _saveFilterStateIfEnabled();
     _scheduleContentSearch(immediately: true);
+  }
+
+  void _retryContentSearch() {
+    _contentSearchErrorShown = false;
+    _refreshContentSearch(immediately: true);
   }
 
   void _refreshContentSearch({bool immediately = false, bool background = false}) {

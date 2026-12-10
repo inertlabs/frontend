@@ -61,7 +61,7 @@ class PageHeader extends StatelessWidget {
   /// in the navigation rail instead.
   static bool showSettingsInHeader(BuildContext context) {
     return Responsive.isMobile(context) ||
-        (PlatformBehavior.showsAppStoreLinks &&
+        (PlatformBehavior.movesSettingsToHeaderWhenShort &&
             MediaQuery.of(context).size.height < AppConstants.minHeightForTrailingNav);
   }
 

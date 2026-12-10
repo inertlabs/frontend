@@ -19,6 +19,11 @@ class ResponsiveCenterCard extends StatelessWidget {
   final bool alignTopOnMobile;
   final bool fillHeightOnMobile;
 
+  /// Rests at the bottom of the viewport below the centered content, and
+  /// scrolls with it once the content is taller than the viewport. Not shown
+  /// in the mobile layout.
+  final Widget? footer;
+
   const ResponsiveCenterCard({
     super.key,
     required this.child,
@@ -28,6 +33,7 @@ class ResponsiveCenterCard extends StatelessWidget {
     this.keyboardInset = 0,
     this.alignTopOnMobile = false,
     this.fillHeightOnMobile = false,
+    this.footer,
   });
 
   @override
@@ -55,14 +61,27 @@ class ResponsiveCenterCard extends StatelessWidget {
           padding: EdgeInsets.only(bottom: inset + keyboardInset),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: switch ((isMobile, fillHeightOnMobile, alignTopOnMobile)) {
-              (true, true, _) => IntrinsicHeight(child: content),
-              (true, _, true) => Align(alignment: AlignmentDirectional.topCenter, child: content),
-              _ => Center(child: content),
-            },
+            child: footer != null && !isMobile
+                ? _placeAboveFooter(content, footer!)
+                : switch ((isMobile, fillHeightOnMobile, alignTopOnMobile)) {
+                    (true, true, _) => IntrinsicHeight(child: content),
+                    (true, _, true) => Align(alignment: AlignmentDirectional.topCenter, child: content),
+                    _ => Center(child: content),
+                  },
           ),
         );
       },
+    );
+  }
+
+  Widget _placeAboveFooter(Widget content, Widget footer) {
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [const SizedBox.shrink(), content, footer],
+      ),
     );
   }
 }

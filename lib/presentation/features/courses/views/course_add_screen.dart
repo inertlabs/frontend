@@ -336,7 +336,21 @@ class _CourseAddScreenState extends MultiStepContainerState<CourseAddScreen> {
             _dataLoaded = true;
           }
 
-          if (state is CoursesError && state.origin != EventOrigin.dialog) {
+          if (state is CoursesError &&
+              state.origin == EventOrigin.dialog &&
+              !widget.isNew &&
+              _currentCourseId != null &&
+              _currentCourseGroupId == null) {
+            showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
+            closeWithoutPrompt();
+            return;
+          }
+
+          if (state is CoursesError &&
+              state.origin != EventOrigin.dialog &&
+              !state.background &&
+              state is! CourseScreenDataFailed &&
+              state is! CourseScheduleScreenDataFailed) {
             if (!_dataLoaded) {
               showSnackBar(context, state.message!, type: SnackType.error, useRootMessenger: true);
               closeWithoutPrompt();

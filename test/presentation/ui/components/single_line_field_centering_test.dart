@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_theme.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
 import 'package:heliumapp/presentation/ui/components/helium_picker_field.dart';
@@ -17,8 +17,8 @@ import 'package:heliumapp/utils/date_time_helpers.dart';
 
 void main() {
   final items = [
-    DropDownItem<int>(id: 1, value: 1, label: 'Fall'),
-    DropDownItem<int>(id: 2, value: 2, label: 'Spring'),
+    DropdownItemModel<int>(id: 1, value: 1, label: 'Fall'),
+    DropdownItemModel<int>(id: 2, value: 2, label: 'Spring'),
   ];
   final date = DateTime(2026, 11, 17);
   final fields = <String, ({Widget Function() build, String? typedText, String? shownText})>{

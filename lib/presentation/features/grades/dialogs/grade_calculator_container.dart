@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
-import 'package:heliumapp/data/models/drop_down_item.dart';
+import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/grade_course_group_model.dart';
 import 'package:heliumapp/data/models/planner/grade_course_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -103,7 +103,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
     unawaited(AnalyticsService().logScreenView(screenName: 'grade_calculator_${tab.name}_${_mode.name}'));
   }
 
-  void _onModeChanged(DropDownItem<GradeCalculatorMode>? item) {
+  void _onModeChanged(DropdownItemModel<GradeCalculatorMode>? item) {
     final mode = item?.value;
     if (mode == null || mode == _mode) return;
     setState(() => _mode = mode);
@@ -216,12 +216,12 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
   Widget _buildCourseHeader(BuildContext context) {
     final course = widget.course;
     final modes = [
-      DropDownItem(
+      DropdownItemModel(
         id: GradeCalculatorMode.classGrade.index,
         value: GradeCalculatorMode.classGrade,
         label: AppLocalizations.of(context).gradeCalculatorClassGradeOption,
       ),
-      DropDownItem(
+      DropdownItemModel(
         id: GradeCalculatorMode.termGpa.index,
         value: GradeCalculatorMode.termGpa,
         label: AppLocalizations.of(context).gradeCalculatorTermGpaOption,

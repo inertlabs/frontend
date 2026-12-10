@@ -241,7 +241,12 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
             _applyLinkedNoteSave(state.latest.id, state.linkedNoteSave);
           } else if (state is ResourceScreenDataFetched && state.resource != null) {
             context.read<ResourceBloc>().add(
-              FetchResourcesScreenDataEvent(origin: EventOrigin.subScreen, forceRefresh: true, passive: true),
+              FetchResourcesScreenDataEvent(
+                origin: EventOrigin.subScreen,
+                forceRefresh: true,
+                passive: true,
+                background: true,
+              ),
             );
           } else if (state is ResourceDeleted) {
             showSnackBar(context, AppLocalizations.of(context).resourceDeletedMessage);
