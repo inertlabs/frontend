@@ -22,6 +22,7 @@ import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class _CategoryProvidedWidget extends StatefulWidget {
   final int courseGroupId;
@@ -141,7 +142,7 @@ class _CategoryWidgetState extends BaseDialogState<_CategoryProvidedWidget>
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => requestSubmit(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

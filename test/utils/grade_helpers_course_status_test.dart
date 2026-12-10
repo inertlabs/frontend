@@ -119,7 +119,7 @@ void main() {
         // THEN
         expect(
           hint,
-          "This group's grade scale differs from your most recent one, so it isn't counted in your GPA across "
+          "This term's grade scale differs from your most recent one, so it isn't counted in your GPA across "
           'all terms.',
         );
       });

@@ -29,6 +29,7 @@ import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 /// "What Do I Need?" calculator tab content.
 ///
@@ -406,7 +407,7 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
                 ? AppLocalizations.of(context).gradeCalculatorNeedsLastUngradedMessage
                 : AppLocalizations.of(context).gradeCalculatorNeedsUngradedMessage,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
           HeliumElevatedButton(
             buttonText: AppLocalizations.of(context).gradeCalculatorCalculateButton,
             onPressed: _calculate,
@@ -425,7 +426,7 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildTargetDropdown(),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppConstants.itemGap),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: SpinnerField(
@@ -443,20 +444,20 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
                   ),
                 ),
                 if (_validationErrorMessage != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
                   RevealOnMount(
                     key: ValueKey(_validationErrorMessage),
                     child: ErrorContainer(text: _validationErrorMessage!, icon: Icons.warning_amber),
                   ),
                 ] else if (_result != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
                   RevealOnMount(key: ObjectKey(_result), child: _buildResultContainer(_result!)),
                 ],
               ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumElevatedButton(
           buttonText: AppLocalizations.of(context).gradeCalculatorCalculateButton,
           onPressed: _calculate,

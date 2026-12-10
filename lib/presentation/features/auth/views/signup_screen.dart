@@ -227,7 +227,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
                 return Column(
                   children: [
                     for (final (index, provider) in providers.indexed) ...[
-                      if (index > 0) const SizedBox(height: 12),
+                      if (index > 0) const SizedBox(height: AppConstants.itemGap),
                       _buildOAuthButton(provider, confirmed: confirmed),
                     ],
 
@@ -266,7 +266,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             HeliumPasswordField(
               key: const Key(CredentialsFormController.passwordField),
@@ -276,7 +276,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
               onFieldSubmitted: (value) => _onSubmit(),
               autofillHints: const [AutofillHints.newPassword],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             HeliumPasswordField(
               key: const Key(SignupFormController.confirmPasswordField),
@@ -305,7 +305,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
               },
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             AuthLinkButton(
               onPressed: () => context.go(NextRoute.carry(AppRoute.signinScreen, _nextRoute)),

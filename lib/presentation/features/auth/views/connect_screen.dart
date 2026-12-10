@@ -38,10 +38,6 @@ class ConnectScreen extends StatefulWidget {
   static const String switchAccountButtonKey = 'connect_switch_account_button';
   static const String optionalScopeCheckboxKeyPrefix = 'connect_optional_scope_';
 
-  /// About the consent's height, account line included, so moving between
-  /// loading, consent, and error doesn't resize the card.
-  static const double stateAreaMinHeight = 445;
-
   /// The OAuth authorization request's query string, passed to the API as is.
   final String query;
 
@@ -159,7 +155,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
           )
         else
           ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: ConnectScreen.stateAreaMinHeight),
+            constraints: const BoxConstraints(minHeight: AppConstants.centerCardStateAreaMinHeight),
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
             ),
@@ -229,14 +225,14 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
         ),
       ],
 
-      const SizedBox(height: 16),
+      const SizedBox(height: AppConstants.itemGap),
 
       Align(
         alignment: Alignment.centerLeft,
         child: Text(AppLocalizations.of(context).connectScopesIntro, style: AppStyles.standardBodyText(context)),
       ),
 
-      const SizedBox(height: 12),
+      const SizedBox(height: AppConstants.labelGap),
 
       for (final scope in authorization.scopes) _buildScope(context, scope),
 
@@ -258,7 +254,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
         onPressed: () => _decide(allow: true),
       ),
 
-      const SizedBox(height: 12),
+      const SizedBox(height: AppConstants.itemGap),
 
       TextButton(
         key: const Key(ConnectScreen.denyButtonKey),

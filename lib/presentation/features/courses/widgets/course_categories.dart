@@ -26,6 +26,7 @@ import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart' show SnackBarHelper;
 import 'package:heliumapp/utils/sort_helpers.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 /// Course categories widget for the third step of course add/edit flow
 class CourseCategories extends StatelessWidget {
@@ -168,7 +169,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         Expanded(
           child: BlocBuilder<CategoryBloc, CategoryState>(
             builder: (context, state) {

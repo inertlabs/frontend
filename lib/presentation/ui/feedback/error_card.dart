@@ -90,7 +90,7 @@ class _ErrorCardState extends State<ErrorCard> {
               ),
             ),
             if (widget.onClose case final onClose?) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppConstants.itemGap),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 200),
                 child: HeliumElevatedButton(
@@ -99,7 +99,7 @@ class _ErrorCardState extends State<ErrorCard> {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 200),
               child: HeliumElevatedButton(

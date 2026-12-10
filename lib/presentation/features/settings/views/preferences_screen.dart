@@ -184,7 +184,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionHeader(AppLocalizations.of(context).preferencesGeneralSection),
-            if (_offersLanguageChoice) ...[_buildLanguageField(), const SizedBox(height: 14)],
+            if (_offersLanguageChoice) ...[_buildLanguageField(), const SizedBox(height: AppConstants.itemGap)],
             SearchableDropdown(
               label: AppLocalizations.of(context).preferencesTimeZoneLabel,
               key: const Key(PreferencesScreen.timeZoneField),
@@ -202,7 +202,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
             ),
 
             ?_buildTimeZoneChangeNotice(),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
             _buildRegionalFormatFields(),
 
             _buildSectionHeader(AppLocalizations.of(context).preferencesPlannerSection),
@@ -328,7 +328,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
                 });
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
             ColorSelector(
               label: AppLocalizations.of(context).preferencesGradesColorLabel,
               labelWidth: 160,
@@ -340,7 +340,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
                 });
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
             ColorSelector(
               label: AppLocalizations.of(context).preferencesResourcesColorLabel,
               labelWidth: 160,
@@ -385,7 +385,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               minValue: 0,
               maxValue: PlatformLimits.maxAtRiskThreshold.toDouble(),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
             SpinnerField(
               label: AppLocalizations.of(context).preferencesOnTrackLabel,
               description: AppLocalizations.of(context).preferencesOnTrackDescription,
@@ -394,7 +394,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               minValue: 0,
               maxValue: PlatformLimits.maxOnTrackTolerance.toDouble(),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
             SpinnerField(
               label: AppLocalizations.of(context).preferencesPriorCreditsLabel,
               description: AppLocalizations.of(context).preferencesPriorCreditsDescription,
@@ -404,7 +404,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               maxValue: PlatformLimits.maxPriorCredits,
               allowDecimal: true,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
             SpinnerField(
               label: AppLocalizations.of(context).preferencesPriorGpaLabel,
               description: AppLocalizations.of(context).preferencesPriorGpaDescription,
@@ -439,7 +439,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
                       });
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   SpinnerField(
                     label: AppLocalizations.of(context).preferencesRemindBeforeLabel,
                     controller: _reminderOffsetController,
@@ -463,7 +463,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.pageBottomInset),
           ],
         ),
       ),
@@ -550,7 +550,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     final now = DateTime.now();
     return Wrap(
       spacing: 24,
-      runSpacing: 12,
+      runSpacing: AppConstants.itemGap,
       children: [
         _buildSegmentedField(
           key: const Key(PreferencesScreen.dateFormatField),

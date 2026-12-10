@@ -15,6 +15,8 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
   final ValueChanged<T?> onChanged;
   final bool isReadOnly;
   final VoidCallback? onCreate;
+  final String? addButtonLabel;
+  final String? addMenuItemLabel;
   final Function(T)? onEdit;
   final Function(T)? onShare;
   final T? initialSelection;
@@ -30,6 +32,8 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
     required this.onChanged,
     this.isReadOnly = false,
     this.onCreate,
+    this.addButtonLabel,
+    this.addMenuItemLabel,
     this.onEdit,
     this.onShare,
     this.initialSelection,
@@ -38,16 +42,12 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // When empty and not read-only, show the "+ Add Group" button directly
+    // When empty and not read-only, show the add button directly
     if (groups.isEmpty && !isReadOnly) {
       return ShadowContainer(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         borderColor: context.colorScheme.outline.withValues(alpha: 0.2),
-        child: HeliumElevatedButton(
-          onPressed: onCreate!,
-          buttonText: AppLocalizations.of(context).groupAddButton,
-          icon: Icons.add,
-        ),
+        child: HeliumElevatedButton(onPressed: onCreate!, buttonText: addButtonLabel!, icon: Icons.add),
       );
     }
 
@@ -138,7 +138,7 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).groupAddMenuItem,
+                  addMenuItemLabel!,
                   style: AppStyles.formText(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

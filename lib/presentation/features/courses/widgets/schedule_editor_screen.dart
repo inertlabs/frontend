@@ -427,7 +427,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(AppLocalizations.of(context).scheduleClassDaysTitle, style: AppStyles.featureText(context)),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         Center(
           child: WeekdaySelector(selected: _selectedDays, onChanged: _onDaysChanged),
         ),
@@ -439,7 +439,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
                 : AppLocalizations.of(context).scheduleClassTimeTitle,
             style: AppStyles.featureText(context),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppConstants.itemGap),
           HeliumCheckboxListTile(
             title: Text(AppLocalizations.of(context).scheduleVariesByDayLabel, style: AppStyles.formLabel(context)),
             value: _variesByDay,
@@ -448,7 +448,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
             visualDensity: VisualDensity.compact,
             contentPadding: EdgeInsets.zero,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppConstants.itemGap),
           if (_variesByDay)
             ...(_selectedDays.toList()..sort()).map(
               (dayIndex) => _buildDayTimeContainer(context, dayIndex, scaffoldBgColor),
@@ -471,7 +471,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(AppLocalizations.of(context).scheduleRotationTitle, style: AppStyles.featureText(context)),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumDropdown<int>(
           initialValue: templateItems.firstWhere((item) => item.id == _template),
           items: templateItems,
@@ -484,7 +484,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
             });
           },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         if (_isWeekBased)
           _buildWeekBasedConfig(context, scaffoldBgColor)
         else
@@ -512,12 +512,12 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
               },
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppConstants.itemGap),
         ],
         _buildAnchorField(context, AppLocalizations.of(context).scheduleCycleDayOneLabel, scaffoldBgColor),
         const SizedBox(height: 24),
         Text(AppLocalizations.of(context).scheduleClassDaysTitle, style: AppStyles.featureText(context)),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         for (int day = 1; day <= cycleLength; day++) _buildCycleDayRow(context, day, scaffoldBgColor),
       ],
     );
@@ -585,7 +585,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
               child: Row(
                 children: [
                   Expanded(child: _buildCycleTimeField(context, bgColor, day, true)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppConstants.itemGap),
                   Expanded(child: _buildCycleTimeField(context, bgColor, day, false)),
                 ],
               ),
@@ -662,7 +662,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildWeekOffsetSelector(context),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         _buildAnchorField(
           context,
           AppLocalizations.of(context).scheduleWeekBeginsOnLabel(_weekOffsetLabel(0)),
@@ -781,7 +781,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       children: [
         const SizedBox(height: 24),
         Text(AppLocalizations.of(context).scheduleClassDatesTitle, style: AppStyles.featureText(context)),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumCheckboxListTile(
           title: Text(AppLocalizations.of(context).scheduleCustomRangeLabel, style: AppStyles.formLabel(context)),
           subtitle: Text(
@@ -795,7 +795,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
           contentPadding: EdgeInsets.zero,
         ),
         if (_overrideDates) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppConstants.itemGap),
           HeliumDateRangeFields(
             from: _startDate,
             to: _endDate,
@@ -856,7 +856,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
           Row(
             children: [
               Expanded(child: _timePickerField(context, bgColor, dayIndex, true)),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppConstants.itemGap),
               Expanded(child: _timePickerField(context, bgColor, dayIndex, false)),
             ],
           ),
@@ -871,7 +871,7 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
       child: Row(
         children: [
           Expanded(child: _timePickerField(context, bgColor, null, true)),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppConstants.itemGap),
           Expanded(child: _timePickerField(context, bgColor, null, false)),
         ],
       ),

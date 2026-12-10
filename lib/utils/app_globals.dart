@@ -43,12 +43,25 @@ class AppConstants {
   /// Screen edge to content on the centered sign-in screens.
   static const centerCardContentInset = 16.0;
 
+  /// Below a centered card's logo, the typical content's height, so loading
+  /// doesn't resize the card.
+  static const centerCardStateAreaMinHeight = 461.0;
+
   /// Border to content where space is tight, like the Planner's header.
   static const denseContainerContentInset = 6.0;
 
   /// Cell edge to content in every table column, so the first and last
   /// columns' content also sits this far from the table's border.
   static const tableCellInset = 8.0;
+
+  /// Between elements of a form or settings stack, stacked or side by side.
+  static const itemGap = 12.0;
+
+  /// Form label to its control.
+  static const labelGap = 8.0;
+
+  /// Below the last element of a scrolling page.
+  static const pageBottomInset = 12.0;
 
   /// Pointer-host scrollbar, slimmer than Flutter's default so it covers less
   /// of the content it floats over while scrolling.

@@ -90,7 +90,6 @@ class _GettingStartedDialogWidget extends StatefulWidget {
 class _GettingStartedDialogWidgetState extends State<_GettingStartedDialogWidget> {
   static const double _desktopWidth = 600.0;
   static const double _pageViewHeight = 465.0;
-  static const double _pageBottomInset = 12.0;
   static const double _dotSize = 8.0;
   static const double _activeDotSize = 10.0;
 
@@ -243,7 +242,7 @@ class _GettingStartedDialogWidgetState extends State<_GettingStartedDialogWidget
             padding: EdgeInsets.symmetric(horizontal: 24.0),
             child: AspectRatio(aspectRatio: _onboardingImageAspectRatio),
           ),
-        const SizedBox(height: _pageBottomInset),
+        const SizedBox(height: AppConstants.pageBottomInset),
       ],
     );
   }

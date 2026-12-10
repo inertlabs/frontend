@@ -143,7 +143,7 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
                 autofillHints: const [AutofillHints.newPassword],
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: AppConstants.itemGap),
 
               HeliumPasswordField(
                 hintText: AppLocalizations.of(context).resetPasswordConfirmHint,
@@ -169,7 +169,7 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
                 },
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: AppConstants.itemGap),
             ],
 
             AuthLinkButton(

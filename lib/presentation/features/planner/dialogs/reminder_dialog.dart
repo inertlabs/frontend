@@ -22,6 +22,7 @@ import 'package:heliumapp/utils/conversion_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class _ReminderProvidedWidget extends StatefulWidget {
   final bool isEdit;
@@ -122,7 +123,7 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => requestSubmit(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumDropdown(
           initialValue: typeItems.where((rt) => rt.id == _formController.reminderType).firstOrNull,
           items: typeItems,
@@ -134,7 +135,7 @@ class _ReminderWidgetState extends BaseDialogState<_ReminderProvidedWidget> {
             });
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         SpinnerField(
           label: AppLocalizations.of(context).reminderRemindBeforeLabel,
           controller: _formController.offsetController,

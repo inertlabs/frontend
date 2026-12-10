@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -61,14 +62,18 @@ class HeliumDateRangeFields extends StatelessWidget {
     if (Responsive.isNarrowMobile(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [fromField, const SizedBox(height: 14), toField],
+        children: [
+          fromField,
+          const SizedBox(height: AppConstants.itemGap),
+          toField,
+        ],
       );
     }
 
     return Row(
       children: [
         Expanded(child: fromField),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppConstants.itemGap),
         Expanded(child: toField),
       ],
     );
@@ -146,7 +151,7 @@ class _PickerFieldBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ExcludeSemantics(child: Text(label!, style: AppStyles.formLabel(context))),
-        const SizedBox(height: 9),
+        const SizedBox(height: AppConstants.labelGap),
         field,
       ],
     );

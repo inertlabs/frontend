@@ -13,6 +13,7 @@ import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart
 import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class ChangeEmailScreen extends StatefulWidget {
   final UserModel user;
@@ -112,7 +113,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
                     text: AppLocalizations.of(context).settingsEmailChangePendingMessage(widget.user.emailChanging!),
                     icon: Icons.schedule,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppConstants.itemGap),
                 ],
                 HeliumTextFormField(
                   label: AppLocalizations.of(context).changeEmailNewEmailLabel,
@@ -123,7 +124,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
                   validator: _validateNewEmail,
                   onFieldSubmitted: (value) => onSubmit(),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppConstants.itemGap),
 
                 HeliumPasswordField(
                   label: AppLocalizations.of(context).settingsCurrentPasswordLabel,
@@ -133,7 +134,7 @@ class ChangeEmailScreenState extends State<ChangeEmailScreen> {
                   autofillHints: const [AutofillHints.password],
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: AppConstants.pageBottomInset),
               ],
             ),
           ),

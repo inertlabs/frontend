@@ -518,18 +518,21 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
           _buildProfileArea(),
 
           if (showDonationLink) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             SupportHeliumCard(showRating: !userSettings.showGettingStarted && PlatformBehavior.hasStoreListing),
           ],
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
 
-          if (userSettings.showGettingStarted) ...[_buildExampleDataArea(), const SizedBox(height: 12)],
+          if (userSettings.showGettingStarted) ...[
+            _buildExampleDataArea(),
+            const SizedBox(height: AppConstants.itemGap),
+          ],
 
           _buildSubSettingsArea(),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
 
           _buildDangerZoneArea(),
 
@@ -550,7 +553,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
               ),
             )
           else
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.pageBottomInset),
         ],
       ),
     );
@@ -612,7 +615,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: AppConstants.itemGap),
               AccountEmailField(
                 email: profile.email,
                 oauthProviders: profile.oauthProviders,
@@ -1037,7 +1040,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppConstants.itemGap),
                       Expanded(
                         child: HeliumElevatedButton(
                           buttonText: MaterialLocalizations.of(context).deleteButtonTooltip,
@@ -1184,7 +1187,7 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppConstants.itemGap),
                       Expanded(
                         child: HeliumElevatedButton(
                           buttonText: MaterialLocalizations.of(context).deleteButtonTooltip,

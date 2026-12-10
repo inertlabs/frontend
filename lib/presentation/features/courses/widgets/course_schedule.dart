@@ -27,6 +27,7 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart' show SnackBarHelper;
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 /// Schedule step of the course add/edit flow: a list of [ScheduleCard]s. Each
 /// schedule saves per-item through [CourseBloc], so there's no batched save here.
@@ -202,7 +203,7 @@ class _CourseScheduleContentState extends State<_CourseScheduleContent> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         Expanded(child: _buildList(context)),
       ],
     );

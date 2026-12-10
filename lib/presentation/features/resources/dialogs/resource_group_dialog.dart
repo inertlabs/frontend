@@ -22,6 +22,7 @@ import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class _ResourceGroupProvidedWidget extends StatefulWidget {
   final bool isEdit;
@@ -155,7 +156,7 @@ class _ResourceGroupWidgetState extends BaseDialogState<_ResourceGroupProvidedWi
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => requestSubmit(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         Row(
           children: [
             Expanded(

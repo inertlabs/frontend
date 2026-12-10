@@ -7,6 +7,7 @@ import 'package:heliumapp/presentation/ui/dialogs/base_dialog_state.dart';
 import 'package:heliumapp/presentation/ui/dialogs/date_picker_dialog.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/course_exception_helpers.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
@@ -235,7 +236,7 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         Expanded(
           child: entries.isEmpty
               ? EmptyCard(

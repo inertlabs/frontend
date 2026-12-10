@@ -249,7 +249,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
               autofillHints: const [AutofillHints.email],
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             HeliumPasswordField(
               key: const Key(CredentialsFormController.passwordField),
@@ -280,7 +280,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
               ],
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             BlocBuilder<AuthBloc, AuthState>(
               builder: (context, state) {
@@ -330,7 +330,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
                     const SizedBox(height: 15),
 
                     for (final (index, provider) in providers.indexed) ...[
-                      if (index > 0) const SizedBox(height: 12),
+                      if (index > 0) const SizedBox(height: AppConstants.itemGap),
                       _buildOAuthButton(provider, confirmed: confirmed),
                     ],
                   ],
@@ -338,7 +338,7 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
               },
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
 
             AuthLinkButton(
               key: const Key(LoginScreen.signupLinkKey),

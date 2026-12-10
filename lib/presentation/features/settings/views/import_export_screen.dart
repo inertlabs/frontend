@@ -111,7 +111,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           const Divider(),
           const SizedBox(height: 24),
           _buildExampleScheduleSection(context),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.pageBottomInset),
         ],
       ),
     );
@@ -127,7 +127,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           AppLocalizations.of(context).importExportImportDescription,
           style: AppStyles.standardBodyTextLight(context),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppConstants.itemGap),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,7 +163,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppConstants.itemGap),
               HeliumElevatedButton(
                 onPressed: _openFileChooser,
                 buttonText: AppLocalizations.of(context).importExportChooseButton,
@@ -174,7 +174,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           ),
         ),
         if (_selectedFileBytes != null) _buildTargetPicker(context),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumElevatedButton(
           onPressed: _importData,
           buttonText: AppLocalizations.of(context).importExportImportButton,
@@ -267,7 +267,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       DropdownItemModel(
         id: 0,
         value: const _ImportTarget(_TargetKind.newCourseGroups),
-        label: AppLocalizations.of(context).importExportCreateGroupsOption,
+        label: AppLocalizations.of(context).importExportCreateCourseGroupsOption,
         iconData: Icons.add,
       ),
     ];
@@ -299,7 +299,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           AppLocalizations.of(context).importExportExportDescription,
           style: AppStyles.standardBodyTextLight(context),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumDropdown<_ExportFormat>(
           label: AppLocalizations.of(context).importExportExportAsLabel,
           initialValue: exportItems.firstWhereOrNull((item) => item.value == _exportFormat),
@@ -314,7 +314,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           },
         ),
         if (_exportFormat == _ExportFormat.sharedFile) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppConstants.itemGap),
           HeliumDropdown<ShareScope>(
             label: AppLocalizations.of(context).shareScopeLabel,
             initialValue: scopeItems.firstWhereOrNull((item) => !item.isDivider && item.value == _exportScope),
@@ -322,7 +322,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             onChanged: scopeItems.isEmpty ? null : (item) => setState(() => _exportScope = item?.value ?? _exportScope),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumElevatedButton(
           onPressed: _exportData,
           buttonText: AppLocalizations.of(context).importExportExportButton,
@@ -377,7 +377,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           AppLocalizations.of(context).importExportExampleDescription,
           style: AppStyles.standardBodyTextLight(context),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumElevatedButton(
           onPressed: _importExampleSchedule,
           buttonText: AppLocalizations.of(context).importExportReimportExampleButton,

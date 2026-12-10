@@ -80,7 +80,7 @@ class _ChangePasswordDialogState extends BaseDialogState<_ChangePasswordDialogWi
               onFieldSubmitted: (_) => requestSubmit(),
               autofillHints: const [AutofillHints.password],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppConstants.itemGap),
           ],
           HeliumPasswordField(
             label: AppLocalizations.of(context).changePasswordNewLabel,
@@ -90,7 +90,7 @@ class _ChangePasswordDialogState extends BaseDialogState<_ChangePasswordDialogWi
             onChanged: (_) => _formController.markChanged(),
             autofillHints: const [AutofillHints.newPassword],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppConstants.itemGap),
           HeliumPasswordField(
             label: AppLocalizations.of(context).changePasswordConfirmLabel,
             prefixIcon: Icons.repeat,

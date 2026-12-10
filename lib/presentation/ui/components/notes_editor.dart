@@ -290,7 +290,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
               ),
           ],
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: AppConstants.labelGap),
         Container(
           decoration: BoxDecoration(
             color: context.colorScheme.surface,
