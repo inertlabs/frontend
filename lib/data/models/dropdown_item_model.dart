@@ -5,6 +5,7 @@ class DropdownItemModel<T> extends BaseModel {
   final T? value;
   final String? _label;
   final String? suffix;
+  final String? searchText;
   final IconData? iconData;
   final Color? iconColor;
   final bool isDivider;
@@ -16,6 +17,7 @@ class DropdownItemModel<T> extends BaseModel {
     this.value,
     String? label,
     this.suffix,
+    this.searchText,
     this.iconData,
     this.iconColor,
     this.isDivider = false,

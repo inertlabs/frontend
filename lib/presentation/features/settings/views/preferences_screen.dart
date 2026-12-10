@@ -188,11 +188,11 @@ class PreferencesScreenState extends State<PreferencesScreen> {
             SearchableDropdown(
               label: AppLocalizations.of(context).preferencesTimeZoneLabel,
               key: const Key(PreferencesScreen.timeZoneField),
-              initialValue: TimeZoneConstants.items.firstWhere(
+              initialValue: _timeZoneItems.firstWhere(
                 (tz) => tz.value == _selectedTimeZone,
-                orElse: () => TimeZoneConstants.items.firstWhere((tz) => tz.value == 'UTC'),
+                orElse: () => _timeZoneItems.firstWhere((tz) => tz.value == 'UTC'),
               ),
-              items: TimeZoneConstants.items,
+              items: _timeZoneItems,
               onChanged: (value) {
                 setState(() {
                   _selectedTimeZone = value!.value!;
@@ -663,8 +663,9 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     );
   }
 
-  String? _timeZoneLabel(String? timeZone) =>
-      TimeZoneConstants.items.firstWhereOrNull((item) => item.value == timeZone)?.label;
+  List<DropdownItemModel<String>> get _timeZoneItems => TimeZoneConstants.itemsFor(AppLocalizations.of(context));
+
+  String? _timeZoneLabel(String? timeZone) => _timeZoneItems.firstWhereOrNull((item) => item.value == timeZone)?.label;
 
   Widget _buildSectionHeader(String title) {
     return Padding(

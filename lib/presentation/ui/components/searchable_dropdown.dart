@@ -126,6 +126,8 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
     });
   }
 
+  bool _keepPageFromDismissingKeyboard(ScrollNotification notification) => true;
+
   void _onTrayOpenChanged(bool isOpen) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -185,7 +187,13 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
             if (query.isEmpty) {
               _filteredOptions = widget.items;
             } else {
-              _filteredOptions = widget.items.where((item) => _normalize(item.label).contains(query)).toList();
+              _filteredOptions = widget.items
+                  .where(
+                    (item) =>
+                        _normalize(item.label).contains(query) ||
+                        (item.searchText != null && _normalize(item.searchText!).contains(query)),
+                  )
+                  .toList();
             }
             return _filteredOptions;
           },
@@ -273,41 +281,44 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
                       ),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 300),
-                        child: ListView.builder(
-                          controller: _optionsScrollController,
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          itemExtent: _optionItemExtent,
-                          itemCount: options.length,
-                          itemBuilder: (context, index) {
-                            final item = options.elementAt(index);
-                            final isSelected = item.value == _selectedItem?.value;
-                            return ListTile(
-                              leading: item.iconData != null
-                                  ? Icon(item.iconData, color: item.iconColor ?? iconColor)
-                                  : null,
-                              title: Text(
-                                item.label,
-                                style: AppStyles.formText(
-                                  context,
-                                ).copyWith(fontWeight: isSelected ? FontWeight.bold : null),
-                              ),
-                              trailing: isSelected
-                                  ? Icon(Icons.check, color: context.colorScheme.primary, size: 20)
-                                  : null,
-                              onTap: () {
-                                if (isSelected) {
-                                  // Autocomplete._select bails out when the new
-                                  // selection equals the current one, so the
-                                  // overlay would stay open. Drive the close
-                                  // via focus loss instead.
-                                  _focusNode?.unfocus();
-                                } else {
-                                  onSelected(item);
-                                }
-                              },
-                            );
-                          },
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: _keepPageFromDismissingKeyboard,
+                          child: ListView.builder(
+                            controller: _optionsScrollController,
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemExtent: _optionItemExtent,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final item = options.elementAt(index);
+                              final isSelected = item.value == _selectedItem?.value;
+                              return ListTile(
+                                leading: item.iconData != null
+                                    ? Icon(item.iconData, color: item.iconColor ?? iconColor)
+                                    : null,
+                                title: Text(
+                                  item.label,
+                                  style: AppStyles.formText(
+                                    context,
+                                  ).copyWith(fontWeight: isSelected ? FontWeight.bold : null),
+                                ),
+                                trailing: isSelected
+                                    ? Icon(Icons.check, color: context.colorScheme.primary, size: 20)
+                                    : null,
+                                onTap: () {
+                                  if (isSelected) {
+                                    // Autocomplete._select bails out when the new
+                                    // selection equals the current one, so the
+                                    // overlay would stay open. Drive the close
+                                    // via focus loss instead.
+                                    _focusNode?.unfocus();
+                                  } else {
+                                    onSelected(item);
+                                  }
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),

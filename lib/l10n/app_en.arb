@@ -3484,6 +3484,106 @@
   },
   "supportHeliumRateHint": "Helps other students find Helium.",
   "supportHeliumRateTitle": "Rate Helium",
+  "timeZoneNameAlaska": "Alaska",
+  "@timeZoneNameAlaska": {
+    "description": "Time zone (Alaska Time)."
+  },
+  "timeZoneNameArizona": "Arizona",
+  "@timeZoneNameArizona": {
+    "description": "Time zone (Arizona Time)."
+  },
+  "timeZoneNameAtlantic": "Atlantic",
+  "@timeZoneNameAtlantic": {
+    "description": "Time zone (Atlantic Time)."
+  },
+  "timeZoneNameCentral": "Central",
+  "@timeZoneNameCentral": {
+    "description": "Time zone (Central Time)."
+  },
+  "timeZoneNameEastern": "Eastern",
+  "@timeZoneNameEastern": {
+    "description": "Time zone (Eastern Time)."
+  },
+  "timeZoneNameHawaii": "Hawaii",
+  "@timeZoneNameHawaii": {
+    "description": "Time zone (Hawaii Time)."
+  },
+  "timeZoneNameMountain": "Mountain",
+  "@timeZoneNameMountain": {
+    "description": "Time zone (Mountain Time)."
+  },
+  "timeZoneNameNewfoundland": "Newfoundland",
+  "@timeZoneNameNewfoundland": {
+    "description": "Time zone (Newfoundland Time)."
+  },
+  "timeZoneNamePacific": "Pacific",
+  "@timeZoneNamePacific": {
+    "description": "Time zone (Pacific Time)."
+  },
+  "timeZoneRegionAfrica": "Africa",
+  "@timeZoneRegionAfrica": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAmerica": "America",
+  "@timeZoneRegionAmerica": {
+    "description": "Time zone region (the Americas)."
+  },
+  "timeZoneRegionAntarctica": "Antarctica",
+  "@timeZoneRegionAntarctica": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionArctic": "Arctic",
+  "@timeZoneRegionArctic": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAsia": "Asia",
+  "@timeZoneRegionAsia": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAtlantic": "Atlantic",
+  "@timeZoneRegionAtlantic": {
+    "description": "Time zone region (the Atlantic Ocean)."
+  },
+  "timeZoneRegionAustralia": "Australia",
+  "@timeZoneRegionAustralia": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionCanada": "Canada",
+  "@timeZoneRegionCanada": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionEurope": "Europe",
+  "@timeZoneRegionEurope": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionIndian": "Indian",
+  "@timeZoneRegionIndian": {
+    "description": "Time zone region (the Indian Ocean)."
+  },
+  "timeZoneRegionPacific": "Pacific",
+  "@timeZoneRegionPacific": {
+    "description": "Time zone region (the Pacific Ocean)."
+  },
+  "timeZoneRegionUs": "US",
+  "@timeZoneRegionUs": {
+    "description": "Time zone region (the United States). Use the short form."
+  },
+  "timeZoneSubregionArgentina": "Argentina",
+  "@timeZoneSubregionArgentina": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionIndiana": "Indiana",
+  "@timeZoneSubregionIndiana": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionKentucky": "Kentucky",
+  "@timeZoneSubregionKentucky": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionNorthDakota": "North Dakota",
+  "@timeZoneSubregionNorthDakota": {
+    "description": "Time zone subregion."
+  },
   "todosCategoryColumn": "Category",
   "todosClassColumn": "Class",
   "todosCompletedColumn": "Completed",
