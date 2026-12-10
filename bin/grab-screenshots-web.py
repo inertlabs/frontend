@@ -222,10 +222,21 @@ def center_crop(image, size):
 
 
 def content_center_crop(image, size):
-    """Crops to size centred on what differs from the background (the top-left pixel), so the margins are even."""
+    """Crops to size centred on the tallest run of rows that differ from the background (the top-left pixel), so the
+    margins around the card are even and a page footer below it is left out."""
     width, height = size
     background = Image.new(image.mode, image.size, image.getpixel((0, 0)))
-    left, top, right, bottom = ImageChops.difference(image, background).convert("L").point(lambda p: p > 8).getbbox()
+    mask = ImageChops.difference(image, background).convert("L").point(lambda p: p > 8)
+    runs, start = [], None
+    for y in range(mask.height + 1):
+        has_content = y < mask.height and mask.crop((0, y, mask.width, y + 1)).getbbox() is not None
+        if has_content and start is None:
+            start = y
+        elif not has_content and start is not None:
+            runs.append((start, y))
+            start = None
+    top, bottom = max(runs, key=lambda run: run[1] - run[0])
+    left, _, right, _ = mask.crop((0, top, mask.width, bottom)).getbbox()
     return crop(image, (left + right - width) // 2, (top + bottom - height) // 2, size)
 
 

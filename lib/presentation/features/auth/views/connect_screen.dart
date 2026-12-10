@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heliumapp/config/analytics_event.dart';
-import 'package:heliumapp/core/analytics_service.dart';
-import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/analytics_service.dart';
+import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/auth/oauth_authorization_model.dart';
 import 'package:heliumapp/data/models/auth/oauth_scope_model.dart';
@@ -22,6 +22,7 @@ import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
+import 'package:heliumapp/presentation/ui/layout/responsive_center_card.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
 import 'package:heliumapp/utils/app_assets.dart';
 import 'package:heliumapp/utils/app_globals.dart';
@@ -137,15 +138,15 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
   Widget buildMainArea(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: 12),
+        SizedBox(height: AppConstants.centerCardSectionGap - ResponsiveCenterCard.contentInsetOf(context)),
 
         Center(child: Image.asset(AppAssets.logoImagePath, height: 90.0)),
 
-        const SizedBox(height: 25),
+        const SizedBox(height: AppConstants.centerCardSectionGap),
 
         const Divider(height: 1),
 
-        const SizedBox(height: 25),
+        const SizedBox(height: AppConstants.centerCardSectionGap),
 
         if (_showsStatus && Responsive.isMobile(context))
           Expanded(
@@ -183,7 +184,10 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
     } else if (_isReturning) {
       return _buildReturning(context);
     } else if (authorization == null) {
-      return [const LoadingIndicator(expanded: false), const SizedBox(height: 25 - AppConstants.containerContentInset)];
+      return [
+        const LoadingIndicator(expanded: false),
+        const SizedBox(height: AppConstants.centerCardSectionGap - AppConstants.containerContentInset),
+      ];
     }
     return _buildConsent(context, authorization);
   }
@@ -236,7 +240,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
 
       for (final scope in authorization.scopes) _buildScope(context, scope),
 
-      const SizedBox(height: 25),
+      const SizedBox(height: AppConstants.centerCardSectionGap),
 
       Text(
         AppLocalizations.of(context).connectWarningMessage(authorization.clientName),
@@ -244,7 +248,7 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
         textAlign: TextAlign.center,
       ),
 
-      const SizedBox(height: 25),
+      const SizedBox(height: AppConstants.centerCardSectionGap),
 
       HeliumElevatedButton(
         key: const Key(ConnectScreen.allowButtonKey),

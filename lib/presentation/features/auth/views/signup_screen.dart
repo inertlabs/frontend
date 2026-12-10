@@ -212,7 +212,7 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
         key: _formController.formKey,
         child: Column(
           children: [
-            const SizedBox(height: 25),
+            const SizedBox(height: AppConstants.centerCardSectionGap),
 
             Center(child: Image.asset(AppAssets.logoImagePath, height: 90.0)),
 
