@@ -44,6 +44,7 @@ class SecurityScreen extends StatefulWidget {
 class _SecurityScreenState extends State<SecurityScreen> {
   ApiTokenModel? _revealedApiToken;
   bool _isApiTokenSubmitting = false;
+  bool _isApiTokenRotating = false;
 
   List<ConnectedAppModel> _connectedApps = [];
   bool _connectedAppsLoaded = false;
@@ -98,7 +99,12 @@ class _SecurityScreenState extends State<SecurityScreen> {
         _revealedApiToken = state.apiToken;
         _isApiTokenSubmitting = false;
       });
-      SnackBarHelper.show(context, AppLocalizations.of(context).securityApiTokenGeneratedMessage);
+      final l10n = AppLocalizations.of(context);
+      SnackBarHelper.show(
+        context,
+        _isApiTokenRotating ? l10n.commonRotatedMessage : l10n.securityApiTokenGeneratedMessage,
+      );
+      _isApiTokenRotating = false;
     } else if (state is AuthApiTokenRevoked) {
       setState(() {
         _revealedApiToken = null;
@@ -107,6 +113,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       SnackBarHelper.show(context, AppLocalizations.of(context).securityApiTokenRevokedMessage);
     } else if (state is AuthError && _isApiTokenSubmitting) {
       setState(() => _isApiTokenSubmitting = false);
+      _isApiTokenRotating = false;
       SnackBarHelper.show(context, state.message!, type: SnackType.error);
     }
   }
@@ -343,6 +350,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       icon: Icons.warning_amber,
     );
     if (!confirmed || !mounted) return;
+    _isApiTokenRotating = true;
     _createApiToken();
   }
 

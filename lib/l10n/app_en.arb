@@ -231,6 +231,7 @@
   },
   "commonReloadButton": "Reload",
   "commonRemoveLabel": "Remove",
+  "commonRotatedMessage": "Rotated successfully.",
   "commonSearchHint": "Search ...",
   "commonSupportPortalButton": "Support Portal",
   "@commonSupportPortalButton": {

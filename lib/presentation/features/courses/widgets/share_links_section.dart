@@ -214,6 +214,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
       await _dioClient.cacheService.invalidateAll();
       if (!mounted) return;
       _replaceShareLink(scope, response.data['share_token'], _shareLinkFor(scope)!.shareEnabled);
+      SnackBarHelper.show(context, l10n.commonRotatedMessage);
     } on DioException catch (e, s) {
       DioErrorMapper.map(e, s);
       if (!mounted) return;

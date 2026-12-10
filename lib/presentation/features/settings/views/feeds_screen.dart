@@ -56,12 +56,15 @@ class _FeedsScreenState extends State<FeedsScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is! AuthProfileFetched && state is! AuthError) return;
+        final wasRotating = _isRotating;
         setState(() {
           _isUpdating = false;
           _isRotating = false;
         });
         if (state is AuthError) {
           SnackBarHelper.show(context, state.message!, type: SnackType.error);
+        } else if (wasRotating) {
+          SnackBarHelper.show(context, AppLocalizations.of(context).commonRotatedMessage);
         }
       },
       child: Column(

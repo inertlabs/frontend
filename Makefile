@@ -268,12 +268,14 @@ check: install
 	python3 bin/check-helium-widgets.py
 	python3 bin/check-unused-messages.py
 	python3 bin/check-untranslated-messages.py
+	python3 bin/sync-arb-metadata.py --check
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart .dart_tool/forwarding_localizations.dart
 	@diff -u lib/utils/forwarding_localizations.dart .dart_tool/forwarding_localizations.dart || \
 		{ echo "lib/utils/forwarding_localizations.dart is out of date: run make generate-forwarding-localizations"; exit 1; }
 
 format: install
 	$(FLUTTER_DART) format $(DART_SOURCES)
+	python3 bin/sync-arb-metadata.py
 
 generate-forwarding-localizations: install
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart
