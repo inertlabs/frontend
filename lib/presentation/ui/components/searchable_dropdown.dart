@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/search_helpers.dart';
@@ -170,7 +171,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.label != null) ExcludeSemantics(child: Text(widget.label!, style: AppStyles.formLabel(context))),
-        if (widget.label != null) const SizedBox(height: 9),
+        if (widget.label != null) const SizedBox(height: AppConstants.labelGap),
         Autocomplete<DropdownItemModel<T>>(
           key: ValueKey(widget.initialValue.value),
           initialValue: TextEditingValue(text: widget.initialValue.label),

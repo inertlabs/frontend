@@ -388,6 +388,8 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
           groups: _courseGroups,
           initialSelection: _courseGroups.firstWhereOrNull((g) => g.id == _selectedGroupId),
           isReadOnly: isCapturing,
+          addButtonLabel: AppLocalizations.of(context).courseGroupAddButton,
+          addMenuItemLabel: AppLocalizations.of(context).courseGroupAddMenuItem,
           onChanged: (value) {
             // The "+" button has a null value
             if (value == null) return;

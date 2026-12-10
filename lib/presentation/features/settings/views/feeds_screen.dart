@@ -92,11 +92,11 @@ class _FeedsScreenState extends State<FeedsScreen> {
                     icon: Icons.privacy_tip_outlined,
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
 
                   Align(alignment: AlignmentDirectional.centerEnd, child: _buildFeedsSwitch(isEnabled)),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
 
                   _buildFeedCard(
                     context: context,
@@ -138,7 +138,7 @@ class _FeedsScreenState extends State<FeedsScreen> {
                     onPressed: _rotateFeeds,
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.pageBottomInset),
                 ],
               ),
             ),

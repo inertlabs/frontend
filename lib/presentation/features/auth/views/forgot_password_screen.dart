@@ -159,7 +159,7 @@ class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScree
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: AppConstants.itemGap),
               ],
 
               AuthLinkButton(

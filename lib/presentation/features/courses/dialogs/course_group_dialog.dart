@@ -31,6 +31,7 @@ import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class _CourseGroupProvidedWidget extends StatefulWidget {
   final bool isEdit;
@@ -174,7 +175,7 @@ class _CourseGroupWidgetState extends BaseDialogState<_CourseGroupProvidedWidget
   @override
   Widget? buildSecondaryActions() {
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: AppConstants.itemGap),
       child: HeliumElevatedButton(
         buttonText: AppLocalizations.of(context).courseGroupHolidaysTitle,
         backgroundColor: context.colorScheme.onSurfaceVariant,
@@ -210,16 +211,16 @@ class _CourseGroupWidgetState extends BaseDialogState<_CourseGroupProvidedWidget
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => requestSubmit(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumDateRangeFields(
           from: _formController.startDate!,
           to: _formController.endDate!,
           onFromTap: () => _selectDate(context, true),
           onToTap: () => _selectDate(context, false),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         _buildGradeScaleField(context),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         Row(
           children: [
             Expanded(

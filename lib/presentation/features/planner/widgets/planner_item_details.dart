@@ -307,7 +307,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                         ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumTextFormField(
                     key: const Key(PlannerItemFormController.titleField),
                     label: AppLocalizations.of(context).plannerItemTitleLabel,
@@ -320,7 +320,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                     onChanged: (_) => formController.markChanged(),
                     onFieldSubmitted: (value) => (widget.onSubmitRequested ?? onSubmit).call(),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   if (!widget.isEdit && _courses.isEmpty) _buildNoClassesNotice(),
                   if (!_isEvent) ...[
                     HeliumDropdown(
@@ -332,7 +332,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                         _selectCourse(value!.id);
                       },
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppConstants.itemGap),
                   ],
                   const Divider(),
                   Row(
@@ -377,22 +377,22 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                   ),
                   const SizedBox(height: 5),
                   _buildDateTimeSection(context),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppConstants.itemGap),
                   _buildRecurrenceSection(context),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppConstants.itemGap),
                   const Divider(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
                   if (!_isEvent) ...[_buildHomeworkFields(context, filteredResources)],
                   _buildPrioritySlider(context),
                   if (!_isEvent) ...[_buildCompletionSection(context)],
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   NotesEditor(
                     key: ObjectKey(formController.notesController),
                     controller: formController.notesController,
                     focusNode: _notesFocusNode,
                     onOpenInNotebook: widget.isEdit ? () => onSubmit(redirectToNotebook: true) : null,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.pageBottomInset),
                 ],
               ),
             ),
@@ -416,7 +416,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
               ),
             ),
             if (formController.showEndDateTime) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: AppConstants.itemGap),
               Expanded(
                 child: _buildDatePicker(
                   context,
@@ -429,7 +429,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           ],
         ),
         if (!formController.isAllDay) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppConstants.itemGap),
           Row(
             children: [
               Expanded(
@@ -441,7 +441,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                 ),
               ),
               if (formController.showEndDateTime) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: AppConstants.itemGap),
                 Expanded(
                   child: _buildTimePicker(
                     context,
@@ -479,9 +479,9 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
             _selectCategory(value!.id);
           },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         Text(AppLocalizations.of(context).plannerItemResourcesLabel, style: AppStyles.formLabel(context)),
-        const SizedBox(height: 9),
+        const SizedBox(height: AppConstants.labelGap),
         SelectField<ResourceModel>(
           items: filteredResources,
           selectedIds: formController.selectedResources,
@@ -497,7 +497,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
             deleteAction: LabelDeleteAction(onPressed: onDelete, label: AppLocalizations.of(context).commonRemoveLabel),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
       ],
     );
   }
@@ -508,7 +508,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(AppLocalizations.of(context).plannerItemPriorityLabel, style: AppStyles.formLabel(context)),
-          const SizedBox(height: 9),
+          const SizedBox(height: AppConstants.labelGap),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               activeTrackColor: HeliumColors.getColorForPriority(formController.priorityValue),
@@ -538,7 +538,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
   Widget _buildNoClassesNotice() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: AppConstants.itemGap),
       child: InfoContainer(
         text: AppLocalizations.of(context).plannerItemNoClassesInfo,
         trailing: HeliumIconButton(

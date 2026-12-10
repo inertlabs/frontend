@@ -41,6 +41,7 @@ import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class ResourceDetails extends StatefulWidget {
   final int? resourceGroupId;
@@ -183,7 +184,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                     onChanged: (_) => formController.markChanged(),
                     onFieldSubmitted: (value) => (widget.onSubmitRequested ?? onSubmit).call(),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumDropdown<ResourceGroupModel>(
                     label: AppLocalizations.of(context).resourceGroupLabel,
                     initialValue: _groupItems.firstWhereOrNull(
@@ -200,9 +201,9 @@ class ResourceDetailsState extends State<ResourceDetails>
                           },
                     validator: BasicFormController.validateRequiredSelection,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   Text(AppLocalizations.of(context).resourceClassesLabel, style: AppStyles.formLabel(context)),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: AppConstants.labelGap),
                   SelectField<CourseModel>(
                     items: _courses,
                     selectedIds: formController.selectedCourses,
@@ -223,7 +224,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumDropdown(
                     label: AppLocalizations.of(context).resourceStatusLabel,
                     initialValue: UnknownEnumValue.find(
@@ -241,7 +242,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                       });
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumDropdown(
                     label: AppLocalizations.of(context).resourceConditionLabel,
                     initialValue: UnknownEnumValue.find(
@@ -259,7 +260,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                       });
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumTextFormField(
                     label: AppLocalizations.of(context).resourceWebsiteLabel,
                     controller: formController.urlController,
@@ -276,20 +277,20 @@ class ResourceDetailsState extends State<ResourceDetails>
                       color: context.semanticColors.success,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumTextFormField(
                     label: AppLocalizations.of(context).resourcePriceLabel,
                     controller: formController.priceController,
                     onChanged: (_) => formController.markChanged(),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   NotesEditor(
                     key: ObjectKey(formController.notesController),
                     controller: formController.notesController,
                     focusNode: _notesFocusNode,
                     onOpenInNotebook: widget.isEdit ? () => onSubmit(redirectToNotebook: true) : null,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.pageBottomInset),
                 ],
               ),
             ),

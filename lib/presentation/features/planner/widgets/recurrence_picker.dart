@@ -9,6 +9,7 @@ import 'package:heliumapp/presentation/ui/components/helium_picker_field.dart';
 import 'package:heliumapp/presentation/ui/components/spinner_field.dart';
 import 'package:heliumapp/presentation/ui/components/weekday_selector.dart';
 import 'package:heliumapp/presentation/ui/dialogs/date_picker_dialog.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
@@ -226,7 +227,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
 
   List<Widget> _buildRepeatOptions(BuildContext context, RecurrenceDraft draft, bool intervalBesideRepeat) {
     return [
-      if (!intervalBesideRepeat) ...[const SizedBox(height: 14), _buildIntervalField(context, draft)],
+      if (!intervalBesideRepeat) ...[const SizedBox(height: AppConstants.itemGap), _buildIntervalField(context, draft)],
       if (draft.frequency == RecurrenceFrequency.weekly)
         Stack(
           alignment: Alignment.center,
@@ -243,7 +244,7 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
         ),
       if (draft.frequency == RecurrenceFrequency.monthly && HeliumRecurrence.offersLastDayOfMonth(widget.localStart))
         _buildLastDayOfMonthTile(context, draft),
-      const SizedBox(height: 14),
+      const SizedBox(height: AppConstants.itemGap),
       _buildEndRow(context, draft),
     ];
   }

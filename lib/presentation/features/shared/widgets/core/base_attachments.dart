@@ -26,6 +26,7 @@ import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/utils/storage_helpers.dart';
 import 'package:meta/meta.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart' show SnackBarHelper, SnackType;
+import 'package:heliumapp/utils/app_globals.dart';
 
 abstract class BaseAttachments extends StatelessWidget {
   final int entityId;
@@ -219,7 +220,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
                       child: Text(AppLocalizations.of(context).attachmentsTitle, style: AppStyles.featureText(context)),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
                   Expanded(
                     child: BlocBuilder<AttachmentBloc, AttachmentState>(
                       builder: (context, state) {
@@ -254,13 +255,13 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
                     icon: Icons.cloud_upload_outlined,
                     buttonText: AppLocalizations.of(context).attachmentsChooseFilesButton,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.itemGap),
                   if (filesToUpload.isNotEmpty) ...[
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
                       child: _buildFilesToUploadList(),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppConstants.itemGap),
                   ],
                   HeliumElevatedButton(
                     buttonText: AppLocalizations.of(context).attachmentsUploadButton,
@@ -268,7 +269,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
                     enabled: filesToUpload.isNotEmpty && !isSubmitting,
                     onPressed: _saveAttachments,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.pageBottomInset),
                 ],
               ),
             ),

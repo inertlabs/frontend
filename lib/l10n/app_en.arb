@@ -382,32 +382,40 @@
   "courseExceptionsEmptyMessage": "Click \"+\" to add a date",
   "courseExceptionsGroupCancelledLabel": "Also cancelled via Holidays & Breaks",
   "@courseExceptionsGroupCancelledLabel": {
-    "description": "Heading of dates the class also skips because its group's Holidays & Breaks cancel them. Holidays & Breaks is a feature name."
+    "description": "Heading of dates the class also skips because its term's Holidays & Breaks cancel them. Holidays & Breaks is a feature name."
   },
   "courseExceptionsScopeTitle": "Cancel which meetings?",
-  "courseGradeScaleSameAsGroupOption": "Same as group ({scale})",
+  "courseGradeScaleSameAsGroupOption": "Same as term ({scale})",
   "@courseGradeScaleSameAsGroupOption": {
     "placeholders": {
       "scale": {
         "type": "String",
         "example": "Standard",
-        "description": "The group's grade scale name."
+        "description": "The term's grade scale name."
       }
     }
   },
-  "courseGroupCreatedMessage": "Group created.",
-  "courseGroupDeleteWarning": "Anything in this group, including classes and their assignments, attachments, notes, and other data, will also be deleted.",
-  "courseGroupDeletedMessage": "Group deleted.",
-  "courseGroupDialogTitle": "Group",
-  "@courseGroupDialogTitle": {
-    "description": "Title of the dialog for adding or editing a group of classes (such as a term)."
+  "courseGroupAddButton": "Add Term",
+  "@courseGroupAddButton": {
+    "description": "Button that creates a new term, shown when there are none yet. A term holds the student's classes for a period of time, of any length."
   },
-  "courseGroupHideLabel": "Hide this group's classes and assignments from the Planner and Resources",
+  "courseGroupAddMenuItem": "Add term",
+  "@courseGroupAddMenuItem": {
+    "description": "Menu item at the end of the term dropdown's list that creates a new term."
+  },
+  "courseGroupCreatedMessage": "Term created.",
+  "courseGroupDeleteWarning": "Anything in this term, including classes and their assignments, attachments, notes, and other data, will also be deleted.",
+  "courseGroupDeletedMessage": "Term deleted.",
+  "courseGroupDialogTitle": "Term",
+  "@courseGroupDialogTitle": {
+    "description": "Title of the dialog for adding or editing a term: the student's classes for a period of time, of any length."
+  },
+  "courseGroupHideLabel": "Hide this term's classes and assignments from the Planner and Resources",
   "courseGroupHolidaysTitle": "Holidays & Breaks",
   "@courseGroupHolidaysTitle": {
-    "description": "Title of the dialog listing a group's days off, and the button that opens it. A feature name."
+    "description": "Title of the dialog listing a term's days off, and the button that opens it. A feature name."
   },
-  "courseGroupNotFoundMessage": "Group not found.",
+  "courseGroupNotFoundMessage": "Term not found.",
   "courseGroupTitleLabel": "Title",
   "courseLocationLabel": "Location",
   "courseOnlineLabel": "Online",
@@ -472,7 +480,7 @@
       }
     }
   },
-  "coursesCreateGroupFirstMessage": "Create a group first.",
+  "coursesCreateGroupFirstMessage": "Create a term first.",
   "coursesCreditCount": "{credits, plural, =1{{formatted} credit} other{{formatted} credits}}",
   "@coursesCreditCount": {
     "description": "How many credits a class is worth, on its card.",
@@ -490,10 +498,10 @@
     }
   },
   "coursesGradeScaleTooltip": "Grade scale",
-  "coursesNoClassesInGroupTitle": "No classes in this group yet",
+  "coursesNoClassesInGroupTitle": "No classes in this term yet",
   "coursesNoClassesTitle": "You haven't added any classes yet",
-  "coursesNoGroupsMessage": "Click \"+ Add Group\" to get started",
-  "coursesNoGroupsTitle": "You haven't added any groups yet",
+  "coursesNoGroupsMessage": "Click \"+ Add Term\" to get started",
+  "coursesNoGroupsTitle": "You haven't added any terms yet",
   "coursesWeightedGradingTooltip": "Weighted grading",
   "coursesWhereToStartButton": "Where to Start",
   "@coursesWhereToStartButton": {
@@ -1533,7 +1541,7 @@
     "description": "Point on the GPA Across Terms graph for credits from before using Helium."
   },
   "gradesProgressPaceTitle": "Progress vs. Pace",
-  "gradesScaleDiffersHint": "This group's grade scale differs from your most recent one, so it isn't counted in your GPA across all terms.",
+  "gradesScaleDiffersHint": "This term's grade scale differs from your most recent one, so it isn't counted in your GPA across all terms.",
   "gradesShowGpaDetailsTooltip": "Show GPA details",
   "gradesShowNotCountedTooltip": "Show these assignments",
   "gradesTermGpaSummary": "GPA {gpa}",
@@ -1574,14 +1582,6 @@
   "@gradesUngradedShortLabel": {
     "description": "Under the count of ungraded assignments, on narrow phones."
   },
-  "groupAddButton": "Add Group",
-  "@groupAddButton": {
-    "description": "Button in a group dropdown that creates a new group (a term grouping classes, or a group of resources)."
-  },
-  "groupAddMenuItem": "Add group",
-  "@groupAddMenuItem": {
-    "description": "Menu item at the end of a group dropdown's list that creates a new group (a term grouping classes, or a group of resources)."
-  },
   "importExportCalendarAssignmentsOption": "Assignments",
   "importExportCalendarClassSchedulesOption": "Class Schedules",
   "importExportCalendarEventsOption": "Events",
@@ -1595,7 +1595,7 @@
   },
   "importExportChooseButton": "Choose",
   "importExportCreateClassOption": "Create a new class",
-  "importExportCreateGroupsOption": "Create new groups",
+  "importExportCreateCourseGroupsOption": "Create new terms",
   "importExportDestinationHint": "Select a destination",
   "importExportDestinationLabel": "Import into",
   "importExportDownloadedMessage": "\"{filename}\" downloaded.",
@@ -2021,7 +2021,10 @@
   "@notebookFilterTypeResources": {
     "description": "Filter for notes linked to resources (books and materials)."
   },
-  "notebookHideHiddenGroupsLabel": "Hide notes linked to hidden groups",
+  "notebookHideHiddenGroupsLabel": "Hide notes linked to hidden terms and groups",
+  "@notebookHideHiddenGroupsLabel": {
+    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources."
+  },
   "notebookLinkedToColumn": "Linked To",
   "notebookModifiedColumn": "Modified",
   "@notebookModifiedColumn": {
@@ -2185,11 +2188,11 @@
   },
   "plannerAssignmentClonedMessage": "Assignment cloned.",
   "plannerAssignmentCreatedMessage": "Assignment created.",
-  "plannerAssignmentCreatedOutsideTodosMessage": "Assignment created. It's outside your groups' dates, so it won't show in Todos.",
+  "plannerAssignmentCreatedOutsideTodosMessage": "Assignment created. It's outside your terms' dates, so it won't show in Todos.",
   "plannerAssignmentDeletedMessage": "Assignment deleted.",
-  "plannerAssignmentMovedOutsideTodosMessage": "Assignment moved. It's outside your groups' dates, so it won't show in Todos.",
+  "plannerAssignmentMovedOutsideTodosMessage": "Assignment moved. It's outside your terms' dates, so it won't show in Todos.",
   "plannerAssignmentNotFoundMessage": "Assignment not found.",
-  "plannerAssignmentSavedOutsideTodosMessage": "Assignment saved. It's outside your groups' dates, so it won't show in Todos.",
+  "plannerAssignmentSavedOutsideTodosMessage": "Assignment saved. It's outside your terms' dates, so it won't show in Todos.",
   "plannerChangeViewTooltip": "Change view",
   "plannerCloneLabel": "Clone",
   "@plannerCloneLabel": {
@@ -2939,6 +2942,14 @@
   "resourceDeletedMessage": "Resource deleted.",
   "resourceDetailsStep": "Details",
   "resourceEditTitle": "Edit Resource",
+  "resourceGroupAddButton": "Add Group",
+  "@resourceGroupAddButton": {
+    "description": "Button that creates a new group of resources (books and materials), shown when there are none yet."
+  },
+  "resourceGroupAddMenuItem": "Add group",
+  "@resourceGroupAddMenuItem": {
+    "description": "Menu item at the end of the resource group dropdown's list that creates a new group of resources."
+  },
   "resourceGroupCreatedMessage": "Group created.",
   "resourceGroupDeleteWarning": "Anything in this group, including resources and their attachments and notes, will also be deleted.",
   "resourceGroupDeletedMessage": "Group deleted.",
@@ -3297,35 +3308,39 @@
   "setupAccountPreparingMessage": "Getting things ready ...",
   "setupAccountTimedOutMessage": "Please sign in again to continue.",
   "shareCourseGroupLabel": "Add class to",
+  "shareCreateResourceGroupsOption": "Create new groups",
+  "@shareCreateResourceGroupsOption": {
+    "description": "Option under 'Add resources to' that puts the shared resources in new groups of resources."
+  },
   "shareEnabledLabel": "Share",
   "@shareEnabledLabel": {
     "description": "Label of the switch that turns a share link on or off."
   },
   "shareFailedMessage": "Failed to update share link.",
-  "shareGroupGradeScaleMessage": "This class will use this group's grade scale.",
-  "shareInfo": "Sharing lets others add a copy of a group or class, without sensitive data.",
+  "shareGroupGradeScaleMessage": "This class will use this term's grade scale.",
+  "shareInfo": "Sharing lets others add a copy of a term or class, without sensitive data.",
   "@shareInfo": {
     "description": "Explains the Share dialog."
   },
   "shareLearnMoreButton": "Learn More",
   "shareLinkCopiedMessage": "Share link copied.",
-  "shareNewGroupOption": "Create a new group",
-  "shareRequestMessage": "{scope, select, group{Add a copy of this group to your Helium?} other{Add a copy of this class to your Helium?}}",
+  "shareNewGroupOption": "Create a new term",
+  "shareRequestMessage": "{scope, select, group{Add your own copy of this shared term?} other{Add your own copy of this shared class?}}",
   "@shareRequestMessage": {
     "placeholders": {
       "scope": {
         "type": "String",
-        "description": "group when the link shares a group of classes, class when it shares one class."
+        "description": "group when the link shares a term, class when it shares one class."
       }
     }
   },
   "shareResourceGroupLabel": "Add resources to",
   "shareRotateMessage": "Rotating replaces this link, so the current one will stop working and you'll need to share the new one. Copies already added aren't affected.",
   "shareRotateTitle": "Rotate Share Link",
-  "shareScopeLabel": "Group or class",
+  "shareScopeLabel": "Term or class",
   "shareSkipResourcesOption": "Don't add resources",
   "@shareSkipResourcesOption": {
-    "description": "Option under 'Add resources to' that imports a shared group or class without its resources."
+    "description": "Option under 'Add resources to' that imports a shared term or class without its resources."
   },
   "shareTitle": "Shared Schedule",
   "@shareTitle": {

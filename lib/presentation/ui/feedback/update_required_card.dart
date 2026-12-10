@@ -58,7 +58,7 @@ class UpdateRequiredCard extends StatelessWidget {
                 onPressed: _update,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.itemGap),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 200),
               child: HeliumElevatedButton(

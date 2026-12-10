@@ -175,7 +175,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             onFieldSubmitted: (value) => _onSubmit(),
             keyboardType: TextInputType.emailAddress,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
 
           HeliumTextFormField(
             key: const Key(VerifyEmailScreen.codeField),
@@ -204,7 +204,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             },
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
 
           AuthLinkButton.custom(
             onPressed: _canResend ? _onResend : null,
@@ -249,7 +249,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
                   ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
 
           AuthLinkButton(
             onPressed: () => context.go(NextRoute.carry(AppRoute.signinScreen, widget.next)),

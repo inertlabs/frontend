@@ -14,6 +14,7 @@ import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/success_container.dart';
 import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
@@ -174,8 +175,11 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
             ),
           ),
 
-        const SizedBox(height: 12),
-        if (_projectedGrade >= 0) ...[_buildProjectedGradeStatus(context), const SizedBox(height: 12)],
+        const SizedBox(height: AppConstants.itemGap),
+        if (_projectedGrade >= 0) ...[
+          _buildProjectedGradeStatus(context),
+          const SizedBox(height: AppConstants.itemGap),
+        ],
 
         HeliumElevatedButton(
           buttonText: AppLocalizations.of(context).gradeProjectionResetButton,

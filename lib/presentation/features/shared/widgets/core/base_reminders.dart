@@ -29,6 +29,7 @@ import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 final _log = Logger('presentation.widgets');
 
@@ -193,7 +194,7 @@ abstract class BaseReminderWidgetState<T extends BaseRemindersContent> extends S
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         Expanded(
           child: BlocBuilder<ReminderBloc, ReminderState>(
             builder: (context, state) {

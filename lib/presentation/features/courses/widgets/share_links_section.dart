@@ -22,6 +22,7 @@ import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
@@ -78,7 +79,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
             onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumDropdown<ShareScope>(
           label: l10n.shareScopeLabel,
           initialValue: items.firstWhereOrNull((item) => !item.isDivider && item.value == _scope),
@@ -86,13 +87,13 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
           onChanged: items.isEmpty ? null : (item) => setState(() => _scope = item?.value ?? _scope),
         ),
         if (widget.schedule case final schedule?) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppConstants.itemGap),
           ShareSummaryCard(
             summary: ShareSummary.fromSchedule(schedule, widget.categories, _scope),
             trailing: _buildSharingSwitch(context, shareLink),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         _buildShareLink(context, shareLink, shareLink?.shareEnabled ?? false),
       ],
     );
@@ -122,7 +123,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
     final enabled = isShared && !_isUpdating && !_isRotating;
 
     return Row(
-      spacing: 12,
+      spacing: AppConstants.itemGap,
       children: [
         Expanded(
           child: CopyLinkButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 
@@ -79,7 +80,7 @@ class _RecurrenceScopeDialogState extends State<_RecurrenceScopeDialog> {
                   onPressed: _cancel,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppConstants.itemGap),
               Expanded(
                 child: HeliumElevatedButton(
                   buttonText: switch (widget.action) {

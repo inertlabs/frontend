@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/dropdown_item_model.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 
 class HeliumDropdown<T> extends StatelessWidget {
@@ -71,7 +72,7 @@ class HeliumDropdown<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) Text(label!, style: AppStyles.formLabel(context)),
-        if (label != null) const SizedBox(height: 9),
+        if (label != null) const SizedBox(height: AppConstants.labelGap),
         Semantics(
           label: label,
           button: true,

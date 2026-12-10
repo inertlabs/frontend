@@ -164,9 +164,9 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
                   indicatorSize: TabBarIndicatorSize.tab,
                   labelPadding: Responsive.isNarrowMobile(context) ? const EdgeInsets.symmetric(horizontal: 6) : null,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppConstants.contentTopInset),
                 _buildCourseHeader(context),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppConstants.itemGap),
 
                 Expanded(
                   child: ListenableBuilder(
@@ -244,7 +244,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
           ],
         ),
         if (course.gradeScale.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
           HeliumDropdown<GradeCalculatorMode>(
             key: ValueKey(_mode),
             label: AppLocalizations.of(context).gradeCalculatorCalculateForLabel,

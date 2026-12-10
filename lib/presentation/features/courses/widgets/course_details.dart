@@ -44,6 +44,7 @@ import 'package:heliumapp/data/models/auth/user_settings_model.dart';
 import 'package:heliumapp/presentation/features/courses/widgets/grade_scale_field.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 final _log = Logger('presentation.widgets');
 
@@ -179,7 +180,7 @@ class CourseDetailsState extends State<CourseDetails>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(AppLocalizations.of(context).courseDetailsStep, style: AppStyles.featureText(context)),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumTextFormField(
                     label: AppLocalizations.of(context).courseTitleLabel,
                     autofocus: PlatformBehavior.autofocusesOnOpen || !widget.isEdit,
@@ -190,14 +191,14 @@ class CourseDetailsState extends State<CourseDetails>
                     onChanged: (_) => formController.markChanged(),
                     onFieldSubmitted: (value) => (widget.onSubmitRequested ?? onSubmit).call(),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumDateRangeFields(
                     from: formController.startDate,
                     to: formController.endDate,
                     onFromTap: () => _selectDate(context, true),
                     onToTap: () => _selectDate(context, false),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   HeliumTextFormField(
                     label: AppLocalizations.of(context).courseWebsiteLabel,
                     controller: formController.urlController,
@@ -214,7 +215,7 @@ class CourseDetailsState extends State<CourseDetails>
                       color: context.semanticColors.success,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -226,7 +227,7 @@ class CourseDetailsState extends State<CourseDetails>
                           onChanged: (_) => formController.markChanged(),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppConstants.itemGap),
                       Expanded(
                         child: HeliumTextFormField(
                           label: AppLocalizations.of(context).courseTeacherEmailLabel,
@@ -246,7 +247,7 @@ class CourseDetailsState extends State<CourseDetails>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   SizedBox(
                     height: 80,
                     child: Row(
@@ -270,7 +271,7 @@ class CourseDetailsState extends State<CourseDetails>
                           ),
                         ),
                         if (!formController.isOnline) ...[
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppConstants.itemGap),
                           Expanded(
                             child: HeliumTextFormField(
                               label: AppLocalizations.of(context).courseLocationLabel,
@@ -283,7 +284,7 @@ class CourseDetailsState extends State<CourseDetails>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   SizedBox(
                     height: 88,
                     child: Row(
@@ -307,7 +308,7 @@ class CourseDetailsState extends State<CourseDetails>
                             ],
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppConstants.itemGap),
                         Expanded(
                           child: Align(
                             alignment: Alignment.centerLeft,
@@ -328,17 +329,17 @@ class CourseDetailsState extends State<CourseDetails>
                     ),
                   ),
                   if (_courseGroup case final group? when group.gradeScale.isNotEmpty) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppConstants.itemGap),
                     _buildGradeScaleField(group),
                   ],
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppConstants.itemGap),
                   NotesEditor(
                     key: ObjectKey(formController.notesController),
                     controller: formController.notesController,
                     focusNode: _notesFocusNode,
                     onOpenInNotebook: widget.isEdit ? () => onSubmit(redirectToNotebook: true) : null,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.pageBottomInset),
                 ],
               ),
             ),

@@ -11,6 +11,7 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:timezone/standalone.dart' as tz;
+import 'package:heliumapp/utils/app_globals.dart';
 
 enum ConflictResolution { keepEditing, loadLatest, overwrite }
 
@@ -165,7 +166,7 @@ class _ConflictActions extends StatelessWidget {
     );
     if (!canKeepEditing) {
       return Row(
-        spacing: 12,
+        spacing: AppConstants.itemGap,
         children: [
           Expanded(child: discard),
           Expanded(child: save),
@@ -175,10 +176,10 @@ class _ConflictActions extends StatelessWidget {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 12,
+      spacing: AppConstants.itemGap,
       children: [
         Row(
-          spacing: 12,
+          spacing: AppConstants.itemGap,
           children: [
             Expanded(
               child: OutlinedButton(

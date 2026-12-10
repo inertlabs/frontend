@@ -50,8 +50,6 @@ final _log = Logger('presentation.settings');
 /// Where a signed-in user previews a share link and copies what it shares into
 /// their account.
 class ShareScreen extends StatefulWidget {
-  static const double stateAreaMinHeight = 400;
-
   final String shareToken;
 
   const ShareScreen({super.key, required this.shareToken});
@@ -133,7 +131,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
           )
         else
           ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: ShareScreen.stateAreaMinHeight),
+            constraints: const BoxConstraints(minHeight: AppConstants.centerCardStateAreaMinHeight),
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: _buildState(context)),
             ),
@@ -217,7 +215,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         ),
       ),
 
-      const SizedBox(height: 16),
+      const SizedBox(height: AppConstants.itemGap),
 
       SizedBox(
         width: double.infinity,
@@ -225,12 +223,12 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
       ),
 
       if (!schedule.sharesCourseGroup) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: AppConstants.itemGap),
         _buildDestinationPicker(context, schedule.courses.first),
       ],
 
       if (schedule.numResources > 0) ...[
-        SizedBox(height: schedule.sharesCourseGroup ? 16 : 12),
+        const SizedBox(height: AppConstants.itemGap),
         _buildResourceGroupPicker(context),
       ],
 
@@ -244,7 +242,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         onPressed: _import,
       ),
 
-      const SizedBox(height: 12),
+      const SizedBox(height: AppConstants.itemGap),
 
       Row(
         children: [
@@ -256,7 +254,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
               onPressed: () => context.go(AppRoute.plannerScreen),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppConstants.itemGap),
           Expanded(
             child: HeliumElevatedButton(
               buttonText: l10n.shareLearnMoreButton,
@@ -299,7 +297,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
 
     return _buildGroupPicker<ResourceGroupModel>(
       label: l10n.shareResourceGroupLabel,
-      createLabel: l10n.importExportCreateGroupsOption,
+      createLabel: l10n.shareCreateResourceGroupsOption,
       skipLabel: l10n.shareSkipResourcesOption,
       isSkipped: _skipResources,
       groups: _resourceGroups,

@@ -255,9 +255,12 @@ class _SecurityScreenState extends State<SecurityScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_revealedApiToken != null) ...[_buildRevealedApiToken(_revealedApiToken!), const SizedBox(height: 12)],
+          if (_revealedApiToken != null) ...[
+            _buildRevealedApiToken(_revealedApiToken!),
+            const SizedBox(height: AppConstants.itemGap),
+          ],
           Text(_apiTokenStatusLabel(user), style: AppStyles.standardBodyText(context)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppConstants.itemGap),
           if (_hasApiToken)
             Row(
               children: [
@@ -269,7 +272,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     onPressed: _onRotateApiToken,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppConstants.itemGap),
                 Expanded(
                   child: HeliumElevatedButton(
                     icon: Icons.link_off,
@@ -312,7 +315,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           text: AppLocalizations.of(context).securityApiTokenRevealWarning,
           icon: Icons.privacy_tip_outlined,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(AppConstants.containerContentInset),
@@ -323,7 +326,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           ),
           child: SelectableText(apiToken.token, style: AppStyles.standardBodyTextLight(context)),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumElevatedButton(
           icon: Icons.copy_outlined,
           buttonText: MaterialLocalizations.of(context).copyButtonLabel,

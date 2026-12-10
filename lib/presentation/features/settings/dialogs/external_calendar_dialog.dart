@@ -23,6 +23,7 @@ import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 class _ExternalCalendarProvidedWidget extends StatefulWidget {
   final bool isEdit;
@@ -134,7 +135,7 @@ class _ExternalCalendarWidgetState extends BaseDialogState<_ExternalCalendarProv
           onChanged: (_) => _formController.markChanged(),
           onFieldSubmitted: (value) => requestSubmit(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         HeliumTextFormField(
           label: AppLocalizations.of(context).externalCalendarUrlLabel,
           controller: _formController.urlController,
@@ -142,7 +143,7 @@ class _ExternalCalendarWidgetState extends BaseDialogState<_ExternalCalendarProv
           keyboardType: TextInputType.url,
           onChanged: (_) => _formController.markChanged(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppConstants.itemGap),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
