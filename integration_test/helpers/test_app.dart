@@ -499,15 +499,8 @@ Future<void> closePageDialog(WidgetTester tester, {required String shellPath, re
 }
 
 /// Helper to log in and navigate to planner, handling dialogs.
-/// [expectWhatsNew] - if true, asserts What's New appears (first login after signup).
-///                    if false (default), asserts What's New does NOT appear.
 /// Returns true if planner was reached and is ready for interaction.
-Future<bool> loginAndNavigateToPlanner(
-  WidgetTester tester,
-  String email,
-  String password, {
-  bool expectWhatsNew = false,
-}) async {
+Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String password) async {
   // Ensure we're on the login screen
   await ensureOnLoginScreen(tester);
 
@@ -546,12 +539,8 @@ Future<bool> loginAndNavigateToPlanner(
   // Dismiss Getting Started dialog if present (shown after login and browser refresh)
   await dismissGettingStartedDialog(tester);
 
-  // Handle What's New dialog based on expectation
-  final whatsNewAppeared = await dismissWhatsNewDialog(tester);
-  if (expectWhatsNew && !whatsNewAppeared) {
-    throw Exception("What's New dialog should appear on first login after signup");
-  } else if (!expectWhatsNew && whatsNewAppeared) {
-    throw Exception("What's New dialog should not appear - it only appears once after signup");
+  if (await dismissWhatsNewDialog(tester)) {
+    throw Exception("What's New dialog should not appear: a new account skips it, and the test account has seen it");
   }
 
   // Extra settle to ensure navigation shell is fully rendered

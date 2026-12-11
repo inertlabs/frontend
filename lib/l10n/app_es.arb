@@ -692,7 +692,7 @@
   "formPasswordTooShortError": "La contraseña debe tener al menos 8 caracteres",
   "formPasswordsMismatchError": "Las contraseñas no coinciden",
   "formRequiredFieldError": "Este campo es requerido.",
-  "gettingStartedClassesDescription": "Consulta Clases para ver cómo se relacionan tus horarios, categorías y tareas. Controla fechas límite, horarios de clase, ubicaciones y Recursos — todo en un solo lugar.",
+  "gettingStartedClassesDescription": "Consulta Clases para ver cómo se relacionan tus horarios, categorías, tareas y Recursos. Comparte una clase con un enlace y tus compañeros de clase la agregan a su planificador en un solo paso.",
   "@gettingStartedClassesDescription": {
     "description": "Body of the Getting Started card about classes. \"Classes\" and \"Resources\" are names of tabs in the app (Resources holds textbooks and other materials)."
   },
@@ -3684,11 +3684,6 @@
   "@whatsNewIntro": {
     "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
   },
-  "whatsNewLetterGradesDescription": "Elige la escala de calificaciones de tu escuela para ver calificaciones con letras y luego agrega créditos a tus clases para seguir tu promedio",
-  "@whatsNewLetterGradesDescription": {
-    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
-  },
-  "whatsNewLetterGradesTitle": "Calificaciones con letras y promedio",
   "whatsNewResourcesDescription": "Mantén los libros de texto, los inicios de sesión y los sitios de tus clases a un solo toque, agrupados y listos para agregar a las tareas",
   "@whatsNewResourcesDescription": {
     "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."

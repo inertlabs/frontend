@@ -692,7 +692,7 @@
   "formPasswordTooShortError": "Password must be at least 8 characters long",
   "formPasswordsMismatchError": "The passwords do not match",
   "formRequiredFieldError": "This field is required",
-  "gettingStartedClassesDescription": "View Classes to see how your schedules, categories, and assignments connect. Track deadlines, class times, locations, and Resources — all in one place.",
+  "gettingStartedClassesDescription": "View Classes to see how your schedules, categories, assignments, and Resources connect. Share a class with a link, and classmates add it to their planner in one step.",
   "@gettingStartedClassesDescription": {
     "description": "Body of the Getting Started card about classes. \"Classes\" and \"Resources\" are names of tabs in the app (Resources holds textbooks and other materials)."
   },
@@ -3684,11 +3684,6 @@
   "@whatsNewIntro": {
     "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
   },
-  "whatsNewLetterGradesDescription": "Pick your school's grade scale to see letter grades, then add credits to your classes to track your GPA",
-  "@whatsNewLetterGradesDescription": {
-    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
-  },
-  "whatsNewLetterGradesTitle": "Letter Grades & GPA",
   "whatsNewResourcesDescription": "Keep textbooks, logins, and class sites one tap away, grouped and ready to add to assignments",
   "@whatsNewResourcesDescription": {
     "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."

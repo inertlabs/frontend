@@ -376,12 +376,12 @@ class _NavigationShellState extends State<NavigationShell> {
 
   Future<void> _checkDialogs() async {
     var gettingStartedDue = false;
-    var whatsNewDue = false;
+    List<WhatsNewItem>? whatsNewItems;
 
     try {
       final settings = await DioClient().getSettings(forceRefresh: true);
       gettingStartedDue = settings?.gettingStartedDue == true;
-      whatsNewDue = await WhatsNewService().shouldShowWhatsNew();
+      whatsNewItems = await WhatsNewService().dueItems();
     } catch (e) {
       _log.warning('Failed to prepare startup dialogs: ${e.runtimeType}');
     }
@@ -405,13 +405,14 @@ class _NavigationShellState extends State<NavigationShell> {
         if (!mounted || _isLoggingOut) return;
       }
 
-      if (whatsNewDue) {
+      if (whatsNewItems != null) {
         if (!await DioClient().isAuthenticated() || !mounted || !_destinationIsTopLevelPage) {
           return;
         }
         try {
           unawaited(WhatsNewService().markWhatsNewAsSeen());
-          await showWhatsNewDialog(context);
+          if (whatsNewItems.isEmpty) return;
+          await showWhatsNewDialog(context, whatsNewItems);
         } catch (e) {
           _log.warning('Failed to show What\'s New dialog: ${e.runtimeType}');
         }
