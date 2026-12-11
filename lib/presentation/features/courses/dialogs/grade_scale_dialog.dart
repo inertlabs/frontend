@@ -70,7 +70,9 @@ class _GradeScaleDialog extends StatelessWidget {
         for (final cell in cells)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            child: Text(cell, style: style),
+            child: isHeader
+                ? Text(cell, style: style, maxLines: 1, overflow: TextOverflow.ellipsis)
+                : Text(cell, style: style),
           ),
       ],
     );

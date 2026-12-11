@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 
 class HeliumIconButton extends StatelessWidget {
   static const padding = EdgeInsets.all(6);
+  static const _countGap = 4.0;
 
   final VoidCallback onPressed;
   final bool enabled;
   final IconData icon;
+
+  /// A number shown after the icon, inside the button.
+  final int? count;
   final String label;
   final bool showTooltip;
   final Color? color;
@@ -26,6 +31,7 @@ class HeliumIconButton extends StatelessWidget {
     required this.onPressed,
     this.enabled = true,
     required this.icon,
+    this.count,
     required this.label,
     this.showTooltip = true,
     this.color,
@@ -50,12 +56,23 @@ class HeliumIconButton extends StatelessWidget {
     this.selected = false,
     this.showBorder = true,
   }) : enabled = true,
+       count = null,
        color = null,
        backgroundColor = null,
        iconColor = null,
        visualDensity = null,
        filled = false,
        _outlined = true;
+
+  /// The width that showing [count] adds beside the icon.
+  static double countExtentOf(BuildContext context, int count) {
+    final painter = TextPainter(
+      text: TextSpan(text: '$count', style: AppStyles.smallSecondaryText(context)),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    return _countGap + painter.width;
+  }
 
   static double defaultIconSize(BuildContext context) =>
       Responsive.getIconSize(context, mobile: 20, tablet: 22, desktop: 24);
@@ -94,13 +111,32 @@ class HeliumIconButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       onPressed: enabled ? onPressed : null,
-      icon: Icon(icon, color: effectiveIconColor, size: useSize, semanticLabel: showTooltip && enabled ? null : label),
+      icon: _buildIcon(context, color: effectiveIconColor, size: useSize),
       tooltip: showTooltip && enabled ? label : null,
       padding: padding,
       constraints: minimumSize != null
           ? BoxConstraints(minWidth: minimumSize!, minHeight: minimumSize!)
           : const BoxConstraints(),
       visualDensity: visualDensity,
+    );
+  }
+
+  Widget _buildIcon(BuildContext context, {required Color color, required double size}) {
+    final count = this.count;
+    final icon = Icon(
+      this.icon,
+      color: color,
+      size: size,
+      semanticLabel: showTooltip && enabled && count == null ? null : label,
+    );
+    if (count == null) return icon;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        icon,
+        const SizedBox(width: _countGap),
+        Text('$count', style: AppStyles.smallSecondaryText(context).copyWith(color: color)),
+      ],
     );
   }
 

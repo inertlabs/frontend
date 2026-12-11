@@ -8,10 +8,23 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 class PlannerItemAction {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+
+  /// Runs instead of [onTap] for an action that opens a menu: anchored to its
+  /// own row over the dialog on larger screens, in place of the sheet on phones.
+  /// [closeDialog] closes the dialog left open beneath the menu; null on phones.
+  final void Function(BuildContext anchorContext, VoidCallback? closeDialog)? onAnchoredTap;
   final Color? iconColor;
 
-  const PlannerItemAction({required this.icon, required this.label, required this.onTap, this.iconColor});
+  const PlannerItemAction({required this.icon, required this.label, required VoidCallback this.onTap, this.iconColor})
+    : onAnchoredTap = null;
+
+  const PlannerItemAction.anchored({
+    required this.icon,
+    required this.label,
+    required void Function(BuildContext anchorContext, VoidCallback? closeDialog) this.onAnchoredTap,
+    this.iconColor,
+  }) : onTap = null;
 }
 
 /// Shows an adaptive action menu for a planner item that can't be edited in
@@ -138,15 +151,22 @@ Widget _buildContent(
           ),
           const Divider(height: 16),
           for (final action in actions)
-            _buildMenuItem(
-              context: menuContext,
-              icon: action.icon,
-              label: action.label,
-              iconColor: action.iconColor,
-              onTap: () {
-                Navigator.pop(menuContext);
-                action.onTap();
-              },
+            Builder(
+              builder: (rowContext) => _buildMenuItem(
+                context: menuContext,
+                icon: action.icon,
+                label: action.label,
+                iconColor: action.iconColor,
+                onTap: () {
+                  if (action.onAnchoredTap case final onAnchoredTap?) {
+                    if (isMobile) Navigator.pop(menuContext);
+                    onAnchoredTap(rowContext, isMobile ? null : () => Navigator.pop(menuContext));
+                    return;
+                  }
+                  Navigator.pop(menuContext);
+                  action.onTap!();
+                },
+              ),
             ),
           if (isMobile) const SizedBox(height: 8),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -126,7 +127,7 @@ class PageHeader extends StatelessWidget {
             if (screenType == ScreenType.page && helpUrl != null) ...[
               IconButton(
                 style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                onPressed: () => UrlHelpers.launchWebUrl(helpUrl!),
+                onPressed: () => UrlHelpers.launchWebUrl(helpUrl!, source: OutboundLinkSource.helpArticle),
                 tooltip: AppLocalizations.of(context).commonLearnMoreTooltip,
                 icon: Icon(Icons.menu_book_outlined, color: context.colorScheme.primary),
               ),

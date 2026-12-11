@@ -36,20 +36,26 @@ class ResponsiveCenterCard extends StatelessWidget {
     this.footer,
   });
 
+  /// The padding between the card's edge and its content on the current layout.
+  static double contentInsetOf(BuildContext context, {bool showCard = true}) =>
+      showCard && !Responsive.isMobile(context)
+      ? AppConstants.containerContentInset
+      : AppConstants.centerCardContentInset;
+
   @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
+    final padded = Padding(
+      padding: EdgeInsets.all(contentInsetOf(context, showCard: showCard)),
+      child: child,
+    );
 
     final content = isMobile
-        ? Padding(padding: const EdgeInsets.all(AppConstants.centerCardContentInset), child: child)
+        ? padded
         : Container(
             constraints: BoxConstraints(maxWidth: maxWidth),
-            margin: const EdgeInsets.symmetric(vertical: 25),
-            child: showCard
-                ? Card(
-                    child: Padding(padding: const EdgeInsets.all(AppConstants.containerContentInset), child: child),
-                  )
-                : Padding(padding: const EdgeInsets.all(AppConstants.centerCardContentInset), child: child),
+            margin: const EdgeInsets.symmetric(vertical: AppConstants.centerCardSectionGap),
+            child: showCard ? Card(child: padded) : padded,
           );
 
     final inset = flowIntoBottomInset ? Responsive.bottomSafeAreaInset(context) : 0.0;

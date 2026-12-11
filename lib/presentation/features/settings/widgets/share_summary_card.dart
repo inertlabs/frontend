@@ -7,6 +7,7 @@ import 'package:heliumapp/presentation/ui/components/course_card_detail.dart';
 import 'package:heliumapp/presentation/ui/components/course_card_links.dart';
 import 'package:heliumapp/presentation/ui/components/course_category_count.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
+import 'package:heliumapp/presentation/ui/components/links_menu.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
@@ -49,7 +50,11 @@ class ShareSummaryCard extends StatelessWidget {
           Expanded(
             child: CourseTitleLabel(title: summary.title, color: summary.color),
           ),
-          trailing ?? CourseCardLinks(teacherEmail: summary.teacherEmail, website: summary.website),
+          trailing ??
+              CourseCardLinks(
+                teacherEmail: summary.teacherEmail,
+                links: LinksMenuItems(classWebsite: summary.website, classColor: summary.color),
+              ),
         ],
       ),
       const SizedBox(height: 16),

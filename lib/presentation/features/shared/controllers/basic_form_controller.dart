@@ -80,6 +80,10 @@ class BasicFormController {
     return validateEmail(value);
   }
 
+  /// Whether [text] is filled in and passes [validator].
+  static bool isFilledAndValid(String text, String? Function(String?) validator) =>
+      text.isNotEmpty && validator(text) == null;
+
   static String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
       return null;

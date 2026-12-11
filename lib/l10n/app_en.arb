@@ -395,10 +395,6 @@
       }
     }
   },
-  "courseGroupAddButton": "Add Term",
-  "@courseGroupAddButton": {
-    "description": "Button that creates a new term, shown when there are none yet. A term holds the student's classes for a period of time, of any length."
-  },
   "courseGroupAddMenuItem": "Add term",
   "@courseGroupAddMenuItem": {
     "description": "Menu item at the end of the term dropdown's list that creates a new term."
@@ -441,6 +437,11 @@
     }
   },
   "courseScheduleNotFoundMessage": "No Schedule found for Class.",
+  "courseScheduleOpenLinksAction": "Open links",
+  "@courseScheduleOpenLinksAction": {
+    "description": "Action on a class meeting that opens the class's website and resources."
+  },
+  "courseScheduleOpenResourceWebsiteAction": "Open resource's website",
   "courseScheduleOpenWebsiteAction": "Open class website",
   "courseScheduleRemindersStep": "Schedule reminders",
   "courseScheduleRemindersTitle": "Schedule Reminders",
@@ -499,8 +500,8 @@
   },
   "coursesGradeScaleTooltip": "Grade scale",
   "coursesNoClassesInGroupTitle": "No classes in this term yet",
-  "coursesNoClassesTitle": "You haven't added any classes yet",
-  "coursesNoGroupsMessage": "Click \"+ Add Term\" to get started",
+  "coursesNoClassesTitle": "No classes to show",
+  "coursesNoGroupsMessage": "Click \"Add term\" to get started",
   "coursesNoGroupsTitle": "You haven't added any terms yet",
   "coursesWeightedGradingTooltip": "Weighted grading",
   "coursesWhereToStartButton": "Where to Start",
@@ -622,16 +623,15 @@
   "externalCalendarCreatedMessage": "External calendar created.",
   "externalCalendarDeletedMessage": "External calendar deleted.",
   "externalCalendarDialogTitle": "External Calendar",
+  "externalCalendarEnabledLabel": "Enabled",
+  "@externalCalendarEnabledLabel": {
+    "description": "Label of the switch that turns an external calendar on or off. An adjective: the calendar is enabled."
+  },
   "externalCalendarNameLabel": "Name",
   "externalCalendarNotFoundMessage": "External calendar not found.",
-  "externalCalendarShowLabel": "Show",
-  "@externalCalendarShowLabel": {
-    "description": "Short label of the switch that shows the external calendar in the Planner, used on narrow phones."
-  },
-  "externalCalendarShowOnCalendarLabel": "Show on calendar",
-  "externalCalendarUrlLabel": "URL (iCal)",
+  "externalCalendarUrlLabel": "URL",
   "@externalCalendarUrlLabel": {
-    "description": "Label of the external calendar's web address field. iCal is a calendar file format."
+    "description": "Label of the external calendar's web address field."
   },
   "externalCalendarsAddLabel": "Add external calendar",
   "externalCalendarsEmptyMessage": "Click \"+\" to add an external calendar",
@@ -692,7 +692,7 @@
   "formPasswordTooShortError": "Password must be at least 8 characters long",
   "formPasswordsMismatchError": "The passwords do not match",
   "formRequiredFieldError": "This field is required",
-  "gettingStartedClassesDescription": "View Classes to see how your schedules, categories, and assignments connect. Track deadlines, class times, locations, and Resources — all in one place.",
+  "gettingStartedClassesDescription": "View Classes to see how your schedules, categories, assignments, and Resources connect. Share a class with a link, and classmates add it to their planner in one step.",
   "@gettingStartedClassesDescription": {
     "description": "Body of the Getting Started card about classes. \"Classes\" and \"Resources\" are names of tabs in the app (Resources holds textbooks and other materials)."
   },
@@ -1096,7 +1096,7 @@
   },
   "gradeCalculatorTitle": "Grade Calculator",
   "@gradeCalculatorTitle": {
-    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name."
+    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name. Keep it to 21 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeCalculatorWhatCouldIGetTab": "What Could I Get?",
   "@gradeCalculatorWhatCouldIGetTab": {
@@ -1284,7 +1284,7 @@
   "gradeScaleFieldLabel": "Grade scale",
   "gradeScaleGradeColumn": "Grade",
   "@gradeScaleGradeColumn": {
-    "description": "Grade scale column: the lowest percent for each band."
+    "description": "Grade scale column: the lowest percent for each band. Keep it to 10 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeScaleLetterColumn": "Letter",
   "@gradeScaleLetterColumn": {
@@ -1445,7 +1445,7 @@
   "gradesGradeTrendTitle": "Grade Trend",
   "gradesGradedColumn": "Graded",
   "@gradesGradedColumn": {
-    "description": "Column for how many of the category's assignments are graded. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Column for how many of the category's assignments are graded. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesGradedCount": "{count, plural, =1{1 graded} other{{count} graded}}",
   "@gradesGradedCount": {
@@ -1555,14 +1555,9 @@
       }
     }
   },
-  "gradesUngradedAssignmentsLabel": "{count, plural, =1{ungraded assignment} other{ungraded assignments}}",
-  "@gradesUngradedAssignmentsLabel": {
-    "description": "Under the count of ungraded assignments, which is shown separately above it; only the words.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "gradesUngradedLabel": "ungraded",
+  "@gradesUngradedLabel": {
+    "description": "Under the count of ungraded assignments, which is shown separately above it. Keep it to 18 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesUngradedInClassLabel": "{count} in {className}",
   "@gradesUngradedInClassLabel": {
@@ -1577,10 +1572,6 @@
         "description": "The class's title."
       }
     }
-  },
-  "gradesUngradedShortLabel": "ungraded",
-  "@gradesUngradedShortLabel": {
-    "description": "Under the count of ungraded assignments, on narrow phones."
   },
   "importExportCalendarAssignmentsOption": "Assignments",
   "importExportCalendarClassSchedulesOption": "Class Schedules",
@@ -1849,6 +1840,12 @@
       }
     }
   },
+  "linksMenuClassWebsiteLabel": "Class website",
+  "linksMenuTitle": "Links",
+  "@linksMenuTitle": {
+    "description": "Title of the menu listing a class's or assignment's website and resources."
+  },
+  "linksShowTooltip": "Show links",
   "mobileWebAppStoreButton": "Download on the App Store",
   "@mobileWebAppStoreButton": {
     "description": "Text of the Apple App Store button on the get-the-app screen. Use Apple's official wording for the App Store badge in your language."
@@ -1888,7 +1885,7 @@
   },
   "navGradesTabLabel": "Grades",
   "@navGradesTabLabel": {
-    "description": "Name of the grades tab in the navigation bar and side rail, where space is tight: an abbreviation ending in a period is fine. The screen's title uses the full name."
+    "description": "Name of the grades tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "navKeepHeliumFreeTooltip": "Keep Helium Free",
   "@navKeepHeliumFreeTooltip": {
@@ -2010,12 +2007,12 @@
   },
   "noteStandaloneLabel": "Standalone",
   "@noteStandaloneLabel": {
-    "description": "Label for a note that isn't linked to an assignment, class, event or resource."
+    "description": "Label for a note that isn't linked to an assignment, class, event or resource. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "noteTitleHint": "Title",
   "noteUnlinkLabel": "Unlink",
   "notebookAlsoSearchContentTooltip": "Also search note content",
-  "notebookEmptyTitle": "You haven't added any notes yet",
+  "notebookEmptyTitle": "No notes to show",
   "notebookFilterTypeClasses": "Classes",
   "notebookFilterTypeResources": "Resources",
   "@notebookFilterTypeResources": {
@@ -2348,7 +2345,6 @@
   "plannerNextLabel": "Next",
   "plannerOnlineLabel": "Online",
   "plannerPreviousLabel": "Previous",
-  "plannerShowResourcesTooltip": "Show resources",
   "plannerTodayButton": "Today",
   "@plannerTodayButton": {
     "description": "Button that jumps the Planner to today."
@@ -2942,10 +2938,6 @@
   "resourceDeletedMessage": "Resource deleted.",
   "resourceDetailsStep": "Details",
   "resourceEditTitle": "Edit Resource",
-  "resourceGroupAddButton": "Add Group",
-  "@resourceGroupAddButton": {
-    "description": "Button that creates a new group of resources (books and materials), shown when there are none yet."
-  },
   "resourceGroupAddMenuItem": "Add group",
   "@resourceGroupAddMenuItem": {
     "description": "Menu item at the end of the resource group dropdown's list that creates a new group of resources."
@@ -2983,17 +2975,9 @@
   "@resourceStatusOwned": {
     "description": "Status of a resource (a book or material for a class): the student owns it."
   },
-  "resourceStatusReceived": "Received",
-  "@resourceStatusReceived": {
-    "description": "Status of a resource (a book or material for a class): the student has received it."
-  },
   "resourceStatusRented": "Rented",
   "@resourceStatusRented": {
     "description": "Status of a resource (a book or material for a class): the student is renting it."
-  },
-  "resourceStatusShipped": "Shipped",
-  "@resourceStatusShipped": {
-    "description": "Status of a resource (a book or material for a class): it has shipped and is on its way."
   },
   "resourceStatusToSell": "To Sell",
   "@resourceStatusToSell": {
@@ -3003,11 +2987,10 @@
   "resourceWebsiteLabel": "Website",
   "resourcesCreateGroupFirstMessage": "Create a group first.",
   "resourcesMenuLaunchWebsiteLabel": "Launch resource's website",
-  "resourcesMenuTitle": "Resources",
-  "resourcesNoGroupsMessage": "Click \"+ Add Group\" to get started",
+  "resourcesNoGroupsMessage": "Click \"Add group\" to get started",
   "resourcesNoGroupsTitle": "You haven't added any groups yet",
   "resourcesNoResourcesInGroupTitle": "No resources in this group yet",
-  "resourcesNoResourcesTitle": "You haven't added any resources yet",
+  "resourcesNoResourcesTitle": "No resources to show",
   "resourcesShowAllGroup": "Show All",
   "@resourcesShowAllGroup": {
     "description": "Choice in the group list that shows resources from every group."
@@ -3631,9 +3614,9 @@
   },
   "todosDueColumnHeader": "Due",
   "@todosDueColumnHeader": {
-    "description": "Todos and Notebook table column heading for the due date. The column is narrow: keep it short."
+    "description": "Todos and Notebook table column heading for the due date. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
-  "todosEmptyTitle": "You haven't added any assignments yet",
+  "todosEmptyTitle": "No assignments to show",
   "todosExportCsvButton": "Export CSV",
   "todosExportedMessage": "Exported {filename}",
   "@todosExportedMessage": {
@@ -3651,7 +3634,7 @@
   },
   "todosGradeColumnHeader": "Grade",
   "@todosGradeColumnHeader": {
-    "description": "Todos table column heading for the grade. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Todos table column heading for the grade. Keep it to 6 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "todosHasRemindersTooltip": "Has reminders",
   "todosNoMatchesMessage": "No assignments match the applied filters or search",
@@ -3693,14 +3676,23 @@
   "verifyEmailTitle": "Verify Email",
   "whatsNewDismissButton": "Dive In!",
   "whatsNewHomeScreenWidgetsDescription": "Add Helium to your home screen to see what's due this week and check off assignments without opening the app",
+  "@whatsNewHomeScreenWidgetsDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewHomeScreenWidgetsTitle": "Home Screen Widgets",
   "whatsNewIntro": "Your study sidekick just leveled up. Here's what changed.",
   "@whatsNewIntro": {
     "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
   },
-  "whatsNewLetterGradesDescription": "Pick your school's grade scale to see letter grades, then add credits to your classes to track your GPA",
-  "whatsNewLetterGradesTitle": "Letter Grades & GPA",
+  "whatsNewResourcesDescription": "Keep textbooks, logins, and class sites one tap away, grouped and ready to add to assignments",
+  "@whatsNewResourcesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewResourcesTitle": "Smarter Resources",
   "whatsNewSharingDescription": "Send classmates a link to your schedule, and they can add it to their own Helium (your private data stays yours)",
+  "@whatsNewSharingDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewSharingTitle": "Share Classes",
   "whatsNewTitle": "What's New?"
 }

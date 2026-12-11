@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_event_model.dart';
@@ -10,6 +11,7 @@ import 'package:heliumapp/data/models/planner/planner_item_base_model.dart';
 import 'package:heliumapp/data/sources/planner_item_data_source.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
+import 'package:heliumapp/presentation/ui/components/links_menu.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
@@ -259,6 +261,19 @@ class PlannerItemCalendarTile extends StatelessWidget {
     );
   }
 
+  LinksMenuItems _linksFor(PlannerItemBaseModel plannerItem, CourseModel? course) {
+    final dataSource = plannerItemDataSource!;
+    return LinksMenuItems(
+      classWebsite: course?.website,
+      classColor: course?.color,
+      resources: switch (plannerItem) {
+        HomeworkModel() => dataSource.visibleResourcesFor(plannerItem),
+        CourseScheduleEventModel() when course != null => dataSource.visibleResourcesForCourse(course.id),
+        _ => const [],
+      },
+    );
+  }
+
   Widget _buildCalendarItemRight(
     BuildContext context, {
     required PlannerItemBaseModel plannerItem,
@@ -273,7 +288,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
       buttons.add(
         HeliumIconButton(
           onPressed: () {
-            UrlHelpers.launchMailUrl(course!.teacherEmail);
+            UrlHelpers.launchMailUrl(course!.teacherEmail, source: OutboundLinkSource.agendaTileEmail);
           },
           icon: Icons.email_outlined,
           label: AppLocalizations.of(context).plannerEmailTeacherLabel,
@@ -282,14 +297,13 @@ class PlannerItemCalendarTile extends StatelessWidget {
       );
     }
 
-    if (course?.website != null) {
+    final links = _linksFor(plannerItem, course);
+    if (!links.isEmpty) {
       buttons.add(
-        HeliumIconButton(
-          onPressed: () {
-            UrlHelpers.launchWebUrl(course!.website.toString());
-          },
-          icon: Icons.launch_outlined,
-          label: AppLocalizations.of(context).plannerLaunchClassWebsiteLabel,
+        LinksButton(
+          items: links,
+          source: OutboundLinkSource.agendaTileLinks,
+          userSettings: plannerItemDataSource!.userSettings,
           color: foregroundColor,
         ),
       );

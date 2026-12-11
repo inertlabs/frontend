@@ -22,7 +22,6 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
-import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 
 class _ExternalCalendarProvidedWidget extends StatefulWidget {
@@ -165,9 +164,7 @@ class _ExternalCalendarWidgetState extends BaseDialogState<_ExternalCalendarProv
                   children: [
                     Flexible(
                       child: HeliumText(
-                        Responsive.isNarrowMobile(context)
-                            ? AppLocalizations.of(context).externalCalendarShowLabel
-                            : AppLocalizations.of(context).externalCalendarShowOnCalendarLabel,
+                        AppLocalizations.of(context).externalCalendarEnabledLabel,
                         style: AppStyles.formLabel(context),
                       ),
                     ),

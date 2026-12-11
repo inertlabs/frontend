@@ -109,10 +109,11 @@ void main() {
     expect(rowTapped, isTrue, reason: 'A tooltip row passes taps through');
   });
 
-  testWidgets('counts only the resources it is given, and tapping them opens resources', (tester) async {
+  testWidgets('counts only the resources it is given', (tester) async {
     // GIVEN
     final homework = MockModels.createHomework(id: 1, resourceIds: [20, 21, 22]);
-    BuildContext? anchor;
+
+    // WHEN
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -125,19 +126,14 @@ void main() {
               userSettings: MockModels.createUserSettings(),
               countTextStyle: const TextStyle(),
               resources: [MockModels.createResource(id: 20), MockModels.createResource(id: 21)],
-              onOpenResources: (anchorContext) => anchor = anchorContext,
             ),
           ),
         ),
       ),
     );
 
-    // WHEN
-    await tester.tap(find.byIcon(Icons.book_outlined));
-
     // THEN
     expect(find.text('2'), findsOneWidget, reason: 'a resource in a hidden group stays linked but isn\'t counted');
-    expect(anchor, isNotNull);
   });
 
   testWidgets('tappable icons fit the same width and a todos row height', (tester) async {
@@ -160,7 +156,6 @@ void main() {
                 countTextStyle: const TextStyle(),
                 onOpenAttachments: tappable ? (_) {} : null,
                 resources: resources,
-                onOpenResources: tappable ? (_) {} : null,
               ),
             ),
           ),

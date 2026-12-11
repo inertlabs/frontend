@@ -28,7 +28,6 @@ import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/presentation/features/shared/widgets/flow/multi_step_container.dart';
-import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_picker_field.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
@@ -199,20 +198,24 @@ class CourseDetailsState extends State<CourseDetails>
                     onToTap: () => _selectDate(context, false),
                   ),
                   const SizedBox(height: AppConstants.itemGap),
-                  HeliumTextFormField(
-                    label: AppLocalizations.of(context).courseWebsiteLabel,
-                    controller: formController.urlController,
-                    validator: BasicFormController.validateUrl,
-                    fieldKey: formController.getFieldKey('url'),
-                    focusNode: formController.urlFocusNode,
-                    onChanged: (_) => formController.markChanged(),
-                    trailingIconButton: HeliumIconButton(
-                      onPressed: () {
-                        UrlHelpers.launchWebUrl(formController.urlController.text);
-                      },
-                      icon: Icons.launch_outlined,
-                      label: AppLocalizations.of(context).plannerLaunchClassWebsiteLabel,
-                      color: context.semanticColors.success,
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: formController.urlController,
+                    builder: (context, value, _) => HeliumTextFormField(
+                      label: AppLocalizations.of(context).courseWebsiteLabel,
+                      controller: formController.urlController,
+                      validator: BasicFormController.validateUrl,
+                      fieldKey: formController.getFieldKey('url'),
+                      focusNode: formController.urlFocusNode,
+                      onChanged: (_) => formController.markChanged(),
+                      suffixActions: [
+                        HeliumFieldAction(
+                          icon: Icons.launch_outlined,
+                          tooltip: AppLocalizations.of(context).plannerLaunchClassWebsiteLabel,
+                          color: context.semanticColors.success,
+                          onPressed: () => UrlHelpers.launchWebUrl(formController.urlController.text),
+                          enabled: BasicFormController.isFilledAndValid(value.text, BasicFormController.validateUrl),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppConstants.itemGap),
@@ -229,19 +232,26 @@ class CourseDetailsState extends State<CourseDetails>
                       ),
                       const SizedBox(width: AppConstants.itemGap),
                       Expanded(
-                        child: HeliumTextFormField(
-                          label: AppLocalizations.of(context).courseTeacherEmailLabel,
-                          controller: formController.teacherEmailController,
-                          onChanged: (_) => formController.markChanged(),
-                          validator: BasicFormController.validateEmail,
-                          fieldKey: formController.getFieldKey('teacherEmail'),
-                          trailingIconButton: HeliumIconButton(
-                            onPressed: () {
-                              UrlHelpers.launchMailUrl(formController.teacherEmailController.text);
-                            },
-                            icon: Icons.email_outlined,
-                            label: AppLocalizations.of(context).plannerEmailTeacherLabel,
-                            color: context.semanticColors.info,
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: formController.teacherEmailController,
+                          builder: (context, value, _) => HeliumTextFormField(
+                            label: AppLocalizations.of(context).courseTeacherEmailLabel,
+                            controller: formController.teacherEmailController,
+                            onChanged: (_) => formController.markChanged(),
+                            validator: BasicFormController.validateEmail,
+                            fieldKey: formController.getFieldKey('teacherEmail'),
+                            suffixActions: [
+                              HeliumFieldAction(
+                                icon: Icons.email_outlined,
+                                tooltip: AppLocalizations.of(context).plannerEmailTeacherLabel,
+                                color: context.semanticColors.info,
+                                onPressed: () => UrlHelpers.launchMailUrl(formController.teacherEmailController.text),
+                                enabled: BasicFormController.isFilledAndValid(
+                                  value.text,
+                                  BasicFormController.validateEmail,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

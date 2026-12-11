@@ -7,22 +7,29 @@ import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/spell_check_helpers.dart';
 import 'package:heliumapp/utils/tab_moves_focus_formatter.dart';
 
-/// A button inside a [HeliumTextFormField]'s outline, after its text.
+/// A button inside a field's outline, after its text.
 class HeliumFieldAction {
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
   final bool? isSelected;
 
+  /// The icon's color; muted when omitted.
+  final Color? color;
+
   /// Whether Tab stops on it; off where Tab should go from the text straight to the form's next field or button.
   final bool focusable;
+
+  final bool enabled;
 
   const HeliumFieldAction({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
     this.isSelected,
+    this.color,
     this.focusable = true,
+    this.enabled = true,
   });
 }
 
@@ -51,7 +58,6 @@ class HeliumTextFormField extends StatefulWidget {
   final TapRegionCallback? onTapOutside;
   final GlobalKey<FormFieldState<String>>? fieldKey;
   final Iterable<String>? autofillHints;
-  final Widget? trailingIconButton;
 
   final bool? spellCheck;
 
@@ -83,7 +89,6 @@ class HeliumTextFormField extends StatefulWidget {
     this.onTapOutside,
     this.fieldKey,
     this.autofillHints,
-    this.trailingIconButton,
     this.dense = false,
   });
 
@@ -92,8 +97,6 @@ class HeliumTextFormField extends StatefulWidget {
 }
 
 class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
-  static const _trailingButtonSize = 48.0;
-  static const _trailingButtonLabelOffset = 30.0;
   static const _verticalContentPaddingWithAffordance = 15.0;
   static const _iconConstraints = BoxConstraints(
     minWidth: kMinInteractiveDimension,
@@ -106,33 +109,6 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
     maxHeight: _denseInnerHeight,
   );
   static const _denseInnerHeight = AppStyles.denseFormFieldHeight - 2 * AppStyles.formFieldBorderWidth;
-  bool _isTrailingButtonEnabled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.controller != null && widget.trailingIconButton != null) {
-      widget.controller!.addListener(_onTextChanged);
-      _onTextChanged();
-    }
-  }
-
-  @override
-  void dispose() {
-    if (widget.controller != null && widget.trailingIconButton != null) {
-      widget.controller!.removeListener(_onTextChanged);
-    }
-    super.dispose();
-  }
-
-  void _onTextChanged() {
-    final text = widget.controller!.text;
-    final validationResult = widget.validator?.call(text);
-
-    setState(() {
-      _isTrailingButtonEnabled = text.isNotEmpty && validationResult == null;
-    });
-  }
 
   Widget _buildTextFormField(BuildContext context) {
     final field = TextFormField(
@@ -189,7 +165,7 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
       return SizedBox(height: AppStyles.denseFormFieldHeight, child: _buildTextFormField(context));
     }
 
-    final formField = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.label != null) ExcludeSemantics(child: Text(widget.label!, style: AppStyles.formLabel(context))),
@@ -197,36 +173,30 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
         _buildTextFormField(context),
       ],
     );
-
-    if (widget.trailingIconButton != null) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: formField),
-          const SizedBox(width: 8),
-          Padding(
-            padding: EdgeInsets.only(top: widget.label != null ? _trailingButtonLabelOffset : 0),
-            child: SizedBox(
-              width: _trailingButtonSize,
-              height: _trailingButtonSize,
-              child: IgnorePointer(
-                ignoring: !_isTrailingButtonEnabled,
-                child: Opacity(opacity: _isTrailingButtonEnabled ? 1.0 : 0.4, child: widget.trailingIconButton),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return formField;
   }
 
   Widget? _buildSuffixActions() {
-    final actions = widget.suffixActions;
-    if (actions.isEmpty) {
+    if (widget.suffixActions.isEmpty) {
       return null;
     }
+    return HeliumFieldActions(actions: widget.suffixActions, dense: widget.dense);
+  }
+
+  SpellCheckConfiguration? get _spellCheckConfiguration {
+    final enabled = widget.spellCheck ?? (widget.maxLines > 1 && !widget.obscureText);
+    return enabled ? proseSpellCheck : null;
+  }
+}
+
+/// The [HeliumFieldAction]s at the end of a field's outline.
+class HeliumFieldActions extends StatelessWidget {
+  final List<HeliumFieldAction> actions;
+  final bool dense;
+
+  const HeliumFieldActions({super.key, required this.actions, this.dense = false});
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppStyles.formFieldBorderWidth),
       child: Row(
@@ -238,16 +208,11 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
               key: ValueKey(actions.length - index),
               action: action,
               isLast: index == actions.length - 1,
-              dense: widget.dense,
+              dense: dense,
             ),
         ],
       ),
     );
-  }
-
-  SpellCheckConfiguration? get _spellCheckConfiguration {
-    final enabled = widget.spellCheck ?? (widget.maxLines > 1 && !widget.obscureText);
-    return enabled ? proseSpellCheck : null;
   }
 }
 
@@ -269,7 +234,7 @@ class _FieldActionButton extends StatelessWidget {
 
   Widget _buildButton(BuildContext context, bool isActive, double fieldHeight) {
     return IconButton(
-      onPressed: action.onPressed,
+      onPressed: action.enabled ? action.onPressed : null,
       isSelected: action.isSelected,
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.standard,
@@ -287,13 +252,16 @@ class _FieldActionButton extends StatelessWidget {
       icon: Icon(
         action.icon,
         size: dense ? 20 : null,
-        color: isActive
-            ? context.colorScheme.onPrimary
-            : context.colorScheme.onSurface.withValues(
-                alpha: AppStyles.increasedContrastAlpha(AppStyles.mutedIconAlpha),
-              ),
+        color: isActive ? context.colorScheme.onPrimary : _iconColor(context),
       ),
       tooltip: action.tooltip,
     );
+  }
+
+  Color _iconColor(BuildContext context) {
+    final color =
+        action.color ??
+        context.colorScheme.onSurface.withValues(alpha: AppStyles.increasedContrastAlpha(AppStyles.mutedIconAlpha));
+    return action.enabled ? color : color.withValues(alpha: color.a * 0.4);
   }
 }

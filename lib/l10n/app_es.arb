@@ -395,10 +395,6 @@
       }
     }
   },
-  "courseGroupAddButton": "Agregar periodo",
-  "@courseGroupAddButton": {
-    "description": "Button that creates a new term, shown when there are none yet. A term holds the student's classes for a period of time, of any length."
-  },
   "courseGroupAddMenuItem": "Agregar periodo",
   "@courseGroupAddMenuItem": {
     "description": "Menu item at the end of the term dropdown's list that creates a new term."
@@ -441,6 +437,11 @@
     }
   },
   "courseScheduleNotFoundMessage": "No se encontró ningún horario para la clase.",
+  "courseScheduleOpenLinksAction": "Abrir enlaces",
+  "@courseScheduleOpenLinksAction": {
+    "description": "Action on a class meeting that opens the class's website and resources."
+  },
+  "courseScheduleOpenResourceWebsiteAction": "Abrir sitio web del recurso",
   "courseScheduleOpenWebsiteAction": "Abrir sitio web de la clase",
   "courseScheduleRemindersStep": "Recordatorios del horario",
   "courseScheduleRemindersTitle": "Recordatorios del horario",
@@ -499,8 +500,8 @@
   },
   "coursesGradeScaleTooltip": "Escala de calificaciones",
   "coursesNoClassesInGroupTitle": "Aún no hay clases en este periodo",
-  "coursesNoClassesTitle": "Aún no has agregado ninguna clase",
-  "coursesNoGroupsMessage": "Haz clic en \"+ Agregar periodo\" para comenzar",
+  "coursesNoClassesTitle": "No hay clases que mostrar",
+  "coursesNoGroupsMessage": "Haz clic en \"Agregar periodo\" para comenzar",
   "coursesNoGroupsTitle": "Aún no has agregado ningún periodo",
   "coursesWeightedGradingTooltip": "Calificación ponderada",
   "coursesWhereToStartButton": "Por dónde empezar",
@@ -622,16 +623,15 @@
   "externalCalendarCreatedMessage": "Calendario externo creado.",
   "externalCalendarDeletedMessage": "Calendario externo eliminado.",
   "externalCalendarDialogTitle": "Calendario externo",
+  "externalCalendarEnabledLabel": "Activado",
+  "@externalCalendarEnabledLabel": {
+    "description": "Label of the switch that turns an external calendar on or off. An adjective: the calendar is enabled."
+  },
   "externalCalendarNameLabel": "Nombre",
   "externalCalendarNotFoundMessage": "No se encontró el calendario externo.",
-  "externalCalendarShowLabel": "Mostrar",
-  "@externalCalendarShowLabel": {
-    "description": "Short label of the switch that shows the external calendar in the Planner, used on narrow phones."
-  },
-  "externalCalendarShowOnCalendarLabel": "Mostrar en el calendario",
-  "externalCalendarUrlLabel": "URL (iCal)",
+  "externalCalendarUrlLabel": "URL",
   "@externalCalendarUrlLabel": {
-    "description": "Label of the external calendar's web address field. iCal is a calendar file format."
+    "description": "Label of the external calendar's web address field."
   },
   "externalCalendarsAddLabel": "Agregar calendario externo",
   "externalCalendarsEmptyMessage": "Haz clic en \"+\" para agregar un calendario externo",
@@ -692,7 +692,7 @@
   "formPasswordTooShortError": "La contraseña debe tener al menos 8 caracteres",
   "formPasswordsMismatchError": "Las contraseñas no coinciden",
   "formRequiredFieldError": "Este campo es requerido.",
-  "gettingStartedClassesDescription": "Consulta Clases para ver cómo se relacionan tus horarios, categorías y tareas. Controla fechas límite, horarios de clase, ubicaciones y Recursos — todo en un solo lugar.",
+  "gettingStartedClassesDescription": "Consulta Clases para ver cómo se relacionan tus horarios, categorías, tareas y Recursos. Comparte una clase con un enlace y tus compañeros de clase la agregan a su planificador en un solo paso.",
   "@gettingStartedClassesDescription": {
     "description": "Body of the Getting Started card about classes. \"Classes\" and \"Resources\" are names of tabs in the app (Resources holds textbooks and other materials)."
   },
@@ -1096,7 +1096,7 @@
   },
   "gradeCalculatorTitle": "Calculadora de calif.",
   "@gradeCalculatorTitle": {
-    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name."
+    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name. Keep it to 21 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeCalculatorWhatCouldIGetTab": "¿Qué obtendría?",
   "@gradeCalculatorWhatCouldIGetTab": {
@@ -1282,9 +1282,9 @@
     }
   },
   "gradeScaleFieldLabel": "Escala de calificaciones",
-  "gradeScaleGradeColumn": "Calificación",
+  "gradeScaleGradeColumn": "Calif.",
   "@gradeScaleGradeColumn": {
-    "description": "Grade scale column: the lowest percent for each band."
+    "description": "Grade scale column: the lowest percent for each band. Keep it to 10 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradeScaleLetterColumn": "Letra",
   "@gradeScaleLetterColumn": {
@@ -1314,7 +1314,7 @@
   "@gradeScalePointsColumn": {
     "description": "Grade scale column: the grade points for each band."
   },
-  "gradeScaleTopBand": "Calificación máxima: {minGrade} = {points}",
+  "gradeScaleTopBand": "Calif. máxima: {minGrade} = {points}",
   "@gradeScaleTopBand": {
     "description": "Summary of a grade scale's top band: its lowest percent and grade points.",
     "placeholders": {
@@ -1330,7 +1330,7 @@
       }
     }
   },
-  "gradeScaleTopBandWithLetter": "Calificación máxima: {letter} desde {minGrade} = {points}",
+  "gradeScaleTopBandWithLetter": "Calif. máxima: {letter} desde {minGrade} = {points}",
   "@gradeScaleTopBandWithLetter": {
     "description": "Summary of a grade scale's top band: its letter, lowest percent and grade points.",
     "placeholders": {
@@ -1445,7 +1445,7 @@
   "gradesGradeTrendTitle": "Tendencia de calificaciones",
   "gradesGradedColumn": "Calif.",
   "@gradesGradedColumn": {
-    "description": "Column for how many of the category's assignments are graded. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Column for how many of the category's assignments are graded. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesGradedCount": "{count, plural, =1{1 calificada} other{{count} calificadas}}",
   "@gradesGradedCount": {
@@ -1555,14 +1555,9 @@
       }
     }
   },
-  "gradesUngradedAssignmentsLabel": "{count, plural, =1{tarea sin calificar} other{tareas sin calificar}}",
-  "@gradesUngradedAssignmentsLabel": {
-    "description": "Under the count of ungraded assignments, which is shown separately above it; only the words.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "gradesUngradedLabel": "sin calificar",
+  "@gradesUngradedLabel": {
+    "description": "Under the count of ungraded assignments, which is shown separately above it. Keep it to 18 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "gradesUngradedInClassLabel": "{count} en {className}",
   "@gradesUngradedInClassLabel": {
@@ -1577,10 +1572,6 @@
         "description": "The class's title."
       }
     }
-  },
-  "gradesUngradedShortLabel": "sin calificar",
-  "@gradesUngradedShortLabel": {
-    "description": "Under the count of ungraded assignments, on narrow phones."
   },
   "importExportCalendarAssignmentsOption": "Tareas",
   "importExportCalendarClassSchedulesOption": "Horarios de clases",
@@ -1849,6 +1840,12 @@
       }
     }
   },
+  "linksMenuClassWebsiteLabel": "Sitio web de la clase",
+  "linksMenuTitle": "Enlaces",
+  "@linksMenuTitle": {
+    "description": "Title of the menu listing a class's or assignment's website and resources."
+  },
+  "linksShowTooltip": "Mostrar enlaces",
   "mobileWebAppStoreButton": "Descargar en el App Store",
   "@mobileWebAppStoreButton": {
     "description": "Text of the Apple App Store button on the get-the-app screen. Use Apple's official wording for the App Store badge in your language."
@@ -1888,7 +1885,7 @@
   },
   "navGradesTabLabel": "Calif.",
   "@navGradesTabLabel": {
-    "description": "Name of the grades tab in the navigation bar and side rail, where space is tight: an abbreviation ending in a period is fine. The screen's title uses the full name."
+    "description": "Name of the grades tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "navKeepHeliumFreeTooltip": "Mantén Helium gratis",
   "@navKeepHeliumFreeTooltip": {
@@ -2008,14 +2005,14 @@
   "@noteSemanticsLabel": {
     "description": "Spoken name of a note's text area."
   },
-  "noteStandaloneLabel": "Independiente",
+  "noteStandaloneLabel": "Sin vincular",
   "@noteStandaloneLabel": {
-    "description": "Label for a note that isn't linked to an assignment, class, event or resource."
+    "description": "Label for a note that isn't linked to an assignment, class, event or resource. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "noteTitleHint": "Título",
   "noteUnlinkLabel": "Desvincular",
   "notebookAlsoSearchContentTooltip": "También buscar en el contenido de las notas",
-  "notebookEmptyTitle": "Aún no has agregado ninguna nota",
+  "notebookEmptyTitle": "No hay notas que mostrar",
   "notebookFilterTypeClasses": "Clases",
   "notebookFilterTypeResources": "Recursos",
   "@notebookFilterTypeResources": {
@@ -2348,7 +2345,6 @@
   "plannerNextLabel": "Siguiente",
   "plannerOnlineLabel": "En línea",
   "plannerPreviousLabel": "Anterior",
-  "plannerShowResourcesTooltip": "Mostrar recursos",
   "plannerTodayButton": "Hoy",
   "@plannerTodayButton": {
     "description": "Button that jumps the Planner to today."
@@ -2942,10 +2938,6 @@
   "resourceDeletedMessage": "Recurso eliminado.",
   "resourceDetailsStep": "Detalles",
   "resourceEditTitle": "Editar recurso",
-  "resourceGroupAddButton": "Agregar grupo",
-  "@resourceGroupAddButton": {
-    "description": "Button that creates a new group of resources (books and materials), shown when there are none yet."
-  },
   "resourceGroupAddMenuItem": "Agregar grupo",
   "@resourceGroupAddMenuItem": {
     "description": "Menu item at the end of the resource group dropdown's list that creates a new group of resources."
@@ -2983,17 +2975,9 @@
   "@resourceStatusOwned": {
     "description": "Status of a resource (a book or material for a class): the student owns it."
   },
-  "resourceStatusReceived": "Recibido",
-  "@resourceStatusReceived": {
-    "description": "Status of a resource (a book or material for a class): the student has received it."
-  },
   "resourceStatusRented": "Alquilado",
   "@resourceStatusRented": {
     "description": "Status of a resource (a book or material for a class): the student is renting it."
-  },
-  "resourceStatusShipped": "Enviado",
-  "@resourceStatusShipped": {
-    "description": "Status of a resource (a book or material for a class): it has shipped and is on its way."
   },
   "resourceStatusToSell": "Para vender",
   "@resourceStatusToSell": {
@@ -3003,11 +2987,10 @@
   "resourceWebsiteLabel": "Sitio web",
   "resourcesCreateGroupFirstMessage": "Primero crea un grupo.",
   "resourcesMenuLaunchWebsiteLabel": "Abrir el sitio web del recurso",
-  "resourcesMenuTitle": "Recursos",
-  "resourcesNoGroupsMessage": "Haz clic en \"+ Agregar grupo\" para comenzar",
+  "resourcesNoGroupsMessage": "Haz clic en \"Agregar grupo\" para comenzar",
   "resourcesNoGroupsTitle": "Aún no has agregado ningún grupo",
   "resourcesNoResourcesInGroupTitle": "Aún no hay recursos en este grupo",
-  "resourcesNoResourcesTitle": "Aún no has agregado ningún recurso",
+  "resourcesNoResourcesTitle": "No hay recursos que mostrar",
   "resourcesShowAllGroup": "Mostrar todos",
   "@resourcesShowAllGroup": {
     "description": "Choice in the group list that shows resources from every group."
@@ -3631,9 +3614,9 @@
   },
   "todosDueColumnHeader": "Entrega",
   "@todosDueColumnHeader": {
-    "description": "Todos and Notebook table column heading for the due date. The column is narrow: keep it short."
+    "description": "Todos and Notebook table column heading for the due date. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
-  "todosEmptyTitle": "Aún no has agregado ninguna tarea",
+  "todosEmptyTitle": "No hay tareas que mostrar",
   "todosExportCsvButton": "Exportar CSV",
   "todosExportedMessage": "Se exportó {filename}",
   "@todosExportedMessage": {
@@ -3651,7 +3634,7 @@
   },
   "todosGradeColumnHeader": "Calif.",
   "@todosGradeColumnHeader": {
-    "description": "Todos table column heading for the grade. The column is narrow: an abbreviation ending in a period is fine."
+    "description": "Todos table column heading for the grade. Keep it to 6 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "todosHasRemindersTooltip": "Tiene recordatorios",
   "todosNoMatchesMessage": "Ninguna tarea coincide con los filtros o la búsqueda aplicados",
@@ -3693,14 +3676,23 @@
   "verifyEmailTitle": "Verificar correo electrónico",
   "whatsNewDismissButton": "¡Adelante!",
   "whatsNewHomeScreenWidgetsDescription": "Agrega Helium a tu pantalla de inicio para ver qué vence esta semana y marcar tareas como completadas sin abrir la aplicación",
+  "@whatsNewHomeScreenWidgetsDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewHomeScreenWidgetsTitle": "Widgets de la pantalla de inicio",
   "whatsNewIntro": "Tu compañero de estudio acaba de subir de nivel. Esto es lo que ha cambiado.",
   "@whatsNewIntro": {
     "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
   },
-  "whatsNewLetterGradesDescription": "Elige la escala de calificaciones de tu escuela para ver calificaciones con letras y luego agrega créditos a tus clases para seguir tu promedio",
-  "whatsNewLetterGradesTitle": "Calificaciones con letras y promedio",
+  "whatsNewResourcesDescription": "Mantén los libros de texto, los inicios de sesión y los sitios de tus clases a un solo toque, agrupados y listos para agregar a las tareas",
+  "@whatsNewResourcesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewResourcesTitle": "Recursos más inteligentes",
   "whatsNewSharingDescription": "Envía a tus compañeros de clase un enlace a tu horario y podrán agregarlo a su propio Helium (tus datos privados seguirán siendo tuyos)",
+  "@whatsNewSharingDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewSharingTitle": "Compartir clases",
   "whatsNewTitle": "¿Qué hay de nuevo?"
 }

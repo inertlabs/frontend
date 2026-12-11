@@ -103,7 +103,7 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
               style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: AppConstants.centerCardSectionGap),
 
             Center(
               child: Container(
@@ -121,7 +121,7 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: AppConstants.centerCardSectionGap),
 
             Text(
               hasValidLink
@@ -131,7 +131,7 @@ class _ResetPasswordScreenState extends BasePageScreenState<ResetPasswordScreen>
               textAlign: TextAlign.center,
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: AppConstants.centerCardSectionGap),
 
             if (hasValidLink) ...[
               HeliumPasswordField(

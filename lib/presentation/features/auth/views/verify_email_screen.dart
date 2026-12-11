@@ -137,7 +137,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
           ),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: AppConstants.centerCardSectionGap),
 
           Center(
             child: Container(
@@ -155,7 +155,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             ),
           ),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: AppConstants.centerCardSectionGap),
 
           Text(
             AppLocalizations.of(context).verifyEmailInstructions,
@@ -163,7 +163,7 @@ class _VerifyEmailScreenState extends BasePageScreenState<VerifyEmailScreen> {
             textAlign: TextAlign.center,
           ),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: AppConstants.centerCardSectionGap),
 
           HeliumTextFormField(
             key: const Key(VerifyEmailScreen.emailField),

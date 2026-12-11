@@ -47,6 +47,9 @@ class AppConstants {
   /// doesn't resize the card.
   static const centerCardStateAreaMinHeight = 461.0;
 
+  /// Between sections of a centered-card screen: the logo, divider and content, and a form's groups.
+  static const centerCardSectionGap = 25.0;
+
   /// Border to content where space is tight, like the Planner's header.
   static const denseContainerContentInset = 6.0;
 

@@ -18,12 +18,12 @@ import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/core/note_draft_store.dart';
 import 'package:heliumapp/core/unconfirmed_note_saves.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
+import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/data/models/planner/event_model.dart';
 import 'package:heliumapp/data/models/planner/homework_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/request/note_request_model.dart';
-import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
@@ -36,32 +36,33 @@ import 'package:heliumapp/presentation/features/notebook/widgets/note_sync_statu
 import 'package:heliumapp/presentation/features/planner/dialogs/confirm_delete_dialog.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/basic_form_controller.dart';
+import 'package:heliumapp/presentation/features/shared/widgets/core/linked_note_form.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/generic_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_search_field.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/presentation/ui/components/label_delete_action.dart';
 import 'package:heliumapp/presentation/ui/components/notes_editor.dart';
 import 'package:heliumapp/presentation/ui/components/resource_title_label.dart';
-import 'package:heliumapp/presentation/features/shared/widgets/core/linked_note_form.dart';
 import 'package:heliumapp/presentation/ui/feedback/conflict_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/discard_changes_scope.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/layout/page_header.dart';
-import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
+import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/note_pdf_helpers.dart';
+import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
 import 'package:heliumapp/utils/print_service.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
-import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/search_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
@@ -1195,7 +1196,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
           final double titleMinWidth = Responsive.isNarrowMobile(context) ? 160 : 225;
           const double badgeMaxWidth = 250;
           const double gap = 8;
-          final effectiveBadgeMax = (constraints.maxWidth - titleMinWidth - gap * 2).clamp(0.0, badgeMaxWidth);
+          final badgeWidth = (constraints.maxWidth - titleMinWidth - gap).clamp(0.0, badgeMaxWidth);
           return Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -1212,10 +1213,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
                 ),
               ),
               const SizedBox(width: gap),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: effectiveBadgeMax),
-                child: _buildLinkedEntityBadge(),
-              ),
+              SizedBox(width: badgeWidth, child: _buildLinkedEntityBadge()),
             ],
           );
         },
@@ -1264,14 +1262,14 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.add_link, size: 14, color: textColor),
                 const SizedBox(width: 4),
                 Flexible(
-                  child: Text(
+                  child: HeliumText(
                     AppLocalizations.of(context).noteStandaloneLabel,
                     style: AppStyles.standardBodyText(context).copyWith(color: textColor),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -1292,12 +1290,14 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         userSettings: userSettings,
         textDecoration: strikethrough,
         deleteAction: deleteAction,
+        fill: true,
       );
     } else if (entityType == 'course') {
       badge = CourseTitleLabel(
         title: title,
         color: _note?.courseColor ?? _linkedEntityColor ?? FallbackConstants.fallbackColor,
         deleteAction: deleteAction,
+        fill: true,
       );
     } else if (entityType == 'event') {
       badge = GenericLabel(
@@ -1306,6 +1306,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         icon: AppConstants.eventIcon,
         textDecoration: strikethrough,
         deleteAction: deleteAction,
+        fill: true,
       );
     } else {
       final courseColor = _note?.courseColor ?? _linkedEntityColor;
@@ -1317,6 +1318,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         icon: AppConstants.assignmentIcon,
         textDecoration: strikethrough,
         deleteAction: deleteAction,
+        fill: true,
       );
     }
 

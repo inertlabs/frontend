@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_bottom_sheet.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
@@ -38,7 +39,14 @@ Future<void> showHeliumMenu({
     // Open on the root navigator so the popup's tap-outside barrier covers the
     // page chrome (header, nav rail): tapping anywhere dismisses the menu.
     useRootNavigator: true,
-    items: [_HeliumMenuItem(child: StatefulBuilder(builder: builder))],
+    items: [
+      _HeliumMenuItem(
+        child: IconTheme.merge(
+          data: const IconThemeData(opacity: 1),
+          child: StatefulBuilder(builder: builder),
+        ),
+      ),
+    ],
   );
 }
 
@@ -78,14 +86,30 @@ class HeliumMenuContent extends StatelessWidget {
 /// A heading between groups of a menu's options.
 class HeliumMenuSectionHeader extends StatelessWidget {
   final String title;
+  final IconData? icon;
+  final Color? iconColor;
 
-  const HeliumMenuSectionHeader({super.key, required this.title});
+  const HeliumMenuSectionHeader({super.key, required this.title, this.icon, this.iconColor});
 
   @override
   Widget build(BuildContext context) {
+    final text = Text(
+      title,
+      style: AppStyles.smallSecondaryTextLight(context),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 4),
-      child: Text(title, style: AppStyles.smallSecondaryTextLight(context)),
+      child: icon == null
+          ? text
+          : Row(
+              children: [
+                Icon(icon, size: 16, color: iconColor),
+                const SizedBox(width: 8),
+                Expanded(child: text),
+              ],
+            ),
     );
   }
 }
@@ -104,29 +128,45 @@ class HeliumMenuTitle extends StatelessWidget {
 
 /// One item in a menu that lists items by name, with an optional [action]
 /// button after it: an icon and title, or, for items the app shows as a label
-/// (like resources), that label.
+/// (like resources), that label. [onTap] makes the whole row tappable.
 class HeliumMenuItemRow extends StatelessWidget {
   final IconData? icon;
+  final Color? iconColor;
   final String? title;
   final Widget? label;
   final Widget? action;
+  final VoidCallback? onTap;
 
-  const HeliumMenuItemRow({super.key, required IconData this.icon, required String this.title, this.action})
-    : label = null;
+  const HeliumMenuItemRow({
+    super.key,
+    required IconData this.icon,
+    this.iconColor,
+    required String this.title,
+    this.action,
+    this.onTap,
+  }) : label = null;
 
-  const HeliumMenuItemRow.label({super.key, required Widget this.label, this.action}) : icon = null, title = null;
+  const HeliumMenuItemRow.label({super.key, required Widget this.label, this.action, this.onTap})
+    : icon = null,
+      iconColor = null,
+      title = null;
 
   @override
   Widget build(BuildContext context) {
     final action = this.action;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: HoverTapTarget.extentOf(context)),
       child: Row(
         children: [
           ..._buildItem(context),
           if (action != null) ...[const SizedBox(width: 8), action],
         ],
       ),
+    );
+    final onTap = this.onTap;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: onTap == null ? row : InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6), child: row),
     );
   }
 
@@ -139,7 +179,7 @@ class HeliumMenuItemRow extends StatelessWidget {
       ];
     }
     return [
-      Icon(icon, color: context.colorScheme.primary, size: 20),
+      Icon(icon, color: iconColor ?? context.colorScheme.primary, size: 20),
       const SizedBox(width: 12),
       Expanded(
         child: Text(title!, style: AppStyles.standardBodyText(context), maxLines: 1, overflow: TextOverflow.ellipsis),

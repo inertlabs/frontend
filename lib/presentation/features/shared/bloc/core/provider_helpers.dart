@@ -123,6 +123,7 @@ class ProviderHelpers {
       ),
       reminderRepository: ReminderRepositoryImpl(remoteDataSource: ReminderRemoteDataSourceImpl(dioClient: _dioClient)),
       noteRepository: NoteRepositoryImpl(remoteDataSource: NoteRemoteDataSourceImpl(dioClient: _dioClient)),
+      resourceRepository: ResourceRepositoryImpl(remoteDataSource: ResourceRemoteDataSourceImpl(dioClient: _dioClient)),
     );
   }
 

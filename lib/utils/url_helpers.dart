@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
+import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
@@ -11,9 +14,10 @@ class UrlHelpers {
   /// Silently no-ops for any other scheme (e.g. javascript:, file://) to
   /// prevent user-supplied or API-supplied URLs from triggering unintended
   /// platform behaviour.
-  static Future<void> launchWebUrl(String url, {bool sameTabOnWeb = false}) async {
+  static Future<void> launchWebUrl(String url, {OutboundLinkSource? source, bool sameTabOnWeb = false}) async {
     final uri = Uri.tryParse(url);
     if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
+    if (source != null) _logOpen(source);
     try {
       await launchUrl(uri, webOnlyWindowName: sameTabOnWeb ? '_self' : null);
     } on PlatformException {
@@ -24,8 +28,9 @@ class UrlHelpers {
     }
   }
 
-  static Future<void> launchMailUrl(String email) async {
+  static Future<void> launchMailUrl(String email, {OutboundLinkSource? source}) async {
     final uri = Uri(scheme: 'mailto', path: email);
+    if (source != null) _logOpen(source);
     try {
       await launchUrl(uri);
     } on PlatformException {
@@ -38,4 +43,13 @@ class UrlHelpers {
 
   static Future<void> launchStoreListing() =>
       launchWebUrl(Responsive.isIOSPlatform() ? WebUrl.iosUrl : WebUrl.androidUrl);
+
+  static void _logOpen(OutboundLinkSource source) {
+    unawaited(
+      AnalyticsService().logEvent(
+        name: AnalyticsEvent.outboundLink,
+        parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': source.name},
+      ),
+    );
+  }
 }

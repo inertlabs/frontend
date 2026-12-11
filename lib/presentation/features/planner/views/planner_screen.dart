@@ -87,6 +87,7 @@ import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_search_field.dart';
+import 'package:heliumapp/presentation/ui/components/links_menu.dart';
 import 'package:heliumapp/presentation/ui/dialogs/date_picker_dialog.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
@@ -2198,7 +2199,14 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
                 );
               }
             : null,
-        websiteUrl: (!hideWebsiteLink && course.website != null) ? course.website.toString() : null,
+        links: hideWebsiteLink
+            ? const LinksMenuItems()
+            : LinksMenuItems(
+                classWebsite: course.website,
+                classColor: course.color,
+                resources: _plannerItemDataSource?.visibleResourcesForCourse(course.id) ?? const [],
+              ),
+        userSettings: userSettings,
         onEditSchedule: () {
           if (!mounted) return;
           context.go('${AppRoute.coursesScreen}/${event.ownerId}/schedule');

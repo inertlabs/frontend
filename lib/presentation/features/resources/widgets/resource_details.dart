@@ -31,7 +31,6 @@ import 'package:heliumapp/utils/resource_constants.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_dropdown.dart';
-import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/presentation/ui/components/notes_editor.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
@@ -202,6 +201,27 @@ class ResourceDetailsState extends State<ResourceDetails>
                     validator: BasicFormController.validateRequiredSelection,
                   ),
                   const SizedBox(height: AppConstants.itemGap),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: formController.urlController,
+                    builder: (context, value, _) => HeliumTextFormField(
+                      label: AppLocalizations.of(context).resourceWebsiteLabel,
+                      controller: formController.urlController,
+                      validator: BasicFormController.validateUrl,
+                      fieldKey: formController.getFieldKey('url'),
+                      focusNode: formController.urlFocusNode,
+                      onChanged: (_) => formController.markChanged(),
+                      suffixActions: [
+                        HeliumFieldAction(
+                          icon: Icons.launch_outlined,
+                          tooltip: AppLocalizations.of(context).resourcesMenuLaunchWebsiteLabel,
+                          color: context.semanticColors.success,
+                          onPressed: () => UrlHelpers.launchWebUrl(formController.urlController.text),
+                          enabled: BasicFormController.isFilledAndValid(value.text, BasicFormController.validateUrl),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppConstants.itemGap),
                   Text(AppLocalizations.of(context).resourceClassesLabel, style: AppStyles.formLabel(context)),
                   const SizedBox(height: AppConstants.labelGap),
                   SelectField<CourseModel>(
@@ -243,41 +263,26 @@ class ResourceDetailsState extends State<ResourceDetails>
                     },
                   ),
                   const SizedBox(height: AppConstants.itemGap),
-                  HeliumDropdown(
-                    label: AppLocalizations.of(context).resourceConditionLabel,
-                    initialValue: UnknownEnumValue.find(
-                      ResourceConstants.conditionItems,
-                      (mc) => mc.id == formController.selectedCondition,
-                      'resource.condition',
-                      formController.selectedCondition,
-                    ),
-                    items: ResourceConstants.conditionItems,
-                    validator: BasicFormController.validateRequiredSelection,
-                    onChanged: (value) {
-                      formController.markChanged();
-                      setState(() {
-                        formController.selectedCondition = value!.id;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: AppConstants.itemGap),
-                  HeliumTextFormField(
-                    label: AppLocalizations.of(context).resourceWebsiteLabel,
-                    controller: formController.urlController,
-                    validator: BasicFormController.validateUrl,
-                    fieldKey: formController.getFieldKey('url'),
-                    focusNode: formController.urlFocusNode,
-                    onChanged: (_) => formController.markChanged(),
-                    trailingIconButton: HeliumIconButton(
-                      onPressed: () {
-                        UrlHelpers.launchWebUrl(formController.urlController.text);
+                  if (formController.selectedStatus != ResourceConstants.statusDigital) ...[
+                    HeliumDropdown(
+                      label: AppLocalizations.of(context).resourceConditionLabel,
+                      initialValue: UnknownEnumValue.find(
+                        ResourceConstants.conditionItems,
+                        (mc) => mc.id == formController.selectedCondition,
+                        'resource.condition',
+                        formController.selectedCondition,
+                      ),
+                      items: ResourceConstants.conditionItems,
+                      validator: BasicFormController.validateRequiredSelection,
+                      onChanged: (value) {
+                        formController.markChanged();
+                        setState(() {
+                          formController.selectedCondition = value!.id;
+                        });
                       },
-                      icon: Icons.launch_outlined,
-                      label: AppLocalizations.of(context).resourcesMenuLaunchWebsiteLabel,
-                      color: context.semanticColors.success,
                     ),
-                  ),
-                  const SizedBox(height: AppConstants.itemGap),
+                    const SizedBox(height: AppConstants.itemGap),
+                  ],
                   HeliumTextFormField(
                     label: AppLocalizations.of(context).resourcePriceLabel,
                     controller: formController.priceController,

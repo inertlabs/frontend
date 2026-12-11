@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/donation_config.dart';
+import 'package:heliumapp/core/web_url.dart';
+import 'package:heliumapp/core/whats_new_service.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/support_helium_card.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
+import 'package:heliumapp/utils/url_helpers.dart';
 
 const String whatsNewDismissButtonKey = 'whats_new_dismiss_button';
 
 class _WhatsNewDialogWidget extends StatefulWidget {
-  const _WhatsNewDialogWidget();
+  final List<WhatsNewItem> items;
+
+  const _WhatsNewDialogWidget({required this.items});
 
   @override
   State<_WhatsNewDialogWidget> createState() => _WhatsNewDialogWidgetState();
@@ -73,26 +80,10 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFeatureItem(
-                      context,
-                      icon: Icons.share_outlined,
-                      title: AppLocalizations.of(context).whatsNewSharingTitle,
-                      description: AppLocalizations.of(context).whatsNewSharingDescription,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildFeatureItem(
-                      context,
-                      icon: Icons.widgets_outlined,
-                      title: AppLocalizations.of(context).whatsNewHomeScreenWidgetsTitle,
-                      description: AppLocalizations.of(context).whatsNewHomeScreenWidgetsDescription,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildFeatureItem(
-                      context,
-                      icon: Icons.calculate_outlined,
-                      title: AppLocalizations.of(context).whatsNewLetterGradesTitle,
-                      description: AppLocalizations.of(context).whatsNewLetterGradesDescription,
-                    ),
+                    for (final (index, item) in widget.items.indexed) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      _buildItem(context, item),
+                    ],
                     if (showDonationLink) ...[
                       const SizedBox(height: 8),
                       const Divider(),
@@ -119,13 +110,39 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
     );
   }
 
+  Widget _buildItem(BuildContext context, WhatsNewItem item) {
+    final l10n = AppLocalizations.of(context);
+    return switch (item) {
+      WhatsNewItem.resources => _buildFeatureItem(
+        context,
+        icon: Icons.book_outlined,
+        title: l10n.whatsNewResourcesTitle,
+        description: l10n.whatsNewResourcesDescription,
+        learnMoreUrl: '${WebUrl.supportPortalUrl}notebook/using-resources-to-track-study-materials/',
+      ),
+      WhatsNewItem.sharing => _buildFeatureItem(
+        context,
+        icon: Icons.share_outlined,
+        title: l10n.whatsNewSharingTitle,
+        description: l10n.whatsNewSharingDescription,
+      ),
+      WhatsNewItem.homeScreenWidgets => _buildFeatureItem(
+        context,
+        icon: Icons.widgets_outlined,
+        title: l10n.whatsNewHomeScreenWidgetsTitle,
+        description: l10n.whatsNewHomeScreenWidgetsDescription,
+      ),
+    };
+  }
+
   Widget _buildFeatureItem(
     BuildContext context, {
     required IconData icon,
     required String title,
     required String description,
+    String? learnMoreUrl,
   }) {
-    return Row(
+    final item = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
@@ -158,14 +175,27 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
         ),
       ],
     );
+    if (learnMoreUrl == null) return item;
+    return Row(
+      children: [
+        Expanded(child: item),
+        const SizedBox(width: 8),
+        HeliumIconButton(
+          icon: Icons.menu_book_outlined,
+          backgroundColor: context.colorScheme.onSurfaceVariant,
+          label: AppLocalizations.of(context).settingsLearnMoreLabel,
+          onPressed: () => UrlHelpers.launchWebUrl(learnMoreUrl, source: OutboundLinkSource.whatsNewLearnMore),
+        ),
+      ],
+    );
   }
 }
 
-Future<void> showWhatsNewDialog(BuildContext parentContext) {
+Future<void> showWhatsNewDialog(BuildContext parentContext, List<WhatsNewItem> items) {
   return showDialog(
     context: parentContext,
     builder: (BuildContext dialogContext) {
-      return const _WhatsNewDialogWidget();
+      return _WhatsNewDialogWidget(items: items);
     },
   );
 }

@@ -12,6 +12,26 @@ enum AnalyticsCategory {
   };
 }
 
+/// Where in the app a tracked link that leaves it was opened from.
+enum OutboundLinkSource {
+  agendaTileEmail,
+  agendaTileLinks,
+  assignmentFormEmail,
+  assignmentFormResource,
+  assignmentFormWebsite,
+  classCardEmail,
+  classCardLinks,
+  classTimeDialogLinks,
+  errorCardSupport,
+  helpArticle,
+  patreon,
+  resourceCard,
+  supportPortal,
+  todosEmail,
+  todosLinks,
+  whatsNewLearnMore,
+}
+
 /// Analytics event name constants.
 ///
 /// Naming convention:
@@ -51,6 +71,7 @@ class AnalyticsEvent {
   static const String importComplete = 'helium_import_complete';
   static const String mobileWebContinue = 'helium_mobile_web_continue';
   static const String noteCreate = 'helium_note_create';
+  static const String outboundLink = 'helium_outbound_link';
   static const String plannerViewChange = 'helium_planner_view_change';
   static const String printPreview = 'helium_print_preview';
   static const String reminderCreate = 'helium_reminder_create';

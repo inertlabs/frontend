@@ -8,12 +8,14 @@ import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/request/course_request_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/reminder_model.dart';
+import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/domain/repositories/attachment_repository.dart';
 import 'package:heliumapp/domain/repositories/category_repository.dart';
 import 'package:heliumapp/domain/repositories/course_repository.dart';
 import 'package:heliumapp/domain/repositories/course_schedule_event_repository.dart';
 import 'package:heliumapp/domain/repositories/note_repository.dart';
 import 'package:heliumapp/domain/repositories/reminder_repository.dart';
+import 'package:heliumapp/domain/repositories/resource_repository.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_event.dart';
 import 'package:heliumapp/presentation/features/courses/bloc/course_state.dart';
@@ -26,6 +28,7 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
   final AttachmentRepository attachmentRepository;
   final ReminderRepository reminderRepository;
   final NoteRepository noteRepository;
+  final ResourceRepository resourceRepository;
   final LinkedNoteSaver _linkedNoteSaver;
 
   CourseBloc({
@@ -35,6 +38,7 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
     required this.attachmentRepository,
     required this.reminderRepository,
     required this.noteRepository,
+    required this.resourceRepository,
   }) : _linkedNoteSaver = LinkedNoteSaver(noteRepository),
        super(CourseInitial(origin: EventOrigin.bloc)) {
     on<FetchCoursesScreenDataEvent>(_onFetchCoursesScreenDataEvent);
@@ -66,6 +70,7 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
         attachmentRepository.getAttachments(forceRefresh: event.forceRefresh),
         reminderRepository.getReminders(sent: false, forceRefresh: event.forceRefresh),
         noteRepository.getNotes(linkedEntityType: 'course', includeContent: true, forceRefresh: event.forceRefresh),
+        resourceRepository.getResources(shownOnCalendar: true, forceRefresh: event.forceRefresh),
       ]);
       final courseGroups = results[0] as List<CourseGroupModel>;
       final courses = results[1] as List<CourseModel>;
@@ -73,6 +78,7 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
       final attachments = results[3] as List<AttachmentModel>;
       final reminders = results[4] as List<ReminderModel>;
       final notes = results[5] as List<NoteModel>;
+      final resources = results[6] as List<ResourceModel>;
 
       emit(
         CoursesScreenDataFetched(
@@ -83,6 +89,7 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
           attachments: attachments,
           reminders: reminders,
           notes: notes,
+          resources: resources,
         ),
       );
     } on HeliumException catch (e) {

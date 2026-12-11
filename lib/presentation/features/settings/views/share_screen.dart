@@ -35,6 +35,7 @@ import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
+import 'package:heliumapp/presentation/ui/layout/responsive_center_card.dart';
 import 'package:heliumapp/presentation/ui/layout/unauthenticated_scaffold.dart';
 import 'package:heliumapp/utils/app_assets.dart';
 import 'package:heliumapp/utils/app_globals.dart';
@@ -113,15 +114,15 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
   Widget buildMainArea(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: 12),
+        SizedBox(height: AppConstants.centerCardSectionGap - ResponsiveCenterCard.contentInsetOf(context)),
 
         Center(child: Image.asset(AppAssets.logoImagePath, height: 90.0)),
 
-        const SizedBox(height: 25),
+        const SizedBox(height: AppConstants.centerCardSectionGap),
 
         const Divider(height: 1),
 
-        const SizedBox(height: 25),
+        const SizedBox(height: AppConstants.centerCardSectionGap),
 
         if (_showsStatus && Responsive.isMobile(context))
           Expanded(
@@ -172,7 +173,10 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         ),
       ];
     } else if (user == null || schedule == null) {
-      return [const LoadingIndicator(expanded: false), const SizedBox(height: 25 - AppConstants.containerContentInset)];
+      return [
+        const LoadingIndicator(expanded: false),
+        const SizedBox(height: AppConstants.centerCardSectionGap - AppConstants.containerContentInset),
+      ];
     }
     return _buildPreview(context, user, schedule);
   }
@@ -232,7 +236,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
         _buildResourceGroupPicker(context),
       ],
 
-      const SizedBox(height: 25),
+      const SizedBox(height: AppConstants.centerCardSectionGap),
 
       HeliumElevatedButton(
         buttonText: l10n.importExportImportButton,
@@ -260,7 +264,8 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
               buttonText: l10n.shareLearnMoreButton,
               icon: Icons.menu_book_outlined,
               backgroundColor: context.colorScheme.outline,
-              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl),
+              onPressed: () =>
+                  UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl, source: OutboundLinkSource.helpArticle),
             ),
           ),
         ],

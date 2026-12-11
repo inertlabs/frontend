@@ -829,16 +829,13 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
             ),
           ),
           SizedBox(height: Responsive.getResponsiveValue(context, mobile: 4, desktop: 8)),
-          Text(
-            Responsive.isNarrowMobile(context)
-                ? AppLocalizations.of(context).gradesUngradedShortLabel
-                : AppLocalizations.of(context).gradesUngradedAssignmentsLabel(ungradedCount),
+          HeliumText(
+            AppLocalizations.of(context).gradesUngradedLabel,
             style: AppStyles.smallSecondaryText(context).copyWith(
               color: ungradedCount > 0
                   ? context.semanticColors.warning
                   : context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
             ),
-            textAlign: TextAlign.center,
           ),
           if (displayCourse != null && displayUngraded > 0) ...[
             const SizedBox(height: 4),

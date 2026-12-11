@@ -6,8 +6,33 @@ import 'package:heliumapp/presentation/ui/components/helium_checkbox_list_tile.d
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
 import 'package:heliumapp/utils/app_style.dart';
 
+/// A titled group of a [SelectField]'s options. [dividerAfter] sets the
+/// sections below it apart.
+class SelectFieldSection<T> {
+  final String title;
+  final List<T> items;
+  final bool dividerAfter;
+
+  final IconData? icon;
+  final Color? iconColor;
+
+  const SelectFieldSection({
+    required this.title,
+    required this.items,
+    this.dividerAfter = false,
+    this.icon,
+    this.iconColor,
+  });
+}
+
 class SelectField<T extends BaseTitledModel> extends StatelessWidget {
   final List<T> items;
+
+  /// The menu's options under headings, in place of [items]; null lists [items] ungrouped.
+  final List<SelectFieldSection<T>>? sections;
+
+  /// Heads the menu when it shows [sections].
+  final String? menuTitle;
   final List<int> selectedIds;
   final ValueChanged<List<int>> onChanged;
   final Widget Function(T item, VoidCallback onDelete) labelBuilder;
@@ -17,6 +42,8 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
   const SelectField({
     super.key,
     required this.items,
+    this.sections,
+    this.menuTitle,
     required this.selectedIds,
     required this.onChanged,
     required this.labelBuilder,
@@ -83,49 +110,62 @@ class SelectField<T extends BaseTitledModel> extends StatelessWidget {
     final selected = Set<int>.of(selectedIds);
 
     Widget buildContent(BuildContext menuContext, StateSetter setMenuState) {
+      final sections = this.sections;
       return HeliumMenuContent(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: items.map((item) {
-            final checked = selected.contains(item.id);
-
-            Color? itemColor;
-            if (item is CourseModel) {
-              itemColor = item.color;
-            }
-
-            return HeliumCheckboxListTile(
-              title: Row(
-                children: [
-                  if (itemColor != null) ...[
-                    Container(
-                      width: 12.0,
-                      height: 12.0,
-                      decoration: BoxDecoration(color: itemColor, shape: BoxShape.circle),
-                    ),
-                    const SizedBox(width: 8),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: sections == null
+              ? [for (final item in items) _buildOption(menuContext, setMenuState, selected, item)]
+              : [
+                  if (menuTitle case final menuTitle?) HeliumMenuTitle(title: menuTitle),
+                  for (final section in sections) ...[
+                    HeliumMenuSectionHeader(title: section.title, icon: section.icon, iconColor: section.iconColor),
+                    for (final item in section.items) _buildOption(menuContext, setMenuState, selected, item),
+                    if (section.dividerAfter) const Divider(height: 20),
                   ],
-                  Expanded(child: Text(item.title, style: AppStyles.formText(menuContext))),
                 ],
-              ),
-              value: checked,
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              onChanged: (value) {
-                if (value == true) {
-                  selected.add(item.id);
-                } else {
-                  selected.remove(item.id);
-                }
-                setMenuState(() {});
-                onChanged(selected.toList());
-              },
-            );
-          }).toList(),
         ),
       );
     }
 
     showHeliumMenu(context: parentContext, anchorContext: buttonContext, builder: buildContent);
+  }
+
+  Widget _buildOption(BuildContext menuContext, StateSetter setMenuState, Set<int> selected, T item) {
+    final checked = selected.contains(item.id);
+
+    Color? itemColor;
+    if (item is CourseModel) {
+      itemColor = item.color;
+    }
+
+    return HeliumCheckboxListTile(
+      title: Row(
+        children: [
+          if (itemColor != null) ...[
+            Container(
+              width: 12.0,
+              height: 12.0,
+              decoration: BoxDecoration(color: itemColor, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Expanded(child: Text(item.title, style: AppStyles.formText(menuContext))),
+        ],
+      ),
+      value: checked,
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      onChanged: (value) {
+        if (value == true) {
+          selected.add(item.id);
+        } else {
+          selected.remove(item.id);
+        }
+        setMenuState(() {});
+        onChanged(selected.toList());
+      },
+    );
   }
 }

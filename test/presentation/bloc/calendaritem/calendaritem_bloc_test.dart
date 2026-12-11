@@ -101,6 +101,9 @@ void main() {
           when(
             () => mockResourceRepository.getResources(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createResources());
+          when(
+            () => mockResourceRepository.getResourceGroups(),
+          ).thenAnswer((_) async => MockModels.createResourceGroups());
           when(() => mockNoteRepository.getNotes(homeworkId: 1, includeContent: true)).thenAnswer((_) async => []);
           return plannerItemBloc;
         },
@@ -133,6 +136,9 @@ void main() {
           when(
             () => mockResourceRepository.getResources(shownOnCalendar: true),
           ).thenAnswer((_) async => MockModels.createResources());
+          when(
+            () => mockResourceRepository.getResourceGroups(),
+          ).thenAnswer((_) async => MockModels.createResourceGroups());
           return plannerItemBloc;
         },
         act: (bloc) => bloc.add(FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen)),

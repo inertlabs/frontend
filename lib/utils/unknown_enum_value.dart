@@ -23,11 +23,11 @@ class UnknownEnumValue {
     return item;
   }
 
-  /// The label at [index] of [labels], or null after reporting [index] as a
-  /// value of [field] when it's out of range.
-  static String? labelAt(List<String> labels, int index, String field) {
-    if (index >= 0 && index < labels.length) return labels[index];
-    report(field, index);
-    return null;
+  /// The label of [value] in [labels], or null after reporting [value] as a
+  /// value of [field] when [labels] doesn't have it.
+  static String? labelFor(Map<int, String> labels, int value, String field) {
+    final label = labels[value];
+    if (label == null) report(field, value);
+    return label;
   }
 }

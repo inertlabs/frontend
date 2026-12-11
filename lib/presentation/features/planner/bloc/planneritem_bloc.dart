@@ -11,6 +11,7 @@ import 'package:heliumapp/data/models/planner/homework_model.dart';
 import 'package:heliumapp/data/models/planner/request/homework_request_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/planner_item_base_model.dart';
+import 'package:heliumapp/data/models/planner/resource_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/domain/linked_note_saver.dart';
 import 'package:heliumapp/domain/repositories/category_repository.dart';
@@ -72,6 +73,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
       final List<CourseScheduleModel> courseSchedules;
       final List<CategoryModel> categories;
       final List<ResourceModel> resources;
+      final List<ResourceGroupModel> resourceGroups;
       NoteModel? linkedNote;
       CourseModel? itemCourse;
 
@@ -88,6 +90,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
         courseSchedules = [];
         categories = [];
         resources = [];
+        resourceGroups = [];
       } else {
         final results = await Future.wait([
           event.homeworkId != null
@@ -105,6 +108,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
                   forceRefresh: event.forceRefresh,
                 )
               : Future.value(<NoteModel>[]),
+          resourceRepository.getResourceGroups(),
         ]);
         plannerItem = results[0] as PlannerItemBaseModel?;
         courseGroups = results[1] as List<CourseGroupModel>;
@@ -114,6 +118,10 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
         resources = results[5] as List<ResourceModel>;
         final notes = results[6] as List<NoteModel>;
         linkedNote = notes.isNotEmpty ? notes.first : null;
+        resourceGroups = [
+          for (final group in results[7] as List<ResourceGroupModel>)
+            if (group.shownOnCalendar!) group,
+        ];
         itemCourse = await _resolveItemCourse(plannerItem, courses);
       }
 
@@ -128,6 +136,7 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
           courseSchedules: courseSchedules,
           categories: categories,
           resources: resources,
+          resourceGroups: resourceGroups,
           linkedNote: linkedNote,
           itemCourse: itemCourse,
         ),

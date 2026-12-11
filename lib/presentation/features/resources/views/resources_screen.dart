@@ -1,7 +1,10 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/data/models/planner/attachment_model.dart';
+import 'package:heliumapp/config/app_route.dart';
+import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
@@ -98,6 +101,18 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
     title: AppLocalizations.of(context).resourcesShowAllGroup,
     shownOnCalendar: true,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    router.routerDelegate.addListener(_selectLinkedResourceGroup);
+  }
+
+  @override
+  void dispose() {
+    router.routerDelegate.removeListener(_selectLinkedResourceGroup);
+    super.dispose();
+  }
 
   @override
   void loadScreenData({required bool forceRefresh, bool keepPlace = false, bool background = false}) {
@@ -275,7 +290,6 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
               ? _showAllGroup
               : _resourceGroups.firstWhereOrNull((g) => g.id == _selectedGroupId),
           isReadOnly: isCapturing,
-          addButtonLabel: AppLocalizations.of(context).resourceGroupAddButton,
           addMenuItemLabel: AppLocalizations.of(context).resourceGroupAddMenuItem,
           isEditable: (g) => g.id != _showAllGroupId,
           onChanged: (value) {
@@ -470,6 +484,21 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
       isLoading = false;
       screenError = null;
     });
+    _selectLinkedResourceGroup();
+  }
+
+  /// Shows the group of a resource opened by its link, unless all groups are
+  /// showing.
+  void _selectLinkedResourceGroup() {
+    final segments = router.routerDelegate.currentConfiguration.uri.pathSegments;
+    if (segments.length < 2 || '/${segments.first}' != AppRoute.resourcesScreen) return;
+    final resourceId = int.tryParse(segments[1]);
+    if (resourceId == null || _selectedGroupId == _showAllGroupId) return;
+    final groupId = _resourcesMap.entries
+        .firstWhereOrNull((entry) => entry.value.any((resource) => resource.id == resourceId))
+        ?.key;
+    if (groupId == null || groupId == _selectedGroupId || !mounted) return;
+    setState(() => _selectedGroupId = groupId);
   }
 
   Widget _buildResourceCard(BuildContext context, ResourceModel resource) {
@@ -477,8 +506,8 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
     final attachmentCount = attachments.length;
     final price = resource.price;
     final hasPrice = price != null && price.isNotEmpty;
-    final statusLabel = UnknownEnumValue.labelAt(ResourceConstants.statusLabels, resource.status, 'resource.status');
-    final conditionLabel = UnknownEnumValue.labelAt(
+    final statusLabel = UnknownEnumValue.labelFor(ResourceConstants.statusLabels, resource.status, 'resource.status');
+    final conditionLabel = UnknownEnumValue.labelFor(
       ResourceConstants.conditionLabels,
       resource.condition,
       'resource.condition',
@@ -505,7 +534,7 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
                     PrintHidden(
                       child: HeliumIconButton(
                         onPressed: () {
-                          UrlHelpers.launchWebUrl(resource.website.toString());
+                          UrlHelpers.launchWebUrl(resource.website.toString(), source: OutboundLinkSource.resourceCard);
                         },
                         icon: Icons.launch_outlined,
                         label: AppLocalizations.of(context).resourcesMenuLaunchWebsiteLabel,
@@ -537,9 +566,7 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
                 children: [
                   ...[
                     if (statusLabel != null) ...[PillBadge(text: statusLabel), const SizedBox(width: 8)],
-                    if (conditionLabel != null &&
-                        (resource.status != ResourceConstants.statusDigital ||
-                            resource.condition != ResourceConstants.conditionDigital)) ...[
+                    if (conditionLabel != null && resource.status != ResourceConstants.statusDigital) ...[
                       PillBadge(text: conditionLabel),
                       const SizedBox(width: 8),
                     ],

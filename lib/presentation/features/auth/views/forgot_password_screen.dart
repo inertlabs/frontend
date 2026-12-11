@@ -98,7 +98,7 @@ class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScree
                 style: AppStyles.featureText(context).copyWith(fontSize: Responsive.getFontSize(context, mobile: 22)),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: AppConstants.centerCardSectionGap),
 
               Center(
                 child: Container(
@@ -116,7 +116,7 @@ class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScree
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: AppConstants.centerCardSectionGap),
 
               Text(
                 _emailSent
@@ -135,7 +135,7 @@ class _ForgotPasswordScreenState extends BasePageScreenState<ForgotPasswordScree
                 ),
               ],
 
-              const SizedBox(height: 25),
+              const SizedBox(height: AppConstants.centerCardSectionGap),
 
               if (!_emailSent) ...[
                 HeliumTextFormField(
