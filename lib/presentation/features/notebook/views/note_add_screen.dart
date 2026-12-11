@@ -1262,6 +1262,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.add_link, size: 14, color: textColor),
                 const SizedBox(width: 4),
