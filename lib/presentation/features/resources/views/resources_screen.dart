@@ -275,7 +275,6 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
               ? _showAllGroup
               : _resourceGroups.firstWhereOrNull((g) => g.id == _selectedGroupId),
           isReadOnly: isCapturing,
-          addButtonLabel: AppLocalizations.of(context).resourceGroupAddButton,
           addMenuItemLabel: AppLocalizations.of(context).resourceGroupAddMenuItem,
           isEditable: (g) => g.id != _showAllGroupId,
           onChanged: (value) {

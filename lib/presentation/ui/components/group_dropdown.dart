@@ -3,7 +3,6 @@ import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/base_model.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
-import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/layout/shadow_container.dart';
 import 'package:heliumapp/utils/app_style.dart';
@@ -15,7 +14,6 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
   final ValueChanged<T?> onChanged;
   final bool isReadOnly;
   final VoidCallback? onCreate;
-  final String? addButtonLabel;
   final String? addMenuItemLabel;
   final Function(T)? onEdit;
   final Function(T)? onShare;
@@ -32,7 +30,6 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
     required this.onChanged,
     this.isReadOnly = false,
     this.onCreate,
-    this.addButtonLabel,
     this.addMenuItemLabel,
     this.onEdit,
     this.onShare,
@@ -42,12 +39,16 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // When empty and not read-only, show the add button directly
     if (groups.isEmpty && !isReadOnly) {
       return ShadowContainer(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         borderColor: context.colorScheme.outline.withValues(alpha: 0.2),
-        child: HeliumElevatedButton(onPressed: onCreate!, buttonText: addButtonLabel!, icon: Icons.add),
+        child: _buildAddGroupRow(
+          context,
+          onTap: onCreate!,
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+          height: kMinInteractiveDimension,
+        ),
       );
     }
 
@@ -55,7 +56,19 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
       return DropdownMenuItem(value: item, child: _buildItem(context, item));
     }).toList();
     if (!isReadOnly) {
-      items.add(DropdownMenuItem<T>(value: null, enabled: false, child: _buildAddGroupRow(context)));
+      items.add(
+        DropdownMenuItem<T>(
+          value: null,
+          enabled: false,
+          child: _buildAddGroupRow(
+            context,
+            onTap: () {
+              Navigator.pop(context);
+              onCreate!();
+            },
+          ),
+        ),
+      );
     }
 
     return ShadowContainer(
@@ -121,30 +134,36 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
           ];
   }
 
-  Widget _buildAddGroupRow(BuildContext context) {
+  Widget _buildAddGroupRow(
+    BuildContext context, {
+    required VoidCallback onTap,
+    EdgeInsetsGeometry padding = EdgeInsets.zero,
+    double? height,
+  }) {
     return Semantics(
       button: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () {
-            Navigator.pop(context);
-            onCreate!();
-          },
-          child: Row(
-            children: [
-              Icon(Icons.add, color: context.colorScheme.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  addMenuItemLabel!,
-                  style: AppStyles.formText(context),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          onTap: onTap,
+          child: Container(
+            padding: padding,
+            height: height,
+            child: Row(
+              children: [
+                Icon(Icons.add, color: context.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    addMenuItemLabel!,
+                    style: AppStyles.formText(context),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -395,10 +395,6 @@
       }
     }
   },
-  "courseGroupAddButton": "Add Term",
-  "@courseGroupAddButton": {
-    "description": "Button that creates a new term, shown when there are none yet. A term holds the student's classes for a period of time, of any length."
-  },
   "courseGroupAddMenuItem": "Add term",
   "@courseGroupAddMenuItem": {
     "description": "Menu item at the end of the term dropdown's list that creates a new term."
@@ -499,8 +495,8 @@
   },
   "coursesGradeScaleTooltip": "Grade scale",
   "coursesNoClassesInGroupTitle": "No classes in this term yet",
-  "coursesNoClassesTitle": "You haven't added any classes yet",
-  "coursesNoGroupsMessage": "Click \"+ Add Term\" to get started",
+  "coursesNoClassesTitle": "No classes to show",
+  "coursesNoGroupsMessage": "Click \"Add term\" to get started",
   "coursesNoGroupsTitle": "You haven't added any terms yet",
   "coursesWeightedGradingTooltip": "Weighted grading",
   "coursesWhereToStartButton": "Where to Start",
@@ -2005,7 +2001,7 @@
   "noteTitleHint": "Title",
   "noteUnlinkLabel": "Unlink",
   "notebookAlsoSearchContentTooltip": "Also search note content",
-  "notebookEmptyTitle": "You haven't added any notes yet",
+  "notebookEmptyTitle": "No notes to show",
   "notebookFilterTypeClasses": "Classes",
   "notebookFilterTypeResources": "Resources",
   "@notebookFilterTypeResources": {
@@ -2932,10 +2928,6 @@
   "resourceDeletedMessage": "Resource deleted.",
   "resourceDetailsStep": "Details",
   "resourceEditTitle": "Edit Resource",
-  "resourceGroupAddButton": "Add Group",
-  "@resourceGroupAddButton": {
-    "description": "Button that creates a new group of resources (books and materials), shown when there are none yet."
-  },
   "resourceGroupAddMenuItem": "Add group",
   "@resourceGroupAddMenuItem": {
     "description": "Menu item at the end of the resource group dropdown's list that creates a new group of resources."
@@ -2994,10 +2986,10 @@
   "resourcesCreateGroupFirstMessage": "Create a group first.",
   "resourcesMenuLaunchWebsiteLabel": "Launch resource's website",
   "resourcesMenuTitle": "Resources",
-  "resourcesNoGroupsMessage": "Click \"+ Add Group\" to get started",
+  "resourcesNoGroupsMessage": "Click \"Add group\" to get started",
   "resourcesNoGroupsTitle": "You haven't added any groups yet",
   "resourcesNoResourcesInGroupTitle": "No resources in this group yet",
-  "resourcesNoResourcesTitle": "You haven't added any resources yet",
+  "resourcesNoResourcesTitle": "No resources to show",
   "resourcesShowAllGroup": "Show All",
   "@resourcesShowAllGroup": {
     "description": "Choice in the group list that shows resources from every group."
@@ -3623,7 +3615,7 @@
   "@todosDueColumnHeader": {
     "description": "Todos and Notebook table column heading for the due date. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
-  "todosEmptyTitle": "You haven't added any assignments yet",
+  "todosEmptyTitle": "No assignments to show",
   "todosExportCsvButton": "Export CSV",
   "todosExportedMessage": "Exported {filename}",
   "@todosExportedMessage": {
