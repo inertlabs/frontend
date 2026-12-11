@@ -76,7 +76,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
             icon: Icons.menu_book_outlined,
             backgroundColor: context.colorScheme.onSurfaceVariant,
             label: l10n.settingsLearnMoreLabel,
-            onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl),
+            onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl, source: OutboundLinkSource.helpArticle),
           ),
         ),
         const SizedBox(height: AppConstants.itemGap),

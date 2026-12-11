@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/config/donation_config.dart';
+import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/support_helium_card.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
+import 'package:heliumapp/utils/url_helpers.dart';
 
 const String whatsNewDismissButtonKey = 'whats_new_dismiss_button';
 
@@ -75,6 +79,14 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
                   children: [
                     _buildFeatureItem(
                       context,
+                      icon: Icons.book_outlined,
+                      title: AppLocalizations.of(context).whatsNewResourcesTitle,
+                      description: AppLocalizations.of(context).whatsNewResourcesDescription,
+                      learnMoreUrl: '${WebUrl.supportPortalUrl}notebook/using-resources-to-track-study-materials/',
+                    ),
+                    const SizedBox(height: 12),
+                    _buildFeatureItem(
+                      context,
                       icon: Icons.share_outlined,
                       title: AppLocalizations.of(context).whatsNewSharingTitle,
                       description: AppLocalizations.of(context).whatsNewSharingDescription,
@@ -124,8 +136,9 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
     required IconData icon,
     required String title,
     required String description,
+    String? learnMoreUrl,
   }) {
-    return Row(
+    final item = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
@@ -155,6 +168,19 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
               ),
             ],
           ),
+        ),
+      ],
+    );
+    if (learnMoreUrl == null) return item;
+    return Row(
+      children: [
+        Expanded(child: item),
+        const SizedBox(width: 8),
+        HeliumIconButton(
+          icon: Icons.menu_book_outlined,
+          backgroundColor: context.colorScheme.onSurfaceVariant,
+          label: AppLocalizations.of(context).settingsLearnMoreLabel,
+          onPressed: () => UrlHelpers.launchWebUrl(learnMoreUrl, source: OutboundLinkSource.whatsNewLearnMore),
         ),
       ],
     );

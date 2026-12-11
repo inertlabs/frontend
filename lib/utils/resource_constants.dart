@@ -11,35 +11,36 @@ class ResourceConstants {
 
   static const int conditionDigital = 8;
 
-  static List<String> get statusLabels {
+  static Map<int, String> get statusLabels {
     final l10n = LocaleNotifier().localizations;
-    return [
-      l10n.resourceStatusOwned,
-      l10n.resourceStatusRented,
-      l10n.resourceStatusOrdered,
-      l10n.resourceStatusShipped,
-      l10n.resourceStatusNeeded,
-      l10n.resourceStatusReceived,
-      l10n.resourceStatusToSell,
-      l10n.resourceStatusDigital,
-    ];
+    return {
+      0: l10n.resourceStatusOwned,
+      1: l10n.resourceStatusRented,
+      2: l10n.resourceStatusOrdered,
+      4: l10n.resourceStatusNeeded,
+      6: l10n.resourceStatusToSell,
+      7: l10n.resourceStatusDigital,
+    };
   }
 
-  static List<DropdownItemModel<String>> get statusItems => statusLabels.toDropdownItems();
+  static List<DropdownItemModel<String>> get statusItems {
+    final items = statusLabels.toDropdownItems();
+    return [...items.where((item) => item.id == statusDigital), ...items.where((item) => item.id != statusDigital)];
+  }
 
-  static List<String> get conditionLabels {
+  static Map<int, String> get conditionLabels {
     final l10n = LocaleNotifier().localizations;
-    return [
-      l10n.resourceConditionBrandNew,
-      l10n.resourceConditionRefurbished,
-      l10n.resourceConditionUsedLikeNew,
-      l10n.resourceConditionUsedVeryGood,
-      l10n.resourceConditionUsedGood,
-      l10n.resourceConditionUsedAcceptable,
-      l10n.resourceConditionUsedPoor,
-      l10n.resourceConditionBroken,
-      l10n.resourceConditionDigital,
-    ];
+    return {
+      0: l10n.resourceConditionBrandNew,
+      1: l10n.resourceConditionRefurbished,
+      2: l10n.resourceConditionUsedLikeNew,
+      3: l10n.resourceConditionUsedVeryGood,
+      4: l10n.resourceConditionUsedGood,
+      5: l10n.resourceConditionUsedAcceptable,
+      6: l10n.resourceConditionUsedPoor,
+      7: l10n.resourceConditionBroken,
+      8: l10n.resourceConditionDigital,
+    };
   }
 
   static List<DropdownItemModel<String>> get conditionItems => conditionLabels.toDropdownItems();

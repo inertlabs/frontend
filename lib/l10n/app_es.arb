@@ -437,6 +437,11 @@
     }
   },
   "courseScheduleNotFoundMessage": "No se encontró ningún horario para la clase.",
+  "courseScheduleOpenLinksAction": "Abrir enlaces",
+  "@courseScheduleOpenLinksAction": {
+    "description": "Action on a class meeting that opens the class's website and resources."
+  },
+  "courseScheduleOpenResourceWebsiteAction": "Abrir sitio web del recurso",
   "courseScheduleOpenWebsiteAction": "Abrir sitio web de la clase",
   "courseScheduleRemindersStep": "Recordatorios del horario",
   "courseScheduleRemindersTitle": "Recordatorios del horario",
@@ -1835,6 +1840,12 @@
       }
     }
   },
+  "linksMenuClassWebsiteLabel": "Sitio web de la clase",
+  "linksMenuTitle": "Enlaces",
+  "@linksMenuTitle": {
+    "description": "Title of the menu listing a class's or assignment's website and resources."
+  },
+  "linksShowTooltip": "Mostrar enlaces",
   "mobileWebAppStoreButton": "Descargar en el App Store",
   "@mobileWebAppStoreButton": {
     "description": "Text of the Apple App Store button on the get-the-app screen. Use Apple's official wording for the App Store badge in your language."
@@ -2334,7 +2345,6 @@
   "plannerNextLabel": "Siguiente",
   "plannerOnlineLabel": "En línea",
   "plannerPreviousLabel": "Anterior",
-  "plannerShowResourcesTooltip": "Mostrar recursos",
   "plannerTodayButton": "Hoy",
   "@plannerTodayButton": {
     "description": "Button that jumps the Planner to today."
@@ -2965,17 +2975,9 @@
   "@resourceStatusOwned": {
     "description": "Status of a resource (a book or material for a class): the student owns it."
   },
-  "resourceStatusReceived": "Recibido",
-  "@resourceStatusReceived": {
-    "description": "Status of a resource (a book or material for a class): the student has received it."
-  },
   "resourceStatusRented": "Alquilado",
   "@resourceStatusRented": {
     "description": "Status of a resource (a book or material for a class): the student is renting it."
-  },
-  "resourceStatusShipped": "Enviado",
-  "@resourceStatusShipped": {
-    "description": "Status of a resource (a book or material for a class): it has shipped and is on its way."
   },
   "resourceStatusToSell": "Para vender",
   "@resourceStatusToSell": {
@@ -2985,7 +2987,6 @@
   "resourceWebsiteLabel": "Sitio web",
   "resourcesCreateGroupFirstMessage": "Primero crea un grupo.",
   "resourcesMenuLaunchWebsiteLabel": "Abrir el sitio web del recurso",
-  "resourcesMenuTitle": "Recursos",
   "resourcesNoGroupsMessage": "Haz clic en \"Agregar grupo\" para comenzar",
   "resourcesNoGroupsTitle": "Aún no has agregado ningún grupo",
   "resourcesNoResourcesInGroupTitle": "Aún no hay recursos en este grupo",
@@ -3675,14 +3676,28 @@
   "verifyEmailTitle": "Verificar correo electrónico",
   "whatsNewDismissButton": "¡Adelante!",
   "whatsNewHomeScreenWidgetsDescription": "Agrega Helium a tu pantalla de inicio para ver qué vence esta semana y marcar tareas como completadas sin abrir la aplicación",
+  "@whatsNewHomeScreenWidgetsDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewHomeScreenWidgetsTitle": "Widgets de la pantalla de inicio",
   "whatsNewIntro": "Tu compañero de estudio acaba de subir de nivel. Esto es lo que ha cambiado.",
   "@whatsNewIntro": {
     "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
   },
   "whatsNewLetterGradesDescription": "Elige la escala de calificaciones de tu escuela para ver calificaciones con letras y luego agrega créditos a tus clases para seguir tu promedio",
+  "@whatsNewLetterGradesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewLetterGradesTitle": "Calificaciones con letras y promedio",
+  "whatsNewResourcesDescription": "Mantén los libros de texto, los inicios de sesión y los sitios de tus clases a un solo toque, agrupados y listos para agregar a las tareas",
+  "@whatsNewResourcesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewResourcesTitle": "Recursos más inteligentes",
   "whatsNewSharingDescription": "Envía a tus compañeros de clase un enlace a tu horario y podrán agregarlo a su propio Helium (tus datos privados seguirán siendo tuyos)",
+  "@whatsNewSharingDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewSharingTitle": "Compartir clases",
   "whatsNewTitle": "¿Qué hay de nuevo?"
 }

@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/core/web_url.dart';
 import 'package:heliumapp/data/models/planner/attachment_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
+import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/domain/linked_note_saver.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/notebook/bloc/note_bloc.dart';
 import 'package:heliumapp/presentation/features/notebook/bloc/note_state.dart';
+import 'package:heliumapp/presentation/ui/components/links_menu.dart';
 import 'package:heliumapp/presentation/ui/components/notes_viewer.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -102,6 +105,7 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
   final Map<int, int> _reminderCounts = {};
   final Map<int, int> _reminderToCourse = {};
   final Map<int, int> _scheduleToCourse = {};
+  final Map<int, List<ResourceModel>> _resourcesByCourse = {};
   int? _selectedGroupId;
 
   @override
@@ -444,7 +448,8 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
               icon: Icons.menu_book_outlined,
               backgroundColor: context.colorScheme.onSurfaceVariant,
               fullWidth: false,
-              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportWhereToStartUrl),
+              onPressed: () =>
+                  UrlHelpers.launchWebUrl(WebUrl.supportWhereToStartUrl, source: OutboundLinkSource.helpArticle),
             ),
           );
         }
@@ -463,7 +468,8 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
               icon: Icons.menu_book_outlined,
               backgroundColor: context.colorScheme.onSurfaceVariant,
               fullWidth: false,
-              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportWhereToStartUrl),
+              onPressed: () =>
+                  UrlHelpers.launchWebUrl(WebUrl.supportWhereToStartUrl, source: OutboundLinkSource.helpArticle),
             ),
           );
         }
@@ -521,6 +527,14 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
         _categoryCounts[category.course] = (_categoryCounts[category.course] ?? 0) + 1;
         _categoryToCourse[category.id] = category.course;
       }
+
+      _resourcesByCourse.clear();
+      for (final resource in state.resources) {
+        for (final courseId in resource.courses) {
+          _resourcesByCourse.putIfAbsent(courseId, () => []).add(resource);
+        }
+      }
+      _resourcesByCourse.values.forEach(Sort.byTitle);
 
       _notesMap.clear();
       for (final note in state.notes) {
@@ -580,7 +594,17 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                   Expanded(
                     child: CourseTitleLabel(title: course.title, color: course.color),
                   ),
-                  CourseCardLinks(teacherEmail: course.teacherEmail, website: course.website),
+                  CourseCardLinks(
+                    teacherEmail: course.teacherEmail,
+                    links: LinksMenuItems(
+                      classWebsite: course.website,
+                      classColor: course.color,
+                      resources: _resourcesByCourse[course.id] ?? [],
+                    ),
+                    emailSource: OutboundLinkSource.classCardEmail,
+                    linksSource: OutboundLinkSource.classCardLinks,
+                    userSettings: userSettings,
+                  ),
                   if (PlatformBehavior.showItemActions(context)) ...[
                     const SizedBox(width: 8),
                     PrintHidden(

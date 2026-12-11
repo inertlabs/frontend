@@ -56,21 +56,21 @@ void main() {
       expect(records.map((record) => record.message), ['Unknown test.find_unknown from the API: 9']);
     });
 
-    test('labels an index in range, and reports one out of range', () async {
+    test('labels a known value, and reports an unknown one', () async {
       // GIVEN
       final records = <LogRecord>[];
       final subscription = Logger.root.onRecord.listen(records.add);
       addTearDown(subscription.cancel);
 
       // WHEN
-      final known = UnknownEnumValue.labelAt(['Owned', 'Rented'], 1, 'test.label');
-      final unknown = UnknownEnumValue.labelAt(['Owned', 'Rented'], 2, 'test.label');
+      final known = UnknownEnumValue.labelFor({0: 'Owned', 2: 'Ordered'}, 2, 'test.label');
+      final unknown = UnknownEnumValue.labelFor({0: 'Owned', 2: 'Ordered'}, 1, 'test.label');
       await Future<void>.delayed(Duration.zero);
 
       // THEN
-      expect(known, 'Rented');
+      expect(known, 'Ordered');
       expect(unknown, isNull);
-      expect(records.map((record) => record.message), ['Unknown test.label from the API: 2']);
+      expect(records.map((record) => record.message), ['Unknown test.label from the API: 1']);
     });
   });
 }

@@ -106,7 +106,8 @@ class _ErrorCardState extends State<ErrorCard> {
                 buttonText: AppLocalizations.of(context).commonSupportPortalButton,
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
-                onPressed: () => UrlHelpers.launchWebUrl(widget.supportUrl),
+                onPressed: () =>
+                    UrlHelpers.launchWebUrl(widget.supportUrl, source: OutboundLinkSource.errorCardSupport),
               ),
             ),
           ],

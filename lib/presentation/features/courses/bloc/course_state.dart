@@ -5,6 +5,7 @@ import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/data/models/planner/reminder_model.dart';
+import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/domain/linked_note_saver.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_state.dart';
 
@@ -48,6 +49,9 @@ class CoursesScreenDataFetched extends CourseState {
   final List<ReminderModel> reminders;
   final List<NoteModel> notes;
 
+  /// The resources in shown groups.
+  final List<ResourceModel> resources;
+
   CoursesScreenDataFetched({
     required super.origin,
     super.message,
@@ -57,6 +61,7 @@ class CoursesScreenDataFetched extends CourseState {
     required this.attachments,
     required this.reminders,
     required this.notes,
+    required this.resources,
   });
 }
 

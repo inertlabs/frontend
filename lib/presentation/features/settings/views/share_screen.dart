@@ -264,7 +264,8 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
               buttonText: l10n.shareLearnMoreButton,
               icon: Icons.menu_book_outlined,
               backgroundColor: context.colorScheme.outline,
-              onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl),
+              onPressed: () =>
+                  UrlHelpers.launchWebUrl(WebUrl.supportSharingUrl, source: OutboundLinkSource.helpArticle),
             ),
           ),
         ],

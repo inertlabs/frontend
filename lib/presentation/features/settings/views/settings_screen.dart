@@ -4,6 +4,7 @@ import 'package:double_feature/double_feature.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
@@ -603,7 +604,8 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                 showSelectedIcon: false,
               ),
               HeliumIconButton(
-                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportPortalUrl),
+                onPressed: () =>
+                    UrlHelpers.launchWebUrl(WebUrl.supportPortalUrl, source: OutboundLinkSource.supportPortal),
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).commonSupportPortalButton,

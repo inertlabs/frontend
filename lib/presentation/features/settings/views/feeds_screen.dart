@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/api_url.dart';
 import 'package:heliumapp/core/web_url.dart';
@@ -12,7 +13,6 @@ import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
 import 'package:heliumapp/presentation/ui/components/copy_link_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/presentation/ui/feedback/confirm_action_dialog.dart';
 import 'package:heliumapp/presentation/ui/feedback/info_container.dart';
@@ -78,7 +78,8 @@ class _FeedsScreenState extends State<FeedsScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportFeedsUrl),
+                onPressed: () =>
+                    UrlHelpers.launchWebUrl(WebUrl.supportFeedsUrl, source: OutboundLinkSource.helpArticle),
               ),
             ),
           ),
@@ -190,7 +191,9 @@ class _FeedsScreenState extends State<FeedsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: HeliumText(label, style: AppStyles.featureText(context))),
+            Expanded(
+              child: Text(label, style: AppStyles.featureText(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
             const SizedBox(width: 8),
             CopyLinkButton(
               url: url,

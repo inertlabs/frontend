@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/presentation/ui/components/label_delete_action.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
@@ -85,7 +86,8 @@ class CourseTitleLabel extends StatelessWidget {
                           button: true,
                           child: Tooltip(
                             message: deleteAction.label,
-                            child: Padding(
+                            child: Container(
+                              constraints: BoxConstraints(minWidth: HoverTapTarget.extentOf(context)),
                               padding: const EdgeInsets.symmetric(horizontal: 6),
                               child: Center(
                                 child: Icon(

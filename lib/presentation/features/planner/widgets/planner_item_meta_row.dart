@@ -27,8 +27,6 @@ class PlannerItemMetaRow extends StatelessWidget {
 
   final List<ResourceModel> resources;
 
-  final void Function(BuildContext anchorContext)? onOpenResources;
-
   /// Cap on rendered entries; null renders all. Defaults to 3 for the todos
   /// grid's fixed-width cell; the planner tooltip passes null.
   final int? maxEntries;
@@ -47,7 +45,6 @@ class PlannerItemMetaRow extends StatelessWidget {
     this.pulledThroughAttachmentCount = 0,
     this.onOpenAttachments,
     this.resources = const [],
-    this.onOpenResources,
     this.maxEntries = 3,
     this.showReminders = true,
     this.showRecurrence = true,
@@ -120,9 +117,6 @@ class PlannerItemMetaRow extends StatelessWidget {
           icon: Icons.book_outlined,
           count: resources.length,
           color: userSettings.resourceColor.withValues(alpha: 0.9),
-          action: onOpenResources == null
-              ? null
-              : (onTap: onOpenResources!, tooltip: AppLocalizations.of(context).plannerShowResourcesTooltip),
         ),
       );
     }

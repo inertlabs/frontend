@@ -98,7 +98,8 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                 icon: Icons.menu_book_outlined,
                 backgroundColor: context.colorScheme.onSurfaceVariant,
                 label: AppLocalizations.of(context).settingsLearnMoreLabel,
-                onPressed: () => UrlHelpers.launchWebUrl(WebUrl.supportImportExportUrl),
+                onPressed: () =>
+                    UrlHelpers.launchWebUrl(WebUrl.supportImportExportUrl, source: OutboundLinkSource.helpArticle),
               ),
             ),
           ),

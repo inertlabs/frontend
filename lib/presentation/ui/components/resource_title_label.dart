@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
+import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/label_delete_action.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
@@ -10,6 +12,9 @@ class ResourceTitleLabel extends StatelessWidget {
   final UserSettingsModel userSettings;
   final bool compact;
   final LabelDeleteAction? deleteAction;
+
+  /// Opens the resource's website, from a segment before [deleteAction].
+  final VoidCallback? onLaunch;
   final bool fill;
   final TextDecoration? textDecoration;
 
@@ -19,6 +24,7 @@ class ResourceTitleLabel extends StatelessWidget {
     required this.userSettings,
     this.compact = false,
     this.deleteAction,
+    this.onLaunch,
     this.fill = false,
     this.textDecoration,
   });
@@ -74,33 +80,20 @@ class ResourceTitleLabel extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (deleteAction case final deleteAction?) ...[
-                    Container(width: 1, color: BadgeColors.border(context, userSettings.resourceColor)),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: deleteAction.onPressed,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: Semantics(
-                          label: deleteAction.label,
-                          button: true,
-                          child: Tooltip(
-                            message: deleteAction.label,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: Center(
-                                child: Icon(
-                                  Icons.close,
-                                  size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
-                                  color: BadgeColors.foreground(context, userSettings.resourceColor),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                  if (onLaunch case final onLaunch?)
+                    ..._buildSegment(
+                      context,
+                      icon: Icons.launch_outlined,
+                      label: AppLocalizations.of(context).resourcesMenuLaunchWebsiteLabel,
+                      onPressed: onLaunch,
                     ),
-                  ],
+                  if (deleteAction case final deleteAction?)
+                    ..._buildSegment(
+                      context,
+                      icon: Icons.close,
+                      label: deleteAction.label,
+                      onPressed: deleteAction.onPressed,
+                    ),
                 ],
               ),
             ),
@@ -108,5 +101,41 @@ class ResourceTitleLabel extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildSegment(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return [
+      Container(width: 1, color: BadgeColors.border(context, userSettings.resourceColor)),
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: Semantics(
+            label: label,
+            button: true,
+            child: Tooltip(
+              message: label,
+              child: Container(
+                constraints: BoxConstraints(minWidth: HoverTapTarget.extentOf(context)),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Center(
+                  child: Icon(
+                    icon,
+                    size: Responsive.getIconSize(context, mobile: 16, tablet: 18, desktop: 20),
+                    color: BadgeColors.foreground(context, userSettings.resourceColor),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 }

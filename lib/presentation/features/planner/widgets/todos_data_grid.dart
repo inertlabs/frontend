@@ -20,13 +20,12 @@ import 'package:heliumapp/presentation/ui/components/due_date_cell.dart';
 import 'package:heliumapp/presentation/ui/components/grade_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_pager.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
+import 'package:heliumapp/presentation/ui/components/links_menu.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/components/base_data_grid.dart';
 import 'package:heliumapp/presentation/ui/components/attachments_menu.dart';
-import 'package:heliumapp/presentation/ui/components/resources_menu.dart';
 import 'package:heliumapp/utils/error_helpers.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
@@ -503,18 +502,28 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
         GridColumn(
           columnName: 'meta',
           label: const SizedBox.shrink(),
-          width: TodosColumn.meta.widthForLayout(isMobile: isMobile)!,
+          width: TodosColumn.meta.widthForLayout(isMobile: isMobile)! - _linksCountExtent,
           allowSorting: false,
         ),
       );
     }
 
     if (showActions) {
-      columns.add(GridColumn(columnName: 'actions', label: const SizedBox.shrink(), width: 140, allowSorting: false));
+      columns.add(
+        GridColumn(
+          columnName: 'actions',
+          label: const SizedBox.shrink(),
+          width: 140 + _linksCountExtent,
+          allowSorting: false,
+        ),
+      );
     }
 
     return columns;
   }
+
+  /// The width a two-digit count adds to the links button.
+  double get _linksCountExtent => HeliumIconButton.countExtentOf(context, 88);
 
   static String _columnName(GridColumn column) => column.columnName;
 
@@ -544,9 +553,11 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset),
         alignment: Alignment.centerLeft,
-        child: HeliumText(
+        child: Text(
           column.label,
           style: AppStyles.standardBodyText(context).copyWith(color: context.colorScheme.onSurface),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );
@@ -772,6 +783,7 @@ class TodosDataSource extends BaseDataGridSource {
   PlannerItemDataSource _dataSource;
   Function(HomeworkModel) _onTap;
   Function(HomeworkModel, bool) _onToggleCompleted;
+  int _widestLinksCount = 0;
 
   TodosDataSource({
     required List<HomeworkModel> homeworks,
@@ -876,6 +888,7 @@ class TodosDataSource extends BaseDataGridSource {
     final categoriesMap = _dataSource.categoriesMap ?? {};
 
     final rows = <DataGridRow>[];
+    _widestLinksCount = 0;
     for (final (index, homework) in _homeworks.indexed) {
       try {
         final course = courses.firstWhere(
@@ -883,6 +896,7 @@ class TodosDataSource extends BaseDataGridSource {
           orElse: () => courses.isNotEmpty ? courses.first : _fallbackCourse(),
         );
         final category = categoriesMap[homework.category.id];
+        _widestLinksCount = math.max(_widestLinksCount, _linksFor(homework, course).count);
 
         final isCompleted = _dataSource.isHomeworkCompleted(homework);
 
@@ -911,10 +925,7 @@ class TodosDataSource extends BaseDataGridSource {
               DataGridCell<double>(columnName: 'grade', value: gradeSortValue),
               DataGridCell<int>(
                 columnName: 'meta',
-                value:
-                    _dataSource.visibleResourcesFor(homework).length +
-                    homework.attachments.length +
-                    (homework.notes.isNotEmpty ? 1 : 0),
+                value: homework.attachments.length + (homework.notes.isNotEmpty ? 1 : 0),
               ),
               DataGridCell<int>(columnName: 'actions', value: homework.id),
               DataGridCell<int>(columnName: '_homeworkIndex', value: index),
@@ -1013,7 +1024,7 @@ class TodosDataSource extends BaseDataGridSource {
           (c) => c.id == homework.course.id,
           orElse: () => courses.isNotEmpty ? courses.first : _fallbackCourse(),
         );
-        return _buildActionsCell(homework, course);
+        return _buildActionsCell(homework, course, userSettings);
 
       default:
         return const SizedBox.shrink();
@@ -1156,11 +1167,9 @@ class TodosDataSource extends BaseDataGridSource {
 
   Widget _buildMetaCell(HomeworkModel homework, UserSettingsModel userSettings) {
     final pulledThroughCount = _dataSource.pulledThroughAttachmentCount(homework);
-    final resources = _dataSource.visibleResourcesFor(homework);
     if (!PlannerItemMetaRow.hasAny(
       homework,
       pulledThroughAttachmentCount: pulledThroughCount,
-      resourceCount: resources.length,
       includeReminders: false,
       includeRecurrence: false,
     )) {
@@ -1183,9 +1192,6 @@ class TodosDataSource extends BaseDataGridSource {
         showRecurrence: false,
         pulledThroughAttachmentCount: pulledThroughCount,
         onOpenAttachments: (anchorContext) => _openAttachments(homework, anchorContext),
-        resources: resources,
-        onOpenResources: (anchorContext) =>
-            showResourcesMenu(_context, anchorContext: anchorContext, resources: resources, userSettings: userSettings),
         countTextStyle: AppStyles.smallSecondaryTextLight(_context),
         onOpenInNotebook: linkedNoteId == null
             ? null
@@ -1198,14 +1204,20 @@ class TodosDataSource extends BaseDataGridSource {
     showAttachmentsMenu(_context, anchorContext: anchorContext, groups: _dataSource.attachmentGroupsFor(homework));
   }
 
-  Widget _buildActionsCell(HomeworkModel homework, CourseModel course) {
+  LinksMenuItems _linksFor(HomeworkModel homework, CourseModel course) => LinksMenuItems(
+    classWebsite: course.website,
+    classColor: course.color,
+    resources: _dataSource.visibleResourcesFor(homework),
+  );
+
+  Widget _buildActionsCell(HomeworkModel homework, CourseModel course, UserSettingsModel userSettings) {
     final buttons = <Widget>[];
 
     if (course.teacherEmail.isNotEmpty) {
       buttons.add(
         HeliumIconButton(
           onPressed: () {
-            UrlHelpers.launchMailUrl(course.teacherEmail);
+            UrlHelpers.launchMailUrl(course.teacherEmail, source: OutboundLinkSource.todosEmail);
           },
           label: LocaleNotifier().localizations.plannerEmailTeacherLabel,
           icon: Icons.email_outlined,
@@ -1214,15 +1226,24 @@ class TodosDataSource extends BaseDataGridSource {
       );
     }
 
-    if (course.website != null) {
+    final links = _linksFor(homework, course);
+    if (!links.isEmpty) {
       buttons.add(
-        HeliumIconButton(
-          onPressed: () {
-            UrlHelpers.launchWebUrl(course.website.toString());
-          },
-          label: LocaleNotifier().localizations.plannerLaunchClassWebsiteLabel,
-          icon: Icons.launch_outlined,
-          color: _context.colorScheme.onSurface,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth:
+                HoverTapTarget.extentOf(_context) +
+                (_widestLinksCount > 1 ? HeliumIconButton.countExtentOf(_context, _widestLinksCount) : 0),
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LinksButton(
+              items: links,
+              source: OutboundLinkSource.todosLinks,
+              userSettings: userSettings,
+              color: _context.colorScheme.onSurface,
+            ),
+          ),
         ),
       );
     }

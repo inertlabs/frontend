@@ -159,6 +159,16 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
     return resources;
   }
 
+  /// The resources the planner shows that are linked to [courseId], by title.
+  List<ResourceModel> visibleResourcesForCourse(int courseId) {
+    final resources = [
+      for (final resource in (resourcesMap ?? const <int, ResourceModel>{}).values)
+        if (resource.courses.contains(courseId)) resource,
+    ];
+    Sort.byTitle(resources);
+    return resources;
+  }
+
   void _notifyChangeListeners() {
     if (_isDisposed) return;
     if (_changeNotificationsFrozen) {

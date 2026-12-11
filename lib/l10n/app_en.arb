@@ -437,6 +437,11 @@
     }
   },
   "courseScheduleNotFoundMessage": "No Schedule found for Class.",
+  "courseScheduleOpenLinksAction": "Open links",
+  "@courseScheduleOpenLinksAction": {
+    "description": "Action on a class meeting that opens the class's website and resources."
+  },
+  "courseScheduleOpenResourceWebsiteAction": "Open resource's website",
   "courseScheduleOpenWebsiteAction": "Open class website",
   "courseScheduleRemindersStep": "Schedule reminders",
   "courseScheduleRemindersTitle": "Schedule Reminders",
@@ -1835,6 +1840,12 @@
       }
     }
   },
+  "linksMenuClassWebsiteLabel": "Class website",
+  "linksMenuTitle": "Links",
+  "@linksMenuTitle": {
+    "description": "Title of the menu listing a class's or assignment's website and resources."
+  },
+  "linksShowTooltip": "Show links",
   "mobileWebAppStoreButton": "Download on the App Store",
   "@mobileWebAppStoreButton": {
     "description": "Text of the Apple App Store button on the get-the-app screen. Use Apple's official wording for the App Store badge in your language."
@@ -2334,7 +2345,6 @@
   "plannerNextLabel": "Next",
   "plannerOnlineLabel": "Online",
   "plannerPreviousLabel": "Previous",
-  "plannerShowResourcesTooltip": "Show resources",
   "plannerTodayButton": "Today",
   "@plannerTodayButton": {
     "description": "Button that jumps the Planner to today."
@@ -2965,17 +2975,9 @@
   "@resourceStatusOwned": {
     "description": "Status of a resource (a book or material for a class): the student owns it."
   },
-  "resourceStatusReceived": "Received",
-  "@resourceStatusReceived": {
-    "description": "Status of a resource (a book or material for a class): the student has received it."
-  },
   "resourceStatusRented": "Rented",
   "@resourceStatusRented": {
     "description": "Status of a resource (a book or material for a class): the student is renting it."
-  },
-  "resourceStatusShipped": "Shipped",
-  "@resourceStatusShipped": {
-    "description": "Status of a resource (a book or material for a class): it has shipped and is on its way."
   },
   "resourceStatusToSell": "To Sell",
   "@resourceStatusToSell": {
@@ -2985,7 +2987,6 @@
   "resourceWebsiteLabel": "Website",
   "resourcesCreateGroupFirstMessage": "Create a group first.",
   "resourcesMenuLaunchWebsiteLabel": "Launch resource's website",
-  "resourcesMenuTitle": "Resources",
   "resourcesNoGroupsMessage": "Click \"Add group\" to get started",
   "resourcesNoGroupsTitle": "You haven't added any groups yet",
   "resourcesNoResourcesInGroupTitle": "No resources in this group yet",
@@ -3675,14 +3676,28 @@
   "verifyEmailTitle": "Verify Email",
   "whatsNewDismissButton": "Dive In!",
   "whatsNewHomeScreenWidgetsDescription": "Add Helium to your home screen to see what's due this week and check off assignments without opening the app",
+  "@whatsNewHomeScreenWidgetsDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewHomeScreenWidgetsTitle": "Home Screen Widgets",
   "whatsNewIntro": "Your study sidekick just leveled up. Here's what changed.",
   "@whatsNewIntro": {
     "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
   },
   "whatsNewLetterGradesDescription": "Pick your school's grade scale to see letter grades, then add credits to your classes to track your GPA",
+  "@whatsNewLetterGradesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewLetterGradesTitle": "Letter Grades & GPA",
+  "whatsNewResourcesDescription": "Keep textbooks, logins, and class sites one tap away, grouped and ready to add to assignments",
+  "@whatsNewResourcesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewResourcesTitle": "Smarter Resources",
   "whatsNewSharingDescription": "Send classmates a link to your schedule, and they can add it to their own Helium (your private data stays yours)",
+  "@whatsNewSharingDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
   "whatsNewSharingTitle": "Share Classes",
   "whatsNewTitle": "What's New?"
 }

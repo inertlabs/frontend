@@ -13,7 +13,6 @@ import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.
 import 'package:heliumapp/presentation/ui/components/generic_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_pager.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/due_date_cell.dart';
 import 'package:heliumapp/presentation/ui/components/resource_title_label.dart';
@@ -393,12 +392,14 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset),
         alignment: Alignment.centerLeft,
-        child: HeliumText(
+        child: Text(
           column.label,
           style: AppStyles.standardBodyText(context).copyWith(
             color: context.colorScheme.onSurface,
             fontSize: Responsive.getFontSize(context, mobile: 13, tablet: 14),
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

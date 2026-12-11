@@ -3,7 +3,6 @@ import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
-import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -71,7 +70,9 @@ class _GradeScaleDialog extends StatelessWidget {
         for (final cell in cells)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            child: isHeader ? HeliumText(cell, style: style) : Text(cell, style: style),
+            child: isHeader
+                ? Text(cell, style: style, maxLines: 1, overflow: TextOverflow.ellipsis)
+                : Text(cell, style: style),
           ),
       ],
     );

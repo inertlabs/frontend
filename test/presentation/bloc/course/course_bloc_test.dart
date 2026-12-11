@@ -23,6 +23,7 @@ void main() {
   late MockAttachmentRepository mockAttachmentRepository;
   late MockReminderRepository mockReminderRepository;
   late MockNoteRepository mockNoteRepository;
+  late MockResourceRepository mockResourceRepository;
   late CourseBloc courseBloc;
 
   setUpAll(() {
@@ -36,6 +37,7 @@ void main() {
     mockAttachmentRepository = MockAttachmentRepository();
     mockReminderRepository = MockReminderRepository();
     mockNoteRepository = MockNoteRepository();
+    mockResourceRepository = MockResourceRepository();
     courseBloc = CourseBloc(
       courseRepository: mockCourseRepository,
       courseScheduleRepository: mockCourseScheduleRepository,
@@ -43,6 +45,7 @@ void main() {
       attachmentRepository: mockAttachmentRepository,
       reminderRepository: mockReminderRepository,
       noteRepository: mockNoteRepository,
+      resourceRepository: mockResourceRepository,
     );
   });
 
@@ -91,6 +94,9 @@ void main() {
           when(
             () => mockReminderRepository.getReminders(sent: false),
           ).thenAnswer((_) async => MockModels.createReminders());
+          when(
+            () => mockResourceRepository.getResources(shownOnCalendar: true),
+          ).thenAnswer((_) async => MockModels.createResources());
           givenClassNotes([]);
           return courseBloc;
         },
@@ -108,6 +114,9 @@ void main() {
           when(
             () => mockReminderRepository.getReminders(sent: false),
           ).thenAnswer((_) async => MockModels.createReminders());
+          when(
+            () => mockResourceRepository.getResources(shownOnCalendar: true),
+          ).thenAnswer((_) async => MockModels.createResources());
           givenClassNotes([]);
           return courseBloc;
         },

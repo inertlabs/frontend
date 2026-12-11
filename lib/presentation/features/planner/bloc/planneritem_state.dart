@@ -6,6 +6,7 @@ import 'package:heliumapp/data/models/planner/course_schedule_model.dart';
 import 'package:heliumapp/data/models/planner/event_model.dart';
 import 'package:heliumapp/data/models/planner/homework_model.dart';
 import 'package:heliumapp/data/models/planner/note_model.dart';
+import 'package:heliumapp/data/models/planner/resource_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_state.dart';
 import 'package:heliumapp/domain/linked_note_saver.dart';
@@ -90,6 +91,9 @@ class PlannerItemScreenDataFetched extends PlannerItemState with PlannerItemScre
   final List<CourseScheduleModel> courseSchedules;
   final List<CategoryModel> categories;
   final List<ResourceModel> resources;
+
+  /// The resource groups shown in the app.
+  final List<ResourceGroupModel> resourceGroups;
   final NoteModel? linkedNote;
 
   final CourseModel? itemCourse;
@@ -108,6 +112,7 @@ class PlannerItemScreenDataFetched extends PlannerItemState with PlannerItemScre
     required this.courseSchedules,
     required this.categories,
     required this.resources,
+    required this.resourceGroups,
     this.linkedNote,
     this.itemCourse,
   });

@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/helium_exception.dart';
@@ -17,6 +18,7 @@ import 'package:heliumapp/data/models/planner/homework_model.dart';
 import 'package:heliumapp/data/models/planner/planner_item_base_model.dart';
 import 'package:heliumapp/data/models/planner/request/event_request_model.dart';
 import 'package:heliumapp/data/models/planner/request/homework_request_model.dart';
+import 'package:heliumapp/data/models/planner/resource_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/planneritem_bloc.dart';
@@ -26,6 +28,7 @@ import 'package:heliumapp/presentation/features/planner/controllers/planner_item
 import 'package:heliumapp/presentation/features/planner/dialogs/confirm_delete_dialog.dart';
 import 'package:heliumapp/presentation/features/planner/dialogs/recurrence_scope_dialog.dart';
 import 'package:heliumapp/presentation/features/planner/widgets/recurrence_picker.dart';
+import 'package:heliumapp/presentation/features/planner/widgets/resource_picker_sections.dart';
 import 'package:heliumapp/presentation/features/shared/controllers/linked_note_form_fields.dart';
 import 'package:heliumapp/presentation/features/shared/widgets/core/linked_note_form.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
@@ -60,6 +63,7 @@ import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
+import 'package:heliumapp/utils/url_helpers.dart';
 import 'package:logging/logging.dart';
 import 'package:timezone/standalone.dart' as tz;
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
@@ -130,8 +134,8 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   List<DropdownItemModel<CategoryModel>> _categoryItems = [];
   Set<int> _weightedCourseIds = {};
   List<ResourceModel> _resources = [];
+  List<ResourceGroupModel> _resourceGroups = [];
   String? _preferredCategoryName;
-  List<String> _preferredResourceNames = [];
   RecurrenceDraft? _recurrence = const RecurrenceDraft();
   RecurrenceDraft? _originalRecurrence = const RecurrenceDraft();
   String? _originalRecurrenceRule;
@@ -261,10 +265,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       return ErrorCard(message: _error!, source: 'planner_item_details', expanded: false, onReload: _fetchScreenData);
     }
 
-    final List<ResourceModel> filteredResources = _resources.where((resource) {
-      return resource.courses.isNotEmpty && resource.courses.any((c) => c == formController.selectedCourse);
-    }).toList();
-
     return Column(
       children: [
         Expanded(
@@ -327,6 +327,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                       label: AppLocalizations.of(context).plannerItemClassLabel,
                       initialValue: _courseItems.firstWhereOrNull((c) => c.id == formController.selectedCourse),
                       items: _courseItems,
+                      suffixActions: _buildCourseActions(context),
                       onChanged: (value) {
                         formController.markChanged();
                         _selectCourse(value!.id);
@@ -382,7 +383,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                   const SizedBox(height: AppConstants.itemGap),
                   const Divider(),
                   const SizedBox(height: AppConstants.itemGap),
-                  if (!_isEvent) ...[_buildHomeworkFields(context, filteredResources)],
+                  if (!_isEvent) ...[_buildHomeworkFields(context)],
                   _buildPrioritySlider(context),
                   if (!_isEvent) ...[_buildCompletionSection(context)],
                   const SizedBox(height: AppConstants.itemGap),
@@ -466,7 +467,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     return HeliumTimeField(label: label, time: time, onTap: onTap);
   }
 
-  Widget _buildHomeworkFields(BuildContext context, List<ResourceModel> filteredResources) {
+  Widget _buildHomeworkFields(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -483,23 +484,59 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         Text(AppLocalizations.of(context).plannerItemResourcesLabel, style: AppStyles.formLabel(context)),
         const SizedBox(height: AppConstants.labelGap),
         SelectField<ResourceModel>(
-          items: filteredResources,
+          items: _resources,
+          menuTitle: AppLocalizations.of(context).plannerItemResourcesLabel,
+          sections: resourcePickerSections(
+            resources: _resources,
+            groups: _resourceGroups,
+            course: _courses.firstWhereOrNull((c) => c.id == formController.selectedCourse),
+          ),
           selectedIds: formController.selectedResources,
           onChanged: (selected) {
             formController.markChanged();
             _updateSelectedResources(selected);
           },
-          enabled: formController.selectedCourse != null && filteredResources.isNotEmpty,
+          enabled: _resources.isNotEmpty,
           buttonLabel: AppLocalizations.of(context).plannerItemSelectResourcesButton,
           labelBuilder: (item, onDelete) => ResourceTitleLabel(
             title: item.title,
             userSettings: widget.userSettings,
+            onLaunch: item.website == null
+                ? null
+                : () => UrlHelpers.launchWebUrl(
+                    item.website.toString(),
+                    source: OutboundLinkSource.assignmentFormResource,
+                  ),
             deleteAction: LabelDeleteAction(onPressed: onDelete, label: AppLocalizations.of(context).commonRemoveLabel),
           ),
         ),
         const SizedBox(height: AppConstants.itemGap),
       ],
     );
+  }
+
+  List<HeliumFieldAction> _buildCourseActions(BuildContext context) {
+    final course = _courses.firstWhereOrNull((c) => c.id == formController.selectedCourse);
+    if (course == null) return const [];
+    final website = course.website;
+    return [
+      if (course.teacherEmail.isNotEmpty)
+        HeliumFieldAction(
+          icon: Icons.email_outlined,
+          tooltip: AppLocalizations.of(context).plannerEmailTeacherLabel,
+          color: context.semanticColors.info,
+          onPressed: () =>
+              UrlHelpers.launchMailUrl(course.teacherEmail, source: OutboundLinkSource.assignmentFormEmail),
+        ),
+      if (website != null)
+        HeliumFieldAction(
+          icon: Icons.launch_outlined,
+          tooltip: AppLocalizations.of(context).plannerLaunchClassWebsiteLabel,
+          color: context.semanticColors.success,
+          onPressed: () =>
+              UrlHelpers.launchWebUrl(website.toString(), source: OutboundLinkSource.assignmentFormWebsite),
+        ),
+    ];
   }
 
   Widget _buildPrioritySlider(BuildContext context) {
@@ -990,6 +1027,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           )
           .toList();
       _resources = state.resources;
+      _resourceGroups = state.resourceGroups;
 
       if (_courses.isEmpty) {
         _isEvent = true;
@@ -1286,13 +1324,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       if (_preferredCategoryName == null && formController.selectedCategory != null) {
         _preferredCategoryName = _categories.where((c) => c.id == formController.selectedCategory).firstOrNull?.title;
       }
-      if (_preferredResourceNames.isEmpty && formController.selectedResources.isNotEmpty) {
-        _preferredResourceNames = formController.selectedResources
-            .map((id) => _resources.where((m) => m.id == id).firstOrNull?.title)
-            .whereType<String>()
-            .toList();
-      }
-
       formController.selectedCourse = courseId;
 
       if (_categories.isNotEmpty) {
@@ -1304,13 +1335,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
         formController.selectedCategory = matchingCategory?.id ?? categoriesForCourse.first.id;
       }
-
-      final resourcesForCourse = _resources.where((m) => m.courses.contains(formController.selectedCourse)).toList();
-
-      formController.selectedResources = resourcesForCourse
-          .where((m) => _preferredResourceNames.contains(m.title))
-          .map((m) => m.id)
-          .toList();
 
       if (!widget.isEdit && !formController.userChangedTime) {
         final matchingSchedule = _courseSchedules.where((cs) => cs.course == formController.selectedCourse).firstOrNull;
@@ -1341,10 +1365,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   void _updateSelectedResources(List<int> resourceIds) {
     setState(() {
       formController.selectedResources = resourceIds;
-      _preferredResourceNames = resourceIds
-          .map((id) => _resources.where((m) => m.id == id).firstOrNull?.title)
-          .whereType<String>()
-          .toList();
     });
   }
 
