@@ -54,11 +54,12 @@ FEATURE_SIZE = (1144, 760)
 FEATURE_SCALE = 1.8
 FEATURE_CROP = (1880, 1000)
 
-# The calculator square is the same dialog, center-cropped with a margin of dimmed background.
+# The calculator square: its dialog, center-cropped with a margin of dimmed background.
 SQUARE_SCALE = 2
 SQUARE_CROP = (1000, 1360)
 
-# Sharing, center-cropped like the calculator square: (slug, route, viewport height, crop).
+# Sharing: (slug, route, viewport height, crop). The dialog is center-cropped like the calculator square, the import
+# card centered on itself.
 SHARE_SHOTS = [
     ("share-dialog", "/classes", 800, (1000, 1434)),
     ("share-import", "/planner", 1000, (1000, 1886)),
@@ -104,9 +105,6 @@ SETUP_NOTES = {
 
 # Shots whose www filename differs from the name shown in the prompt.
 OUTPUT_NAMES = {"edit-assignment": "assignment-planner"}
-
-# Shots zoomed out from FEATURE_SCALE so a dialog taller than the crop fits whole.
-FEATURE_SCALES = {"grade-calculator": 1.5}
 
 # (slug, route)
 PRESS_SHOTS = [
@@ -223,7 +221,8 @@ def center_crop(image, size):
 
 def content_center_crop(image, size):
     """Crops to size centred on the tallest run of rows that differ from the background (the top-left pixel), so the
-    margins around the card are even and a page footer below it is left out."""
+    margins around the card are even and a page footer below it is left out. Past the image's edge, it fills with the
+    background."""
     width, height = size
     background = Image.new(image.mode, image.size, image.getpixel((0, 0)))
     mask = ImageChops.difference(image, background).convert("L").point(lambda p: p > 8)
@@ -237,23 +236,25 @@ def content_center_crop(image, size):
             start = None
     top, bottom = max(runs, key=lambda run: run[1] - run[0])
     left, _, right, _ = mask.crop((0, top, mask.width, bottom)).getbbox()
-    return crop(image, (left + right - width) // 2, (top + bottom - height) // 2, size)
+    canvas = Image.new(image.mode, size, image.getpixel((0, 0)))
+    canvas.paste(image, ((width - left - right) // 2, (height - top - bottom) // 2))
+    return canvas
 
 
 def capture_feature(browser, slug, route, width, crop_x, crop_y):
     if not wants_shot(slug):
         return
     size = (width, FEATURE_SIZE[1])
-    scale = FEATURE_SCALES.get(slug, FEATURE_SCALE)
-    browser.open(route, size, scale)
+    browser.open(route, size, FEATURE_SCALE)
     if not confirm_capture(slug):
         return
-    save(crop(browser.capture(), crop_x, crop_y, FEATURE_CROP), FEATURE_DEST / f"{OUTPUT_NAMES.get(slug, slug)}.png")
     if slug == "grade-calculator":
         browser.emulate(size, SQUARE_SCALE)
         time.sleep(1.5)
         save(center_crop(browser.capture(), SQUARE_CROP), FEATURE_DEST / "grade-calculator-square.png")
-        browser.emulate(size, scale)
+        browser.emulate(size, FEATURE_SCALE)
+    else:
+        save(crop(browser.capture(), crop_x, crop_y, FEATURE_CROP), FEATURE_DEST / f"{OUTPUT_NAMES.get(slug, slug)}.png")
 
 
 def capture_share(browser, slug, route, height, crop_size):
@@ -262,7 +263,8 @@ def capture_share(browser, slug, route, height, crop_size):
     browser.open(route, (FEATURE_SIZE[0], height), SQUARE_SCALE)
     if not confirm_capture(slug):
         return
-    save(content_center_crop(browser.capture(), crop_size), FEATURE_DEST / f"{slug}.png")
+    crop_to = content_center_crop if slug == "share-import" else center_crop
+    save(crop_to(browser.capture(), crop_size), FEATURE_DEST / f"{slug}.png")
 
 
 def frame_laptop(capture):
