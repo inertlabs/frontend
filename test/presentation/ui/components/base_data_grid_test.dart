@@ -43,7 +43,12 @@ void main() {
       source.sortDataGridRows(reversed);
 
       // THEN
-      final tiedInOrder = ['short stories 4/7/15', 'short stories 4/9/15', 'short stories 4/12/8', 'short stories 4/12/22'];
+      final tiedInOrder = [
+        'short stories 4/7/15',
+        'short stories 4/9/15',
+        'short stories 4/12/8',
+        'short stories 4/12/22',
+      ];
       final expected = direction == DataGridSortDirection.ascending
           ? ['quiz 7/3/14', ...tiedInOrder]
           : [...tiedInOrder, 'quiz 7/3/14'];
