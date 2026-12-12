@@ -288,6 +288,7 @@ class ResourceRemoteDataSourceImpl extends ResourceRemoteDataSource {
             parameters: {'category': AnalyticsCategory.featureInteraction.value},
           ),
         );
+        unawaited(AnalyticsService().setUserProperty(name: 'uses_resources', value: 'true'));
         return resource;
       } else {
         throw unexpectedStatus(response);

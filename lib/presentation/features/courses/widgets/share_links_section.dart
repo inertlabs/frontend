@@ -187,6 +187,7 @@ class _ShareLinksSectionState extends State<ShareLinksSection> {
             },
           ),
         );
+        unawaited(AnalyticsService().setUserProperty(name: 'uses_sharing', value: 'true'));
       }
     } on DioException catch (e, s) {
       DioErrorMapper.map(e, s);
