@@ -447,6 +447,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
           parameters: {'category': AnalyticsCategory.featureInteraction.value, 'scope': schedule.scope},
         ),
       );
+      unawaited(AnalyticsService().setUserProperty(name: 'uses_sharing_import', value: 'true'));
       SnackBarHelper.show(
         context,
         ImportSummary.fromCounts(response.data as Map<String, dynamic>).message,
