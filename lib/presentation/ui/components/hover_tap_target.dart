@@ -29,6 +29,12 @@ class HoverTapTarget extends StatefulWidget {
   static double extentOf(BuildContext context) =>
       HeliumIconButton.defaultIconSize(context) + HeliumIconButton.padding.vertical;
 
+  /// How far the hover shape reaches past each side of a child [childExtent]
+  /// long on that axis; a [hitPadding] this wide on a side makes that side all
+  /// tappable.
+  static double overhangOf(BuildContext context, double childExtent) =>
+      math.max(HeliumIconButton.padding.left, (extentOf(context) - childExtent) / 2);
+
   @override
   State<HoverTapTarget> createState() => _HoverTapTargetState();
 }
@@ -38,7 +44,6 @@ class _HoverTapTargetState extends State<HoverTapTarget> {
 
   @override
   Widget build(BuildContext context) {
-    final extent = HoverTapTarget.extentOf(context);
     final shape = Theme.of(context).iconButtonTheme.style?.shape?.resolve({}) ?? const StadiumBorder();
 
     final target = MouseRegion(
@@ -57,8 +62,9 @@ class _HoverTapTargetState extends State<HoverTapTarget> {
               Positioned.fill(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final width = math.max(constraints.maxWidth + HeliumIconButton.padding.horizontal, extent);
-                    final height = math.max(constraints.maxHeight + HeliumIconButton.padding.vertical, extent);
+                    final width = constraints.maxWidth + 2 * HoverTapTarget.overhangOf(context, constraints.maxWidth);
+                    final height =
+                        constraints.maxHeight + 2 * HoverTapTarget.overhangOf(context, constraints.maxHeight);
                     return OverflowBox(
                       minWidth: width,
                       maxWidth: width,

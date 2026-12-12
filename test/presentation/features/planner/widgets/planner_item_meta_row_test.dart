@@ -1,11 +1,20 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/id_or_entity.dart';
 import 'package:heliumapp/data/models/planner/attachment_model.dart';
 import 'package:heliumapp/data/models/planner/homework_model.dart';
+import 'package:heliumapp/data/models/planner/note_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/planner/widgets/planner_item_meta_row.dart';
+import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.dart';
+import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
+import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
+import 'package:heliumapp/utils/app_globals.dart';
+import 'package:heliumapp/utils/app_style.dart';
 
 import '../../../../mocks/mock_models.dart';
 
@@ -136,40 +145,65 @@ void main() {
     expect(find.text('2'), findsOneWidget, reason: 'a resource in a hidden group stays linked but isn\'t counted');
   });
 
-  testWidgets('tappable icons fit the same width and a todos row height', (tester) async {
-    // GIVEN
-    final homework = MockModels.createHomework(id: 1, resourceIds: [20, 21]).copyWith(
-      attachments: [IdOrEntity<AttachmentModel>(id: 1, entity: MockModels.createAttachment(id: 1, homework: 1))],
-    );
-    final resources = [MockModels.createResource(id: 20), MockModels.createResource(id: 21)];
-    Future<Size> metaRowSize({required bool tappable}) async {
+  testWidgets(
+    'a todos meta row with a note and a two-digit attachment count fits the todos meta column and a todos row height',
+    (tester) async {
+      // GIVEN
+      GoogleFonts.config.allowRuntimeFetching = false;
+      await tester.runAsync(
+        () => GoogleFonts.pendingFonts([
+          GoogleFonts.poppins(fontWeight: FontWeight.w300),
+          GoogleFonts.poppins(fontWeight: FontWeight.w400),
+        ]),
+      );
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const metaIconSize = 14.0;
+      final homework = MockModels.createHomework(id: 1).copyWith(
+        notes: [IdOrEntity<NoteModel>(id: 1)],
+        attachments: [
+          for (var i = 0; i < 99; i++)
+            IdOrEntity<AttachmentModel>(
+              id: i,
+              entity: MockModels.createAttachment(id: i, homework: 1),
+            ),
+        ],
+      );
+
+      // WHEN
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.light(),
           home: Scaffold(
-            body: Center(
-              child: PlannerItemMetaRow(
-                plannerItem: homework,
-                userSettings: MockModels.createUserSettings(),
-                countTextStyle: const TextStyle(),
-                onOpenAttachments: tappable ? (_) {} : null,
-                resources: resources,
+            body: Builder(
+              builder: (context) => Center(
+                child: PlannerItemMetaRow(
+                  plannerItem: homework,
+                  userSettings: MockModels.createUserSettings(),
+                  iconSize: metaIconSize,
+                  showReminders: false,
+                  showRecurrence: false,
+                  countTextStyle: AppStyles.smallSecondaryTextLight(context),
+                  onOpenInNotebook: () {},
+                  onOpenAttachments: (_) {},
+                  leadingInset: math.max(AppConstants.tableCellInset, HoverTapTarget.overhangOf(context, metaIconSize)),
+                ),
               ),
             ),
           ),
         ),
       );
-      return tester.getSize(find.byType(PlannerItemMetaRow));
-    }
+      final context = tester.element(find.byType(PlannerItemMetaRow));
+      final metaColumnWidth =
+          TodosColumn.meta.widthForLayout(isMobile: false)! - HeliumIconButton.countExtentOf(context, 88);
+      final size = tester.getSize(find.byType(PlannerItemMetaRow));
 
-    // WHEN
-    final plain = await metaRowSize(tappable: false);
-    final tappable = await metaRowSize(tappable: true);
-
-    // THEN
-    expect(tappable.width, plain.width, reason: 'the todos meta column is a fixed width, so a wider row overflows it');
-    expect(tappable.height, lessThanOrEqualTo(50), reason: 'todos rows are 50 tall');
-  });
+      // THEN
+      expect(size.width, lessThanOrEqualTo(metaColumnWidth), reason: 'a wider row overflows the todos meta column');
+      expect(size.height, lessThanOrEqualTo(50), reason: 'todos rows are 50 tall');
+    },
+  );
 }

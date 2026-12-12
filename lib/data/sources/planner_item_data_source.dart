@@ -143,12 +143,20 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
   }
 
   /// How many attachments [homework] shows beyond its own.
-  int pulledThroughAttachmentCount(HomeworkModel homework) =>
-      AttachmentGroups.pulledThroughCount(homework, _attachments);
+  int pulledThroughAttachmentCount(HomeworkModel homework) => AttachmentGroups.pulledThroughCount(
+    _attachments,
+    course: _courseOf(homework),
+    resources: visibleResourcesFor(homework),
+  );
 
   /// [homework]'s attachments, its own then those it pulls through.
-  List<AttachmentGroup> attachmentGroupsFor(HomeworkModel homework) =>
-      AttachmentGroups.forHomework(homework, _attachments);
+  List<AttachmentGroup> attachmentGroupsFor(HomeworkModel homework) => AttachmentGroups.forHomework(
+    homework,
+    _attachments,
+    course: _courseOf(homework),
+    resources: visibleResourcesFor(homework),
+    resourceColor: userSettings.resourceColor,
+  );
 
   /// [homework]'s resources the planner shows, by title; those in hidden
   /// groups stay linked but aren't shown.
@@ -1534,4 +1542,6 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
 
     return homeworks.where((homework) => SearchHelper.matches(homework.title, _searchQuery)).toList();
   }
+
+  CourseModel? _courseOf(HomeworkModel homework) => courses?.firstWhereOrNull((c) => c.id == homework.course.id);
 }

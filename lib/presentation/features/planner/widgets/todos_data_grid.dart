@@ -1177,17 +1177,13 @@ class TodosDataSource extends BaseDataGridSource {
     }
     final linkedNoteId = homework.notes.isNotEmpty ? homework.notes.first.id : null;
     const metaIconSize = 14.0;
-    final hoverOverhang = (HoverTapTarget.extentOf(_context) - metaIconSize) / 2;
-    return Container(
-      padding: EdgeInsets.only(
-        left: math.max(AppConstants.tableCellInset, hoverOverhang),
-        right: AppConstants.tableCellInset,
-      ),
-      alignment: Alignment.centerLeft,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
       child: PlannerItemMetaRow(
         plannerItem: homework,
         userSettings: userSettings,
         iconSize: metaIconSize,
+        leadingInset: math.max(AppConstants.tableCellInset, HoverTapTarget.overhangOf(_context, metaIconSize)),
         showReminders: false,
         showRecurrence: false,
         pulledThroughAttachmentCount: pulledThroughCount,

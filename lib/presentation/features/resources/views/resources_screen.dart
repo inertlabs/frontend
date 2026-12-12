@@ -542,6 +542,19 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
                       ),
                     ),
                   ],
+                  if (attachmentCount > 0) ...[
+                    const SizedBox(width: 8),
+                    PrintHidden(
+                      child: AttachmentsButton(
+                        count: attachmentCount,
+                        onPressed: (anchorContext) => showAttachmentsMenu(
+                          context,
+                          anchorContext: anchorContext,
+                          groups: AttachmentGroups.forResource(resource.id, attachments),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (PlatformBehavior.showItemActions(context)) ...[
                     const SizedBox(width: 8),
                     PrintHidden(
@@ -560,9 +573,6 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
 
               // Status and Price Row
               Row(
-                crossAxisAlignment: hasPrice && attachmentCount > 0
-                    ? CrossAxisAlignment.start
-                    : CrossAxisAlignment.center,
                 children: [
                   ...[
                     if (statusLabel != null) ...[PillBadge(text: statusLabel), const SizedBox(width: 8)],
@@ -572,25 +582,7 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
                     ],
                   ],
                   const Spacer(),
-                  if (hasPrice || attachmentCount > 0) ...[
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (hasPrice) Text(price, style: AppStyles.headingText(context)),
-                        if (attachmentCount > 0)
-                          AttachmentCountButton(
-                            count: attachmentCount,
-                            onPressed: (anchorContext) => showAttachmentsMenu(
-                              context,
-                              anchorContext: anchorContext,
-                              groups: AttachmentGroups.forResource(resource.id, attachments),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
+                  if (hasPrice) ...[const SizedBox(width: 12), Text(price, style: AppStyles.headingText(context))],
                 ],
               ),
 

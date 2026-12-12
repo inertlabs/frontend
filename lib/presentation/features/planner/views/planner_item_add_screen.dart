@@ -1,3 +1,6 @@
+import 'package:collection/collection.dart';
+import 'package:heliumapp/data/models/planner/course_model.dart';
+import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -163,6 +166,8 @@ class _PlannerItemAddScreenState extends MultiStepContainerState<PlannerItemAddS
   int? _targetStep;
   String? _registeredPrefix;
   HomeworkModel? _savedHomework;
+  List<CourseModel> _courses = const [];
+  List<ResourceModel> _resources = const [];
   bool _itemRepeats = false;
 
   @override
@@ -442,6 +447,10 @@ class _PlannerItemAddScreenState extends MultiStepContainerState<PlannerItemAddS
               return;
             }
             _dataLoaded = true;
+            setState(() {
+              _courses = state.courses;
+              _resources = state.resources;
+            });
             if (state.plannerItem case final item? when item.id == _currentEntityId) {
               setState(() => _itemRepeats = PlannerHelper.isRepeatingItem(item));
             }
@@ -638,7 +647,16 @@ class _PlannerItemAddScreenState extends MultiStepContainerState<PlannerItemAddS
   List<AttachmentGroup> Function(List<AttachmentModel>)? _pulledThroughGroupsFrom() {
     final homework = _savedHomework;
     if (_currentIsEvent != false || homework == null) return null;
-    return (attachments) => AttachmentGroups.pulledThroughForHomework(homework, attachments);
+    final resourceIds = {for (final resource in homework.resources) resource.id};
+    return (attachments) => AttachmentGroups.pulledThroughForHomework(
+      attachments,
+      course: _courses.firstWhereOrNull((c) => c.id == homework.course.id),
+      resources: [
+        for (final resource in _resources)
+          if (resourceIds.contains(resource.id)) resource,
+      ],
+      resourceColor: userSettings.resourceColor,
+    );
   }
 
   bool _willCloseAfterSave() {

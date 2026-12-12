@@ -23,19 +23,11 @@
     }
   },
   "attachmentsChooseFilesButton": "Choose Files",
-  "attachmentsClassGroupTitle": "Class",
-  "@attachmentsClassGroupTitle": {
-    "description": "Heading over attachments that belong to the assignment's class."
-  },
   "attachmentsEmptyMessage": "Click \"Choose Files\" to add attachments",
   "attachmentsMenuEmptyMessage": "No attachments",
   "attachmentsMenuTitle": "Attachments",
   "attachmentsNothingSelectedMessage": "Nothing selected for upload.",
   "attachmentsRemoveFromUploadLabel": "Remove from upload",
-  "attachmentsResourceGroupTitle": "Resource",
-  "@attachmentsResourceGroupTitle": {
-    "description": "Heading over attachments that belong to the assignment's resources (books and materials)."
-  },
   "attachmentsShowTooltip": "Show attachments",
   "attachmentsTitle": "Attachments",
   "attachmentsTooManyFilesMessage": "You can't upload more than {count} files at a time.",

@@ -23,19 +23,11 @@
     }
   },
   "attachmentsChooseFilesButton": "Elegir archivos",
-  "attachmentsClassGroupTitle": "Clase",
-  "@attachmentsClassGroupTitle": {
-    "description": "Heading over attachments that belong to the assignment's class."
-  },
   "attachmentsEmptyMessage": "Haz clic en \"Elegir archivos\" para agregar archivos adjuntos",
   "attachmentsMenuEmptyMessage": "Sin archivos adjuntos",
   "attachmentsMenuTitle": "Archivos adjuntos",
   "attachmentsNothingSelectedMessage": "No se ha seleccionado nada para subir.",
   "attachmentsRemoveFromUploadLabel": "Quitar de la subida",
-  "attachmentsResourceGroupTitle": "Recurso",
-  "@attachmentsResourceGroupTitle": {
-    "description": "Heading over attachments that belong to the assignment's resources (books and materials)."
-  },
   "attachmentsShowTooltip": "Mostrar archivos adjuntos",
   "attachmentsTitle": "Archivos adjuntos",
   "attachmentsTooManyFilesMessage": "No puedes subir más de {count} archivos a la vez.",

@@ -360,7 +360,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
     );
   }
 
-  double get _summaryCardHeight => Responsive.getResponsiveValue(context, mobile: 200, tablet: 190, desktop: 260);
+  double get _summaryCardHeight => Responsive.getResponsiveValue(context, mobile: 200, tablet: 200, desktop: 260);
 
   double get _summaryCircleSize => Responsive.getResponsiveValue(context, mobile: 60, tablet: 50, desktop: 80);
 
@@ -459,11 +459,13 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                gradeDisplay,
-                style: AppStyles.headingText(context).copyWith(
-                  fontSize: Responsive.getFontSize(context, mobile: 28, tablet: 32, desktop: 36),
-                  fontWeight: FontWeight.bold,
+              Flexible(
+                child: HeliumText(
+                  gradeDisplay,
+                  style: AppStyles.headingText(context).copyWith(
+                    fontSize: Responsive.getFontSize(context, mobile: 28, tablet: 32, desktop: 36),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               if (trend != null) ...[
@@ -515,13 +517,14 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(text, style: AppStyles.standardBodyTextEmphasis(context)),
+        Flexible(child: HeliumText(text, style: AppStyles.standardBodyTextEmphasis(context))),
         if (hint != null) ...[
-          SizedBox(width: (HoverTapTarget.extentOf(context) - hintIconSize) / 2 + 4),
+          const SizedBox(width: 4),
           HoverTapTarget(
             onTap: (anchorContext) => _showGpaHint(anchorContext, hint),
             color: hintColor,
             tooltip: AppLocalizations.of(context).gradesShowGpaDetailsTooltip,
+            hitPadding: EdgeInsets.all(HoverTapTarget.overhangOf(context, hintIconSize)),
             child: Icon(Icons.info_outline, size: hintIconSize, color: hintColor),
           ),
         ],

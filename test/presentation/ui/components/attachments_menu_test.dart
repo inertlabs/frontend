@@ -40,19 +40,28 @@ void main() {
   testWidgets('lists its own attachments under the title, then each heading', (tester) async {
     // GIVEN
     final homework = MockModels.createHomework(id: 1, courseId: 10, resourceIds: [20]);
+    final course = MockModels.createCourse(id: 10, title: 'Biology');
+    final resource = MockModels.createResource(id: 20, title: 'Lab Manual');
 
     // WHEN
-    await givenMenu(tester, AttachmentGroups.forHomework(homework, [rubric, syllabus, labSheet]));
+    await givenMenu(
+      tester,
+      AttachmentGroups.forHomework(
+        homework,
+        [rubric, syllabus, labSheet],
+        course: course,
+        resources: [resource],
+        resourceColor: Colors.orange,
+      ),
+    );
 
     // THEN
     expect(find.text('Attachments'), findsOneWidget);
-    expect(find.text('CLASS'), findsOneWidget);
-    expect(find.text('RESOURCE'), findsOneWidget);
     final top = tester.getTopLeft(find.text('Attachments')).dy;
     final rubricY = tester.getTopLeft(find.text('rubric.pdf')).dy;
-    final classY = tester.getTopLeft(find.text('CLASS')).dy;
+    final classY = tester.getTopLeft(find.text('Biology')).dy;
     final syllabusY = tester.getTopLeft(find.text('syllabus.pdf')).dy;
-    final resourceY = tester.getTopLeft(find.text('RESOURCE')).dy;
+    final resourceY = tester.getTopLeft(find.text('Lab Manual')).dy;
     final labSheetY = tester.getTopLeft(find.text('lab sheet.pdf')).dy;
     expect([
       top,
@@ -62,17 +71,19 @@ void main() {
       resourceY,
       labSheetY,
     ], orderedEquals([top, rubricY, classY, syllabusY, resourceY, labSheetY]..sort()));
+    expect(find.byIcon(Icons.school_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.book_outlined), findsOneWidget);
     expect(find.bySemanticsLabel('Download'), findsNWidgets(3));
   });
 
   testWidgets('a class\'s attachments have no sub-heading', (tester) async {
     // WHEN
-    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus]));
+    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: Colors.red));
 
     // THEN
     expect(find.text('Attachments'), findsOneWidget);
     expect(find.text('syllabus.pdf'), findsOneWidget);
-    expect(find.text('CLASS'), findsNothing);
+    expect(find.byIcon(Icons.school_outlined), findsNothing);
   });
 
   testWidgets('says so when nothing is left to download', (tester) async {
@@ -86,7 +97,7 @@ void main() {
   testWidgets('downloading fetches a fresh link, and reports one deleted since', (tester) async {
     // GIVEN
     when(() => repository.getAttachments(courseId: 10, forceRefresh: true)).thenAnswer((_) async => []);
-    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus]));
+    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: Colors.red));
 
     // WHEN
     await tester.tap(find.bySemanticsLabel('Download'));
@@ -102,7 +113,7 @@ void main() {
     when(
       () => repository.getAttachments(courseId: 10, forceRefresh: true),
     ).thenThrow(NetworkException(message: 'No connection.'));
-    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus]));
+    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: Colors.red));
 
     // WHEN
     await tester.tap(find.bySemanticsLabel('Download'));
