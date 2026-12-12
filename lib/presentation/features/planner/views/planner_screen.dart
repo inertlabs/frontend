@@ -2249,7 +2249,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
   }
 
   void _openDayPopOutDialog(DateTime? date) {
-    if (date == null || Responsive.isMobile(context)) return;
+    if (date == null) return;
 
     showDialog(
       context: context,

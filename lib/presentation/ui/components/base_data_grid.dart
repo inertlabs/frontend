@@ -15,6 +15,7 @@ final _log = Logger('presentation.components');
 /// - Null values are treated as maximum; last when ascending, first when descending.
 /// - Empty strings are treated as maximum; last when ascending, first when descending.
 /// - All other values sort via [Comparable.compareTo].
+/// - Ties are ordered by [rowKeyColumnNames].
 ///
 /// Cell values should be stored as sortable types (lowercase strings for
 /// case-insensitive text sorting, numeric values for grades, etc.).
@@ -30,39 +31,51 @@ mixin SortableDataGridSource on DataGridSource {
     final ascending = sortColumn.sortDirection == DataGridSortDirection.ascending;
 
     rows.sort((a, b) {
-      final cellA = a.getCells().firstWhere(
-        (c) => c.columnName == sortColumn.name,
-        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
-      );
-      final cellB = b.getCells().firstWhere(
-        (c) => c.columnName == sortColumn.name,
-        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
-      );
-
-      final valueA = cellA.value;
-      final valueB = cellB.value;
-
-      // Null and empty strings are treated as maximum: last ascending, first descending
-      if (valueA == null && valueB == null) return 0;
-      if (valueA == null) return ascending ? 1 : -1;
-      if (valueB == null) return ascending ? -1 : 1;
-
-      if (valueA is String && valueB is String) {
-        if (valueA.isEmpty && valueB.isEmpty) return 0;
-        if (valueA.isEmpty) return ascending ? 1 : -1;
-        if (valueB.isEmpty) return ascending ? -1 : 1;
-      }
-
-      int comparison = 0;
-      if (valueA is String && valueB is String) {
-        comparison = Sort.compareNatural(valueA, valueB);
-      } else if (valueA is Comparable && valueB is Comparable) {
-        comparison = valueA.compareTo(valueB);
-      }
-
-      return ascending ? comparison : -comparison;
+      final comparison = _compareSortValues(_valueOf(a, sortColumn.name), _valueOf(b, sortColumn.name), ascending);
+      return comparison != 0 ? comparison : _compareTieBreak(a, b);
     });
   }
+
+  /// The columns that together identify a row; ties in the sort column are ordered by them, ascending.
+  List<String> get rowKeyColumnNames;
+
+  int _compareSortValues(Object? valueA, Object? valueB, bool ascending) {
+    // Null and empty strings are treated as maximum: last ascending, first descending
+    if (valueA == null && valueB == null) return 0;
+    if (valueA == null) return ascending ? 1 : -1;
+    if (valueB == null) return ascending ? -1 : 1;
+
+    if (valueA is String && valueB is String) {
+      if (valueA.isEmpty && valueB.isEmpty) return 0;
+      if (valueA.isEmpty) return ascending ? 1 : -1;
+      if (valueB.isEmpty) return ascending ? -1 : 1;
+    }
+
+    int comparison = 0;
+    if (valueA is String && valueB is String) {
+      comparison = Sort.compareNatural(valueA, valueB);
+    } else if (valueA is Comparable && valueB is Comparable) {
+      comparison = valueA.compareTo(valueB);
+    }
+
+    return ascending ? comparison : -comparison;
+  }
+
+  int _compareTieBreak(DataGridRow a, DataGridRow b) {
+    for (final columnName in rowKeyColumnNames) {
+      final comparison = (_valueOf(a, columnName) as Comparable).compareTo(_valueOf(b, columnName));
+      if (comparison != 0) return comparison;
+    }
+    return 0;
+  }
+
+  static Object? _valueOf(DataGridRow row, String columnName) => row
+      .getCells()
+      .firstWhere(
+        (c) => c.columnName == columnName,
+        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
+      )
+      .value;
 }
 
 /// Base state class for data grid screens. Manages shared lifecycle

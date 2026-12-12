@@ -801,6 +801,9 @@ class TodosDataSource extends BaseDataGridSource {
   }
 
   @override
+  List<String> get rowKeyColumnNames => const ['_id', 'due'];
+
+  @override
   void sortDataGridRows(List<DataGridRow> rows) {
     super.sortDataGridRows(rows);
     if (sortedColumns.firstOrNull?.name != 'category') return;
@@ -916,6 +919,7 @@ class TodosDataSource extends BaseDataGridSource {
         rows.add(
           DataGridRow(
             cells: [
+              DataGridCell<int>(columnName: '_id', value: homework.id),
               DataGridCell<int>(columnName: 'completed', value: isCompleted ? 1 : 0),
               DataGridCell<String>(columnName: 'title', value: homework.title.toLowerCase()),
               DataGridCell<DateTime>(columnName: 'due', value: homework.start),

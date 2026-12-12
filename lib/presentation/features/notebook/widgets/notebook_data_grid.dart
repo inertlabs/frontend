@@ -420,6 +420,9 @@ class NotesDataSource extends BaseDataGridSource {
   }
 
   @override
+  List<String> get rowKeyColumnNames => const ['_id'];
+
+  @override
   DataGridRowAdapter? buildRow(DataGridRow row) {
     try {
       final courseColor =
@@ -530,6 +533,7 @@ class NotesDataSource extends BaseDataGridSource {
         rows.add(
           DataGridRow(
             cells: [
+              DataGridCell<int>(columnName: '_id', value: note.id),
               DataGridCell<String>(columnName: 'title', value: note.title.toLowerCase()),
               DataGridCell<DateTime?>(columnName: 'due', value: note.linkedEntityDue),
               DataGridCell<String>(columnName: 'linkedTo', value: note.linkedEntityTitle?.toLowerCase() ?? ''),
