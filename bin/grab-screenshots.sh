@@ -19,7 +19,7 @@
 # For each device you take, the script boots the simulator or emulator, builds
 # and launches Helium on it with `flutter run --no-resident`, and shuts the
 # device down after its shots. You sign in (first run only) and navigate; the script
-# prompts at every step.
+# prompts at every step, with the framed shot it will replace open in Preview to compare.
 #
 # Requires:
 #   - xcrun simctl (Xcode CLT)        for iOS capture
@@ -330,7 +330,10 @@ prompt_and_capture() {
   if [[ "$shot" == "grades" ]]; then
     echo "  📊 Show the Grades dashboard with the Grade Calculator closed."
   fi
+  local current="$FRAMED_ROOT/$(device_dir_for "$dest")/${slug}_framed.png"
+  "$REPO/bin/current-screenshot.sh" open "$current"
   read -r -p "  → Navigate to '${shot}'. Press Enter to capture, 's' to skip, 'q' to quit: " reply
+  "$REPO/bin/current-screenshot.sh" close "$current"
   case "$reply" in
     q|Q) echo "Quitting."; exit 0 ;;
     s|S) echo "  ↷ skipped"; return 0 ;;

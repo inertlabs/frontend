@@ -16,15 +16,21 @@ Flutter onboarding copies are synced at the end, so neither needs capturing.
 
 For each shot the script lands on the right page at the right viewport and
 zoom and dismisses the Getting Started / What's New dialogs; you do the rest
-in the app (switch views, open a dialog, scroll), then confirm.
+in the app (switch views, open a dialog, scroll), then confirm. The PNG the
+shot will replace is open in Preview meanwhile, to compare.
+
+Shots come from the CI preview (develop's latest web build, on the prod API),
+found by its CloudFront distribution's comment with the AWS CLI. APP_URL
+overrides it, e.g. for prod or a local build:
+
+  APP_URL=https://app.heliumedu.com .venv/bin/python bin/grab-screenshots-web.py
 
 The browser keeps its own profile (~/.helium-screenshots/chrome). Google sign-in
 refuses a Playwright-driven browser, so each run first offers to open a plain
 Chrome on that profile to sign in; skip it while the session is still valid.
 
-  APP_URL=http://localhost:8080 .venv/bin/python bin/grab-screenshots-web.py
-
-Requires Google Chrome, Playwright and Pillow (make screenshots sets up .venv).
+Requires Google Chrome, Playwright and Pillow (make screenshots sets up .venv), and
+the AWS CLI signed in to Helium's account unless APP_URL is set.
 """
 
 import base64
@@ -45,7 +51,8 @@ FEATURE_DEST = WWW / "src/assets/img/screenshots"
 PRESS_DEST = WWW / "public/press/screenshots/web"
 LAPTOP_DEST = WWW / "src/assets/img/screenshots/frames/frame-laptop.png"
 LAPTOP_TEMPLATE = REPO / "bin/frame-laptop.png"
-APP_URL = os.environ.get("APP_URL", "https://app.heliumedu.com")
+CI_PREVIEW_DISTRIBUTION_COMMENT = "heliumedu-ci-frontend-app"
+APP_URL = None
 PROFILE = Path.home() / ".helium-screenshots/chrome"
 PAGE_SETTLE_SECONDS = 5
 
@@ -185,14 +192,22 @@ def wants_shot(slug):
     return True
 
 
-def confirm_capture(slug):
+def confirm_capture(slug, current):
     if slug in SETUP_NOTES:
         print(f"    {SETUP_NOTES[slug]}")
-    reply = ask(f"  → Navigate to '{slug}'. Press Enter to capture, 's' to skip, 'q' to quit: ")
+    show_current_screenshot("open", current)
+    try:
+        reply = ask(f"  → Navigate to '{slug}'. Press Enter to capture, 's' to skip, 'q' to quit: ")
+    finally:
+        show_current_screenshot("close", current)
     if reply == "s":
         print("  ↷ skipped")
         return False
     return True
+
+
+def show_current_screenshot(action, path):
+    subprocess.run([str(REPO / "bin/current-screenshot.sh"), action, str(path)], check=False)
 
 
 def has_same_pixels(image, path):
@@ -246,25 +261,30 @@ def capture_feature(browser, slug, route, width, crop_x, crop_y):
         return
     size = (width, FEATURE_SIZE[1])
     browser.open(route, size, FEATURE_SCALE)
-    if not confirm_capture(slug):
+    if slug == "grade-calculator":
+        out = FEATURE_DEST / "grade-calculator-square.png"
+    else:
+        out = FEATURE_DEST / f"{OUTPUT_NAMES.get(slug, slug)}.png"
+    if not confirm_capture(slug, out):
         return
     if slug == "grade-calculator":
         browser.emulate(size, SQUARE_SCALE)
         time.sleep(1.5)
-        save(center_crop(browser.capture(), SQUARE_CROP), FEATURE_DEST / "grade-calculator-square.png")
+        save(center_crop(browser.capture(), SQUARE_CROP), out)
         browser.emulate(size, FEATURE_SCALE)
     else:
-        save(crop(browser.capture(), crop_x, crop_y, FEATURE_CROP), FEATURE_DEST / f"{OUTPUT_NAMES.get(slug, slug)}.png")
+        save(crop(browser.capture(), crop_x, crop_y, FEATURE_CROP), out)
 
 
 def capture_share(browser, slug, route, height, crop_size):
     if not wants_shot(slug):
         return
     browser.open(route, (FEATURE_SIZE[0], height), SQUARE_SCALE)
-    if not confirm_capture(slug):
+    out = FEATURE_DEST / f"{slug}.png"
+    if not confirm_capture(slug, out):
         return
     crop_to = content_center_crop if slug == "share-import" else center_crop
-    save(crop_to(browser.capture(), crop_size), FEATURE_DEST / f"{slug}.png")
+    save(crop_to(browser.capture(), crop_size), out)
 
 
 def frame_laptop(capture):
@@ -279,10 +299,11 @@ def capture_press(browser, slug, route):
     if not wants_shot(slug):
         return
     browser.open(route, PRESS_SIZE, PRESS_SCALE)
-    if not confirm_capture(slug):
+    out = PRESS_DEST / f"helium-web-full-{slug}.png"
+    if not confirm_capture(slug, out):
         return
     capture = browser.capture()
-    save(capture, PRESS_DEST / f"helium-web-full-{slug}.png")
+    save(capture, out)
     if slug == "month-view":
         frame_laptop(capture)
 
@@ -343,6 +364,18 @@ def is_signed_out(page):
     return "/signin" in page.url or "/login" in page.url
 
 
+def ci_preview_url():
+    """The CI preview's CloudFront domain, which is kept out of this public repo."""
+    query = f"DistributionList.Items[?Comment=='{CI_PREVIEW_DISTRIBUTION_COMMENT}'].DomainName | [0]"
+    result = subprocess.run(["aws", "cloudfront", "list-distributions", "--query", query, "--output", "text"],
+                            capture_output=True, text=True)
+    domain = result.stdout.strip()
+    if result.returncode != 0 or not domain or domain == "None":
+        sys.exit("✗ Couldn't look up the CI preview's CloudFront domain with the AWS CLI. Sign in to AWS, or set "
+                 "APP_URL (e.g. APP_URL=https://app.heliumedu.com for prod).")
+    return f"https://{domain}"
+
+
 def build_og_image():
     print(f"\n{BANNER}\nRebuilding the OG image and Play feature graphic from the laptop frame ...\n{BANNER}")
     subprocess.run(["npm", "run", "build-og-image"], cwd=WWW, check=False)
@@ -357,6 +390,8 @@ def sync_onboarding():
 def main():
     if not WWW.is_dir():
         sys.exit(f"✗ www not found at {WWW}")
+    global APP_URL
+    APP_URL = os.environ.get("APP_URL") or ci_preview_url()
 
     print(f"\n\n{BANNER}\n  Web screenshots\n{BANNER}")
     print(f"App           → {APP_URL}")
