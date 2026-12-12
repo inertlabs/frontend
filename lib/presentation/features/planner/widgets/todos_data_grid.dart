@@ -502,7 +502,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
         GridColumn(
           columnName: 'meta',
           label: const SizedBox.shrink(),
-          width: TodosColumn.meta.widthForLayout(isMobile: isMobile)! - _linksCountExtent,
+          width: TodosColumn.meta.widthForLayout(isMobile: isMobile)! - LinksButton.countExtentOf(context),
           allowSorting: false,
         ),
       );
@@ -513,7 +513,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
         GridColumn(
           columnName: 'actions',
           label: const SizedBox.shrink(),
-          width: 140 + _linksCountExtent,
+          width: 140 + LinksButton.countExtentOf(context),
           allowSorting: false,
         ),
       );
@@ -521,9 +521,6 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
 
     return columns;
   }
-
-  /// The width a two-digit count adds to the links button.
-  double get _linksCountExtent => HeliumIconButton.countExtentOf(context, 88);
 
   static String _columnName(GridColumn column) => column.columnName;
 
@@ -783,7 +780,6 @@ class TodosDataSource extends BaseDataGridSource {
   PlannerItemDataSource _dataSource;
   Function(HomeworkModel) _onTap;
   Function(HomeworkModel, bool) _onToggleCompleted;
-  int _widestLinksCount = 0;
 
   TodosDataSource({
     required List<HomeworkModel> homeworks,
@@ -891,7 +887,6 @@ class TodosDataSource extends BaseDataGridSource {
     final categoriesMap = _dataSource.categoriesMap ?? {};
 
     final rows = <DataGridRow>[];
-    _widestLinksCount = 0;
     for (final (index, homework) in _homeworks.indexed) {
       try {
         final course = courses.firstWhere(
@@ -899,7 +894,6 @@ class TodosDataSource extends BaseDataGridSource {
           orElse: () => courses.isNotEmpty ? courses.first : _fallbackCourse(),
         );
         final category = categoriesMap[homework.category.id];
-        _widestLinksCount = math.max(_widestLinksCount, _linksFor(homework, course).count);
 
         final isCompleted = _dataSource.isHomeworkCompleted(homework);
 
@@ -1229,21 +1223,12 @@ class TodosDataSource extends BaseDataGridSource {
     final links = _linksFor(homework, course);
     if (!links.isEmpty) {
       buttons.add(
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth:
-                HoverTapTarget.extentOf(_context) +
-                (_widestLinksCount > 1 ? HeliumIconButton.countExtentOf(_context, _widestLinksCount) : 0),
-          ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LinksButton(
-              items: links,
-              source: OutboundLinkSource.todosLinks,
-              userSettings: userSettings,
-              color: _context.colorScheme.onSurface,
-            ),
-          ),
+        LinksButton(
+          items: links,
+          source: OutboundLinkSource.todosLinks,
+          userSettings: userSettings,
+          color: _context.colorScheme.onSurface,
+          reservesCountWidth: true,
         ),
       );
     }
