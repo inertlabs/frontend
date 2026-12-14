@@ -40,7 +40,7 @@ class LinksButton extends StatelessWidget {
   final UserSettingsModel? userSettings;
   final Color color;
 
-  /// Keeps room for a two-digit count, so buttons beside it line up across rows.
+  /// Keeps room for a one-digit count, so buttons beside it line up across rows.
   final bool reservesCountWidth;
 
   const LinksButton({
@@ -52,8 +52,8 @@ class LinksButton extends StatelessWidget {
     this.reservesCountWidth = false,
   });
 
-  /// The width a two-digit count adds to the button.
-  static double countExtentOf(BuildContext context) => HeliumIconButton.countExtentOf(context, 88);
+  /// The width a one-digit count adds to the button.
+  static double countExtentOf(BuildContext context) => HeliumIconButton.countExtentOf(context, 8);
 
   @override
   Widget build(BuildContext context) {
