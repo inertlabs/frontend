@@ -400,10 +400,16 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
       children: [
         for (final attachment in attachments) _buildAttachmentCard(context, attachment),
         for (final (index, group) in _pulledThroughGroups.indexed) ...[
-          if (group.title case final title?)
+          if (group.heading case final heading?)
             Padding(
               padding: EdgeInsets.only(top: attachments.isEmpty && index == 0 ? 0 : 12, bottom: 12),
-              child: Text(title, style: AppStyles.headingText(context)),
+              child: Row(
+                children: [
+                  Icon(heading.icon, size: 20, color: heading.iconColor),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(heading.title, style: AppStyles.headingText(context))),
+                ],
+              ),
             ),
           for (final attachment in group.attachments) _buildAttachmentCard(context, attachment, canDelete: false),
         ],

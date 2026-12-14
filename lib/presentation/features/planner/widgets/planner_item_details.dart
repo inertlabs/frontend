@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_route.dart';
+import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/data/models/dropdown_item_model.dart';
@@ -56,6 +57,7 @@ import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
+import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
@@ -139,10 +141,13 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   RecurrenceDraft? _recurrence = const RecurrenceDraft();
   RecurrenceDraft? _originalRecurrence = const RecurrenceDraft();
   String? _originalRecurrenceRule;
+  final ScrollController _scrollController = ScrollController();
+  String? _linkedScroll;
 
   @override
   void initState() {
     super.initState();
+    _linkedScroll = linkedScroll(router.activeLocation);
 
     _eventId = widget.eventId;
     _homeworkId = widget.homeworkId;
@@ -210,6 +215,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   void dispose() {
     _titleFocusNode.dispose();
     _notesFocusNode.dispose();
+    _scrollController.dispose();
     formController.dispose();
     super.dispose();
   }
@@ -269,6 +275,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       children: [
         Expanded(
           child: HeliumFullScreenScrollView(
+            controller: _scrollController,
             keyboardDismissBehavior: PlatformBehavior.keyboardDismissBehavior,
             child: Form(
               key: formController.formKey,
@@ -1125,6 +1132,10 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       _error = null;
       isLoading = false;
     });
+    if (_linkedScroll case final scroll?) {
+      _linkedScroll = null;
+      jumpToLinkedScroll(_scrollController, scroll);
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

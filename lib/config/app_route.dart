@@ -106,41 +106,34 @@ class MobileWebBypass {
 /// - Linked-entity params on /notebook create a note pre-linked to the
 ///   homework/event/resource specified.
 class DeepLinkParam {
-  // Parent-entity param; meaning depends on the current route
   static const String id = 'id';
 
-  // Note-link query params on `/notebook/new` — pre-link the new note
-  // to an existing entity. Lives in the URL so the link survives browser
-  // refresh; non-routing metadata, not a dialog-routing trigger.
   static const String linkHomeworkId = 'linkHomeworkId';
   static const String linkEventId = 'linkEventId';
   static const String linkResourceId = 'linkResourceId';
   static const String linkCourseId = 'linkCourseId';
 
-  // Modifiers (apply to whichever entity param is present)
   static const String tab = 'tab';
 
-  // /planner: anchor the calendar's initial display date (YYYY-MM-DD)
   static const String date = 'date';
 
-  // /planner: open a view (a `PlannerView` name) and show only the given statuses (comma-separated
-  // `PlannerFilterStatus` names), class (`course` ID) and categories (`category` titles, repeated) for that visit
   static const String view = 'view';
   static const String status = 'status';
   static const String course = 'course';
   static const String category = 'category';
 
-  // /settings/preferences: scroll to a section (`grades`)
+  static const String page = 'page';
+
+  static const String scroll = 'scroll';
+
   static const String section = 'section';
 
-  // Planner item and class dialogs: `reminder` when a tapped reminder notification opened them
   static const String source = 'source';
   static const String reminderSource = 'reminder';
 
-  static bool isFromReminder(Uri uri) => uri.queryParameters[source] == reminderSource;
-
-  // Planner item dialog: the start (UTC ISO 8601) of the repeating item's occurrence to open
   static const String occurrence = 'occurrence';
+
+  static bool isFromReminder(Uri uri) => uri.queryParameters[source] == reminderSource;
 
   static DateTime? occurrenceFrom(Uri uri) => switch (uri.queryParameters[occurrence]) {
     final value? => DateTime.tryParse(value),

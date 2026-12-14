@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/utils/app_globals.dart';
+import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:logging/logging.dart';
@@ -15,6 +17,7 @@ final _log = Logger('presentation.components');
 /// - Null values are treated as maximum; last when ascending, first when descending.
 /// - Empty strings are treated as maximum; last when ascending, first when descending.
 /// - All other values sort via [Comparable.compareTo].
+/// - Ties are ordered by [rowKeyColumnNames].
 ///
 /// Cell values should be stored as sortable types (lowercase strings for
 /// case-insensitive text sorting, numeric values for grades, etc.).
@@ -30,38 +33,76 @@ mixin SortableDataGridSource on DataGridSource {
     final ascending = sortColumn.sortDirection == DataGridSortDirection.ascending;
 
     rows.sort((a, b) {
-      final cellA = a.getCells().firstWhere(
-        (c) => c.columnName == sortColumn.name,
-        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
-      );
-      final cellB = b.getCells().firstWhere(
-        (c) => c.columnName == sortColumn.name,
-        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
-      );
-
-      final valueA = cellA.value;
-      final valueB = cellB.value;
-
-      // Null and empty strings are treated as maximum: last ascending, first descending
-      if (valueA == null && valueB == null) return 0;
-      if (valueA == null) return ascending ? 1 : -1;
-      if (valueB == null) return ascending ? -1 : 1;
-
-      if (valueA is String && valueB is String) {
-        if (valueA.isEmpty && valueB.isEmpty) return 0;
-        if (valueA.isEmpty) return ascending ? 1 : -1;
-        if (valueB.isEmpty) return ascending ? -1 : 1;
-      }
-
-      int comparison = 0;
-      if (valueA is String && valueB is String) {
-        comparison = Sort.compareNatural(valueA, valueB);
-      } else if (valueA is Comparable && valueB is Comparable) {
-        comparison = valueA.compareTo(valueB);
-      }
-
-      return ascending ? comparison : -comparison;
+      final comparison = _compareSortValues(_valueOf(a, sortColumn.name), _valueOf(b, sortColumn.name), ascending);
+      return comparison != 0 ? comparison : _compareTieBreak(a, b);
     });
+  }
+
+  /// The columns that together identify a row; ties in the sort column are ordered by them, ascending.
+  List<String> get rowKeyColumnNames;
+
+  int _compareSortValues(Object? valueA, Object? valueB, bool ascending) {
+    // Null and empty strings are treated as maximum: last ascending, first descending
+    if (valueA == null && valueB == null) return 0;
+    if (valueA == null) return ascending ? 1 : -1;
+    if (valueB == null) return ascending ? -1 : 1;
+
+    if (valueA is String && valueB is String) {
+      if (valueA.isEmpty && valueB.isEmpty) return 0;
+      if (valueA.isEmpty) return ascending ? 1 : -1;
+      if (valueB.isEmpty) return ascending ? -1 : 1;
+    }
+
+    int comparison = 0;
+    if (valueA is String && valueB is String) {
+      comparison = Sort.compareNatural(valueA, valueB);
+    } else if (valueA is Comparable && valueB is Comparable) {
+      comparison = valueA.compareTo(valueB);
+    }
+
+    return ascending ? comparison : -comparison;
+  }
+
+  int _compareTieBreak(DataGridRow a, DataGridRow b) {
+    for (final columnName in rowKeyColumnNames) {
+      final comparison = (_valueOf(a, columnName) as Comparable).compareTo(_valueOf(b, columnName));
+      if (comparison != 0) return comparison;
+    }
+    return 0;
+  }
+
+  static Object? _valueOf(DataGridRow row, String columnName) => row
+      .getCells()
+      .firstWhere(
+        (c) => c.columnName == columnName,
+        orElse: () => const DataGridCell<String>(columnName: '', value: ''),
+      )
+      .value;
+}
+
+/// The page ([DeepLinkParam.page]) and scroll position ([linkedScroll]) a link opens a table on. Each link is its
+/// own, applied once.
+class DataGridLink {
+  final int? page;
+  final String? scroll;
+  bool _isApplied = false;
+
+  DataGridLink._({this.page, this.scroll});
+
+  static DataGridLink? read(Uri uri) {
+    final page = switch (int.tryParse(uri.queryParameters[DeepLinkParam.page] ?? '')) {
+      final page? when page >= 1 => page,
+      _ => null,
+    };
+    final scroll = linkedScroll(uri);
+    if (page == null && scroll == null) return null;
+    return DataGridLink._(page: page, scroll: scroll);
+  }
+
+  /// True the first time only.
+  bool claim() {
+    if (_isApplied) return false;
+    return _isApplied = true;
   }
 }
 
@@ -71,6 +112,7 @@ mixin SortableDataGridSource on DataGridSource {
 abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
   final DataGridController gridController = DataGridController();
   final GlobalKey gridKey = GlobalKey();
+  final ScrollController verticalScrollController = ScrollController();
   final ColumnSizer columnSizer = ColumnSizer()
     ..iconsOuterPadding = const EdgeInsets.only(left: 4, right: AppConstants.tableCellInset - 1);
   PrintableAreaScope? printableAreaScope;
@@ -95,6 +137,7 @@ abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
     printableAreaScope?.unregisterHintsProvider(_pdfPageBreakHintsProvider);
     PrintableArea.capturing.removeListener(_onCapturingChanged);
     gridController.dispose();
+    verticalScrollController.dispose();
     super.dispose();
   }
 
@@ -107,6 +150,13 @@ abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
   ) async {
     unawaited(Feedback.forTap(context));
     if (!await confirmDelete()) source.notifyListeners();
+  }
+
+  /// Shows [link]'s page with [showPage], then its scroll position, unless it was already applied.
+  void applyLink(DataGridLink? link, void Function(int page) showPage) {
+    if (link == null || !link.claim()) return;
+    if (link.page case final page?) showPage(page);
+    if (link.scroll case final scroll?) jumpToLinkedScroll(verticalScrollController, scroll);
   }
 
   void _onCapturingChanged() => setState(() {});

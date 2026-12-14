@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/build_config.dart';
 import 'package:heliumapp/utils/platform_support_stub.dart'
     if (dart.library.js_interop) 'package:heliumapp/utils/platform_support_web.dart'
     as support;
@@ -72,8 +73,9 @@ class PlatformBehavior {
       Responsive.useCompactLayout(context) || (!isDesktopHost && Responsive.isPortraitTablet(context));
 
   /// Focusing a field on open raises the on-screen keyboard on native touch
-  /// devices, covering the form before the user has chosen to type.
-  static bool get autofocusesOnOpen => kIsWeb || !support.hasTouchInput;
+  /// devices, covering the form before the user has chosen to type. Screenshot
+  /// builds don't, so no caret shows and a link's scroll position holds.
+  static bool get autofocusesOnOpen => !BuildConfig.isScreenshotBuild && (kIsWeb || !support.hasTouchInput);
 
   /// Printing is triggered by the Cmd+P / Ctrl+P shortcut.
   static bool get supportsPrintShortcut => kIsWeb || isDesktopHost;

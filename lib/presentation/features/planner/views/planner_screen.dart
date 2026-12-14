@@ -11,6 +11,7 @@ import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/config/build_config.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/cache_service.dart';
 import 'package:heliumapp/core/day_change_service.dart';
@@ -85,6 +86,7 @@ import 'package:heliumapp/presentation/features/planner/widgets/planner_mobile_m
 import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
+import 'package:heliumapp/presentation/ui/components/base_data_grid.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_search_field.dart';
 import 'package:heliumapp/presentation/ui/components/links_menu.dart';
@@ -206,6 +208,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
 
   final GlobalKey _todayButtonKey = GlobalKey();
   final GlobalKey<TodosDataGridState> _todosDataGridKey = GlobalKey();
+  DataGridLink? _todosLink;
 
   final List<CalendarView> _allowedViews = [
     CalendarView.month,
@@ -364,7 +367,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
     if (uri.path != AppRoute.plannerScreen) return false;
     final dateParam = uri.queryParameters[DeepLinkParam.date];
     if (dateParam == null) return false;
-    final parsed = DateTime.tryParse('${dateParam}T00:00:00');
+    final parsed = DateTime.tryParse('${dateParam}T09:00:00');
     if (parsed == null) return false;
     _jumpToDate(parsed, offsetForVisibility: true);
     return true;
@@ -377,7 +380,8 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
         .map((name) => statusNames[name.trim()]?.value)
         .nonNulls
         .toSet();
-    if (view == null && statuses.isEmpty) return;
+    final todosLink = DataGridLink.read(uri);
+    if (view == null && statuses.isEmpty && todosLink == null) return;
     final courseId = int.tryParse(uri.queryParameters[DeepLinkParam.course] ?? '');
     final categories = uri.queryParametersAll[DeepLinkParam.category] ?? const <String>[];
     setState(() {
@@ -385,6 +389,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
       if (statuses.isNotEmpty) {
         _plannerItemDataSource!.showOnly(statuses, courseId: courseId, categories: categories);
       }
+      if (_currentView == PlannerView.todos) _todosLink = todosLink;
     });
   }
 
@@ -393,8 +398,8 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
   void _consumeDeepLink() {
     final uri = router.routerDelegate.currentConfiguration.uri;
     if (uri.path != AppRoute.plannerScreen || uri.queryParameters.isEmpty) return;
-    _applyDateDeepLink();
     _applyViewDeepLink(uri);
+    _applyDateDeepLink();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && router.routerDelegate.currentConfiguration.uri == uri) {
         router.replace(AppRoute.plannerScreen);
@@ -941,7 +946,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
           controller: _calendarController,
           headerHeight: 0,
           selectionDecoration: PrintableArea.capturing.value ? const BoxDecoration() : null,
-          showCurrentTimeIndicator: true,
+          showCurrentTimeIndicator: !BuildConfig.isScreenshotBuild,
           showWeekNumber: _currentView != PlannerView.threeDay && !usesCustomWeekColumn && showWeekNumbers,
           allowDragAndDrop: PlatformBehavior.allowsDragAndDropByDefault || userSettings.dragAndDropOnMobile,
           dragAndDropSettings: DragAndDropSettings(
@@ -968,12 +973,13 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
                 context,
               ).copyWith(color: HeliumColors.highestContrastTextColor(context.colorScheme.primary)),
               backgroundColor: context.colorScheme.primary,
-              height: 90,
+              height: BuildConfig.isScreenshotBuild ? 0 : 90,
             ),
             weekHeaderSettings: WeekHeaderSettings(
               weekTextStyle: AppStyles.standardBodyText(
                 context,
               ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: 0.7)),
+              height: BuildConfig.isScreenshotBuild ? 0 : 30,
             ),
             dayHeaderSettings: DayHeaderSettings(
               dateTextStyle: AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.onSurface),
@@ -2249,7 +2255,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
   }
 
   void _openDayPopOutDialog(DateTime? date) {
-    if (date == null || Responsive.isMobile(context)) return;
+    if (date == null) return;
 
     showDialog(
       context: context,
@@ -2584,6 +2590,7 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
       onTap: _openPlannerItem,
       onToggleCompleted: _onToggleCompleted,
       onDelete: _deletePlannerItem,
+      link: _todosLink,
     );
   }
 }

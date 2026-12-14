@@ -99,6 +99,7 @@ class TodosDataGrid extends StatefulWidget {
   final Function(HomeworkModel) onTap;
   final Function(HomeworkModel, bool) onToggleCompleted;
   final Future<bool> Function(BuildContext, HomeworkModel) onDelete;
+  final DataGridLink? link;
 
   const TodosDataGrid({
     super.key,
@@ -106,6 +107,7 @@ class TodosDataGrid extends StatefulWidget {
     required this.onTap,
     required this.onToggleCompleted,
     required this.onDelete,
+    this.link,
   });
 
   @override
@@ -143,6 +145,10 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
     super.didUpdateWidget(oldWidget);
     if (!_isInitialized) {
       _initializeData();
+    } else if (!identical(widget.link, oldWidget.link)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyLink();
+      });
     }
   }
 
@@ -502,7 +508,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
         GridColumn(
           columnName: 'meta',
           label: const SizedBox.shrink(),
-          width: TodosColumn.meta.widthForLayout(isMobile: isMobile)! - _linksCountExtent,
+          width: TodosColumn.meta.widthForLayout(isMobile: isMobile)! - LinksButton.countExtentOf(context),
           allowSorting: false,
         ),
       );
@@ -513,7 +519,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
         GridColumn(
           columnName: 'actions',
           label: const SizedBox.shrink(),
-          width: 140 + _linksCountExtent,
+          width: 140 + LinksButton.countExtentOf(context),
           allowSorting: false,
         ),
       );
@@ -521,9 +527,6 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
 
     return columns;
   }
-
-  /// The width a two-digit count adds to the links button.
-  double get _linksCountExtent => HeliumIconButton.countExtentOf(context, 88);
 
   static String _columnName(GridColumn column) => column.columnName;
 
@@ -610,6 +613,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
           columnSizer: columnSizer,
           source: _dataSource,
           controller: gridController,
+          verticalScrollController: verticalScrollController,
           columnWidthMode: ColumnWidthMode.fill,
           headerRowHeight: 40,
           rowHeight: 50,
@@ -730,6 +734,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
           _isInitialized = true;
         });
       }
+      _applyLink();
     } finally {
       _isInitializing = false;
     }
@@ -749,6 +754,13 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
       _log.info('Date window from ${courseGroups.length} course groups: ${window.from} to ${window.to}');
       await dataSource.handleLoadMore(window.from, window.to);
     }
+  }
+
+  void _applyLink() => applyLink(widget.link, _showPage);
+
+  void _showPage(int page) {
+    _currentPage = page;
+    _syncPagerAndRefresh();
   }
 
   void _syncPagerAndRefresh({bool markInitialized = false}) {
@@ -783,7 +795,6 @@ class TodosDataSource extends BaseDataGridSource {
   PlannerItemDataSource _dataSource;
   Function(HomeworkModel) _onTap;
   Function(HomeworkModel, bool) _onToggleCompleted;
-  int _widestLinksCount = 0;
 
   TodosDataSource({
     required List<HomeworkModel> homeworks,
@@ -799,6 +810,9 @@ class TodosDataSource extends BaseDataGridSource {
     sortedColumns.add(const SortColumnDetails(name: 'due', sortDirection: DataGridSortDirection.ascending));
     _rebuildRows();
   }
+
+  @override
+  List<String> get rowKeyColumnNames => const ['_id', 'due'];
 
   @override
   void sortDataGridRows(List<DataGridRow> rows) {
@@ -888,7 +902,6 @@ class TodosDataSource extends BaseDataGridSource {
     final categoriesMap = _dataSource.categoriesMap ?? {};
 
     final rows = <DataGridRow>[];
-    _widestLinksCount = 0;
     for (final (index, homework) in _homeworks.indexed) {
       try {
         final course = courses.firstWhere(
@@ -896,7 +909,6 @@ class TodosDataSource extends BaseDataGridSource {
           orElse: () => courses.isNotEmpty ? courses.first : _fallbackCourse(),
         );
         final category = categoriesMap[homework.category.id];
-        _widestLinksCount = math.max(_widestLinksCount, _linksFor(homework, course).count);
 
         final isCompleted = _dataSource.isHomeworkCompleted(homework);
 
@@ -916,6 +928,7 @@ class TodosDataSource extends BaseDataGridSource {
         rows.add(
           DataGridRow(
             cells: [
+              DataGridCell<int>(columnName: '_id', value: homework.id),
               DataGridCell<int>(columnName: 'completed', value: isCompleted ? 1 : 0),
               DataGridCell<String>(columnName: 'title', value: homework.title.toLowerCase()),
               DataGridCell<DateTime>(columnName: 'due', value: homework.start),
@@ -1177,17 +1190,13 @@ class TodosDataSource extends BaseDataGridSource {
     }
     final linkedNoteId = homework.notes.isNotEmpty ? homework.notes.first.id : null;
     const metaIconSize = 14.0;
-    final hoverOverhang = (HoverTapTarget.extentOf(_context) - metaIconSize) / 2;
-    return Container(
-      padding: EdgeInsets.only(
-        left: math.max(AppConstants.tableCellInset, hoverOverhang),
-        right: AppConstants.tableCellInset,
-      ),
-      alignment: Alignment.centerLeft,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
       child: PlannerItemMetaRow(
         plannerItem: homework,
         userSettings: userSettings,
         iconSize: metaIconSize,
+        leadingInset: math.max(AppConstants.tableCellInset, HoverTapTarget.overhangOf(_context, metaIconSize)),
         showReminders: false,
         showRecurrence: false,
         pulledThroughAttachmentCount: pulledThroughCount,
@@ -1229,21 +1238,12 @@ class TodosDataSource extends BaseDataGridSource {
     final links = _linksFor(homework, course);
     if (!links.isEmpty) {
       buttons.add(
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth:
-                HoverTapTarget.extentOf(_context) +
-                (_widestLinksCount > 1 ? HeliumIconButton.countExtentOf(_context, _widestLinksCount) : 0),
-          ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LinksButton(
-              items: links,
-              source: OutboundLinkSource.todosLinks,
-              userSettings: userSettings,
-              color: _context.colorScheme.onSurface,
-            ),
-          ),
+        LinksButton(
+          items: links,
+          source: OutboundLinkSource.todosLinks,
+          userSettings: userSettings,
+          color: _context.colorScheme.onSurface,
+          reservesCountWidth: true,
         ),
       );
     }

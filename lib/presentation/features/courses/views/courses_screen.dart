@@ -101,6 +101,7 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
   final Map<int, int> _categoryCounts = {};
   final Map<int, int> _categoryToCourse = {};
   final Map<int, List<AttachmentModel>> _attachmentsByCourse = {};
+  final Map<int, List<AttachmentModel>> _attachmentsByResource = {};
   final Map<int, NoteModel> _notesMap = {}; // courseId -> Note
   final Map<int, int> _reminderCounts = {};
   final Map<int, int> _reminderToCourse = {};
@@ -342,14 +343,13 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
           if (state is AttachmentsCreated) {
             setState(() {
               for (final attachment in state.attachments) {
-                if (attachment.course case final courseId?) {
-                  _attachmentsByCourse.putIfAbsent(courseId, () => []).add(attachment);
-                }
+                _addAttachment(attachment);
               }
             });
-          } else if (state is AttachmentDeleted && state.courseId != null) {
+          } else if (state is AttachmentDeleted) {
             setState(() {
               _attachmentsByCourse[state.courseId]?.removeWhere((attachment) => attachment.id == state.id);
+              _attachmentsByResource[state.resourceId]?.removeWhere((attachment) => attachment.id == state.id);
             });
           }
         },
@@ -544,11 +544,8 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
       }
 
       _attachmentsByCourse.clear();
-      for (final attachment in state.attachments) {
-        if (attachment.course case final courseId?) {
-          _attachmentsByCourse.putIfAbsent(courseId, () => []).add(attachment);
-        }
-      }
+      _attachmentsByResource.clear();
+      state.attachments.forEach(_addAttachment);
 
       _reminderCounts.clear();
       _reminderToCourse.clear();
@@ -567,13 +564,27 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
     });
   }
 
+  void _addAttachment(AttachmentModel attachment) {
+    if (attachment.course case final courseId?) {
+      _attachmentsByCourse.putIfAbsent(courseId, () => []).add(attachment);
+    } else if (attachment.resource case final resourceId?) {
+      _attachmentsByResource.putIfAbsent(resourceId, () => []).add(attachment);
+    }
+  }
+
   int? _selectableGroupId(int? candidate) =>
       _courseGroups.any((g) => g.id == candidate) ? candidate : CourseGroupHelpers.currentGroupId(_courseGroups);
 
   Widget _buildCourseCard(BuildContext context, CourseModel course) {
     final categoryCount = _categoryCounts[course.id] ?? 0;
-    final attachments = _attachmentsByCourse[course.id] ?? const <AttachmentModel>[];
-    final attachmentCount = attachments.length;
+    final resources = _resourcesByCourse[course.id] ?? const <ResourceModel>[];
+    final attachmentGroups = AttachmentGroups.forCourse(
+      course.id,
+      [...?_attachmentsByCourse[course.id], for (final resource in resources) ...?_attachmentsByResource[resource.id]],
+      resources: resources,
+      resourceColor: userSettings.resourceColor,
+    );
+    final attachmentCount = attachmentGroups.fold(0, (count, group) => count + group.attachments.length);
     final reminderCount = _reminderCounts[course.id] ?? 0;
     final gradeScaleLabel = GradeHelper.gradeScaleLabelFor(
       course,
@@ -596,15 +607,21 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                   ),
                   CourseCardLinks(
                     teacherEmail: course.teacherEmail,
-                    links: LinksMenuItems(
-                      classWebsite: course.website,
-                      classColor: course.color,
-                      resources: _resourcesByCourse[course.id] ?? [],
-                    ),
+                    links: LinksMenuItems(classWebsite: course.website, classColor: course.color, resources: resources),
                     emailSource: OutboundLinkSource.classCardEmail,
                     linksSource: OutboundLinkSource.classCardLinks,
                     userSettings: userSettings,
                   ),
+                  if (attachmentCount > 0) ...[
+                    const SizedBox(width: 8),
+                    PrintHidden(
+                      child: AttachmentsButton(
+                        count: attachmentCount,
+                        onPressed: (anchorContext) =>
+                            showAttachmentsMenu(context, anchorContext: anchorContext, groups: attachmentGroups),
+                      ),
+                    ),
+                  ],
                   if (PlatformBehavior.showItemActions(context)) ...[
                     const SizedBox(width: 8),
                     PrintHidden(
@@ -665,16 +682,6 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
                           icon: Icons.table_rows_outlined,
                           text: gradeScaleLabel,
                           tooltip: AppLocalizations.of(context).coursesGradeScaleTooltip,
-                        ),
-                      ],
-                      if (attachmentCount > 0) ...[
-                        AttachmentCountButton(
-                          count: attachmentCount,
-                          onPressed: (anchorContext) => showAttachmentsMenu(
-                            context,
-                            anchorContext: anchorContext,
-                            groups: AttachmentGroups.forCourse(course.id, attachments),
-                          ),
                         ),
                       ],
                     ],

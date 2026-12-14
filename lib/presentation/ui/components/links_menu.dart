@@ -40,10 +40,33 @@ class LinksButton extends StatelessWidget {
   final UserSettingsModel? userSettings;
   final Color color;
 
-  const LinksButton({super.key, required this.items, this.source, this.userSettings, required this.color});
+  /// Keeps room for a two-digit count, so buttons beside it line up across rows.
+  final bool reservesCountWidth;
+
+  const LinksButton({
+    super.key,
+    required this.items,
+    this.source,
+    this.userSettings,
+    required this.color,
+    this.reservesCountWidth = false,
+  });
+
+  /// The width a two-digit count adds to the button.
+  static double countExtentOf(BuildContext context) => HeliumIconButton.countExtentOf(context, 88);
 
   @override
   Widget build(BuildContext context) {
+    final button = _buildButton(context);
+    if (!reservesCountWidth) return button;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minWidth: HoverTapTarget.extentOf(context) + countExtentOf(context)),
+      child: Align(alignment: AlignmentDirectional.centerStart, child: button),
+    );
+  }
+
+  Widget _buildButton(BuildContext context) {
     final soleLink = items.soleLink;
     final l10n = AppLocalizations.of(context);
     return Builder(

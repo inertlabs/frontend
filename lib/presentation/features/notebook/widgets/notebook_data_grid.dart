@@ -75,6 +75,7 @@ class NotebookDataGrid extends StatefulWidget {
   final bool hasAnyNotes;
   final String emptyMessage;
   final Widget? emptyAction;
+  final DataGridLink? link;
 
   const NotebookDataGrid({
     super.key,
@@ -88,6 +89,7 @@ class NotebookDataGrid extends StatefulWidget {
     this.hasAnyNotes = false,
     required this.emptyMessage,
     this.emptyAction,
+    this.link,
   });
 
   @override
@@ -103,6 +105,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
     super.initState();
     _dataSource = _buildDataSource();
     _dataSource.updatePagination(currentPage: _currentPage, itemsPerPage: widget.rowsPerPage);
+    if (!widget.isLoading) _applyLinkAfterFrame();
   }
 
   @override
@@ -126,6 +129,21 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
     if (oldWidget.rowsPerPage != widget.rowsPerPage) {
       _dataSource.updatePagination(currentPage: _currentPage, itemsPerPage: widget.rowsPerPage);
     }
+    if (!widget.isLoading && (oldWidget.isLoading || !identical(oldWidget.link, widget.link))) {
+      _applyLinkAfterFrame();
+    }
+  }
+
+  void _applyLinkAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) applyLink(widget.link, _showPage);
+    });
+  }
+
+  void _showPage(int page) {
+    _currentPage = page;
+    _dataSource.updatePagination(currentPage: page, itemsPerPage: widget.rowsPerPage);
+    setState(() {});
   }
 
   @override
@@ -232,6 +250,7 @@ class _NotebookDataGridState extends BaseDataGridState<NotebookDataGrid> {
           columnSizer: columnSizer,
           source: _dataSource,
           controller: gridController,
+          verticalScrollController: verticalScrollController,
           columnWidthMode: ColumnWidthMode.fill,
           headerRowHeight: 40,
           rowHeight: 50,
@@ -420,6 +439,9 @@ class NotesDataSource extends BaseDataGridSource {
   }
 
   @override
+  List<String> get rowKeyColumnNames => const ['_id'];
+
+  @override
   DataGridRowAdapter? buildRow(DataGridRow row) {
     try {
       final courseColor =
@@ -530,6 +552,7 @@ class NotesDataSource extends BaseDataGridSource {
         rows.add(
           DataGridRow(
             cells: [
+              DataGridCell<int>(columnName: '_id', value: note.id),
               DataGridCell<String>(columnName: 'title', value: note.title.toLowerCase()),
               DataGridCell<DateTime?>(columnName: 'due', value: note.linkedEntityDue),
               DataGridCell<String>(columnName: 'linkedTo', value: note.linkedEntityTitle?.toLowerCase() ?? ''),

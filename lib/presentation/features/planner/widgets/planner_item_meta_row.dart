@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
@@ -19,6 +20,7 @@ class PlannerItemMetaRow extends StatelessWidget {
   final TextStyle countTextStyle;
   final double iconSize;
   final double groupGap;
+  final double leadingInset;
   final VoidCallback? onOpenInNotebook;
 
   final int pulledThroughAttachmentCount;
@@ -41,6 +43,7 @@ class PlannerItemMetaRow extends StatelessWidget {
     required this.countTextStyle,
     this.iconSize = 14,
     this.groupGap = 12,
+    this.leadingInset = 0,
     this.onOpenInNotebook,
     this.pulledThroughAttachmentCount = 0,
     this.onOpenAttachments,
@@ -132,24 +135,38 @@ class PlannerItemMetaRow extends StatelessWidget {
     }
 
     final visible = maxEntries == null ? entries : entries.take(maxEntries!).toList();
-    double startPadding(int i) => i > 0 && visible[i].action != null ? groupGap / 2 : 0;
-    double endPadding(int i) => i < visible.length - 1 && visible[i].action != null ? groupGap / 2 : 0;
-    final verticalPadding = math.max(0.0, (HoverTapTarget.extentOf(context) - iconSize) / 2);
+    final sizes = [for (final entry in visible) _visualSizeOf(context, entry)];
+    final overhangs = [
+      for (var i = 0; i < visible.length; i++)
+        visible[i].action == null ? 0.0 : HoverTapTarget.overhangOf(context, sizes[i].width),
+    ];
 
     final children = <Widget>[];
     for (var i = 0; i < visible.length; i++) {
-      if (i > 0) {
-        children.add(SizedBox(width: groupGap - endPadding(i - 1) - startPadding(i)));
-      }
+      final spaceBefore = i == 0 ? leadingInset : math.max(groupGap, overhangs[i - 1] + overhangs[i]);
+      final spacer = spaceBefore - overhangs[i] - (i == 0 ? 0 : overhangs[i - 1]);
+      if (spacer > 0) children.add(SizedBox(width: spacer));
+      final verticalOverhang = visible[i].action == null ? 0.0 : HoverTapTarget.overhangOf(context, sizes[i].height);
       children.add(
         _buildEntry(
           visible[i],
-          hitPadding: EdgeInsets.fromLTRB(startPadding(i), verticalPadding, endPadding(i), verticalPadding),
+          hitPadding: EdgeInsets.fromLTRB(overhangs[i], verticalOverhang, overhangs[i], verticalOverhang),
         ),
       );
     }
 
     return Row(mainAxisSize: MainAxisSize.min, children: children);
+  }
+
+  Size _visualSizeOf(BuildContext context, _MetaEntry entry) {
+    if (entry.count == null) return Size.square(iconSize);
+    final countSize = HeliumText.measure(
+      '${entry.count}',
+      countTextStyle,
+      MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    );
+    return Size(iconSize + 4 + countSize.width, math.max(iconSize, countSize.height));
   }
 
   Widget _buildEntry(_MetaEntry entry, {required EdgeInsets hitPadding}) {

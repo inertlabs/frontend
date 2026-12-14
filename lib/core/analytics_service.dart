@@ -1,6 +1,7 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:heliumapp/config/build_config.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('analytics');
@@ -10,7 +11,8 @@ class AnalyticsService {
 
   bool _isStaff = false;
 
-  bool get isEnabled => !kDebugMode && !kProfileMode && !_isStaff && Firebase.apps.isNotEmpty;
+  bool get isEnabled =>
+      !kDebugMode && !kProfileMode && !BuildConfig.isScreenshotBuild && !_isStaff && Firebase.apps.isNotEmpty;
 
   bool _isInitialized = false;
 

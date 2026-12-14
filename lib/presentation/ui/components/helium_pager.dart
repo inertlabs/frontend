@@ -73,6 +73,7 @@ class HeliumPager extends StatelessWidget {
 
   Widget _buildPagination(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
+    final showPreviousNext = !isMobile && !Responsive.isNarrowTablet(context);
 
     return Row(
       children: [
@@ -85,7 +86,7 @@ class HeliumPager extends StatelessWidget {
           visualDensity: context.theme.visualDensity,
           style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         ),
-        if (!isMobile) ...[
+        if (showPreviousNext) ...[
           const SizedBox(width: 8),
           IconButton(
             onPressed: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
@@ -100,7 +101,7 @@ class HeliumPager extends StatelessWidget {
         const SizedBox(width: 8),
         ..._buildPageNumbers(context, isMobile),
         const SizedBox(width: 8),
-        if (!isMobile) ...[
+        if (showPreviousNext) ...[
           IconButton(
             onPressed: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
             icon: Icon(Icons.chevron_right, semanticLabel: MaterialLocalizations.of(context).nextPageTooltip),
@@ -129,9 +130,12 @@ class HeliumPager extends StatelessWidget {
     final List<Widget> items = [];
 
     if (isMobile) {
-      // On mobile: show up to 3 pages centered around current, no ellipsis
-      final maxVisible = Responsive.isSlimMobile(context) ? 2 : 3;
-      final int start = (currentPage - 1).clamp(1, (totalPages - maxVisible + 1).clamp(1, totalPages));
+      final maxVisible = Responsive.isSlimMobile(context)
+          ? 2
+          : Responsive.isWideMobile(context)
+          ? 5
+          : 3;
+      final int start = (currentPage - maxVisible ~/ 2).clamp(1, (totalPages - maxVisible + 1).clamp(1, totalPages));
       final int end = (start + maxVisible - 1).clamp(1, totalPages);
       for (int i = start; i <= end; i++) {
         items.add(_buildPageButton(context, i));

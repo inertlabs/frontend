@@ -63,8 +63,9 @@ class HeliumMenuContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final frame = _buildFrame(context);
+    if (Responsive.isMobile(context)) return SizedBox(width: double.infinity, child: frame);
     final width = this.width;
-    if (width == null || Responsive.isMobile(context)) return frame;
+    if (width == null) return frame;
     return SizedBox(width: width, child: frame);
   }
 

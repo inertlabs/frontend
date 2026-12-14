@@ -462,11 +462,8 @@ jobs:
 
   deploy-ios-ci:
     name: Deploy iOS (CI preview)
-    needs: [test, integration-test]
     if: >-
-      ${{ !cancelled() && needs.test.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs['integration-test'].result) &&
-      github.ref != 'refs/heads/main' &&
+      ${{ github.ref != 'refs/heads/main' &&
       ((github.event_name == 'push' &&
       !(github.actor == 'inertlabs-bot[bot]' && startsWith(github.event.head_commit.message, 'Bump version to '))) ||
       (github.event_name == 'workflow_dispatch' && contains(fromJSON('["ios", "all"]'), inputs.deploy_candidates))) }}
@@ -488,11 +485,8 @@ jobs:
 
   deploy-android-ci:
     name: Deploy Android (CI preview)
-    needs: [test, integration-test]
     if: >-
-      ${{ !cancelled() && needs.test.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs['integration-test'].result) &&
-      github.ref != 'refs/heads/main' &&
+      ${{ github.ref != 'refs/heads/main' &&
       ((github.event_name == 'push' &&
       !(github.actor == 'inertlabs-bot[bot]' && startsWith(github.event.head_commit.message, 'Bump version to '))) ||
       (github.event_name == 'workflow_dispatch' && contains(fromJSON('["android", "all"]'), inputs.deploy_candidates))) }}

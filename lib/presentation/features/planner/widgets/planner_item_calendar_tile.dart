@@ -305,6 +305,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
           source: OutboundLinkSource.agendaTileLinks,
           userSettings: plannerItemDataSource!.userSettings,
           color: foregroundColor,
+          reservesCountWidth: true,
         ),
       );
     }

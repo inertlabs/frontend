@@ -7,11 +7,9 @@ import 'package:heliumapp/data/models/planner/attachment_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/attachment_bloc.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
-import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/attachment_helpers.dart';
-import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/storage_helpers.dart';
 
@@ -111,8 +109,8 @@ class _AttachmentsMenuContentState extends State<AttachmentsMenuContent> {
             ),
           ],
           for (final group in widget.groups) ...[
-            if (group.title case final title?)
-              HeliumMenuSectionHeader(title: title.toUpperCase())
+            if (group.heading case final heading?)
+              HeliumMenuSectionHeader(title: heading.title, icon: heading.icon, iconColor: heading.iconColor)
             else
               const SizedBox(height: 8),
             for (final attachment in group.attachments) _buildAttachmentRow(context, attachment),
@@ -123,12 +121,14 @@ class _AttachmentsMenuContentState extends State<AttachmentsMenuContent> {
   }
 
   Widget _buildAttachmentRow(BuildContext context, AttachmentModel attachment) {
+    final isDownloading = _downloading.contains(attachment.id);
     return HeliumMenuItemRow(
       icon: Icons.insert_drive_file_outlined,
       title: attachment.title,
+      onTap: isDownloading ? null : () => _download(attachment),
       action: HeliumIconButton(
         onPressed: () => _download(attachment),
-        enabled: !_downloading.contains(attachment.id),
+        enabled: !isDownloading,
         icon: Icons.download_outlined,
         showTooltip: false,
         label: AppLocalizations.of(context).commonDownloadLabel,
@@ -138,36 +138,23 @@ class _AttachmentsMenuContentState extends State<AttachmentsMenuContent> {
   }
 }
 
-/// A paperclip and attachment count that opens the attachments, passing its own
-/// context as the menu's anchor. Takes the tap, so a tappable card around it
-/// doesn't open.
-class AttachmentCountButton extends StatelessWidget {
-  static const hitPadding = EdgeInsets.fromLTRB(8, 6, 0, 6);
-
+/// A paperclip button with the attachment count that opens the attachments,
+/// passing its own context as the menu's anchor.
+class AttachmentsButton extends StatelessWidget {
   final int count;
   final void Function(BuildContext anchorContext) onPressed;
 
-  const AttachmentCountButton({super.key, required this.count, required this.onPressed});
+  const AttachmentsButton({super.key, required this.count, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
-    final color = context.semanticColors.success.withValues(alpha: 0.9);
-    return HoverTapTarget(
-      onTap: onPressed,
-      color: color,
-      tooltip: AppLocalizations.of(context).attachmentsShowTooltip,
-      hitPadding: hitPadding,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.attachment,
-            size: Responsive.getIconSize(context, mobile: 14, tablet: 16, desktop: 16),
-            color: color,
-          ),
-          const SizedBox(width: 4),
-          Text('$count', style: AppStyles.smallSecondaryText(context).copyWith(color: color)),
-        ],
+    return Builder(
+      builder: (anchorContext) => HeliumIconButton(
+        onPressed: () => onPressed(anchorContext),
+        icon: Icons.attachment,
+        count: count,
+        label: AppLocalizations.of(context).attachmentsShowTooltip,
+        color: context.semanticColors.success,
       ),
     );
   }

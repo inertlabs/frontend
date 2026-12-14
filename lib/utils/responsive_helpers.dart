@@ -6,7 +6,11 @@ class ResponsiveBreakpoints {
 
   static const double slimMobile = 390;
 
+  static const double wideMobile = 500;
+
   static const double mobile = 600;
+
+  static const double narrowTablet = 700;
 
   static const double tablet = 1024;
 
@@ -33,6 +37,16 @@ class Responsive {
 
   static bool isNarrowMobile(BuildContext context) {
     return isNarrowMobileWidth(MediaQuery.of(context).size.width);
+  }
+
+  static bool isWideMobile(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    return width >= ResponsiveBreakpoints.wideMobile && width < ResponsiveBreakpoints.mobile;
+  }
+
+  static bool isNarrowTablet(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    return width >= ResponsiveBreakpoints.mobile && width < ResponsiveBreakpoints.narrowTablet;
   }
 
   static bool isPhoneLandscape(BuildContext context) {
