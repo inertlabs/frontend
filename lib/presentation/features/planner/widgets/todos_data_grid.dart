@@ -99,6 +99,7 @@ class TodosDataGrid extends StatefulWidget {
   final Function(HomeworkModel) onTap;
   final Function(HomeworkModel, bool) onToggleCompleted;
   final Future<bool> Function(BuildContext, HomeworkModel) onDelete;
+  final DataGridLink? link;
 
   const TodosDataGrid({
     super.key,
@@ -106,6 +107,7 @@ class TodosDataGrid extends StatefulWidget {
     required this.onTap,
     required this.onToggleCompleted,
     required this.onDelete,
+    this.link,
   });
 
   @override
@@ -143,6 +145,10 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
     super.didUpdateWidget(oldWidget);
     if (!_isInitialized) {
       _initializeData();
+    } else if (!identical(widget.link, oldWidget.link)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyLink();
+      });
     }
   }
 
@@ -607,6 +613,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
           columnSizer: columnSizer,
           source: _dataSource,
           controller: gridController,
+          verticalScrollController: verticalScrollController,
           columnWidthMode: ColumnWidthMode.fill,
           headerRowHeight: 40,
           rowHeight: 50,
@@ -727,6 +734,7 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
           _isInitialized = true;
         });
       }
+      _applyLink();
     } finally {
       _isInitializing = false;
     }
@@ -746,6 +754,13 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
       _log.info('Date window from ${courseGroups.length} course groups: ${window.from} to ${window.to}');
       await dataSource.handleLoadMore(window.from, window.to);
     }
+  }
+
+  void _applyLink() => applyLink(widget.link, _showPage);
+
+  void _showPage(int page) {
+    _currentPage = page;
+    _syncPagerAndRefresh();
   }
 
   void _syncPagerAndRefresh({bool markInitialized = false}) {

@@ -160,10 +160,12 @@ screenshots:
 	@if [ ! -f "$$HOME/.fastlane/frameit/latest/Apple iPhone Duo Inner Night Sky.png" ]; then \
 		fastlane frameit download_frames; \
 	fi
-	@./bin/grab-screenshots.sh
+	@brew list idb-companion >/dev/null 2>&1 || brew install facebook/fb/idb-companion
+	@command -v hinge >/dev/null || brew install artemnovichkov/tap/hinge
 	@[ -x .venv/bin/python ] || python3 -m venv .venv
 	@.venv/bin/python -c 'import playwright, PIL' 2>/dev/null || .venv/bin/pip install -q playwright pillow
-	@.venv/bin/python bin/grab-screenshots-web.py
+	@[ -x .venv/bin/idb ] || .venv/bin/pip install -q fb-idb
+	@IDB=.venv/bin/idb ./bin/grab-screenshots.sh $(if $(INTERACTIVE),--interactive)
 
 screenshots-caption:
 	@brew list imagemagick >/dev/null 2>&1 || brew install imagemagick

@@ -433,30 +433,27 @@ class PlannerFilterMenuContent extends StatelessWidget {
 
             if (hasClasses && visibleCategories.length > 1 && _areAssignmentsVisible()) ...[
               HeliumMenuSectionHeader(title: AppLocalizations.of(context).plannerFiltersCategoriesSection),
-              ...visibleCategories.expand(
-                (category) => [
-                  if (category.isUncategorized && visibleCategories.indexOf(category) > 0) const Divider(height: 20),
-                  HeliumCheckboxListTile(
-                    title: Text(category.displayTitle, style: AppStyles.formText(context)),
-                    value: plannerItemDataSource!.filterCategories.contains(category.title),
-                    onChanged: (value) {
-                      final currentCategories = List<String>.from(plannerItemDataSource!.filterCategories);
-                      if (value == true) {
-                        if (!currentCategories.contains(category.title)) {
-                          currentCategories.add(category.title);
-                        }
-                      } else {
-                        currentCategories.remove(category.title);
+              ...visibleCategories.map(
+                (category) => HeliumCheckboxListTile(
+                  title: Text(category.displayTitle, style: AppStyles.formText(context)),
+                  value: plannerItemDataSource!.filterCategories.contains(category.title),
+                  onChanged: (value) {
+                    final currentCategories = List<String>.from(plannerItemDataSource!.filterCategories);
+                    if (value == true) {
+                      if (!currentCategories.contains(category.title)) {
+                        currentCategories.add(category.title);
                       }
-                      onFilterApplied('category');
-                      plannerItemDataSource!.setFilterCategories(currentCategories);
-                      setSheetState(() {});
-                    },
-                    controlAffinity: ListTileControlAffinity.leading,
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ],
+                    } else {
+                      currentCategories.remove(category.title);
+                    }
+                    onFilterApplied('category');
+                    plannerItemDataSource!.setFilterCategories(currentCategories);
+                    setSheetState(() {});
+                  },
+                  controlAffinity: ListTileControlAffinity.leading,
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
               ),
             ],
           ],

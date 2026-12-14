@@ -14,32 +14,32 @@ Chrome window and writes each PNG straight into the www project:
 The press page's other web shots are symlinks to the feature shots, and the
 Flutter onboarding copies are synced at the end, so neither needs capturing.
 
-For each shot the script lands on the right page at the right viewport and
-zoom and dismisses the Getting Started / What's New dialogs; you do the rest
-in the app (switch views, open a dialog, scroll), then confirm. The PNG the
-shot will replace is open in Preview meanwhile, to compare.
+Runs unattended against the local platform (make start-platform): it builds Helium for
+the web pointed at localhost:8000, serves it on localhost:8080, signs in as the local
+screenshots account (bin/screenshot-fixtures.py, registered by bin/grab-screenshots.sh
+or here if there's none), and puts each shot's screen in place, with its data set
+through the API and undone after.
 
-Shots come from the CI preview (develop's latest web build, on the prod API),
-found by its CloudFront distribution's comment with the AWS CLI. APP_URL
-overrides it, e.g. for prod or a local build:
+--interactive lands on each shot's page and leaves the rest to you instead, with the
+PNG the shot will replace open in Preview to compare.
 
-  APP_URL=https://app.heliumedu.com .venv/bin/python bin/grab-screenshots-web.py
+Builds can't be signed with the Mac's clock moved to the capture date, so bin/grab-screenshots.sh
+builds first with --build-only and captures with --prebuilt, which serves that build.
 
-The browser keeps its own profile (~/.helium-screenshots/chrome). Google sign-in
-refuses a Playwright-driven browser, so each run first offers to open a plain
-Chrome on that profile to sign in; skip it while the session is still valid.
-
-Requires Google Chrome, Playwright and Pillow (make screenshots sets up .venv), and
-the AWS CLI signed in to Helium's account unless APP_URL is set.
+Requires Google Chrome, Playwright and Pillow (make screenshots sets up .venv) and Docker.
 """
 
 import base64
+import functools
 import io
 import math
 import os
 import subprocess
 import sys
+import tempfile
+import threading
 import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -51,9 +51,12 @@ FEATURE_DEST = WWW / "src/assets/img/screenshots"
 PRESS_DEST = WWW / "public/press/screenshots/web"
 LAPTOP_DEST = WWW / "src/assets/img/screenshots/frames/frame-laptop.png"
 LAPTOP_TEMPLATE = REPO / "bin/frame-laptop.png"
-CI_PREVIEW_DISTRIBUTION_COMMENT = "heliumedu-ci-frontend-app"
 APP_URL = None
-PROFILE = Path.home() / ".helium-screenshots/chrome"
+INTERACTIVE = True
+FIXTURES = REPO / "bin/screenshot-fixtures.py"
+LOCAL_API = "http://localhost:8000"
+LOCAL_APP_PORT = 8080
+LOCAL_BUILD = REPO / "build/web"
 PAGE_SETTLE_SECONDS = 5
 
 # Feature shots: 90% zoom on a 2x display, cropped.
@@ -101,13 +104,11 @@ FEATURE_SHOTS = [
 
 # One-time setup to show before a shot's prompt.
 SETUP_NOTES = {
-    "todos": 'Open the filter menu, check the "Short Stories" and "Quiz" categories, and scroll the menu so '
+    "todos": 'Open the filter menu, check the "Essay" and "Quiz" categories, and scroll the menu so '
              '"Graded" is at its top.',
-    "external-calendars": 'With Agenda view showing behind it, add a dark green named "Molecular Biology '
-                          'Seminars" with URL https://mcb.berkeley.edu/seminars/mcb_seminars.ics — delete when done.',
+    "external-calendars": 'With Agenda view showing behind it, open External Calendars.',
+    "resources": 'Scroll the list so "Supplies" is at its top.',
     "share-dialog": 'Click Share on "Fall Semester", turn sharing on for "Creative Writing", and leave it selected.',
-    "share-import": 'Sign out, sign in as a second account (contact@heliumedu.com, with a "Fall Semester" of '
-                    'its own), and open the "Creative Writing" share link. Sign back in as yourself afterwards.',
 }
 
 # Shots whose www filename differs from the name shown in the prompt.
@@ -167,16 +168,17 @@ class Browser:
         self.emulate(size, scale)
         self.page.goto(f"{APP_URL}{route}")
         time.sleep(PAGE_SETTLE_SECONDS)
-        while is_signed_out(self.page):
-            print(f"\n{BANNER}\n  Sign in\n{BANNER}")
-            ask("Signed out. Sign in with your Helium email and password in that window, then press Enter "
-                "(Google sign-in only works from the sign-in step at the start; 'q' to quit and rerun): ")
+        if is_signed_out(self.page):
+            sign_in_local(self.page)
             self.page.goto(f"{APP_URL}{route}")
             time.sleep(PAGE_SETTLE_SECONDS)
-        # Getting Started, then What's New if it follows; Escape is a no-op otherwise.
-        for _ in range(2):
-            self.page.keyboard.press("Escape")
-            time.sleep(1)
+        if forget_remembered_state(self.page):
+            self.page.reload()
+            time.sleep(PAGE_SETTLE_SECONDS)
+        enable_semantics(self.page)
+
+    def viewport(self):
+        return self.page.evaluate("[innerWidth, innerHeight]")
 
     def capture(self):
         # Through the same DevTools session, so the emulated scale applies.
@@ -186,13 +188,21 @@ class Browser:
 
 def wants_shot(slug):
     print()
+    if not INTERACTIVE:
+        print(f"  → {slug}")
+        return True
     if ask(f"  → Next: '{slug}'. Press Enter to open it, 's' to skip, 'q' to quit: ") == "s":
         print("  ↷ skipped")
         return False
     return True
 
 
-def confirm_capture(slug, current):
+def confirm_capture(browser, slug, current):
+    if not INTERACTIVE:
+        bell_cleared(slug not in BELL_SHOTS)
+        WEB_SETUPS.get(slug, lambda _: None)(browser)
+        time.sleep(PAGE_SETTLE_SECONDS)
+        return True
     if slug in SETUP_NOTES:
         print(f"    {SETUP_NOTES[slug]}")
     show_current_screenshot("open", current)
@@ -265,7 +275,7 @@ def capture_feature(browser, slug, route, width, crop_x, crop_y):
         out = FEATURE_DEST / "grade-calculator-square.png"
     else:
         out = FEATURE_DEST / f"{OUTPUT_NAMES.get(slug, slug)}.png"
-    if not confirm_capture(slug, out):
+    if not confirm_capture(browser, slug, out):
         return
     if slug == "grade-calculator":
         browser.emulate(size, SQUARE_SCALE)
@@ -274,6 +284,7 @@ def capture_feature(browser, slug, route, width, crop_x, crop_y):
         browser.emulate(size, FEATURE_SCALE)
     else:
         save(crop(browser.capture(), crop_x, crop_y, FEATURE_CROP), out)
+    restore_shot_states()
 
 
 def capture_share(browser, slug, route, height, crop_size):
@@ -281,10 +292,14 @@ def capture_share(browser, slug, route, height, crop_size):
         return
     browser.open(route, (FEATURE_SIZE[0], height), SQUARE_SCALE)
     out = FEATURE_DEST / f"{slug}.png"
-    if not confirm_capture(slug, out):
+    if not confirm_capture(browser, slug, out):
         return
     crop_to = content_center_crop if slug == "share-import" else center_crop
     save(crop_to(browser.capture(), crop_size), out)
+    restore_shot_states()
+    if slug == "share-import":
+        # The next shot opens signed in as the student again.
+        sign_out(browser.page)
 
 
 def frame_laptop(capture):
@@ -300,10 +315,11 @@ def capture_press(browser, slug, route):
         return
     browser.open(route, PRESS_SIZE, PRESS_SCALE)
     out = PRESS_DEST / f"helium-web-full-{slug}.png"
-    if not confirm_capture(slug, out):
+    if not confirm_capture(browser, slug, out):
         return
     capture = browser.capture()
     save(capture, out)
+    restore_shot_states()
     if slug == "month-view":
         frame_laptop(capture)
 
@@ -311,19 +327,22 @@ def capture_press(browser, slug, route):
 class Session:
     """Launches the browser on first use, so declining every device never opens it."""
 
-    def __init__(self, playwright):
+    def __init__(self, playwright, profile):
         self.playwright = playwright
+        self.profile = profile
         self.context = None
         self.browser = None
 
     def open_browser(self):
         if self.browser is None:
             self.context = self.playwright.chromium.launch_persistent_context(
-                str(PROFILE),
+                str(self.profile),
                 channel="chrome",
                 headless=False,
                 no_viewport=True,
                 color_scheme="light",
+                # Helium asks for notifications once signed in, and a prompt would hold sign-in open.
+                args=["--deny-permission-prompts"],
             )
             page = self.context.pages[0] if self.context.pages else self.context.new_page()
             self.browser = Browser(page, self.context.new_cdp_session(page))
@@ -336,7 +355,7 @@ class Session:
 
 def run_device(session, label, dest, capture, shots):
     print(f"\n{BANNER}\n  {label}  ({len(shots)} screenshots → {dest})\n{BANNER}")
-    if ask(f"Press Enter to open the browser for {label} ('s' to skip this device): ") == "s":
+    if INTERACTIVE and ask(f"Press Enter to open the browser for {label} ('s' to skip this device): ") == "s":
         print(f"Skipping {label}.")
         return
     browser = session.open_browser()
@@ -344,36 +363,272 @@ def run_device(session, label, dest, capture, shots):
         capture(browser, *shot)
 
 
-def sign_in_with_plain_chrome():
-    """Google sign-in refuses the Playwright-driven browser, so sign in from a plain Chrome on the same profile."""
-    print(f"\n{BANNER}\n  Sign in\n{BANNER}")
-    if ask("Press Enter to open Chrome and sign in to Helium ('s' if already signed in): ") == "s":
-        return
-    subprocess.run(["open", "-na", "Google Chrome", "--args", f"--user-data-dir={PROFILE}", f"{APP_URL}/planner"],
-                   check=True)
-    ask("Sign in to Helium in that Chrome window, quit it with ⌘Q, then press Enter: ")
-    while is_profile_in_use():
-        ask("That Chrome window is still open. Quit it with ⌘Q, then press Enter: ")
-
-
-def is_profile_in_use():
-    return subprocess.run(["pgrep", "-f", "--", f"--user-data-dir={PROFILE}"], capture_output=True).returncode == 0
-
-
 def is_signed_out(page):
-    return "/signin" in page.url or "/login" in page.url
+    return page.evaluate("location.pathname") == "/signin"
 
 
-def ci_preview_url():
-    """The CI preview's CloudFront domain, which is kept out of this public repo."""
-    query = f"DistributionList.Items[?Comment=='{CI_PREVIEW_DISTRIBUTION_COMMENT}'].DomainName | [0]"
-    result = subprocess.run(["aws", "cloudfront", "list-distributions", "--query", query, "--output", "text"],
-                            capture_output=True, text=True)
-    domain = result.stdout.strip()
-    if result.returncode != 0 or not domain or domain == "None":
-        sys.exit("✗ Couldn't look up the CI preview's CloudFront domain with the AWS CLI. Sign in to AWS, or set "
-                 "APP_URL (e.g. APP_URL=https://app.heliumedu.com for prod).")
-    return f"https://{domain}"
+# ─── unattended, against the local platform ─────────────────────────────
+
+class SpaHandler(SimpleHTTPRequestHandler):
+    """Serves the web build as Firebase Hosting does: a path with no file falls back to index.html."""
+
+    def send_head(self):
+        if not Path(self.translate_path(self.path)).is_file():
+            self.path = "/index.html"
+        return super().send_head()
+
+    def log_message(self, *args):
+        pass
+
+
+def build_local_web():
+    print(f"\n{BANNER}\nBuilding Helium for the web against the local platform ...\n{BANNER}")
+    subprocess.run(["flutter", "build", "web", f"--dart-define=PROJECT_API_HOST={LOCAL_API}",
+                    f"--dart-define=PROJECT_APP_HOST=http://localhost:{LOCAL_APP_PORT}",
+                    "--dart-define=SCREENSHOTS=true"], cwd=REPO, check=True,
+                   stdout=subprocess.DEVNULL)
+
+
+def serve_local_web():
+    server = ThreadingHTTPServer(("localhost", LOCAL_APP_PORT),
+                                 functools.partial(SpaHandler, directory=str(LOCAL_BUILD)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://localhost:{LOCAL_APP_PORT}"
+
+
+def fixtures(*args):
+    result = subprocess.run([sys.executable, str(FIXTURES), *args], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"screenshot-fixtures.py {' '.join(args)} failed: {result.stderr.strip()[:300]}")
+    return result.stdout.strip()
+
+
+def sign_in_local(page, role=()):
+    email, password = fixtures("credentials", *role).split(" ", 1)
+    page.goto(f"{APP_URL}/signin")
+    time.sleep(PAGE_SETTLE_SECONDS)
+    # Screenshot builds don't focus a field on open; Tab moves focus to Email.
+    page.keyboard.press("Tab")
+    set_editing_input(page, "email", email)
+    page.keyboard.press("Tab")
+    set_editing_input(page, "current-password", password)
+    page.keyboard.press("Enter")
+    page.wait_for_function("location.pathname.startsWith('/planner')", timeout=60_000)
+    time.sleep(PAGE_SETTLE_SECONDS)
+
+
+def set_editing_input(page, name, value):
+    """Sets the focused Flutter web field's value as canary_test/test_login.py does, since keyboard.type mangles
+    some characters."""
+    selector = f'flt-text-editing-host input[name="{name}"]'
+    page.wait_for_function(f"document.querySelector('{selector}')?.classList.contains('flt-text-editing')")
+    page.evaluate("""([sel, val]) => {
+        const el = document.querySelector(sel);
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, val);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    }""", [selector, value])
+
+
+def forget_remembered_state(page):
+    """Helium remembers filters, the grade graph's settings and dropdown choices (PrefService's saved_* keys); each
+    shot starts from the defaults, which match the shots, rather than what an earlier shot left."""
+    return page.evaluate("""() => {
+        const keys = Object.keys(localStorage).filter((key) => key.startsWith('saved_'));
+        keys.forEach((key) => localStorage.removeItem(key));
+        return keys.length;
+    }""")
+
+
+def enable_semantics(page):
+    """Flutter web builds its accessibility tree, which the recipes find controls in, only once asked."""
+    page.evaluate("() => document.querySelector('flt-semantics-placeholder')?.click()")
+    time.sleep(1)
+
+
+def click(page, name, role="button", exact=True):
+    page.get_by_role(role, name=name, exact=exact).last.click()
+    time.sleep(1)
+
+
+def clear_hover(page):
+    page.mouse.move(1, 1)
+    time.sleep(0.5)
+
+
+def wheel(page, x, y, dy):
+    page.mouse.move(x, y)
+    page.mouse.wheel(0, dy)
+    time.sleep(1.5)
+
+
+def goto(browser, route):
+    browser.page.goto(f"{APP_URL}{route}")
+    time.sleep(PAGE_SETTLE_SECONDS)
+    enable_semantics(browser.page)
+
+
+def navigate_in_app(browser, route):
+    """Without reloading, so the screen behind a dialog route keeps its state."""
+    browser.page.evaluate("""(route) => {
+        history.pushState(null, '', route);
+        dispatchEvent(new PopStateEvent('popstate'));
+    }""", route)
+    time.sleep(PAGE_SETTLE_SECONDS)
+    enable_semantics(browser.page)
+
+
+def bell_cleared(cleared):
+    fixtures("apply" if cleared else "restore", "bell-cleared")
+
+
+def planner_view(view):
+    def setup(browser):
+        goto(browser, f"/planner?view={view}")
+    return setup
+
+
+def week_view(browser):
+    fixtures("apply", "unchecked-week-view")
+    goto(browser, f"/planner?view=week&date={fixtures('term-date', str(TODAY_DAY))}")
+    width, height = browser.viewport()
+    # The week opens scrolled to the current time; start the shot's hours at the morning instead.
+    wheel(browser.page, width / 2, height * 0.6, -5000)
+    wheel(browser.page, width / 2, height * 0.6, WEEK_VIEW_MORNING_SCROLL)
+    clear_hover(browser.page)
+
+
+def todos(browser):
+    """Filtered to two categories, with the filter menu over the list scrolled so Graded is at its top."""
+    page = browser.page
+    # Stored as shared_preferences does on the web: each value JSON-encoded, here a JSON string.
+    page.evaluate("(state) => localStorage.setItem('saved_filter_state', JSON.stringify(JSON.stringify(state)))",
+                  TODOS_FILTER_STATE)
+    fixtures("apply", "unchecked-web-todos")
+    goto(browser, "/planner?view=todos")
+    click(page, "Filters")
+    wheel(page, *TODOS_FILTER_MENU_POINT, TODOS_FILTER_MENU_SCROLL)
+    clear_hover(page)
+
+
+def edit_assignment(browser):
+    fixtures("apply", "edit-assignment")
+    goto(browser, "/planner?view=month")
+    goto(browser, f"/planner/assignment/{fixtures('id', 'homework', 'Essay 7')}/details?scroll={EDIT_ASSIGNMENT_SCROLL}")
+
+
+def reminders(browser):
+    bell_cleared(False)
+    goto(browser, "/planner?view=month")
+    goto(browser, "/planner/notifications")
+
+
+def external_calendars(browser):
+    fixtures("apply", "external-calendar")
+    goto(browser, "/planner?view=agenda")
+    navigate_in_app(browser, "/planner/settings/external-calendars")
+
+
+def grades_breakdown(browser):
+    """The first class's breakdown, expanded and in view."""
+    goto(browser, f"/grades?course={fixtures('id', 'course', 'Creative Writing')}")
+
+
+def grade_calculator(browser):
+    goto(browser, "/grades")
+    page = browser.page
+    click(page, "Grade Calculator")
+    click(page, "Intro to Psychology", exact=False)
+    click(page, "What Do I Need?", role="tab")
+    # With semantics on, a Flutter text field is a real input in the semantics tree.
+    desired = page.get_by_role("group", name="Desired class grade (%)").locator("input")
+    desired.click()
+    time.sleep(0.5)
+    desired.evaluate("""(el) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '87');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    }""")
+    click(page, "Calculate")
+    clear_hover(page)
+
+
+def edit_note(browser):
+    goto(browser, f"/notebook/{fixtures('id', 'note', 'A Study Session Template')}")
+
+
+def resources(browser):
+    goto(browser, "/resources")
+    click(browser.page, "Digital Tools")
+    click(browser.page, "Show All", role="menuitem")
+    wheel(browser.page, *RESOURCES_LIST_POINT, RESOURCES_SCROLL)
+
+
+def share_dialog(browser):
+    fixtures("apply", "shared-class")
+    goto(browser, "/classes")
+    click(browser.page, "Share")
+    click(browser.page, "Fall Semester", exact=False)
+    click(browser.page, "Creative Writing", role="menuitem", exact=False)
+
+
+def share_import(browser):
+    fixtures("apply", "shared-class")
+    token = fixtures("share-token", "Creative Writing")
+    sign_out(browser.page)
+    sign_in_local(browser.page, ["importer"])
+    goto(browser, f"/share/{token}")
+
+
+def sign_out(page):
+    page.context.clear_cookies()
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+
+
+# Days into the example term (its first Monday): the run's today.
+TODAY_DAY = 28
+# Shots that show the bell's count; the rest are taken with it cleared.
+BELL_SHOTS = {"month-view", "reminders"}
+# Data a shot's setup changes, undone after its capture.
+SHOT_STATES = ("edit-assignment", "shared-class", "unchecked-week-view", "unchecked-web-todos", "external-calendar")
+# Helium's saved Planner filters (PrefService), set before the Todos shot opens.
+TODOS_FILTER_STATE = {"filteredCourses": {}, "filterCategories": ["Essay 📝", "Quiz 💡"], "filterTypes": [],
+                      "filterStatuses": [], "selectedExternalCalendars": []}
+
+# Scroll offsets, in CSS px at the feature viewport.
+WEEK_VIEW_MORNING_SCROLL = 474
+TODOS_FILTER_MENU_SCROLL = 274
+# A point in the open Todos filter menu, in CSS px at the Todos shot's viewport.
+TODOS_FILTER_MENU_POINT = (726, 366)
+RESOURCES_SCROLL = 260
+# A point in the Resources list, in CSS px at the Resources shot's viewport.
+RESOURCES_LIST_POINT = (PAGE_VIEWPORT_WIDTH // 2, 500)
+EDIT_ASSIGNMENT_SCROLL = 455
+
+# Each shot's screen, put in place once its page is open.
+WEB_SETUPS = {
+    "month-view": planner_view("month"),
+    "week-view": week_view,
+    "todos": todos,
+    "edit-assignment": edit_assignment,
+    "reminders": reminders,
+    "external-calendars": external_calendars,
+    "grades-breakdown": grades_breakdown,
+    "grade-calculator": grade_calculator,
+    "edit-note": edit_note,
+    "resources": resources,
+    "share-dialog": share_dialog,
+    "share-import": share_import,
+}
+
+
+def restore_shot_states():
+    """Undoes a shot's data before the next one, whose screen might show it."""
+    for state in SHOT_STATES:
+        fixtures("restore", state)
+
+
+def restore_web_states():
+    restore_shot_states()
+    fixtures("restore", "bell-cleared")
 
 
 def build_og_image():
@@ -390,20 +645,28 @@ def sync_onboarding():
 def main():
     if not WWW.is_dir():
         sys.exit(f"✗ www not found at {WWW}")
-    global APP_URL
-    APP_URL = os.environ.get("APP_URL") or ci_preview_url()
+    global APP_URL, INTERACTIVE
+    INTERACTIVE = "--interactive" in sys.argv
+    if "--prebuilt" not in sys.argv:
+        build_local_web()
+    if "--build-only" in sys.argv:
+        return
+    if "SCREENSHOTS_RUN_DIR" not in os.environ:
+        os.environ["SCREENSHOTS_RUN_DIR"] = tempfile.mkdtemp()
+        print(f"Run state → {os.environ['SCREENSHOTS_RUN_DIR']}")
+    if not (Path(os.environ["SCREENSHOTS_RUN_DIR"]) / "accounts.json").exists():
+        print(fixtures("bootstrap"))
+    APP_URL = serve_local_web()
 
     print(f"\n\n{BANNER}\n  Web screenshots\n{BANNER}")
     print(f"App           → {APP_URL}")
     print(f"Feature shots → {FEATURE_DEST}")
     print(f"Press shots   → {PRESS_DEST}")
 
-    PROFILE.mkdir(parents=True, exist_ok=True)
     laptop_before = LAPTOP_DEST.stat().st_mtime if LAPTOP_DEST.exists() else None
-    with sync_playwright() as playwright:
-        session = Session(playwright)
+    with sync_playwright() as playwright, tempfile.TemporaryDirectory() as local_profile:
+        session = Session(playwright, local_profile)
         try:
-            sign_in_with_plain_chrome()
             run_device(session, "Web: marketing site feature shots (1144x760 @1.8x)", FEATURE_DEST, capture_feature,
                        FEATURE_SHOTS)
             run_device(session, "Web: marketing site share shots (1144 wide @2x)", FEATURE_DEST, capture_share,
@@ -413,6 +676,8 @@ def main():
             print("Quitting.")
             session.close()
             return
+        finally:
+            restore_web_states()
         session.close()
 
     laptop_after = LAPTOP_DEST.stat().st_mtime if LAPTOP_DEST.exists() else None

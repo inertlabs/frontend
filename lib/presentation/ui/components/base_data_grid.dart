@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/utils/app_globals.dart';
+import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:logging/logging.dart';
@@ -78,12 +80,39 @@ mixin SortableDataGridSource on DataGridSource {
       .value;
 }
 
+/// The page ([DeepLinkParam.page]) and scroll position ([linkedScroll]) a link opens a table on. Each link is its
+/// own, applied once.
+class DataGridLink {
+  final int? page;
+  final String? scroll;
+  bool _isApplied = false;
+
+  DataGridLink._({this.page, this.scroll});
+
+  static DataGridLink? read(Uri uri) {
+    final page = switch (int.tryParse(uri.queryParameters[DeepLinkParam.page] ?? '')) {
+      final page? when page >= 1 => page,
+      _ => null,
+    };
+    final scroll = linkedScroll(uri);
+    if (page == null && scroll == null) return null;
+    return DataGridLink._(page: page, scroll: scroll);
+  }
+
+  /// True the first time only.
+  bool claim() {
+    if (_isApplied) return false;
+    return _isApplied = true;
+  }
+}
+
 /// Base state class for data grid screens. Manages shared lifecycle
 /// responsibilities: PrintableArea capture listener, printable area scope
 /// registration, and grid controller disposal.
 abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
   final DataGridController gridController = DataGridController();
   final GlobalKey gridKey = GlobalKey();
+  final ScrollController verticalScrollController = ScrollController();
   final ColumnSizer columnSizer = ColumnSizer()
     ..iconsOuterPadding = const EdgeInsets.only(left: 4, right: AppConstants.tableCellInset - 1);
   PrintableAreaScope? printableAreaScope;
@@ -108,6 +137,7 @@ abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
     printableAreaScope?.unregisterHintsProvider(_pdfPageBreakHintsProvider);
     PrintableArea.capturing.removeListener(_onCapturingChanged);
     gridController.dispose();
+    verticalScrollController.dispose();
     super.dispose();
   }
 
@@ -120,6 +150,13 @@ abstract class BaseDataGridState<T extends StatefulWidget> extends State<T> {
   ) async {
     unawaited(Feedback.forTap(context));
     if (!await confirmDelete()) source.notifyListeners();
+  }
+
+  /// Shows [link]'s page with [showPage], then its scroll position, unless it was already applied.
+  void applyLink(DataGridLink? link, void Function(int page) showPage) {
+    if (link == null || !link.claim()) return;
+    if (link.page case final page?) showPage(page);
+    if (link.scroll case final scroll?) jumpToLinkedScroll(verticalScrollController, scroll);
   }
 
   void _onCapturingChanged() => setState(() {});

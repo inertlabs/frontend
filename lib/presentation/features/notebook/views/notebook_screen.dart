@@ -26,6 +26,7 @@ import 'package:heliumapp/data/models/planner/request/note_request_model.dart';
 import 'package:heliumapp/data/models/planner/resource_model.dart';
 import 'package:heliumapp/domain/linked_note_saver.dart';
 import 'package:heliumapp/presentation/core/views/base_page_screen_state.dart';
+import 'package:heliumapp/presentation/ui/components/base_data_grid.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
 import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
@@ -119,6 +120,14 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
   late int _rowsPerPage = Responsive.defaultRowsPerPage(context);
   bool _notesReady = false;
   bool _isRecoveringNewNote = false;
+  DataGridLink? _gridLink;
+
+  @override
+  void initState() {
+    super.initState();
+    router.routerDelegate.addListener(_consumeGridLink);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consumeGridLink());
+  }
 
   @override
   void loadScreenData({required bool forceRefresh, bool keepPlace = false, bool background = false}) {
@@ -140,6 +149,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
 
   @override
   void dispose() {
+    router.routerDelegate.removeListener(_consumeGridLink);
     _contentSearchTimer?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
@@ -438,6 +448,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
           onDelete: _confirmDeleteNote,
           userSettings: userSettings,
           rowsPerPage: _rowsPerPage,
+          link: _gridLink,
           onRowsPerPageChanged: (rowsPerPage) {
             setState(() {
               _rowsPerPage = rowsPerPage;
@@ -513,6 +524,24 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
       ),
     );
     _refreshContentSearch(immediately: true, background: background);
+  }
+
+  void _consumeGridLink() {
+    if (!mounted) return;
+    final uri = router.routerDelegate.currentConfiguration.uri;
+    if (uri.path != AppRoute.notebookScreen) return;
+    final link = DataGridLink.read(uri);
+    if (link == null) return;
+    setState(() {
+      _gridLink = link;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || router.routerDelegate.currentConfiguration.uri != uri) return;
+      final rest = Map.of(uri.queryParametersAll)
+        ..remove(DeepLinkParam.page)
+        ..remove(DeepLinkParam.scroll);
+      router.replace(rest.isEmpty ? uri.path : uri.replace(queryParameters: rest).toString());
+    });
   }
 
   Future<void> _recoverNewNoteDraft({required bool forceRefresh}) async {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
+import 'package:heliumapp/config/build_config.dart';
 
 extension ActiveLocation on GoRouter {
   Uri get activeLocation {
@@ -16,6 +18,18 @@ extension ActiveLocation on GoRouter {
     }
     return match;
   }
+}
+
+/// The [DeepLinkParam.scroll] of [uri]; only screenshot builds read it.
+String? linkedScroll(Uri uri) => BuildConfig.isScreenshotBuild ? uri.queryParameters[DeepLinkParam.scroll] : null;
+
+/// Jumps [controller] to [scroll] (see [linkedScroll]) after the next frame lays out its content.
+void jumpToLinkedScroll(ScrollController controller, String scroll) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final position = controller.position;
+    final offset = scroll == 'end' ? position.maxScrollExtent : double.parse(scroll);
+    controller.jumpTo(offset.clamp(0, position.maxScrollExtent));
+  });
 }
 
 /// Navigates to [uri] and clears all Navigator-pushed routes from the stack.

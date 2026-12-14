@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:heliumapp/config/build_config.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/session_health.dart';
@@ -78,7 +79,7 @@ class FeedbackService with WidgetsBindingObserver {
   void scheduleReviewRequestAfterReminderClose() => _scheduleReviewRequest(_reminderCloseReviewDelay);
 
   void _scheduleReviewRequest(Duration delay) {
-    if (kIsWeb) return;
+    if (kIsWeb || BuildConfig.isScreenshotBuild) return;
 
     _cancelPendingReviewRequest();
     _pendingReviewRequest = Timer(delay, _requestReview);

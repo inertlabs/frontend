@@ -7,7 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/analytics_event.dart';
+import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/config/build_config.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/config/pref_service.dart';
@@ -44,6 +46,7 @@ import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
+import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/error_helpers.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
@@ -114,6 +117,25 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
   bool _autoAdjustToGradedRange = false;
   bool _hideLegend = false;
   bool _graphExpanded = true;
+  final ScrollController _scrollController = ScrollController();
+  String? _linkedScroll;
+  int? _linkedCourseId;
+  bool _showsLinkedCourse = false;
+  String? _savedGraphViewMode;
+
+  @override
+  void initState() {
+    super.initState();
+    router.routerDelegate.addListener(_consumeLink);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consumeLink());
+  }
+
+  @override
+  void dispose() {
+    router.routerDelegate.removeListener(_consumeLink);
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Future<UserSettingsModel?> loadSettings() {
@@ -245,6 +267,43 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
       _showEntireTermIfGraphViewUnavailable();
       isLoading = false;
     });
+    _applyLink();
+  }
+
+  void _consumeLink() {
+    if (!mounted) return;
+    final uri = router.routerDelegate.currentConfiguration.uri;
+    if (uri.path != AppRoute.gradesScreen) return;
+    final courseId = int.tryParse(uri.queryParameters[DeepLinkParam.course] ?? '');
+    final scroll = linkedScroll(uri);
+    if (courseId == null && scroll == null) return;
+    setState(() {
+      _linkedCourseId = courseId;
+      _linkedScroll = scroll;
+    });
+    if (_grades.isNotEmpty) _applyLink();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || router.routerDelegate.currentConfiguration.uri != uri) return;
+      final rest = Map.of(uri.queryParametersAll)
+        ..remove(DeepLinkParam.course)
+        ..remove(DeepLinkParam.scroll);
+      router.replace(rest.isEmpty ? uri.path : uri.replace(queryParameters: rest).toString());
+    });
+  }
+
+  void _applyLink() {
+    final linkedCourseId = _linkedCourseId;
+    _linkedCourseId = null;
+    final linkedGroup = _grades.firstWhereOrNull((g) => g.courses.any((c) => c.id == linkedCourseId));
+    if (linkedGroup != null) {
+      setState(() {
+        _selectedGroupId = _selectableGroupId(linkedGroup.id);
+        _expandedCourseIds.add(linkedCourseId!);
+        _graphViewMode = GradeTrendViewMode.course(linkedCourseId);
+        _showsLinkedCourse = true;
+      });
+      _revealCourse(linkedCourseId!);
+    }
   }
 
   /// Falls back to Entire Term when the graph's view isn't offered for the
@@ -314,7 +373,11 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
         );
 
         if (isCapturing) return content;
-        return SingleChildScrollView(child: content);
+        if (_linkedScroll case final scroll?) {
+          _linkedScroll = null;
+          jumpToLinkedScroll(_scrollController, scroll);
+        }
+        return SingleChildScrollView(controller: _scrollController, child: content);
       },
     );
   }
@@ -709,19 +772,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
                       ..addAll(atRiskCourseIds);
                   });
 
-                  final firstAtRiskId = atRiskCourses.first.id;
-                  Future.delayed(const Duration(milliseconds: 350), () {
-                    if (!mounted) return;
-                    final firstAtRiskContext = _courseCardKeys[firstAtRiskId]?.currentContext;
-                    if (firstAtRiskContext == null) return;
-                    if (!firstAtRiskContext.mounted) return;
-                    Scrollable.ensureVisible(
-                      firstAtRiskContext,
-                      duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
-                      curve: Curves.easeInOut,
-                      alignment: 0.1,
-                    );
-                  });
+                  _revealCourse(atRiskCourses.first.id);
                 }
               : null,
           child: _buildSummaryCard(
@@ -1229,7 +1280,8 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
 
     // Check if today is within the visible date range
     final now = DateTime.now();
-    final showTodayMarker = now.isAfter(xAxisRange.min) && now.isBefore(xAxisRange.max);
+    final showTodayMarker =
+        !BuildConfig.isScreenshotBuild && now.isAfter(xAxisRange.min) && now.isBefore(xAxisRange.max);
     final isTermView = _graphViewMode.isTerm;
 
     return LayoutBuilder(
@@ -1645,7 +1697,10 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
                 if (value != _graphViewMode.radioValue) {
                   _logGraphViewChange(viewMode);
                 }
-                setState(() => _graphViewMode = viewMode);
+                setState(() {
+                  _graphViewMode = viewMode;
+                  _showsLinkedCourse = false;
+                });
                 _saveGraphSettingsIfEnabled();
                 Navigator.pop(menuContext);
               },
@@ -1753,6 +1808,21 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
     showHeliumMenu(context: context, anchorContext: buttonContext, builder: buildContent);
   }
 
+  void _revealCourse(int courseId) {
+    Future.delayed(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      final courseContext = _courseCardKeys[courseId]?.currentContext;
+      if (courseContext == null) return;
+      if (!courseContext.mounted) return;
+      Scrollable.ensureVisible(
+        courseContext,
+        duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
+        curve: Curves.easeInOut,
+        alignment: 0.1,
+      );
+    });
+  }
+
   void _toggleExpandedCourse(int courseId) {
     setState(() {
       if (_expandedCourseIds.contains(courseId)) {
@@ -1791,7 +1861,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
       'expanded': _graphExpanded,
       'autoAdjustToGradedRange': _autoAdjustToGradedRange,
       'hideLegend': _hideLegend,
-      'viewMode': _graphViewMode.radioValue,
+      'viewMode': _showsLinkedCourse ? _savedGraphViewMode : _graphViewMode.radioValue,
       'visibleSeries': _visibleSeries,
     };
     PrefService().setString(FilterStatePrefKey.gradesGraph.key, jsonEncode(graphSettings));
@@ -1809,6 +1879,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
       final savedAutoAdjust = graphSettings['autoAdjustToGradedRange'] as bool?;
       final savedHideLegend = graphSettings['hideLegend'] as bool?;
       final savedViewMode = graphSettings['viewMode'] as String?;
+      _savedGraphViewMode = savedViewMode;
       final savedVisibleSeries = (graphSettings['visibleSeries'] as Map<String, dynamic>?)?.cast<String, bool>();
 
       setState(() {
@@ -1821,7 +1892,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
         if (savedHideLegend != null) {
           _hideLegend = savedHideLegend;
         }
-        if (savedViewMode != null) {
+        if (savedViewMode != null && !_showsLinkedCourse) {
           _graphViewMode = GradeTrendViewMode.fromRadioValue(savedViewMode);
           if (_grades.isNotEmpty) _showEntireTermIfGraphViewUnavailable();
         }
@@ -1845,7 +1916,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
 
   void _restoreSelectedGroup(UserSettingsModel settings) {
     final savedGroupId = ScreenDropdownFilterHelpers.restore(ScreensDropdownFilterPrefKey.courseGroupId, settings);
-    if (savedGroupId == null) return;
+    if (savedGroupId == null || _showsLinkedCourse) return;
 
     setState(() {
       _selectedGroupId = _courseGroups.isEmpty ? savedGroupId : _selectableGroupId(savedGroupId);
