@@ -45,6 +45,8 @@ SETTLE_SECONDS = 3
 
 PHONES = {"iphone", "duo", "pixel-phone"}
 TEXT_FIELD = "<text field>"
+# Shown only when the app couldn't load a screen: the error card's button, and the unreachable-API message.
+ERROR_SCREEN_LABELS = ["Reload", "Couldn't reach Helium. Check your connection and try again."]
 
 
 class DriverError(Exception):
@@ -656,6 +658,8 @@ def run_step(device, step):
             device.find("Planner", timeout=BOOT_TIMEOUT_SECONDS)
             SETUPS[shot](device)
             time.sleep(SETTLE_SECONDS)
+            if shown := next((label for label in ERROR_SCREEN_LABELS if device.has(label)), None):
+                raise DriverError(f"The {device.kind} shows an error ({shown!r}) instead of '{shot}'.")
         case ["teardown", shot]:
             if state := UNCHECKED_STATES.get(shot, {}).get(device.kind):
                 fixtures("restore", state)
@@ -671,5 +675,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
     except DriverError as e:
-        print(f"✗ {e}", file=sys.stderr)
+        print(f"❌ {e}", file=sys.stderr)
         sys.exit(1)

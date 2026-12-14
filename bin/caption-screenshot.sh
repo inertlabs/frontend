@@ -38,7 +38,7 @@ case "$device" in
   ipad)         width=2064; height=2752; text_scale=46 ;;
   pixel-phone)  width=1290; height=2580; text_scale=64 ;;
   pixel-tablet) width=1800; height=2880; text_scale=50 ;;
-  *) echo "✗ Unknown device '$device' in slug '$slug'" >&2; exit 1 ;;
+  *) echo "❌ Unknown device '$device' in slug '$slug'" >&2; exit 1 ;;
 esac
 
 caption() {
@@ -48,7 +48,7 @@ caption() {
 heading=$(caption "$shot.heading")
 subline=$(caption "$shot.subline")
 if [[ -z "$heading" || -z "$subline" ]]; then
-  echo "✗ No heading and subline for '$shot' in $captions" >&2
+  echo "❌ No heading and subline for '$shot' in $captions" >&2
   exit 1
 fi
 
@@ -75,7 +75,7 @@ render_text() {
   local line_height
   line_height=$(magick -background none -font "$font" -pointsize "$size" label:"Hg" -format "%h" info:)
   if (( $(magick identify -format "%h" "$out_png") > line_height )); then
-    echo "⚠ '$text' wraps onto a second line for $device; shots with wrapped captions sit lower" >&2
+    echo "⚠️ '$text' wraps onto a second line for $device; shots with wrapped captions sit lower" >&2
   fi
 }
 
@@ -90,7 +90,7 @@ device_top=$(( top_margin + text_height + caption_gap ))
 device_box_width=$(( width - 2 * side_margin ))
 device_box_height=$(( height - device_top - bottom_margin ))
 
-magick -size "${width}x${height}" "xc:$BG_COLOR" \
+magick -quiet -size "${width}x${height}" "xc:$BG_COLOR" \
   "$text_png" -gravity north -geometry "+0+${top_margin}" -composite \
   \( "$framed" -resize "${device_box_width}x${device_box_height}" \) \
   -gravity north -geometry "+0+${device_top}" -composite \

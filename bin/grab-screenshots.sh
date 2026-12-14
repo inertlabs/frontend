@@ -105,6 +105,23 @@ restore_local_platform() {
   rm -f "$stand_in"
   docker start platform-api-1 >/dev/null
 }
+# Each step that left a shot as it was: "<device> <shot> <step>". Listed at the end, which then fails the run.
+FAILED_STEPS=()
+record_failure() {
+  FAILED_STEPS+=("$1  $2  $3")
+}
+
+report_failures() {
+  echo ""
+  if (( ${#FAILED_STEPS[@]} == 0 )); then
+    echo "✅ Every shot was captured."
+    return 0
+  fi
+  echo "❌ ${#FAILED_STEPS[@]} failed; their shots were left as they were:" >&2
+  printf '  %s\n' "${FAILED_STEPS[@]}" >&2
+  return 1
+}
+
 # The run's accounts and state go with it; a failed step's screens stay for a look.
 clean_up_run() {
   if [[ -d "$SCREENSHOTS_RUN_DIR/failures" ]]; then
@@ -114,7 +131,7 @@ clean_up_run() {
   fi
   rm -rf "$WORKDIR"
 }
-trap 'stop_device; restore_local_platform; restore_clock; clean_up_run' EXIT
+trap 'trap "" INT TERM; restore_clock; stop_device; restore_local_platform; clean_up_run' EXIT
 
 # ─── shot lists per device class ─────────────────────────────────────────
 PHONE_SHOTS=(month-view grades edit-note todos agenda edit-assignment create-account)
@@ -132,7 +149,7 @@ capture_ios() {
   local out="$1"
   local device_slug="$2"
   if ! command -v xcrun >/dev/null; then
-    echo "  ✗ xcrun not found; install Xcode Command Line Tools." >&2
+    echo "  ❌ xcrun not found; install Xcode Command Line Tools." >&2
     return 1
   fi
   local name
@@ -146,11 +163,11 @@ capture_ios() {
   local count
   count=$(printf '%s' "$udids" | grep -c . || true)
   if [[ "$count" -eq 0 ]]; then
-    echo "  ✗ No booted $name simulator." >&2
+    echo "  ❌ No booted $name simulator." >&2
     return 1
   fi
   if [[ "$count" -gt 1 ]]; then
-    echo "  ✗ Multiple booted $name simulators; shut down all but one." >&2
+    echo "  ❌ Multiple booted $name simulators; shut down all but one." >&2
     return 1
   fi
   if [[ "$device_slug" == "duo" ]]; then
@@ -166,7 +183,7 @@ capture_android() {
   local out="$1"
   local device_slug="$2"
   if ! command -v adb >/dev/null; then
-    echo "  ✗ adb not found; install Android Platform Tools." >&2
+    echo "  ❌ adb not found; install Android Platform Tools." >&2
     return 1
   fi
   local want_tablet=false
@@ -182,11 +199,11 @@ capture_android() {
     [[ "$is_tablet" == "$want_tablet" ]] && matches+=("$serial")
   done
   if [[ ${#matches[@]} -eq 0 ]]; then
-    echo "  ✗ No Android $kind emulator/device connected." >&2
+    echo "  ❌ No Android $kind emulator/device connected." >&2
     return 1
   fi
   if [[ ${#matches[@]} -gt 1 ]]; then
-    echo "  ✗ Multiple Android ${kind}s connected; only run one." >&2
+    echo "  ❌ Multiple Android ${kind}s connected; only run one." >&2
     return 1
   fi
   adb -s "${matches[0]}" exec-out screencap -p > "$out"
@@ -223,7 +240,7 @@ build_helium() {
     xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator \
       -destination "generic/platform=iOS Simulator" -derivedDataPath "$IOS_BUILD" ARCHS=arm64 build &&
     flutter build apk --debug "${defines[@]}") >"$WORKDIR/flutter-build.log" 2>&1 || {
-    echo "✗ The build failed; see the log below." >&2
+    echo "❌ The build failed; see the log below." >&2
     tail -20 "$WORKDIR/flutter-build.log" >&2
     exit 1
   }
@@ -234,7 +251,7 @@ start_ios() {
   local udid
   udid=$(simulator_udid "$name")
   if [[ -z "$udid" ]]; then
-    echo "  ✗ No '$name' simulator; create it in Xcode." >&2
+    echo "  ❌ No '$name' simulator; create it in Xcode." >&2
     return 1
   fi
   xcrun simctl boot "$udid" 2>/dev/null || true
@@ -257,7 +274,7 @@ wait_for_android() {
     done
     sleep 3
   done
-  echo "  ✗ The $avd emulator did not boot." >&2
+  echo "  ❌ The $avd emulator did not boot." >&2
   return 1
 }
 
@@ -352,7 +369,7 @@ finish_framed() {
     echo "  ⊜ $framed_dir/$name unchanged"
   fi
   if ! "$REPO/bin/caption-screenshot.sh" "$framed" "$dest/$name" "$slug"; then
-    echo "  ✗ Captioning failed for $name" >&2
+    echo "  ❌ Captioning failed for $name" >&2
     rm -f "$framed"
     exit 1
   fi
@@ -377,7 +394,7 @@ frame_and_move() {
     rm -f "$raw"
     finish_framed "$WORKDIR/$framed" "$slug" "$dest"
   else
-    echo "  ✗ frameit failed to produce $framed" >&2
+    echo "  ❌ frameit failed to produce $framed" >&2
     echo "    Check /tmp/frameit.log for details." >&2
     echo "    Run: make screenshots" >&2
     rm -f "$raw"
@@ -422,13 +439,19 @@ prompt_and_capture() {
   if ! $INTERACTIVE; then
     echo "  → ${shot}"
     if ! "$DRIVER" "$device_slug" "$(running_target)" setup "$shot"; then
-      echo "  ✗ Couldn't set up '${shot}'; skipping it." >&2
+      echo "  ❌ Couldn't set up '${shot}'; skipping it." >&2
+      record_failure "$device_slug" "$shot" "setup"
       "$DRIVER" "$device_slug" "$(running_target)" teardown "$shot" || true
       return 0
     fi
-    $capture_fn "$raw" "$device_slug" || echo "  ✗ Capture failed for $slug" >&2
-    "$DRIVER" "$device_slug" "$(running_target)" teardown "$shot" ||
-      echo "  ✗ Couldn't undo '${shot}'; later shots may show its changes." >&2
+    if ! $capture_fn "$raw" "$device_slug"; then
+      echo "  ❌ Capture failed for $slug" >&2
+      record_failure "$device_slug" "$shot" "capture"
+    fi
+    if ! "$DRIVER" "$device_slug" "$(running_target)" teardown "$shot"; then
+      echo "  ❌ Couldn't undo '${shot}'; later shots may show its changes." >&2
+      record_failure "$device_slug" "$shot" "teardown"
+    fi
     [[ -f "$raw" ]] || return 0
     echo "  📸 captured $(basename "$raw")"
     frame_shot "$raw" "$slug" "$dest" "$frame_mode"
@@ -454,6 +477,7 @@ prompt_and_capture() {
 
   if ! $capture_fn "$raw" "$device_slug"; then
     echo "  Capture failed; skipping $slug"
+    record_failure "$device_slug" "$shot" "capture"
     return 0
   fi
   echo "  📸 captured $(basename "$raw")"
@@ -502,12 +526,14 @@ run_device() {
     fi
   fi
   if ! start_device "$slug"; then
-    echo "  ✗ Couldn't start the $label; skipping it." >&2
+    echo "  ❌ Couldn't start the $label; skipping it." >&2
+    record_failure "$slug" "all" "start"
     stop_device
     return 0
   fi
   if ! "$DRIVER" "$slug" "$(running_target)" prepare; then
-    echo "  ✗ Couldn't sign in on the $label; skipping it." >&2
+    echo "  ❌ Couldn't sign in on the $label; skipping it." >&2
+    record_failure "$slug" "all" "sign-in"
     stop_device
     return 0
   fi
@@ -533,7 +559,7 @@ authorize_clock_change() {
   [[ "$(date +%F)" == "$CAPTURE_DATE" ]] && return 0
   local jump=$((($(date -j -f %F "$CAPTURE_DATE" +%s) - $(date +%s)) / 86400))
   if ((jump > MAXIMUM_CLOCK_JUMP_DAYS)); then
-    echo "✗ The next capture date, $CAPTURE_DATE, is $jump days away; run again within $MAXIMUM_CLOCK_JUMP_DAYS days of it." >&2
+    echo "❌ The next capture date, $CAPTURE_DATE, is $jump days away; run again within $MAXIMUM_CLOCK_JUMP_DAYS days of it." >&2
     exit 1
   fi
   echo "The shots are set on $CAPTURE_DATE, so the run moves the Mac's clock there after building, and back after."
@@ -546,9 +572,9 @@ move_clock_to_capture_date() {
   [[ "$(date +%F)" == "$CAPTURE_DATE" ]] && return 0
   echo "Moving the Mac's clock to $CAPTURE_DATE ..."
   local network_time_before
-  network_time_before=$(sudo -n systemsetup -getusingnetworktime | awk '{ print tolower($NF) }')
+  network_time_before=$(sudo -n systemsetup -getusingnetworktime 2> >(grep -v '### Error:-99' >&2) | awk '{ print tolower($NF) }')
   start_clock_restorer "$network_time_before"
-  sudo -n systemsetup -setusingnetworktime off >/dev/null
+  sudo -n systemsetup -setusingnetworktime off >/dev/null 2> >(grep -v '### Error:-99' >&2)
   sudo -n date "$(date -j -f '%F %T' "$CAPTURE_DATE $(date +%T)" +%m%d%H%M%Y.%S)" >/dev/null
 }
 
@@ -571,7 +597,7 @@ restore_clock() {
     wait "$clock_restorer_pid"
     clock_restorer_pid=""
     if [[ "$(date +%F)" == "$CAPTURE_DATE" ]]; then
-      echo "✗ The clock is still on $CAPTURE_DATE; turn on System Settings > General > Date & Time > Set time and date automatically." >&2
+      echo "❌ The clock is still on $CAPTURE_DATE; turn on System Settings > General > Date & Time > Set time and date automatically." >&2
     fi
   fi
   [[ -n "$sudo_keepalive_pid" ]] && kill "$sudo_keepalive_pid" 2>/dev/null
@@ -581,7 +607,7 @@ restore_clock() {
 wait_for_capture_date() {
   move_clock_to_capture_date
   if [[ "$(date +%F)" != "$CAPTURE_DATE" ]]; then
-    echo "✗ The Mac's clock reads $(date +%F), not $CAPTURE_DATE." >&2
+    echo "❌ The Mac's clock reads $(date +%F), not $CAPTURE_DATE." >&2
     exit 1
   fi
   if ! wait_for_platform_clock; then
@@ -589,7 +615,7 @@ wait_for_capture_date() {
     docker desktop restart >/dev/null &&
       docker start "${PLATFORM_CONTAINERS[@]}" >/dev/null
     if ! wait_for_platform_clock || ! wait_for_platform; then
-      echo "✗ The local platform's clock doesn't follow the Mac's; restart Docker by hand, then run again." >&2
+      echo "❌ The local platform's clock doesn't follow the Mac's; restart Docker by hand, then run again." >&2
       exit 1
     fi
   fi
@@ -616,7 +642,7 @@ wait_for_platform() {
 
 prepare_local_account() {
   if ! curl -sf "$LOCAL_API/status/" >/dev/null; then
-    echo "✗ The local platform isn't running; run make start-platform." >&2
+    echo "❌ The local platform isn't running; run make start-platform." >&2
     exit 1
   fi
   wait_for_capture_date
@@ -646,4 +672,7 @@ echo "Capture done. Copying device mockups and press shots ..."
 echo "════════════════════════════════════════════════════════════"
 "$(dirname "${BASH_SOURCE[0]}")/scale-for-appstore.sh"
 
-[[ -n "${SKIP_WEB:-}" ]] || "$WEB_PYTHON" "$WEB_SCRIPT" --prebuilt "$@"
+if [[ -z "${SKIP_WEB:-}" ]] && ! "$WEB_PYTHON" "$WEB_SCRIPT" --prebuilt "$@"; then
+  record_failure "web" "all" "capture"
+fi
+report_failures || exit 1

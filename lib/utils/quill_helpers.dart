@@ -231,7 +231,7 @@ GestureRecognizer? clickToOpenNoteLink(Attribute<dynamic> attribute, Leaf _) {
 
 void _launchNoteLink(String link) {
   final url = LinkValidator.validate(link) ? link : 'https://$link';
-  unawaited(launchUrl(Uri.parse(url)));
+  unawaited(launchUrl(Uri.parse(url), mode: PlatformBehavior.webLinkLaunchMode));
 }
 
 /// Builds a Quill Delta JSON map from a QuillController.

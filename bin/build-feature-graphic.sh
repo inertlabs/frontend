@@ -15,7 +15,7 @@ source "$REPO/bin/image-helpers.sh"
 LAPTOP="$REPO/../www/src/assets/img/screenshots/frames/frame-laptop.png"
 OUT="$REPO/android/fastlane/metadata/android/en-US/images/featureGraphic.png"
 
-[[ -f "$LAPTOP" ]] || { echo "✗ $LAPTOP not found" >&2; exit 1; }
+[[ -f "$LAPTOP" ]] || { echo "❌ $LAPTOP not found" >&2; exit 1; }
 
 rendered=$(mktemp -t feature-graphic.XXXXXX).png
 trap 'rm -f "$rendered"' EXIT

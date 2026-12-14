@@ -1666,6 +1666,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
     return Material(
       type: MaterialType.transparency,
       child: ListView.builder(
+        padding: EdgeInsets.zero,
         itemCount: rows.length,
         itemBuilder: (context, index) {
           final row = rows[index];

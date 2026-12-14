@@ -110,6 +110,7 @@ class GradeCategoryTable extends StatelessWidget {
         const SizedBox(height: 9),
 
         ListView.separated(
+          padding: EdgeInsets.zero,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: sortedCategories.length,

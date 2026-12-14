@@ -76,7 +76,7 @@ if [[ -d "$WWW_MOBILE" ]]; then
     src="$FRAMED_DIR/${entry%%:*}"
     dst="$WWW_MOBILE/${entry##*:}"
     if [[ ! -f "$src" ]]; then
-      echo "  ⚠ ${entry%%:*} not in $FRAMED_DIR; skipping" >&2
+      echo "  ⚠️ ${entry%%:*} not in $FRAMED_DIR; skipping" >&2
       continue
     fi
     press=$(mktemp -t press.XXXXXX.png)
@@ -95,5 +95,5 @@ if [[ -d "$WWW_MOBILE" ]]; then
   echo "  ($copied files updated)"
 else
   echo ""
-  echo "⚠ $WWW_MOBILE not found; skipping press copy." >&2
+  echo "⚠️ $WWW_MOBILE not found; skipping press copy." >&2
 fi
