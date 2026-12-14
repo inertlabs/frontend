@@ -1194,9 +1194,13 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
       child: LayoutBuilder(
         builder: (context, constraints) {
           final double titleMinWidth = Responsive.isNarrowMobile(context) ? 160 : 225;
+          const double standaloneBadgeWidth = 140;
           const double badgeMaxWidth = 250;
           const double gap = 8;
-          final badgeWidth = (constraints.maxWidth - titleMinWidth - gap).clamp(0.0, badgeMaxWidth);
+          final badgeRoom = math.max(0.0, constraints.maxWidth - titleMinWidth - gap);
+          final badgeConstraints = (_linkedEntityType ?? '').isEmpty
+              ? BoxConstraints.tightFor(width: math.min(standaloneBadgeWidth, badgeRoom))
+              : BoxConstraints(maxWidth: math.min(badgeMaxWidth, badgeRoom));
           return Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -1213,7 +1217,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
                 ),
               ),
               const SizedBox(width: gap),
-              SizedBox(width: badgeWidth, child: _buildLinkedEntityBadge()),
+              ConstrainedBox(constraints: badgeConstraints, child: _buildLinkedEntityBadge()),
             ],
           );
         },
@@ -1290,14 +1294,12 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         userSettings: userSettings,
         textDecoration: strikethrough,
         deleteAction: deleteAction,
-        fill: true,
       );
     } else if (entityType == 'course') {
       badge = CourseTitleLabel(
         title: title,
         color: _note?.courseColor ?? _linkedEntityColor ?? FallbackConstants.fallbackColor,
         deleteAction: deleteAction,
-        fill: true,
       );
     } else if (entityType == 'event') {
       badge = GenericLabel(
@@ -1306,7 +1308,6 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         icon: AppConstants.eventIcon,
         textDecoration: strikethrough,
         deleteAction: deleteAction,
-        fill: true,
       );
     } else {
       final courseColor = _note?.courseColor ?? _linkedEntityColor;
@@ -1318,7 +1319,6 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
         icon: AppConstants.assignmentIcon,
         textDecoration: strikethrough,
         deleteAction: deleteAction,
-        fill: true,
       );
     }
 
