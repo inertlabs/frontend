@@ -180,9 +180,10 @@ class Browser:
     def viewport(self):
         return self.page.evaluate("[innerWidth, innerHeight]")
 
-    def capture(self):
+    def capture(self, name):
         # Through the same DevTools session, so the emulated scale applies.
         data = self.cdp.send("Page.captureScreenshot", {"format": "png"})["data"]
+        print(f"  📸 captured {name}")
         return Image.open(io.BytesIO(base64.b64decode(data)))
 
 
@@ -280,10 +281,10 @@ def capture_feature(browser, slug, route, width, crop_x, crop_y):
     if slug == "grade-calculator":
         browser.emulate(size, SQUARE_SCALE)
         time.sleep(1.5)
-        save(center_crop(browser.capture(), SQUARE_CROP), out)
+        save(center_crop(browser.capture(out.name), SQUARE_CROP), out)
         browser.emulate(size, FEATURE_SCALE)
     else:
-        save(crop(browser.capture(), crop_x, crop_y, FEATURE_CROP), out)
+        save(crop(browser.capture(out.name), crop_x, crop_y, FEATURE_CROP), out)
     restore_shot_states()
 
 
@@ -295,7 +296,7 @@ def capture_share(browser, slug, route, height, crop_size):
     if not confirm_capture(browser, slug, out):
         return
     crop_to = content_center_crop if slug == "share-import" else center_crop
-    save(crop_to(browser.capture(), crop_size), out)
+    save(crop_to(browser.capture(out.name), crop_size), out)
     restore_shot_states()
     if slug == "share-import":
         # The next shot opens signed in as the student again.
@@ -317,7 +318,7 @@ def capture_press(browser, slug, route):
     out = PRESS_DEST / f"helium-web-full-{slug}.png"
     if not confirm_capture(browser, slug, out):
         return
-    capture = browser.capture()
+    capture = browser.capture(out.name)
     save(capture, out)
     restore_shot_states()
     if slug == "month-view":
@@ -644,7 +645,7 @@ def sync_onboarding():
 
 def main():
     if not WWW.is_dir():
-        sys.exit(f"✗ www not found at {WWW}")
+        sys.exit(f"❌ www not found at {WWW}")
     global APP_URL, INTERACTIVE
     INTERACTIVE = "--interactive" in sys.argv
     if "--prebuilt" not in sys.argv:

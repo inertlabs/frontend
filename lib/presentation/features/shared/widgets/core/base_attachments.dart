@@ -16,6 +16,7 @@ import 'package:heliumapp/presentation/features/shared/widgets/flow/multi_step_c
 import 'package:heliumapp/presentation/ui/components/attachments_menu.dart';
 import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
+import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
@@ -335,11 +336,13 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
   }
 
   Widget _buildFilesToUploadList() {
-    return ListView.builder(
+    return ListView.separated(
       key: ValueKey(filesToUpload.length),
+      padding: EdgeInsets.zero,
       shrinkWrap: true,
       physics: const ClampingScrollPhysics(),
       itemCount: filesToUpload.length,
+      separatorBuilder: (context, index) => const SizedBox(height: AppConstants.itemGap),
       itemBuilder: (context, index) {
         final file = filesToUpload[index];
         return _buildFileToUploadCard(context, file, index);
@@ -351,6 +354,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
     final hasFailed = _failedFileTitles.contains(file.title);
     return Card(
       key: ValueKey('file_upload_$index'),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Row(
@@ -397,6 +401,7 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
 
   Widget _buildAttachmentsList() {
     return ListView(
+      padding: EdgeInsets.zero,
       children: [
         for (final attachment in attachments) _buildAttachmentCard(context, attachment),
         for (final (index, group) in _pulledThroughGroups.indexed) ...[
@@ -464,6 +469,9 @@ abstract class BaseAttachmentsState extends State<BaseAttachmentsContent> {
                 label: MaterialLocalizations.of(context).deleteButtonTooltip,
                 color: context.colorScheme.error,
               ),
+            ] else ...[
+              const SizedBox(width: 8),
+              SizedBox(width: HoverTapTarget.extentOf(context)),
             ],
           ],
         ),

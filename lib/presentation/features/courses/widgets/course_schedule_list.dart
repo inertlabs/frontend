@@ -24,13 +24,12 @@ class CourseScheduleList extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Column(children: [for (final schedule in shown) _buildContainer(context, schedule)]),
+      child: Column(spacing: 8, children: [for (final schedule in shown) _buildContainer(context, schedule)]),
     );
   }
 
   Widget _buildContainer(BuildContext context, CourseScheduleModel schedule) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: BadgeColors.background(context, color),

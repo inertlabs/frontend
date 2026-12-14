@@ -13,6 +13,7 @@ import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart
 import 'package:heliumapp/presentation/features/shared/widgets/flow/multi_step_container.dart';
 import 'package:heliumapp/presentation/ui/components/category_title_label.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
+import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
@@ -207,16 +208,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
     return ListView.builder(
       padding: EdgeInsets.only(bottom: HeliumFullScreenScrollView.insetOf(context)),
       itemCount: _categories.length,
-      itemBuilder: (context, index) {
-        final category = _categories[index];
-        if (category.isUncategorized && index > 0) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [const Divider(height: 20), _buildCategoryCard(context, category)],
-          );
-        }
-        return _buildCategoryCard(context, category);
-      },
+      itemBuilder: (context, index) => _buildCategoryCard(context, _categories[index]),
     );
   }
 
@@ -282,7 +274,7 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                   showTooltip: false,
                   label: AppLocalizations.of(context).commonEditLabel,
                 ),
-                if (!category.isUncategorized) const SizedBox(width: 8),
+                const SizedBox(width: 8),
               ],
               if (!category.isUncategorized)
                 HeliumIconButton(
@@ -310,7 +302,9 @@ class _CourseCategoriesContentState extends State<_CourseCategoriesContent> {
                   showTooltip: false,
                   label: MaterialLocalizations.of(context).deleteButtonTooltip,
                   color: context.colorScheme.error,
-                ),
+                )
+              else if (PlannerHelper.shouldShowEditButton(context))
+                SizedBox(width: HoverTapTarget.extentOf(context)),
             ],
           ),
         ),

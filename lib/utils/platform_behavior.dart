@@ -5,6 +5,7 @@ import 'package:heliumapp/utils/platform_support_stub.dart'
     if (dart.library.js_interop) 'package:heliumapp/utils/platform_support_web.dart'
     as support;
 import 'package:heliumapp/utils/responsive_helpers.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// How the app behaves for the current input and host operating system.
 ///
@@ -102,6 +103,9 @@ class PlatformBehavior {
   /// unless it treats the platform as desktop; the iPad build on a Mac opens
   /// it on a click, as web does.
   static bool get opensNoteLinksOnClick => _isIPadAppOnMac;
+
+  static LaunchMode get webLinkLaunchMode =>
+      _isIPadAppOnMac ? LaunchMode.externalApplication : LaunchMode.platformDefault;
 
   /// Apple keyboards format notes with Cmd, where flutter_quill binds its
   /// shortcuts to Ctrl on every platform but macOS.

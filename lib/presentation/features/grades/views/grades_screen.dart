@@ -409,6 +409,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
         final columnCount = Responsive.getColumnCountForWidth(constraints.maxWidth, mobile: 2, tablet: 2, desktop: 4);
 
         return GridView.builder(
+          padding: EdgeInsets.zero,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: cards.length,
@@ -1175,8 +1176,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
 
   Widget _buildGraphCard({required Widget child}) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppConstants.containerContentInset),
       decoration: BoxDecoration(
         color: context.colorScheme.surface,
         borderRadius: BorderRadius.circular(16.0),
@@ -1818,7 +1818,6 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
         courseContext,
         duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
         curve: Curves.easeInOut,
-        alignment: 0.1,
       );
     });
   }

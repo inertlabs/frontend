@@ -4,6 +4,7 @@ import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/core/web_url.dart';
+import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,7 +20,7 @@ class UrlHelpers {
     if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
     if (source != null) _logOpen(source);
     try {
-      await launchUrl(uri, webOnlyWindowName: sameTabOnWeb ? '_self' : null);
+      await launchUrl(uri, mode: PlatformBehavior.webLinkLaunchMode, webOnlyWindowName: sameTabOnWeb ? '_self' : null);
     } on PlatformException {
       final context = rootScaffoldMessengerKey.currentContext;
       if (context != null && context.mounted) {

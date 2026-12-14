@@ -53,7 +53,7 @@ class FixtureError(Exception):
 
 
 if "SCREENSHOTS_RUN_DIR" not in os.environ:
-    sys.exit("✗ SCREENSHOTS_RUN_DIR isn't set; make screenshots sets it to the run's directory.")
+    sys.exit("❌ SCREENSHOTS_RUN_DIR isn't set; make screenshots sets it to the run's directory.")
 RUN_DIR = Path(os.environ["SCREENSHOTS_RUN_DIR"])
 ACCOUNTS_FILE = RUN_DIR / "accounts.json"
 TOKENS_FILE = RUN_DIR / "tokens.json"
@@ -392,5 +392,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
     except FixtureError as e:
-        print(f"✗ {e}", file=sys.stderr)
+        print(f"❌ {e}", file=sys.stderr)
         sys.exit(1)
