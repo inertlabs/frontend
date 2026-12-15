@@ -84,6 +84,8 @@ import 'package:heliumapp/presentation/features/planner/widgets/planner_item_cal
 import 'package:heliumapp/presentation/features/planner/widgets/planner_item_tooltip.dart';
 import 'package:heliumapp/presentation/features/planner/widgets/planner_mobile_month_cell.dart';
 import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.dart';
+import 'package:heliumapp/presentation/features/resources/bloc/resource_bloc.dart';
+import 'package:heliumapp/presentation/features/resources/bloc/resource_state.dart';
 import 'package:heliumapp/presentation/features/shared/bloc/core/base_event.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
 import 'package:heliumapp/presentation/ui/components/base_data_grid.dart';
@@ -744,6 +746,11 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
             _plannerItemDataSource?.syncLinkedNote(state.noteId);
           }
         },
+      ),
+      BlocListener<ResourceBloc, ResourceState>(
+        listenWhen: (previous, current) =>
+            current is ResourceCreated || current is ResourceUpdated || current is ResourceDeleted,
+        listener: (context, state) => loadScreenData(forceRefresh: true, keepPlace: true, background: true),
       ),
       BlocListener<AttachmentBloc, AttachmentState>(
         listener: (context, state) {

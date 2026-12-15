@@ -107,7 +107,7 @@ class GradeCategoryTable extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 9),
+        const SizedBox(height: 19),
 
         ListView.separated(
           padding: EdgeInsets.zero,
@@ -119,7 +119,7 @@ class GradeCategoryTable extends StatelessWidget {
             return _buildCategoryRow(context, category, hasWeightedGrading, totalBreakdown, roundedPercentages);
           },
           separatorBuilder: (context, catIndex) {
-            return const Divider(height: 1);
+            return const Divider(height: 21);
           },
         ),
       ],
@@ -134,7 +134,7 @@ class GradeCategoryTable extends StatelessWidget {
     Map<int, int> roundedPercentages,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
           Expanded(

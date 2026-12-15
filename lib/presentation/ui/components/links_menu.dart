@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/analytics_event.dart';
-import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/data/models/auth/user_settings_model.dart';
@@ -9,7 +8,6 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/hover_tap_target.dart';
 import 'package:heliumapp/presentation/ui/dialogs/helium_menu.dart';
-import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
@@ -147,17 +145,13 @@ class _LinksMenuContent extends StatelessWidget {
               title: resource.title,
               onTap: () => navigateAndClearStack(
                 context,
-                '${AppRoute.resourcesScreen}/${resource.id}/${resourceDialogSteps.first}',
+                '${resourceDialogBasePath(currentShellPath())}/${resource.id}/${resourceDialogSteps.first}',
               ),
-              action: resource.website == null
-                  ? SizedBox.square(
-                      dimension: HoverTapTarget.extentOf(context),
-                      child: Icon(
-                        Icons.chevron_right,
-                        color: context.colorScheme.onSurfaceVariant.withValues(alpha: AppStyles.mutedIconAlpha),
-                      ),
-                    )
-                  : _buildLaunchButton(context, resource.website!, l10n.resourcesMenuLaunchWebsiteLabel),
+              showsChevron: true,
+              action: switch (resource.website) {
+                final website? => _buildLaunchButton(context, website, l10n.resourcesMenuLaunchWebsiteLabel),
+                null => null,
+              },
             ),
         ],
       ),
