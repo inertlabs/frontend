@@ -29,7 +29,7 @@ void main() {
       test('the axis floor sits below the lowest grade by the headroom above the highest', () {
         // GIVEN
         final series = [
-          _series([_point(DateTime(2025, 9, 1), 82), _point(DateTime(2025, 9, 8), 95)]),
+          _series([_point(DateTime(2025, 9, 1), 82), _point(DateTime(2025, 9, 8), 92)]),
           _series([_point(DateTime(2025, 9, 3), 70.5)]),
         ];
 
@@ -37,7 +37,21 @@ void main() {
         final range = GradeTrendChart.calculateYAxisRange(series);
 
         // THEN
-        expect(range.min, 60, reason: '70.5 - (100 - 95) - 5 = 60.5, floored');
+        expect(range.min, 62, reason: '70.5 - (100 - 92) = 62.5, floored');
+        expect(range.max, 100);
+      });
+
+      test('the axis floor keeps at least 5 below the lowest grade when grades reach the top', () {
+        // GIVEN
+        final series = [
+          _series([_point(DateTime(2025, 9, 1), 80.5), _point(DateTime(2025, 9, 8), 100)]),
+        ];
+
+        // WHEN
+        final range = GradeTrendChart.calculateYAxisRange(series);
+
+        // THEN
+        expect(range.min, 75, reason: '80.5 - 5 = 75.5, floored');
         expect(range.max, 100);
       });
 

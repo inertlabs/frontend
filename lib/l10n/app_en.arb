@@ -2283,6 +2283,10 @@
   "plannerItemGradeInvalidError": "Enter a grade like 85 or 17/20.",
   "plannerItemNoClassesInfo": "Once you've created at least one Class shown on the Planner, you can add Assignments from here too.",
   "plannerItemPriorityLabel": "Priority",
+  "plannerItemPrioritySuggestedHint": "Suggested from this class and category",
+  "@plannerItemPrioritySuggestedHint": {
+    "description": "Shown under the Priority slider while the app suggested its value and the student hasn't changed it."
+  },
   "plannerItemResourcesLabel": "Resources",
   "plannerItemSelectResourcesButton": "Select resources",
   "plannerItemShowEndLabel": "Show end",

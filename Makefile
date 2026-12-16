@@ -2,7 +2,7 @@
 
 SHELL := /usr/bin/env bash
 FLUTTER_DART := $(dir $(shell command -v flutter))dart
-DART_SOURCES = $(shell git ls-files '*.dart' | xargs grep -L '^// AUTO-GENERATED')
+DART_SOURCES = $(shell git ls-files --cached --others --exclude-standard '*.dart' | xargs grep -L '^// AUTO-GENERATED')
 TAG_VERSION ?= latest
 PLATFORM ?= arm64
 DOCKER_TAG_VERSION := $(subst +,_,$(TAG_VERSION))

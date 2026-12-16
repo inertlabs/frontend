@@ -26,7 +26,7 @@ import 'package:heliumapp/utils/snack_bar_helpers.dart';
 
 final _log = Logger('presentation.views');
 
-/// Pushes the resource editor route on the resources shell.
+/// Pushes the resource editor route on the current shell.
 ///
 /// Step navigation and dialog dismissal are URL-driven; callers only need to
 /// specify which resource (or 'new') and, for the create flow, which
@@ -43,7 +43,7 @@ Future<void> showResourceAdd(
   String initialStep = 'details',
 }) {
   final id = resourceId?.toString() ?? 'new';
-  final target = '${AppRoute.resourcesScreen}/$id/$initialStep';
+  final target = '${resourceDialogBasePath(currentShellPath())}/$id/$initialStep';
   final currentPath = router.routerDelegate.currentConfiguration.uri.path;
   if (currentPath == target) {
     // Already on this exact route; avoid duplicate push that would stack
@@ -145,7 +145,7 @@ class _ResourceAddScreenState extends MultiStepContainerState<ResourceAddScreen>
   /// ID) this dialog with the dirty-dialog guard so URL-driven dismissals
   /// can't silently lose unsaved changes.
   void _registerDirtyGuard() {
-    final prefix = '${widget.shellPath}/${_currentResourceId?.toString() ?? 'new'}';
+    final prefix = '${resourceDialogBasePath(widget.shellPath)}/${_currentResourceId?.toString() ?? 'new'}';
     final routerPath = router.routerDelegate.currentConfiguration.uri.path;
     final fullPath = DirtyDialogRegistry.isWithin(routerPath, prefix) ? routerPath : widget.initialFullPath;
     DirtyDialogRegistry.register(prefix: prefix, fullPath: fullPath, isDirty: () => isDirty);
@@ -173,16 +173,17 @@ class _ResourceAddScreenState extends MultiStepContainerState<ResourceAddScreen>
     final prefix = _registeredPrefix;
     if (prefix == null) return;
     if (!DirtyDialogRegistry.isWithin(path, prefix)) {
-      if (DeepLinkParam.namesSavedEntity(location, 'resources')) {
+      if (DeepLinkParam.namesSavedEntity(location, 'resources') ||
+          DeepLinkParam.namesSavedEntity(location, resourcePath)) {
         reopenAt(location.toString());
       }
       return;
     }
     DirtyDialogRegistry.updateFullPath(prefix: prefix, fullPath: path);
     final segments = path.split('/').where((s) => s.isNotEmpty).toList();
-    final resourcesIdx = segments.indexOf('resources');
-    if (resourcesIdx < 0 || segments.length < resourcesIdx + 3) return;
-    final stepName = segments[resourcesIdx + 2];
+    final entityIdx = segments.indexWhere((s) => s == 'resources' || s == resourcePath);
+    if (entityIdx < 0 || segments.length < entityIdx + 3) return;
+    final stepName = segments[entityIdx + 2];
     final newStep = resourceDialogSteps.indexOf(stepName);
     if (newStep >= 0 && newStep != currentStep) {
       super.navigateToStep(newStep);
@@ -197,7 +198,7 @@ class _ResourceAddScreenState extends MultiStepContainerState<ResourceAddScreen>
     final stepName = resourceDialogSteps[step];
     final groupId = _currentResourceGroupId;
     context.go(
-      '${widget.shellPath}/$id/$stepName',
+      '${resourceDialogBasePath(widget.shellPath)}/$id/$stepName',
       extra: groupId != null ? ResourceDialogExtra(resourceGroupId: groupId) : null,
     );
   }
@@ -354,7 +355,7 @@ class _ResourceAddScreenState extends MultiStepContainerState<ResourceAddScreen>
               !(state.linkedNoteSave?.isSaved ?? true)) {
             _useCreatedResource(state.resource);
             router.replace(
-              '${widget.shellPath}/${state.resource.id}/'
+              '${resourceDialogBasePath(widget.shellPath)}/${state.resource.id}/'
               '${resourceDialogSteps[currentStep]}',
               extra: ResourceDialogExtra(resourceGroupId: state.resource.resourceGroup),
             );

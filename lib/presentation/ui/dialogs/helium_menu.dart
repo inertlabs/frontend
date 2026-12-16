@@ -137,6 +137,7 @@ class HeliumMenuItemRow extends StatelessWidget {
   final Widget? label;
   final Widget? action;
   final VoidCallback? onTap;
+  final bool showsChevron;
 
   const HeliumMenuItemRow({
     super.key,
@@ -145,30 +146,52 @@ class HeliumMenuItemRow extends StatelessWidget {
     required String this.title,
     this.action,
     this.onTap,
+    this.showsChevron = false,
   }) : label = null;
 
   const HeliumMenuItemRow.label({super.key, required Widget this.label, this.action, this.onTap})
     : icon = null,
       iconColor = null,
-      title = null;
+      title = null,
+      showsChevron = false;
 
   @override
   Widget build(BuildContext context) {
     final action = this.action;
-    final row = ConstrainedBox(
+    final item = _buildTappableItem(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: action == null
+          ? item
+          : Row(
+              children: [
+                Expanded(child: item),
+                const SizedBox(width: 8),
+                action,
+              ],
+            ),
+    );
+  }
+
+  Widget _buildTappableItem(BuildContext context) {
+    final item = ConstrainedBox(
       constraints: BoxConstraints(minHeight: HoverTapTarget.extentOf(context)),
       child: Row(
         children: [
           ..._buildItem(context),
-          if (action != null) ...[const SizedBox(width: 8), action],
+          if (showsChevron)
+            SizedBox.square(
+              dimension: HoverTapTarget.extentOf(context),
+              child: Icon(
+                Icons.chevron_right,
+                color: context.colorScheme.onSurfaceVariant.withValues(alpha: AppStyles.mutedIconAlpha),
+              ),
+            ),
         ],
       ),
     );
     final onTap = this.onTap;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: onTap == null ? row : InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6), child: row),
-    );
+    return onTap == null ? item : InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6), child: item);
   }
 
   List<Widget> _buildItem(BuildContext context) {

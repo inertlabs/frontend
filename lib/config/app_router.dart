@@ -196,7 +196,11 @@ void initializeRouter({String? initialLocation}) {
               GoRoute(
                 path: AppRoute.plannerScreen,
                 pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: PlannerScreen())),
-                routes: [..._shellOverlayRoutes(), ..._plannerItemEntityRoutes()],
+                routes: [
+                  ..._shellOverlayRoutes(),
+                  ..._plannerItemEntityRoutes(),
+                  ..._resourceEntityRoutes(pathPrefix: '$resourcePath/'),
+                ],
               ),
             ],
           ),
@@ -205,7 +209,12 @@ void initializeRouter({String? initialLocation}) {
               GoRoute(
                 path: AppRoute.notebookScreen,
                 pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: NotebookScreen())),
-                routes: [..._shellOverlayRoutes(), ..._noteEntityRoutes(), ..._plannerItemEntityRoutes()],
+                routes: [
+                  ..._shellOverlayRoutes(),
+                  ..._noteEntityRoutes(),
+                  ..._plannerItemEntityRoutes(),
+                  ..._resourceEntityRoutes(pathPrefix: '$resourcePath/'),
+                ],
               ),
             ],
           ),
@@ -214,7 +223,12 @@ void initializeRouter({String? initialLocation}) {
               GoRoute(
                 path: AppRoute.coursesScreen,
                 pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: CoursesScreen())),
-                routes: [..._shellOverlayRoutes(), ..._courseEntityRoutes(), ..._plannerItemEntityRoutes()],
+                routes: [
+                  ..._shellOverlayRoutes(),
+                  ..._courseEntityRoutes(),
+                  ..._plannerItemEntityRoutes(),
+                  ..._resourceEntityRoutes(pathPrefix: '$resourcePath/'),
+                ],
               ),
             ],
           ),
@@ -232,7 +246,11 @@ void initializeRouter({String? initialLocation}) {
               GoRoute(
                 path: AppRoute.gradesScreen,
                 pageBuilder: (context, state) => const NoTransitionPage(child: ReloadScope(child: GradesScreen())),
-                routes: [..._shellOverlayRoutes(), ..._plannerItemEntityRoutes()],
+                routes: [
+                  ..._shellOverlayRoutes(),
+                  ..._plannerItemEntityRoutes(),
+                  ..._resourceEntityRoutes(pathPrefix: '$resourcePath/'),
+                ],
               ),
             ],
           ),
@@ -469,36 +487,49 @@ Page<dynamic> _noteDialogPage(BuildContext context, GoRouterState state) {
 /// landing step; an unknown step segment redirects to the landing step.
 const List<String> resourceDialogSteps = ['details', 'attachments'];
 
+/// URL segment identifying a resource opened on a shell other than Resources.
+const String resourcePath = 'resource';
+
+/// The path a resource dialog's `<id>/<step>` segments follow on [shellPath]:
+/// the Resources shell itself, or `<shell>/resource` on any other shell.
+String resourceDialogBasePath(String shellPath) =>
+    shellPath == AppRoute.resourcesScreen ? shellPath : '$shellPath/$resourcePath';
+
 /// Single key shared across every variant of the resource editor route so
 /// in-dialog navigation updates the existing page in place rather than
 /// pushing a fresh one.
 const _resourceDialogPageKey = ValueKey('resource-dialog');
 
-/// Resource entity overlay routes mounted under the `/resources` shell
-/// branch. `/resources/:id` redirects to the landing step;
-/// `/resources/:id/:step` renders the editor. The `id` segment accepts an
-/// integer or the `'new'` sentinel; for the create flow, the originating
-/// shell must supply the resource group via GoRouter `extra`.
-List<RouteBase> _resourceEntityRoutes() => [
+/// Resource entity overlay routes, mounted under every shell branch so
+/// opening a resource keeps the user on the shell they came from, as planner
+/// items do. On the Resources shell they sit directly under it
+/// (`/resources/:id/:step`); elsewhere [pathPrefix] adds the `resource/`
+/// segment (`/planner/resource/:id/:step`). `:id` redirects to the landing
+/// step. The `id` segment accepts an integer or the `'new'` sentinel; for the
+/// create flow, the originating shell must supply the resource group via
+/// GoRouter `extra`.
+List<RouteBase> _resourceEntityRoutes({String pathPrefix = ''}) => [
   GoRoute(
-    path: ':id',
+    path: '$pathPrefix:id',
     parentNavigatorKey: rootNavigatorKey,
     redirect: (context, state) {
       final id = state.pathParameters['id'];
-      if (id == null) return AppRoute.resourcesScreen;
-      return '${AppRoute.resourcesScreen}/$id/'
+      final shellPath = _shellPathOf(state.matchedLocation, resourcePath, fallback: AppRoute.resourcesScreen);
+      if (id == null) return shellPath;
+      return '${resourceDialogBasePath(shellPath)}/$id/'
           '${resourceDialogSteps.first}';
     },
   ),
   GoRoute(
-    path: ':id/:step',
+    path: '$pathPrefix:id/:step',
     parentNavigatorKey: rootNavigatorKey,
     redirect: (context, state) {
       final step = state.pathParameters['step'];
       final id = state.pathParameters['id'] ?? 'new';
       final isUnsavedResourcePastDetails = id == 'new' && step != resourceDialogSteps.first;
       if (step == null || !resourceDialogSteps.contains(step) || isUnsavedResourcePastDetails) {
-        return '${AppRoute.resourcesScreen}/$id/'
+        final shellPath = _shellPathOf(state.matchedLocation, resourcePath, fallback: AppRoute.resourcesScreen);
+        return '${resourceDialogBasePath(shellPath)}/$id/'
             '${resourceDialogSteps.first}';
       }
       return null;
@@ -516,13 +547,14 @@ Page<dynamic> _resourceDialogPage(BuildContext context, GoRouterState state) {
   // create flow. For edit, the dialog resolves the group from ResourceBloc
   // state and this stays null.
   final resourceGroupId = (extra is ResourceDialogExtra) ? extra.resourceGroupId : null;
+  final shellPath = _shellPathOf(state.matchedLocation, resourcePath, fallback: AppRoute.resourcesScreen);
   final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
   return responsiveDialogPage(
     context,
     state,
     key: _resourceDialogPageKey,
     child: ResourceAddScreen(
-      shellPath: AppRoute.resourcesScreen,
+      shellPath: shellPath,
       resourceId: parsedId.id,
       isNew: parsedId.isNew,
       resourceGroupId: resourceGroupId,
@@ -603,7 +635,7 @@ List<RouteBase> _plannerItemEntityRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     redirect: (context, state) {
       final id = state.pathParameters['id'];
-      final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemHomeworkPath);
+      final shellPath = _shellPathOf(state.matchedLocation, plannerItemHomeworkPath);
       if (id == null) return shellPath;
       return '$shellPath/$plannerItemHomeworkPath/$id/'
           '${plannerItemDialogSteps.first}';
@@ -616,7 +648,7 @@ List<RouteBase> _plannerItemEntityRoutes() => [
       final step = state.pathParameters['step'];
       if (step == null || !plannerItemDialogSteps.contains(step)) {
         final id = state.pathParameters['id'] ?? 'new';
-        final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemHomeworkPath);
+        final shellPath = _shellPathOf(state.matchedLocation, plannerItemHomeworkPath);
         return '$shellPath/$plannerItemHomeworkPath/$id/'
             '${plannerItemDialogSteps.first}';
       }
@@ -629,7 +661,7 @@ List<RouteBase> _plannerItemEntityRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     redirect: (context, state) {
       final id = state.pathParameters['id'];
-      final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemEventPath);
+      final shellPath = _shellPathOf(state.matchedLocation, plannerItemEventPath);
       if (id == null) return shellPath;
       return '$shellPath/$plannerItemEventPath/$id/'
           '${plannerItemDialogSteps.first}';
@@ -642,7 +674,7 @@ List<RouteBase> _plannerItemEntityRoutes() => [
       final step = state.pathParameters['step'];
       if (step == null || !plannerItemDialogSteps.contains(step)) {
         final id = state.pathParameters['id'] ?? 'new';
-        final shellPath = _plannerItemShellPath(state.matchedLocation, plannerItemEventPath);
+        final shellPath = _shellPathOf(state.matchedLocation, plannerItemEventPath);
         return '$shellPath/$plannerItemEventPath/$id/'
             '${plannerItemDialogSteps.first}';
       }
@@ -653,15 +685,37 @@ List<RouteBase> _plannerItemEntityRoutes() => [
 ];
 
 /// Strips the trailing `/<entityPath>[/...]` off [matched] to recover the
-/// underlying shell path (e.g. `/planner`, `/notebook`). The pageBuilder's
-/// state is authoritative for the active route; the global router config
-/// can lag for overlay routes.
-String _plannerItemShellPath(String matched, String entityPath) {
+/// underlying shell path (e.g. `/planner`, `/notebook`), or [fallback] when
+/// [matched] has no `<entityPath>` segment. The pageBuilder's state is
+/// authoritative for the active route; the global router config can lag for
+/// overlay routes.
+String _shellPathOf(String matched, String entityPath, {String fallback = AppRoute.plannerScreen}) {
   final marker = '/$entityPath/';
   final idx = matched.indexOf(marker);
   if (idx > 0) return matched.substring(0, idx);
+  return fallback;
+}
+
+/// The shell the current URL is on. Defaults to the planner shell when the active route can't be mapped to a
+/// known shell (e.g., a notifications overlay sitting above a stale path
+/// during a logout race).
+String currentShellPath() {
+  final path = router.routerDelegate.currentConfiguration.uri.path;
+  for (final shell in _validShellPaths) {
+    if (path == shell || path.startsWith('$shell/')) {
+      return shell;
+    }
+  }
   return AppRoute.plannerScreen;
 }
+
+const _validShellPaths = [
+  AppRoute.plannerScreen,
+  AppRoute.notebookScreen,
+  AppRoute.coursesScreen,
+  AppRoute.resourcesScreen,
+  AppRoute.gradesScreen,
+];
 
 Page<dynamic> _plannerItemDialogPage(BuildContext context, GoRouterState state, {required bool isHomework}) {
   final entityPath = isHomework ? plannerItemHomeworkPath : plannerItemEventPath;
@@ -670,7 +724,7 @@ Page<dynamic> _plannerItemDialogPage(BuildContext context, GoRouterState state, 
   final parsedId = DeepLinkParam.parseId(idParam);
   final extra = state.extra;
   final dialogExtra = extra is PlannerItemDialogExtra ? extra : null;
-  final shellPath = _plannerItemShellPath(state.matchedLocation, entityPath);
+  final shellPath = _shellPathOf(state.matchedLocation, entityPath);
   final useCompact = PlatformBehavior.showsDialogsFullScreen(context);
 
   return responsiveDialogPage(

@@ -64,7 +64,7 @@ Future<void> showPlannerItemAdd(
   final stepName = initialStep >= 0 && initialStep < plannerItemDialogSteps.length
       ? plannerItemDialogSteps[initialStep]
       : plannerItemDialogSteps.first;
-  final shellPath = _resolveShellPath();
+  final shellPath = currentShellPath();
   final target = '$shellPath/$entityPath/$id/$stepName';
   final currentPath = router.routerDelegate.currentConfiguration.uri.path;
   if (currentPath == target) {
@@ -81,28 +81,6 @@ Future<void> showPlannerItemAdd(
     ),
   );
 }
-
-/// Determines the shell path the dialog should mount under from the current
-/// URL. Defaults to the planner shell when the active route can't be mapped
-/// to a known shell (e.g., a notifications overlay sitting above a stale
-/// path during a logout race).
-String _resolveShellPath() {
-  final path = router.routerDelegate.currentConfiguration.uri.path;
-  for (final shell in _validShellPaths) {
-    if (path == shell || path.startsWith('$shell/')) {
-      return shell;
-    }
-  }
-  return AppRoute.plannerScreen;
-}
-
-const _validShellPaths = [
-  AppRoute.plannerScreen,
-  AppRoute.notebookScreen,
-  AppRoute.coursesScreen,
-  AppRoute.resourcesScreen,
-  AppRoute.gradesScreen,
-];
 
 class PlannerItemAddScreen extends MultiStepContainer {
   /// True when the URL mounted the homework variant, false for event. For

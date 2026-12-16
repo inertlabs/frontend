@@ -12,6 +12,8 @@ import 'package:heliumapp/domain/linked_note_saver.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/notebook/bloc/note_bloc.dart';
 import 'package:heliumapp/presentation/features/notebook/bloc/note_state.dart';
+import 'package:heliumapp/presentation/features/resources/bloc/resource_bloc.dart';
+import 'package:heliumapp/presentation/features/resources/bloc/resource_state.dart';
 import 'package:heliumapp/presentation/ui/components/links_menu.dart';
 import 'package:heliumapp/presentation/ui/components/notes_viewer.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
@@ -306,6 +308,11 @@ class _CoursesScreenState extends BasePageScreenState<_CoursesProvidedScreen> {
             });
           }
         },
+      ),
+      BlocListener<ResourceBloc, ResourceState>(
+        listenWhen: (previous, current) =>
+            current is ResourceCreated || current is ResourceUpdated || current is ResourceDeleted,
+        listener: (context, state) => loadScreenData(forceRefresh: true, keepPlace: true, background: true),
       ),
       BlocListener<CategoryBloc, CategoryState>(
         listener: (context, state) {

@@ -155,6 +155,11 @@ extension AppStyles on BuildContext {
   static TextStyle formHint(BuildContext context) =>
       formText(context).copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: mutedTextAlpha));
 
+  // Used for helper text under a form control
+  static TextStyle formHelperText(BuildContext context) => smallSecondaryText(
+    context,
+  ).copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: increasedContrastAlpha(mutedTextAlpha)));
+
   // Used for form validation error messages
   static TextStyle formErrorStyle(BuildContext context) =>
       formText(context).copyWith(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.9));
