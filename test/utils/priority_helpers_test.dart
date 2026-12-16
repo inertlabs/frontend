@@ -35,6 +35,7 @@ double _suggest(
   CategoryModel category, {
   List<CategoryModel>? courseCategories,
   List<CourseModel>? courses,
+  bool isCountedInCategory = false,
 }) {
   return PriorityHelpers.suggest(
     course: course,
@@ -43,6 +44,7 @@ double _suggest(
     courses: courses ?? [course],
     atRiskThreshold: 70,
     onTrackTolerance: 10,
+    isCountedInCategory: isCountedInCategory,
   );
 }
 
@@ -84,6 +86,26 @@ void main() {
 
       // THEN
       expect(priority, 50, reason: '20 / 4 = 5% falls in the 5-10% band');
+    });
+
+    test('a saved assignment already in the category count is not counted again', () {
+      // WHEN
+      final priority = _suggest(_givenCourse(), _givenCategory(numHomework: 4), isCountedInCategory: true);
+
+      // THEN
+      expect(priority, 50, reason: '20 / 4 = 5% falls in the 5-10% band');
+    });
+
+    test('a saved assignment in a category of 3 reads as its whole weight', () {
+      // WHEN
+      final priority = _suggest(_givenCourse(), _givenCategory(numHomework: 3), isCountedInCategory: true);
+
+      // THEN
+      expect(
+        priority,
+        70,
+        reason: 'with itself included the category has 3 assignments, so 20% falls in the 15-25% band',
+      );
     });
 
     test('the base follows the share of the grade', () {

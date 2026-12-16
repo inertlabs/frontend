@@ -35,6 +35,8 @@ class GradeCalculatorContainer extends StatefulWidget {
   final double? cumulativeGpa;
   final UserSettingsModel userSettings;
   final double defaultDesiredGradeBoost;
+  final double? desiredGrade;
+  final (int, DateTime)? focusedAssignmentKey;
   final String? termWeek;
 
   const GradeCalculatorContainer({
@@ -44,6 +46,8 @@ class GradeCalculatorContainer extends StatefulWidget {
     this.cumulativeGpa,
     required this.userSettings,
     this.defaultDesiredGradeBoost = 5.0,
+    this.desiredGrade,
+    this.focusedAssignmentKey,
     this.termWeek,
   });
 
@@ -61,6 +65,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
     super.initState();
     _tabController = TabController(
       length: GradeCalculatorTab.values.length,
+      initialIndex: widget.desiredGrade == null ? 0 : GradeCalculatorTab.whatDoINeed.index,
       vsync: this,
       animationDuration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
     );
@@ -188,6 +193,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
                             gpa: _gpa,
                             hasAssignments: widget.course.numHomework > 0,
                             termWeek: widget.termWeek,
+                            focusedAssignmentKey: widget.focusedAssignmentKey,
                           ),
                           GradeCalculatorDialog(
                             courseId: widget.course.id,
@@ -196,6 +202,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
                             currentOverallGrade: widget.course.overallGrade,
                             courseColor: widget.course.color,
                             defaultDesiredGradeBoost: widget.defaultDesiredGradeBoost,
+                            desiredGrade: widget.desiredGrade,
                             mode: _mode,
                             gpa: _gpa,
                             termWeek: widget.termWeek,

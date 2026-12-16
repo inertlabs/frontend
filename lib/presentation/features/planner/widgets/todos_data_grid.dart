@@ -55,8 +55,8 @@ enum TodosColumn {
   title(mobileWidth: 70, desktopWidth: 95),
   due(mobileWidth: 163, slimMobileWidth: 124, desktopWidth: 175),
   className(minViewportWidth: 650, fixedWidth: 120),
-  category(minViewportWidth: 950, fixedWidth: 129),
-  priority(minViewportWidth: 1150, fixedWidth: 116),
+  category(minViewportWidth: 1150, fixedWidth: 129),
+  priority(minViewportWidth: 950, touchMinViewportWidth: 800, fixedWidth: 116),
   grade(mobileWidth: 98, fixedWidth: 106),
   meta(minViewportWidth: 1050, fixedWidth: 108);
 
@@ -66,6 +66,7 @@ enum TodosColumn {
     this.slimMobileWidth,
     this.desktopWidth,
     this.minViewportWidth,
+    this.touchMinViewportWidth,
     this.isCheckbox = false,
   });
 
@@ -74,6 +75,7 @@ enum TodosColumn {
   final double? slimMobileWidth;
   final double? desktopWidth;
   final double? minViewportWidth;
+  final double? touchMinViewportWidth;
   final bool isCheckbox;
 
   double? widthForLayout({required bool isMobile, bool isSlimMobile = false}) {
@@ -781,8 +783,11 @@ class TodosDataGridState extends BaseDataGridState<TodosDataGrid> {
   }
 
   bool _shouldShowColumn(TodosColumn column) {
-    if (column.minViewportWidth == null) return true;
-    return MediaQuery.of(context).size.width >= column.minViewportWidth!;
+    final minWidth = PlatformBehavior.usesTouchInteractions
+        ? column.touchMinViewportWidth ?? column.minViewportWidth
+        : column.minViewportWidth;
+    if (minWidth == null) return true;
+    return MediaQuery.of(context).size.width >= minWidth;
   }
 }
 
@@ -850,9 +855,10 @@ class TodosDataSource extends BaseDataGridSource {
       final rowCursor = (isTouchDevice || isCompact) ? SystemMouseCursors.click : MouseCursor.defer;
 
       final displayCells = _getDisplayCells(row);
+      final opacity = AppStyles.completedOpacity(isCompleted);
 
       return DataGridRowAdapter(
-        color: BadgeColors.background(_context, rowColor),
+        color: Color.lerp(_context.colorScheme.surface, BadgeColors.background(_context, rowColor), opacity),
         cells: displayCells.map((cell) {
           return MouseRegion(
             cursor: rowCursor,
@@ -860,7 +866,7 @@ class TodosDataSource extends BaseDataGridSource {
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: _context.colorScheme.outline.withValues(alpha: 0.1))),
               ),
-              child: _buildCell(cell, homework, isCompleted),
+              child: Opacity(opacity: opacity, child: _buildCell(cell, homework, isCompleted)),
             ),
           );
         }).toList(),

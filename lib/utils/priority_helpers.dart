@@ -9,10 +9,11 @@ import 'package:heliumapp/utils/grade_helpers.dart';
 class PriorityHelpers {
   PriorityHelpers._();
 
-  /// The suggested starting priority, on the slider's stored scale, for a new
-  /// assignment in [category] of [course]: its share of the class grade,
-  /// raised for a class at or near risk, behind pace, or with more credits
-  /// than its term's average.
+  /// The suggested priority, on the slider's stored scale, for an assignment
+  /// in [category] of [course]: its share of the class grade, raised for a
+  /// class at or near risk, behind pace, or with more credits than its term's
+  /// average. [isCountedInCategory] is true for a saved assignment that
+  /// [category]'s count already includes.
   static double suggest({
     required CourseModel course,
     required CategoryModel category,
@@ -20,12 +21,13 @@ class PriorityHelpers {
     required List<CourseModel> courses,
     required double atRiskThreshold,
     required double onTrackTolerance,
+    bool isCountedInCategory = false,
   }) {
     final isWeighted = courseCategories.any((c) => c.weight > 0);
     if (isWeighted && category.weight <= 0) return 20;
 
-    final numInCategory = category.numHomework!;
-    final share = numInCategory >= 3 ? category.weight / (numInCategory + 1) : category.weight;
+    final numInCategory = category.numHomework! + (isCountedInCategory ? 0 : 1);
+    final share = numInCategory >= 4 ? category.weight / numInCategory : category.weight;
     final base = !isWeighted
         ? 5
         : switch (share) {

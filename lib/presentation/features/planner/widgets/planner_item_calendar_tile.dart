@@ -69,24 +69,38 @@ class PlannerItemCalendarTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isInAgenda) {
-      return _buildCalendarItemWidgetForAgenda(
-        context,
-        plannerItem: plannerItem,
-        width: width,
-        completedOverride: completedOverride,
-        occurrenceDate: occurrenceDate,
-      );
-    } else {
-      return _buildCalendarItemWidgetForTimeline(
-        context,
-        plannerItem: plannerItem,
-        width: width,
-        height: height,
-        completedOverride: completedOverride,
-        occurrenceDate: occurrenceDate,
-      );
+    final tile = isInAgenda
+        ? _buildCalendarItemWidgetForAgenda(
+            context,
+            plannerItem: plannerItem,
+            width: width,
+            completedOverride: completedOverride,
+            occurrenceDate: occurrenceDate,
+          )
+        : _buildCalendarItemWidgetForTimeline(
+            context,
+            plannerItem: plannerItem,
+            width: width,
+            height: height,
+            completedOverride: completedOverride,
+            occurrenceDate: occurrenceDate,
+          );
+    return _fadeWhenCompleted(tile);
+  }
+
+  Widget _fadeWhenCompleted(Widget tile) {
+    final homework = plannerItem;
+    if (homework is! HomeworkModel) return tile;
+    final dataSource = plannerItemDataSource;
+    if (dataSource == null) {
+      return Opacity(opacity: AppStyles.completedOpacity(completedOverride ?? homework.completed), child: tile);
     }
+    return ListenableBuilder(
+      listenable: dataSource.changeNotifier,
+      builder: (context, child) =>
+          Opacity(opacity: AppStyles.completedOpacity(dataSource.isHomeworkCompleted(homework)), child: child),
+      child: tile,
+    );
   }
 
   Widget? _buildItemIcon(

@@ -727,9 +727,9 @@
     "description": "Body of the Getting Started card about notes. \"Planner\" is the name of the app's calendar tab."
   },
   "gettingStartedNotesTitle": "Notes for anything",
-  "gettingStartedPlannerDescription": "Switch between Month, Week, Day, Agenda, and Todos views. Open for details, drag to reschedule, filter, search, sort — everything you need to stay on top of your schedule.",
+  "gettingStartedPlannerDescription": "Switch between views like Month, Week, Day, Agenda, and Todos. Open for details, drag to reschedule, filter, search, sort — everything you need to stay on top of your schedule.",
   "@gettingStartedPlannerDescription": {
-    "description": "Body of the Getting Started card about the Planner. Month, Week, Day, Agenda and Todos are the names of the Planner's views."
+    "description": "Body of the Getting Started card about the Planner. Month, Week, Day, Agenda and Todos are names of some of the Planner's views."
   },
   "gettingStartedPlannerTitle": "One Planner, every view",
   "@gettingStartedPlannerTitle": {
@@ -2283,6 +2283,7 @@
   "plannerItemGradeInvalidError": "Enter a grade like 85 or 17/20.",
   "plannerItemNoClassesInfo": "Once you've created at least one Class shown on the Planner, you can add Assignments from here too.",
   "plannerItemPriorityLabel": "Priority",
+  "plannerItemPrioritySuggestLabel": "Suggest priority",
   "plannerItemPrioritySuggestedHint": "Suggested from this class and category",
   "@plannerItemPrioritySuggestedHint": {
     "description": "Shown under the Priority slider while the app suggested its value and the student hasn't changed it."

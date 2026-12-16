@@ -779,7 +779,12 @@ class NotesDataSource extends BaseDataGridSource {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: AppConstants.tableCellInset, vertical: 6),
         alignment: Alignment.centerLeft,
-        child: _wrapLinkedBadge(badge: badge, context: context, entityType: entityType, entityId: linkedEntityId),
+        child: _wrapLinkedBadge(
+          badge: Opacity(opacity: AppStyles.completedOpacity(linkedEntityCompleted == true), child: badge),
+          context: context,
+          entityType: entityType,
+          entityId: linkedEntityId,
+        ),
       );
     }
 

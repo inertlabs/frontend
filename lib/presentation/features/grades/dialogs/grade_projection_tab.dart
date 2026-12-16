@@ -14,6 +14,7 @@ import 'package:heliumapp/presentation/ui/components/helium_elevated_button.dart
 import 'package:heliumapp/presentation/ui/feedback/empty_card.dart';
 import 'package:heliumapp/presentation/ui/feedback/success_container.dart';
 import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
+import 'package:heliumapp/core/motion_service.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
@@ -39,6 +40,7 @@ class GradeProjectionTab extends StatefulWidget {
   final GradeCalculatorGpa? gpa;
   final bool hasAssignments;
   final String? termWeek;
+  final (int, DateTime)? focusedAssignmentKey;
 
   const GradeProjectionTab({
     super.key,
@@ -53,6 +55,7 @@ class GradeProjectionTab extends StatefulWidget {
     this.gpa,
     this.hasAssignments = true,
     this.termWeek,
+    this.focusedAssignmentKey,
   });
 
   @override
@@ -63,6 +66,8 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
   /// Hypothetical score as a percentage (0-100) per occurrence ([GradeHelper.projectionKey]).
   late Map<(int, DateTime), double> _projections;
   bool _useLogged = false;
+  final _focusedRowKey = GlobalKey();
+  final _focusedSliderNode = FocusNode();
 
   bool get _hasWeightedGrading => widget.categories.any((c) => c.weight > 0);
 
@@ -70,6 +75,25 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
   void initState() {
     super.initState();
     _projections = _defaultProjections();
+    if (widget.focusedAssignmentKey != null) WidgetsBinding.instance.addPostFrameCallback(_focusAssignment);
+  }
+
+  @override
+  void dispose() {
+    _focusedSliderNode.dispose();
+    super.dispose();
+  }
+
+  void _focusAssignment(Duration _) {
+    final rowContext = _focusedRowKey.currentContext;
+    if (!mounted || rowContext == null) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        rowContext,
+        duration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
+      ),
+    );
+    _focusedSliderNode.requestFocus();
   }
 
   Map<(int, DateTime), double> _defaultProjections() {
@@ -216,8 +240,10 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
     final pp = item.pointsPossible ?? 0;
     final projectedPct = _projections[GradeHelper.projectionKey(item)] ?? 100.0;
     final rawScore = (projectedPct / 100.0 * pp).clamp(0.0, pp);
+    final isFocused = GradeHelper.projectionKey(item) == widget.focusedAssignmentKey;
 
     return Padding(
+      key: isFocused ? _focusedRowKey : null,
       padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,6 +278,7 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
                         min: 0,
                         max: pp,
                         divisions: pp.round().clamp(1, 1000),
+                        focusNode: isFocused ? _focusedSliderNode : null,
                         onChanged: (v) => _onSliderChanged(item, v, pp),
                       ),
                     ),

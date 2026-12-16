@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		308D1172BD094FE623D8E870 /* BackgroundIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893771B5ECE3B471782CCE6E /* BackgroundIntent.swift */; };
+		25B49D19D37C99AE231EA9D3 /* HeliumShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E8D460AB9B2DC73C040B22 /* HeliumShared.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		3BF156850D15C4B162BA84D7 /* MacTypingAssists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55DC0AF495A5277848027A64 /* MacTypingAssists.swift */; };
 		41331668D879C1C5DC8CC9C8 /* HeliumAgendaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9649781A98334FB70C23FC /* HeliumAgendaWidget.swift */; };
@@ -16,6 +17,7 @@
 		5494DD1C76517951E7E5F992 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1FB9511EAD2ED851FAC5BE5B /* Assets.xcassets */; };
 		56E910A904F985C67D0A6955 /* AgendaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C9D0B4455F52AF1CE487C5 /* AgendaViews.swift */; };
 		5C4A56DD2BAAE0287B276136 /* BackgroundIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893771B5ECE3B471782CCE6E /* BackgroundIntent.swift */; };
+		80A951735DCBC33F37A9707E /* HeliumShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E8D460AB9B2DC73C040B22 /* HeliumShared.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		75109712FDBD5FF54A5C62A9 /* AgendaSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B3377A242063B13796FA37 /* AgendaSnapshot.swift */; };
 		77E838C4709C39178C11BD5A /* KeyboardFlickerFix.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D571C851BAA18B57771E39 /* KeyboardFlickerFix.swift */; };
@@ -88,6 +90,7 @@
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7B570A58005A00EE22B1E914 /* AgendaTimeline.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgendaTimeline.swift; sourceTree = "<group>"; };
 		893771B5ECE3B471782CCE6E /* BackgroundIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundIntent.swift; sourceTree = "<group>"; };
+		19E8D460AB9B2DC73C040B22 /* HeliumShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeliumShared.swift; sourceTree = "<group>"; };
 		8B9D8DB49F0FB82B1963C28F /* AgendaSample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgendaSample.swift; sourceTree = "<group>"; };
 		8CEA43F07442EE3B9AC83508 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		95B3377A242063B13796FA37 /* AgendaSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgendaSnapshot.swift; sourceTree = "<group>"; };
@@ -211,6 +214,7 @@
 				55DC0AF495A5277848027A64 /* MacTypingAssists.swift */,
 				74B00B421DB24F267093C7E3 /* MacEditMenu.swift */,
 				893771B5ECE3B471782CCE6E /* BackgroundIntent.swift */,
+				19E8D460AB9B2DC73C040B22 /* HeliumShared.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -456,6 +460,7 @@
 				B31D97998F1F743671B745E5 /* AgendaStyle.swift in Sources */,
 				EB41F36407FEB37CD715780F /* AgendaSample.swift in Sources */,
 				308D1172BD094FE623D8E870 /* BackgroundIntent.swift in Sources */,
+				25B49D19D37C99AE231EA9D3 /* HeliumShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -469,6 +474,7 @@
 				3BF156850D15C4B162BA84D7 /* MacTypingAssists.swift in Sources */,
 				C3F4065233914347098538D0 /* MacEditMenu.swift in Sources */,
 				5C4A56DD2BAAE0287B276136 /* BackgroundIntent.swift in Sources */,
+				80A951735DCBC33F37A9707E /* HeliumShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

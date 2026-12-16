@@ -28,8 +28,14 @@ struct AgendaItem: Decodable, Identifiable {
   let color: String
   let completed: Bool
   let url: URL
+  var completionPendingSince: Int64? = nil
 
   var id: String { key }
+
+  /// Overdue and not done, or checked off from the widget while its save is still pending.
+  func isShownOverdue(today: String) -> Bool {
+    day < today && (!completed || completionPendingSince != nil)
+  }
 
   func dayPrefix(today: String, days: [String: AgendaDay]) -> String? {
     day < today ? days[day]!.date : nil
@@ -47,14 +53,14 @@ struct AgendaItem: Decodable, Identifiable {
   var completionURL: URL {
     var components = URLComponents()
     components.scheme = AgendaLinks.scheme
-    components.host = "complete"
-    components.queryItems = [URLQueryItem(name: "key", value: key)]
+    components.host = HeliumWidgetLinks.completeHost
+    components.queryItems = [URLQueryItem(name: HeliumWidgetLinks.completeKeyParameter, value: key)]
     return components.url!
   }
 }
 
 enum AgendaLinks {
-  static let scheme = "heliumwidget"
+  static let scheme = HeliumWidgetLinks.scheme
   static let planner = URL(string: "\(scheme)://open/planner")!
   static let overdueTodos = URL(string: "\(scheme)://open/planner?view=todos&status=overdue")!
 }
@@ -85,12 +91,10 @@ enum AgendaStrings {
 }
 
 enum AgendaStore {
-  private static let supportedVersion = 1
-
   static func load() -> AgendaState {
     guard let json = UserDefaults(suiteName: HeliumAppGroup.id)?.string(forKey: HeliumAppGroup.agendaSnapshotKey),
       let snapshot = decode(json),
-      snapshot.version == supportedVersion
+      snapshot.version == HeliumAppGroup.agendaSnapshotVersion
     else { return .missing }
     return snapshot.signedIn ? .loaded(snapshot) : .signedOut(language: snapshot.language)
   }

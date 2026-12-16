@@ -6,13 +6,17 @@
     <string name="agenda_widget_overdue">Vencidas</string>
     <string name="agenda_widget_today">Hoy</string>
     <string name="agenda_widget_tomorrow">Mañana</string>
-    <plurals name="agenda_widget_older_overdue">
-        <item quantity="one">+%d vencida anterior</item>
-        <item quantity="other">+%d vencidas anteriores</item>
+    <plurals name="agenda_widget_more_overdue">
+        <item quantity="one">+%d más</item>
+        <item quantity="other">+%d más</item>
     </plurals>
-    <plurals name="agenda_widget_older_overdue_description">
-        <item quantity="one">%d vencida anterior</item>
-        <item quantity="other">%d vencidas anteriores</item>
+    <plurals name="agenda_widget_more_overdue_description">
+        <item quantity="one">%d más</item>
+        <item quantity="other">%d más</item>
+    </plurals>
+    <plurals name="agenda_widget_overdue_count">
+        <item quantity="one">%d vencida</item>
+        <item quantity="other">%d vencidas</item>
     </plurals>
     <string name="agenda_widget_nothing_upcoming">Nada pendiente en los próximos 7 días</string>
     <string name="agenda_widget_all_caught_up">Todo al día</string>

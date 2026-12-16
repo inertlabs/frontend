@@ -55,6 +55,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.heliumedu.heliumapp.HeliumShared
 import com.heliumedu.heliumapp.MainActivity
 import com.heliumedu.heliumapp.R
 import es.antonborri.home_widget.HomeWidgetGlanceState
@@ -76,6 +77,8 @@ private val LARGE = DpSize(250.dp, 180.dp)
 
 private val onSurfaceColor = ColorProvider(R.color.agenda_widget_on_surface)
 private val mutedColor = ColorProvider(R.color.agenda_widget_on_surface_muted)
+private val completedOnSurfaceColor = ColorProvider(R.color.agenda_widget_on_surface_completed)
+private val completedMutedColor = ColorProvider(R.color.agenda_widget_on_surface_muted_completed)
 private val errorColor = ColorProvider(R.color.agenda_widget_error)
 
 private val isNarrow: Boolean
@@ -93,8 +96,7 @@ private fun stringsIn(context: Context, language: String?): Context {
 
 class AgendaWidget : GlanceAppWidget() {
     companion object {
-        const val URL_SCHEME = "heliumwidget"
-        const val PLANNER_URL = "$URL_SCHEME://open/planner"
+        const val PLANNER_URL = "${HeliumShared.WIDGET_URL_SCHEME}://open/planner"
         const val OVERDUE_URL = "$PLANNER_URL?view=todos&status=overdue"
     }
 
@@ -285,7 +287,7 @@ private fun ColumnScope.Agenda(snapshot: AgendaSnapshot, now: Instant) {
     val context = LocalContext.current
     val groups = AgendaGrouping.groups(snapshot, now)
     val today = now.atZone(snapshot.timeZone).toLocalDate()
-    val lines = agendaLines(groups, snapshot.olderOverdueCount)
+    val lines = agendaLines(groups)
 
     if (groups.isEmpty()) {
         Message(R.string.agenda_widget_all_caught_up, openUrlAction(context, AgendaWidget.PLANNER_URL))
@@ -322,10 +324,10 @@ private sealed interface AgendaLine {
     data object NothingUpcoming : AgendaLine
 }
 
-private fun agendaLines(groups: List<AgendaGroup>, olderOverdueCount: Int): List<AgendaLine> {
+private fun agendaLines(groups: List<AgendaGroup>): List<AgendaLine> {
     val groupLines = groups.flatMap { group ->
-        val olderOverdue = AgendaLine.OlderOverdue(olderOverdueCount, followsItems = group.items.isNotEmpty())
-            .takeIf { group.kind == AgendaGroup.Kind.OVERDUE && olderOverdueCount > 0 }
+        val olderOverdue = AgendaLine.OlderOverdue(group.olderOverdueCount, followsItems = group.items.isNotEmpty())
+            .takeIf { group.olderOverdueCount > 0 }
         listOf(AgendaLine.Header(group)) + group.items.map(AgendaLine::Item) + listOfNotNull(olderOverdue)
     }
     val nothingUpcoming = AgendaLine.NothingUpcoming.takeIf { groups.all { it.kind == AgendaGroup.Kind.OVERDUE } }
@@ -399,14 +401,18 @@ private fun ItemRow(item: AgendaItem, today: LocalDate, days: Map<LocalDate, Age
             Text(
                 text = item.title,
                 style = TextStyle(
-                    color = onSurfaceColor,
+                    color = if (item.completed) completedOnSurfaceColor else onSurfaceColor,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     textDecoration = if (item.completed) TextDecoration.LineThrough else TextDecoration.None,
                 ),
                 maxLines = 1,
             )
-            Text(text = details.joinToString(" · "), style = TextStyle(color = mutedColor, fontSize = 12.sp), maxLines = 1)
+            Text(
+                text = details.joinToString(" · "),
+                style = TextStyle(color = if (item.completed) completedMutedColor else mutedColor, fontSize = 12.sp),
+                maxLines = 1,
+            )
         }
     }
 }
@@ -430,13 +436,13 @@ private fun Checkbox(item: AgendaItem) {
                 provider = ImageProvider(R.drawable.agenda_widget_checkbox_filled),
                 contentDescription = null,
                 modifier = GlanceModifier.size(18.dp),
-                colorFilter = ColorFilter.tint(itemColor),
+                colorFilter = ColorFilter.tint(ColorProvider(Color(item.color).copy(alpha = HeliumShared.COMPLETED_ALPHA))),
             )
             Image(
                 provider = ImageProvider(R.drawable.agenda_widget_check),
                 contentDescription = null,
                 modifier = GlanceModifier.size(14.dp),
-                colorFilter = ColorFilter.tint(ColorProvider(contrastingColor(item.color))),
+                colorFilter = ColorFilter.tint(ColorProvider(contrastingColor(item.color).copy(alpha = HeliumShared.COMPLETED_ALPHA))),
             )
         } else {
             Image(
@@ -453,7 +459,9 @@ private fun Checkbox(item: AgendaItem) {
 private fun OlderOverdueRow(count: Int, followsItems: Boolean) {
     val strings = LocalStrings.current
     val context = LocalContext.current
-    val text = if (followsItems) R.plurals.agenda_widget_older_overdue else R.plurals.agenda_widget_older_overdue_description
+    val text = if (followsItems) R.plurals.agenda_widget_more_overdue else R.plurals.agenda_widget_overdue_count
+    val description =
+        if (followsItems) R.plurals.agenda_widget_more_overdue_description else R.plurals.agenda_widget_overdue_count
     Text(
         text = strings.resources.getQuantityString(text, count, count),
         style = TextStyle(color = mutedColor, fontSize = 12.sp, fontWeight = FontWeight.Medium),
@@ -461,7 +469,7 @@ private fun OlderOverdueRow(count: Int, followsItems: Boolean) {
             .fillMaxWidth()
             .padding(start = 2.dp, top = 4.dp, bottom = 4.dp)
             .clickable(openUrlAction(context, AgendaWidget.OVERDUE_URL))
-            .semantics { contentDescription = strings.resources.getQuantityString(R.plurals.agenda_widget_older_overdue_description, count, count) },
+            .semantics { contentDescription = strings.resources.getQuantityString(description, count, count) },
         maxLines = 1,
     )
 }
@@ -482,4 +490,4 @@ private fun openUrlAction(context: Context, url: String): Action =
 
 /** Mirrors the app's `HeliumColors.contrastingTextColor`. */
 private fun contrastingColor(color: Int): Color =
-    if (android.graphics.Color.luminance(color) > 0.5f) Color.Black else Color.White
+    if (android.graphics.Color.luminance(color) > HeliumShared.BLACK_TEXT_LUMINANCE) Color.Black else Color.White

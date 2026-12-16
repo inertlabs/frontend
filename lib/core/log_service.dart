@@ -8,6 +8,8 @@ import 'package:logging/logging.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 class LogService {
+  bool _isInitialized = false;
+
   static final LogService _instance = LogService._internal();
 
   factory LogService() => _instance;
@@ -15,6 +17,9 @@ class LogService {
   LogService._internal();
 
   void init() {
+    if (_isInitialized) return;
+    _isInitialized = true;
+
     // Use --dart-define=LOG_LEVEL=FINE to set a log level in development
     const logLevelName = String.fromEnvironment('LOG_LEVEL', defaultValue: 'INFO');
     Logger.root.level = Level.LEVELS.firstWhere(

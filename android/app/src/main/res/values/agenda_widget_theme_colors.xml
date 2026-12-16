@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AUTO-GENERATED — DO NOT EDIT.
+     Written from the app's AppTheme, AppStyles, HeliumColors, AppConstants and AgendaWidgetService by:
+       frontend/bin/generate_native_constants.dart -->
+<resources>
+    <color name="agenda_widget_surface">#f6fafe</color>
+    <color name="agenda_widget_on_surface">#181c1f</color>
+    <color name="agenda_widget_on_surface_muted">#a6181c1f</color>
+    <color name="agenda_widget_on_surface_completed">#cc181c1f</color>
+    <color name="agenda_widget_on_surface_muted_completed">#85181c1f</color>
+    <color name="agenda_widget_error">#c51d4b</color>
+</resources>

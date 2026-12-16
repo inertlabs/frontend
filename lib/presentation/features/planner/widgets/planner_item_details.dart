@@ -154,6 +154,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     _eventId = widget.eventId;
     _homeworkId = widget.homeworkId;
     _isEvent = widget.initialIsEvent ?? (widget.eventId != null);
+    formController.userChangedPriority = widget.isEdit;
 
     if (!widget.isEdit) formController.markChanged(userInitiated: false);
 
@@ -553,7 +554,15 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     return PrioritySlider(
       label: AppLocalizations.of(context).plannerItemPriorityLabel,
       value: formController.priorityValue,
-      helperText: _isPrioritySuggested ? AppLocalizations.of(context).plannerItemPrioritySuggestedHint : null,
+      helperText: _isEvent ? null : AppLocalizations.of(context).plannerItemPrioritySuggestedHint,
+      showsHelperText: _isPrioritySuggested,
+      action: !_isEvent && formController.selectedCourse != null
+          ? HeliumIconButton(
+              onPressed: _suggestPriority,
+              icon: Icons.lightbulb_outline,
+              label: AppLocalizations.of(context).plannerItemPrioritySuggestLabel,
+            )
+          : null,
       onChanged: (value) {
         formController.markChanged();
         setState(() {
@@ -1360,10 +1369,20 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     });
   }
 
+  void _suggestPriority() {
+    formController.markChanged();
+    setState(() {
+      formController.userChangedPriority = false;
+      _applySuggestedPriority();
+    });
+  }
+
   void _applySuggestedPriority() {
-    if (widget.isEdit || formController.userChangedPriority) return;
+    if (formController.userChangedPriority) return;
     final course = _courseById(formController.selectedCourse);
     final category = _categories.firstWhereOrNull((c) => c.id == formController.selectedCategory);
+    final savedItem = _plannerItem;
+    final savedCategoryId = widget.isEdit && savedItem is HomeworkModel ? savedItem.category.id : null;
     _isPrioritySuggested = !_isEvent && course != null && category != null;
     formController.priorityValue = _isPrioritySuggested
         ? PriorityHelpers.suggest(
@@ -1373,6 +1392,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
             courses: _courses,
             atRiskThreshold: widget.userSettings.atRiskThreshold.toDouble(),
             onTrackTolerance: widget.userSettings.onTrackTolerance.toDouble(),
+            isCountedInCategory: savedCategoryId == formController.selectedCategory,
           )
         : 50.0;
   }

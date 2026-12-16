@@ -147,6 +147,7 @@ struct AgendaLayout {
   static let rowSpacing: CGFloat = 4
 
   let groups: [FittedGroup]
+  let moreCount: Int
   let showsNothingUpcoming: Bool
   let showsClass: Bool
   let today: String
@@ -162,9 +163,26 @@ struct AgendaLayout {
     var remaining = height
     var fitted: [FittedGroup] = []
     var fitsAll = true
-    for group in content.groups {
-      let olderOverdueCount = group.isOverdue ? content.olderOverdueCount : 0
+    for (index, group) in content.groups.enumerated() {
       let headerCost = Self.headerHeight + (fitted.isEmpty ? 0 : Self.groupSpacing)
+      if group.isOverdue {
+        let room = remaining - headerCost
+        let todayCost = Self.firstRowCost(of: content.groups.dropFirst(index + 1).first, today: content.today)
+        guard
+          let overdue = Self.fitOverdue(group, olderOverdueCount: content.olderOverdueCount, room: room - todayCost)
+            ?? Self.fitOverdue(group, olderOverdueCount: content.olderOverdueCount, room: room)
+        else {
+          fitsAll = false
+          break
+        }
+        remaining = room - overdue.cost
+        fitted.append(overdue.group)
+        if overdue.group.items.count < group.items.count {
+          fitsAll = false
+        }
+        continue
+      }
+
       let firstLineCost = Self.rowSpacing + (group.items.isEmpty ? Self.noteHeight : Self.rowHeight)
       guard remaining >= headerCost + firstLineCost else {
         fitsAll = false
@@ -178,19 +196,52 @@ struct AgendaLayout {
         remaining -= Self.rowSpacing + Self.rowHeight
         items.append(item)
       }
-      let showsOlder =
-        items.count == group.items.count && olderOverdueCount > 0 && remaining >= Self.rowSpacing + Self.noteHeight
-      if showsOlder {
-        remaining -= Self.rowSpacing + Self.noteHeight
-      }
-      fitted.append(FittedGroup(group: group, items: items, olderOverdueCount: showsOlder ? olderOverdueCount : 0))
-      if items.count < group.items.count || olderOverdueCount > 0 && !showsOlder {
+      fitted.append(FittedGroup(group: group, items: items, olderOverdueCount: 0))
+      if items.count < group.items.count {
         fitsAll = false
         break
       }
     }
+    var moreCount =
+      content.groups.filter { !$0.isOverdue }.reduce(0) { $0 + $1.items.count }
+      - fitted.filter { !$0.group.isOverdue }.reduce(0) { $0 + $1.items.count }
+    let footerCost = Self.groupSpacing + Self.noteHeight
+    while moreCount > 0, remaining < footerCost, let last = fitted.last, !last.group.isOverdue {
+      let isFirstUpcoming = !fitted.dropLast().contains { !$0.group.isOverdue }
+      if last.items.count > 1 {
+        fitted[fitted.count - 1] = FittedGroup(
+          group: last.group, items: Array(last.items.dropLast()), olderOverdueCount: 0)
+        remaining += Self.rowSpacing + Self.rowHeight
+      } else if isFirstUpcoming {
+        break
+      } else {
+        fitted.removeLast()
+        remaining += Self.groupSpacing + Self.headerHeight + Self.rowSpacing + Self.rowHeight
+      }
+      moreCount += 1
+    }
+    self.moreCount = remaining >= footerCost ? moreCount : 0
     groups = fitted
     showsNothingUpcoming = !content.hasUpcoming && fitsAll && remaining >= Self.groupSpacing + Self.noteHeight * 2
+  }
+
+  private static func fitOverdue(_ group: AgendaGroup, olderOverdueCount: Int, room: CGFloat)
+    -> (group: FittedGroup, cost: CGFloat)?
+  {
+    for shown in stride(from: group.items.count, through: 0, by: -1) {
+      let hidden = olderOverdueCount + group.items.count - shown
+      guard shown > 0 || hidden > 0 else { break }
+      let cost = CGFloat(shown) * (rowSpacing + rowHeight) + (hidden > 0 ? rowSpacing + noteHeight : 0)
+      if cost <= room {
+        return (FittedGroup(group: group, items: Array(group.items.suffix(shown)), olderOverdueCount: hidden), cost)
+      }
+    }
+    return nil
+  }
+
+  private static func firstRowCost(of group: AgendaGroup?, today: String) -> CGFloat {
+    guard let group, group.items.first?.day == today else { return 0 }
+    return groupSpacing + headerHeight + rowSpacing + rowHeight
   }
 }
 
@@ -210,19 +261,30 @@ private struct AgendaList: View {
               palette: palette, strings: layout.strings)
           }
           if fitted.olderOverdueCount > 0 {
-            let olderOverdue = String(localized: "\(fitted.olderOverdueCount) older overdue", bundle: layout.strings)
+            let spoken =
+              fitted.items.isEmpty
+              ? String(localized: "\(fitted.olderOverdueCount) overdue", bundle: layout.strings)
+              : String(localized: "\(fitted.olderOverdueCount) more", bundle: layout.strings)
             AgendaNote(
               text: fitted.items.isEmpty
-                ? olderOverdue
-                : String(localized: "+\(fitted.olderOverdueCount) older overdue", bundle: layout.strings),
+                ? spoken
+                : String(localized: "+\(fitted.olderOverdueCount) more", bundle: layout.strings),
               lineLimit: 1, palette: palette)
-              .accessibilityLabel(olderOverdue)
+              .accessibilityLabel(spoken)
               .accessibilityInputLabels([
-                Text(olderOverdue), Text(String(localized: "Open Planner", bundle: layout.strings)),
+                Text(spoken), Text(String(localized: "Open Planner", bundle: layout.strings)),
               ])
               .linked(to: AgendaLinks.overdueTodos, in: family)
           }
         }
+      }
+      if layout.moreCount > 0 {
+        let spoken = String(localized: "\(layout.moreCount) more", bundle: layout.strings)
+        AgendaNote(
+          text: String(localized: "+\(layout.moreCount) more", bundle: layout.strings), lineLimit: 1, palette: palette)
+          .accessibilityLabel(spoken)
+          .accessibilityInputLabels([Text(spoken), Text(String(localized: "Open Planner", bundle: layout.strings))])
+          .linked(to: AgendaLinks.planner, in: family)
       }
       if layout.showsNothingUpcoming {
         AgendaNote(
@@ -257,7 +319,10 @@ private struct AgendaGroupHeader: View {
 }
 
 /// Touch devices toggle from the whole checkbox column, as the app's Agenda does; with a pointer (the iPad app on a
-/// Mac) only the checkbox toggles. The rest of the row opens the assignment.
+/// Mac) only the checkbox toggles. The rest of the row opens the assignment. The toggle draws the whole row, so the
+/// title's strikethrough and the fade change with the box the moment it's tapped, rather than when the widget next
+/// redraws; the link that opens the assignment lies over the details. The small widget has no links, so there the
+/// toggle draws only the checkbox and a tap on the details opens the Planner.
 private struct AgendaRow: View {
   let item: AgendaItem
   let today: String
@@ -268,25 +333,36 @@ private struct AgendaRow: View {
   let strings: Bundle
 
   var body: some View {
-    HStack(spacing: 0) {
-      if ProcessInfo.processInfo.isiOSAppOnMac {
-        checkboxToggle(fillsColumn: false)
-          .frame(width: AgendaLayout.markerSize)
-        opensItem(details.padding(.leading, AgendaLayout.markerColumnWidth - AgendaLayout.markerSize))
+    let fillsColumn = !ProcessInfo.processInfo.isiOSAppOnMac
+    Group {
+      if family == .systemSmall {
+        HStack(spacing: 0) {
+          checkboxToggle(fillsColumn: fillsColumn, drawsDetails: false)
+          opensItem(
+            details(completed: item.completed)
+              .padding(.leading, fillsColumn ? 0 : AgendaLayout.markerColumnWidth - AgendaLayout.markerSize))
+        }
+        .opacity(item.completed ? palette.completedOpacity : 1)
       } else {
-        checkboxToggle(fillsColumn: true)
-        opensItem(details)
+        ZStack(alignment: .leading) {
+          checkboxToggle(fillsColumn: fillsColumn, drawsDetails: true)
+          HStack(spacing: 0) {
+            Spacer()
+              .frame(width: fillsColumn ? AgendaLayout.markerColumnWidth : AgendaLayout.markerSize)
+            opensItem(Color.clear)
+          }
+        }
       }
     }
     .frame(height: AgendaLayout.rowHeight)
   }
 
-  private var details: some View {
+  private func details(completed: Bool) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(item.title)
         .font(AgendaFont.medium(13))
         .foregroundStyle(palette.onSurface)
-        .strikethrough(item.completed)
+        .strikethrough(completed)
         .lineLimit(1)
       secondaryLine
         .font(AgendaFont.regular(11))
@@ -312,9 +388,15 @@ private struct AgendaRow: View {
     }
   }
 
-  private func checkboxToggle(fillsColumn: Bool) -> some View {
+  private func checkboxToggle(fillsColumn: Bool, drawsDetails: Bool) -> some View {
     Toggle(isOn: item.completed, intent: BackgroundIntent(url: item.completionURL)) {}
-      .toggleStyle(AgendaCheckboxToggleStyle(hex: item.color, fillsColumn: fillsColumn))
+      .toggleStyle(
+        AgendaRowToggleStyle(
+          hex: item.color,
+          fillsColumn: fillsColumn,
+          drawsDetails: drawsDetails,
+          completedOpacity: palette.completedOpacity,
+          details: details(completed:)))
       .accessibilityLabel(
         item.completed
           ? String(localized: "Mark \(item.title) not done", bundle: strings)
@@ -342,18 +424,37 @@ private struct AgendaMarkerColumn<Content: View>: View {
   }
 }
 
-private struct AgendaCheckboxToggleStyle: ToggleStyle {
+private struct AgendaRowToggleStyle<Details: View>: ToggleStyle {
   let hex: String
   let fillsColumn: Bool
+  let drawsDetails: Bool
+  let completedOpacity: Double
+  let details: (Bool) -> Details
 
   @ViewBuilder
   func makeBody(configuration: Configuration) -> some View {
     let checkbox = AgendaCheckbox(isOn: configuration.isOn, hex: hex)
-    if fillsColumn {
+    if drawsDetails {
+      HStack(spacing: 0) {
+        if fillsColumn {
+          AgendaMarkerColumn { checkbox }
+          details(configuration.isOn)
+        } else {
+          checkbox
+            .frame(width: AgendaLayout.markerSize)
+          details(configuration.isOn)
+            .padding(.leading, AgendaLayout.markerColumnWidth - AgendaLayout.markerSize)
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+      .contentShape(Rectangle())
+      .opacity(configuration.isOn ? completedOpacity : 1)
+    } else if fillsColumn {
       AgendaMarkerColumn { checkbox }
         .contentShape(Rectangle())
     } else {
       checkbox
+        .frame(width: AgendaLayout.markerSize)
         .contentShape(Rectangle())
     }
   }
@@ -445,30 +546,29 @@ private struct AgendaRectangularView: View {
         Text(String(localized: "Sign in to Helium", bundle: entry.strings)).font(.caption)
       case .loaded:
         if let content = entry.content,
-          let group = content.groups.first(where: { !$0.items.isEmpty }) ?? content.groups.first
+          let group = content.groups.first(where: { $0.items.contains { !$0.completed } })
+            ?? content.groups.first(where: \.isOverdue)
         {
-          let olderOverdueCount = group.isOverdue && !group.items.isEmpty ? content.olderOverdueCount : 0
           HStack(spacing: 3) {
             if group.isOverdue {
               Image(systemName: "exclamationmark.triangle.fill")
             }
             Text(group.title)
-            if olderOverdueCount > 0 {
-              Text(String(localized: "+\(olderOverdueCount) older", bundle: entry.strings))
-            }
           }
           .font(.headline)
           .widgetAccentable()
           .accessibilityElement(children: .ignore)
-          .accessibilityLabel(
-            olderOverdueCount > 0
-              ? String(localized: "\(group.title), \(olderOverdueCount) older overdue", bundle: entry.strings)
-              : group.title)
-          if let item = group.items.first(where: { !$0.completed }) ?? group.items.first {
+          .accessibilityLabel(group.title)
+          if let item = group.isOverdue
+            ? group.items.last(where: { !$0.completed })
+            : group.items.first(where: { !$0.completed })
+          {
             Text(item.title)
               .font(.body)
               .lineLimit(1)
-            let more = content.groups.flatMap(\.items).filter { !$0.completed && $0.key != item.key }.count
+            let more =
+              content.groups.flatMap(\.items).filter { !$0.completed && $0.key != item.key }.count
+              + content.olderOverdueCount
             Text(
               more > 0
                 ? String(localized: "\(more) more", bundle: entry.strings)
@@ -477,7 +577,7 @@ private struct AgendaRectangularView: View {
               .foregroundStyle(.secondary)
               .lineLimit(1)
           } else if group.isOverdue && content.olderOverdueCount > 0 {
-            Text(String(localized: "\(content.olderOverdueCount) older overdue", bundle: entry.strings))
+            Text(String(localized: "\(content.olderOverdueCount) overdue", bundle: entry.strings))
               .font(.body)
               .lineLimit(1)
           }

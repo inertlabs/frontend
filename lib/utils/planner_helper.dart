@@ -529,38 +529,28 @@ class PlannerHelper {
   static bool isOverdueByDay({required bool completed, required DateTime start, required DateTime today}) =>
       !completed && start.isBefore(today);
 
-  /// The assignments an agenda shows at [now]: due from [daysBack] days before today through the end of the day
-  /// [daysAhead] days after today, repeating ones expanded into occurrences in [timeZone]. Completed assignments
-  /// stay through the day they are due. Each day's items are in the Planner's own order. [olderOverdueCount] counts
-  /// the incomplete assignments, and occurrences of repeating ones from [olderOverdueFrom], due before that window.
-  static ({List<HomeworkModel> items, int olderOverdueCount}) agendaItems({
+  /// The assignments an agenda shows at [now]: every incomplete one due before today, repeating ones' occurrences
+  /// from [overdueFrom], and everything due from today through the end of the day [daysAhead] days after today,
+  /// repeating ones expanded into occurrences in [timeZone]. Completed assignments stay through the day they are due.
+  /// Each day's items are in the Planner's own order.
+  static List<HomeworkModel> agendaItems({
     required List<HomeworkModel> homeworks,
     required tz.Location timeZone,
     required DateTime now,
-    required DateTime olderOverdueFrom,
-    required int daysBack,
+    required DateTime overdueFrom,
     required int daysAhead,
   }) {
     final today = HeliumDateTime.midnightIn(now, timeZone);
-    final from = HeliumDateTime.addDays(today, -daysBack);
     final to = HeliumDateTime.addDays(today, daysAhead + 1);
     final items = <HomeworkModel>[];
-    var olderOverdueCount = 0;
 
     for (final homework in homeworks) {
       if (homework.recurrenceRule == null) {
         if (homework.completed && homework.start.isBefore(today)) continue;
-        if (homework.start.isBefore(from)) {
-          olderOverdueCount++;
-        } else if (homework.start.isBefore(to)) {
-          items.add(homework);
-        }
+        if (homework.start.isBefore(to)) items.add(homework);
         continue;
       }
-      if (!homework.completed && olderOverdueFrom.isBefore(from)) {
-        olderOverdueCount += _agendaOccurrenceStarts(homework, timeZone, olderOverdueFrom, from).length;
-      }
-      for (final start in _agendaOccurrenceStarts(homework, timeZone, from, to)) {
+      for (final start in _agendaOccurrenceStarts(homework, timeZone, overdueFrom, to)) {
         if (homework.completed && start.isBefore(today)) continue;
         final (_, end) = HeliumDateTime.occurrenceBounds(
           homework.start,
@@ -573,7 +563,7 @@ class PlannerHelper {
       }
     }
 
-    return (items: _inPlannerDayOrder(items, timeZone), olderOverdueCount: olderOverdueCount);
+    return _inPlannerDayOrder(items, timeZone);
   }
 
   /// The start of repeating [item]'s first occurrence that isn't [isOverdue] at [now] in [timeZone], or, once every

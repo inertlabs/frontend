@@ -8,6 +8,9 @@ import 'package:heliumapp/utils/preferred_colors.dart' as generated;
 class HeliumColors {
   static const List<Color> preferredColors = generated.preferredColors;
 
+  /// The luminance above which [contrastingTextColor] picks black text.
+  static const double blackTextLuminance = 0.5;
+
   static Color hexToColor(String hex) {
     String h = hex.startsWith('#') ? hex.substring(1) : hex;
     if (h.length == 3) {
@@ -74,7 +77,7 @@ class HeliumColors {
     if (ContrastService().increaseContrast) {
       return highestContrastTextColor(backgroundColor);
     }
-    return backgroundColor.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    return backgroundColor.computeLuminance() > blackTextLuminance ? Colors.black : Colors.white;
   }
 
   /// Whichever of black or white reads better on [backgroundColor]; always

@@ -41,22 +41,18 @@ void main() {
     );
   }
 
-  ({List<dynamic> items, int olderOverdueCount}) agendaAt(
+  List<HomeworkModel> agendaAt(
     DateTime now, {
     List<HomeworkModel> homeworks = const [],
     tz.Location? timeZone,
-    DateTime? olderOverdueFrom,
-  }) {
-    final agenda = PlannerHelper.agendaItems(
-      homeworks: homeworks,
-      timeZone: timeZone ?? amsterdam,
-      now: now,
-      olderOverdueFrom: olderOverdueFrom ?? DateTime.utc(2026, 9, 1),
-      daysBack: 14,
-      daysAhead: 14,
-    );
-    return (items: agenda.items, olderOverdueCount: agenda.olderOverdueCount);
-  }
+    DateTime? overdueFrom,
+  }) => PlannerHelper.agendaItems(
+    homeworks: homeworks,
+    timeZone: timeZone ?? amsterdam,
+    now: now,
+    overdueFrom: overdueFrom ?? DateTime.utc(2026, 1, 1),
+    daysAhead: 14,
+  );
 
   group('PlannerHelper.isOverdue', () {
     for (final timeZone in [amsterdam, losAngeles]) {
@@ -325,7 +321,7 @@ void main() {
   });
 
   group('PlannerHelper.agendaItems', () {
-    test('keeps assignments in the window and counts older incomplete ones', () {
+    test('keeps every incomplete assignment due before today and the next 14 days', () {
       // GIVEN
       final now = DateTime.utc(2026, 11, 18, 12);
       final homeworks = [
@@ -341,11 +337,10 @@ void main() {
 
       // THEN
       expect(
-        agenda.items.map((item) => item.id),
-        [1, 4],
-        reason: 'completed once due, older than 14 days and later than 14 days ahead are left out',
+        agenda.map((item) => item.id),
+        [3, 1, 4],
+        reason: 'completed once due and later than 14 days ahead are left out; overdue of any age stays',
       );
-      expect(agenda.olderOverdueCount, 1);
     });
 
     test('keeps completed assignments through the day they are due', () {
@@ -363,7 +358,7 @@ void main() {
 
       // THEN
       expect(
-        agenda.items.map((item) => item.id),
+        agenda.map((item) => item.id),
         [1, 4, 2],
         reason: 'a completed assignment due earlier today stays until midnight; one due yesterday is dropped',
       );
@@ -372,16 +367,15 @@ void main() {
     test('measures the window in the user zone', () {
       // GIVEN
       final now = DateTime.utc(2026, 11, 17, 23, 30);
-      final homeworks = [givenHomework(1, '2026-11-03T22:30:00Z')];
+      final homeworks = [givenHomework(1, '2026-12-02T22:30:00Z')];
 
       // WHEN
       final inAmsterdam = agendaAt(now, homeworks: homeworks);
       final inLosAngeles = agendaAt(now, homeworks: homeworks, timeZone: losAngeles);
 
       // THEN
-      expect(inAmsterdam.items, isEmpty, reason: 'it is Nov 18 in Amsterdam, so the window starts Nov 4');
-      expect(inAmsterdam.olderOverdueCount, 1);
-      expect(inLosAngeles.items.map((item) => item.id), [1], reason: 'it is Nov 17 in Los Angeles');
+      expect(inAmsterdam.map((item) => item.id), [1], reason: 'it is Nov 18 in Amsterdam, so the window ends Dec 3');
+      expect(inLosAngeles, isEmpty, reason: 'it is Nov 17 in Los Angeles, so the window ends Dec 2');
     });
 
     test('expands a repeating assignment and skips its exceptions', () {
@@ -398,15 +392,15 @@ void main() {
       final agenda = agendaAt(now, homeworks: [series]);
 
       // THEN
-      expect(agenda.items.map((item) => tz.TZDateTime.from(item.start, amsterdam).toString()), [
+      expect(agenda.map((item) => tz.TZDateTime.from(item.start, amsterdam).toString()), [
+        '2026-11-02 16:00:00.000+0100',
         '2026-11-09 16:00:00.000+0100',
         '2026-11-23 16:00:00.000+0100',
         '2026-11-30 16:00:00.000+0100',
       ]);
-      expect(agenda.olderOverdueCount, 1, reason: 'the Nov 2 occurrence is before the window, which starts Nov 4');
     });
 
-    test("counts a repeating assignment's occurrences before the window from where loading starts", () {
+    test("keeps a repeating assignment's overdue occurrences from where loading starts", () {
       // GIVEN
       final now = DateTime.utc(2026, 11, 18, 12);
       final series = givenHomework(
@@ -417,13 +411,13 @@ void main() {
       );
 
       // WHEN
-      final agenda = agendaAt(now, homeworks: [series], olderOverdueFrom: DateTime.utc(2026, 10, 10));
+      final agenda = agendaAt(now, homeworks: [series], overdueFrom: DateTime.utc(2026, 10, 10));
 
       // THEN
       expect(
-        agenda.olderOverdueCount,
-        3,
-        reason: 'Oct 12, Oct 26 and Nov 2; Oct 5 is before loading starts and Oct 19 is an exception',
+        agenda.take(3).map((item) => tz.TZDateTime.from(item.start, amsterdam).toString()),
+        ['2026-10-12 16:00:00.000+0200', '2026-10-26 16:00:00.000+0100', '2026-11-02 16:00:00.000+0100'],
+        reason: 'Oct 5 is before loading starts and Oct 19 is an exception',
       );
     });
 
@@ -436,8 +430,8 @@ void main() {
       final agenda = agendaAt(now, homeworks: [series]);
 
       // THEN
-      expect(agenda.items.map((item) => tz.TZDateTime.from(item.start, amsterdam).hour), everyElement(16));
-      expect(agenda.items.length, 3);
+      expect(agenda.map((item) => tz.TZDateTime.from(item.start, amsterdam).hour), everyElement(16));
+      expect(agenda.length, 3);
     });
 
     test('ends each all-day occurrence at the next midnight across a DST change', () {
@@ -463,32 +457,35 @@ void main() {
       final losAngelesAgenda = agendaAt(now, homeworks: [inLosAngeles], timeZone: losAngeles);
 
       // THEN
-      final onDstDay = amsterdamAgenda.items.firstWhere((item) => tz.TZDateTime.from(item.start, amsterdam).day == 25);
+      final onDstDay = amsterdamAgenda.firstWhere((item) => tz.TZDateTime.from(item.start, amsterdam).day == 25);
       expect(
         tz.TZDateTime.from(onDstDay.end, amsterdam).toString(),
         '2026-10-26 00:00:00.000+0100',
         reason: 'Oct 25 is 25 hours long when the clocks go back, and its occurrence still ends at midnight',
       );
-      expect(losAngelesAgenda.items.map((item) => tz.TZDateTime.from(item.end, losAngeles).hour), everyElement(0));
+      expect(losAngelesAgenda.map((item) => tz.TZDateTime.from(item.end, losAngeles).hour), everyElement(0));
     });
 
-    test('takes an occurrence at the start of the window and leaves one at its end', () {
+    test('takes an occurrence from where loading starts and leaves one at the end of the window', () {
       // GIVEN
       final now = DateTime.utc(2026, 11, 18, 12);
       final atStart = givenHomework(1, '2026-11-03T23:00:00Z');
       final atEnd = givenHomework(2, '2026-12-02T23:00:00Z');
-      final daily = givenHomework(3, '2026-10-31T23:00:00Z', rule: 'FREQ=DAILY');
+      final daily = givenHomework(3, '2026-10-30T23:00:00Z', rule: 'FREQ=DAILY');
 
       // WHEN
-      final agenda = agendaAt(now, homeworks: [atStart, atEnd, daily]);
+      final agenda = agendaAt(now, homeworks: [atStart, atEnd, daily], overdueFrom: DateTime.utc(2026, 10, 31, 23));
 
       // THEN
-      final dailyStarts = agenda.items.where((item) => item.id == 3).map((item) => item.start as DateTime);
-      expect(agenda.items.where((item) => item.id != 3).map((item) => item.id), [1], reason: 'midnight Nov 4 is in');
-      expect(tz.TZDateTime.from(dailyStarts.first, amsterdam).toString(), '2026-11-04 00:00:00.000+0100');
+      final dailyStarts = agenda.where((item) => item.id == 3).map((item) => item.start);
+      expect(agenda.where((item) => item.id != 3).map((item) => item.id), [1], reason: 'midnight Dec 3 is out');
+      expect(
+        tz.TZDateTime.from(dailyStarts.first, amsterdam).toString(),
+        '2026-11-01 00:00:00.000+0100',
+        reason: 'midnight Nov 1, where loading starts, is in; Oct 31 is not',
+      );
       expect(tz.TZDateTime.from(dailyStarts.last, amsterdam).toString(), '2026-12-02 00:00:00.000+0100');
-      expect(dailyStarts.length, 29, reason: 'Nov 4 through Dec 2; midnight Dec 3 ends the window');
-      expect(agenda.olderOverdueCount, 3, reason: 'Nov 1, 2 and 3, each counted once');
+      expect(dailyStarts.length, 32, reason: 'Nov 1 through Dec 2; midnight Dec 3 ends the window');
     });
 
     test("keeps today's occurrences of a completed repeating assignment and drops earlier ones", () {
@@ -502,19 +499,14 @@ void main() {
 
       // THEN
       expect(
-        tz.TZDateTime.from(inAmsterdam.items.first.start, amsterdam).toString(),
+        tz.TZDateTime.from(inAmsterdam.first.start, amsterdam).toString(),
         '2026-11-18 06:00:00.000+0100',
         reason: "today's 6 AM has passed but stays until midnight",
       );
       expect(
-        tz.TZDateTime.from(inLosAngeles.items.first.start, losAngeles).toString(),
+        tz.TZDateTime.from(inLosAngeles.first.start, losAngeles).toString(),
         '2026-11-17 21:00:00.000-0800',
         reason: 'it is still Nov 17 in Los Angeles',
-      );
-      expect(
-        inAmsterdam.olderOverdueCount + inLosAngeles.olderOverdueCount,
-        0,
-        reason: 'a completed one is not overdue',
       );
     });
 
@@ -529,12 +521,12 @@ void main() {
 
       // THEN
       expect(
-        amsterdamAgenda.items.map((item) => tz.TZDateTime.from(item.start, amsterdam).toString()),
+        amsterdamAgenda.map((item) => tz.TZDateTime.from(item.start, amsterdam).toString()),
         contains('2026-03-29 03:30:00.000+0200'),
         reason: '2:30 AM does not exist on Mar 29 in Amsterdam',
       );
       expect(
-        losAngelesAgenda.items.map((item) => tz.TZDateTime.from(item.start, losAngeles).toString()),
+        losAngelesAgenda.map((item) => tz.TZDateTime.from(item.start, losAngeles).toString()),
         contains('2026-03-08 03:30:00.000-0700'),
         reason: '2:30 AM does not exist on Mar 8 in Los Angeles',
       );
@@ -551,12 +543,12 @@ void main() {
 
       // THEN
       expect(
-        amsterdamAgenda.items.map((item) => (item.start as DateTime).toUtc().toIso8601String()),
+        amsterdamAgenda.map((item) => item.start.toUtc().toIso8601String()),
         contains('2026-10-25T00:30:00.000Z'),
         reason: "Oct 25's 2:30 AM in Amsterdam is first on summer time, at 12:30 AM UTC",
       );
       expect(
-        losAngelesAgenda.items.map((item) => (item.start as DateTime).toUtc().toIso8601String()),
+        losAngelesAgenda.map((item) => item.start.toUtc().toIso8601String()),
         contains('2026-11-01T08:30:00.000Z'),
         reason: "Nov 1's 1:30 AM in Los Angeles is first on summer time, at 8:30 AM UTC",
       );
@@ -578,7 +570,7 @@ void main() {
 
       // THEN
       expect(
-        agenda.items.map((item) => item.id),
+        agenda.map((item) => item.id),
         [2, 5, 1],
         reason: "Nov 20's all-day assignment (11 PM UTC on Nov 19) leads that day in Amsterdam",
       );

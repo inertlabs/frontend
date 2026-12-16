@@ -6,6 +6,7 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.updateAll
+import com.heliumedu.heliumapp.HeliumShared
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
 
 class CompleteAction : ActionCallback {
@@ -19,9 +20,9 @@ class CompleteAction : ActionCallback {
         AgendaWidget().updateAll(context)
 
         val uri = Uri.Builder()
-            .scheme(AgendaWidget.URL_SCHEME)
-            .authority("complete")
-            .appendQueryParameter("key", key)
+            .scheme(HeliumShared.WIDGET_URL_SCHEME)
+            .authority(HeliumShared.WIDGET_COMPLETE_HOST)
+            .appendQueryParameter(HeliumShared.WIDGET_COMPLETE_KEY_PARAMETER, key)
             .appendQueryParameter("completed", completed.toString())
             .build()
         HomeWidgetBackgroundIntent.getBroadcast(context, uri).send()

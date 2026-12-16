@@ -727,9 +727,9 @@
     "description": "Body of the Getting Started card about notes. \"Planner\" is the name of the app's calendar tab."
   },
   "gettingStartedNotesTitle": "Notas para cualquier cosa",
-  "gettingStartedPlannerDescription": "Cambia entre las vistas Mes, Semana, Día, Agenda y Pendientes. Abre para ver detalles, arrastra para reprogramar, filtra, busca, ordena — todo lo que necesitas para estar al día con tu horario.",
+  "gettingStartedPlannerDescription": "Cambia entre vistas como Mes, Semana, Día, Agenda y Pendientes. Abre para ver detalles, arrastra para reprogramar, filtra, busca, ordena — todo lo que necesitas para estar al día con tu horario.",
   "@gettingStartedPlannerDescription": {
-    "description": "Body of the Getting Started card about the Planner. Month, Week, Day, Agenda and Todos are the names of the Planner's views."
+    "description": "Body of the Getting Started card about the Planner. Month, Week, Day, Agenda and Todos are names of some of the Planner's views."
   },
   "gettingStartedPlannerTitle": "Un Planificador, todas las vistas",
   "@gettingStartedPlannerTitle": {
@@ -2283,6 +2283,7 @@
   "plannerItemGradeInvalidError": "Introduce una calificación como 85 o 17/20.",
   "plannerItemNoClassesInfo": "Cuando hayas creado al menos una clase que aparezca en el Planificador, también podrás agregar tareas desde aquí.",
   "plannerItemPriorityLabel": "Prioridad",
+  "plannerItemPrioritySuggestLabel": "Sugerir prioridad",
   "plannerItemPrioritySuggestedHint": "Sugerida según esta clase y categoría",
   "@plannerItemPrioritySuggestedHint": {
     "description": "Shown under the Priority slider while the app suggested its value and the student hasn't changed it."

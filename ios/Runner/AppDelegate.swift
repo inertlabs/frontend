@@ -7,8 +7,6 @@ import home_widget
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private static let nativeChannelName = "com.heliumedu.heliumapp/native"
-
   private(set) static var hasStartedFlutterEngine = false
 
   private static let escapeKeyCommand: UIKeyCommand = {
@@ -94,7 +92,7 @@ import home_widget
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
     let channel = FlutterMethodChannel(
-      name: AppDelegate.nativeChannelName,
+      name: HeliumNative.channelName,
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     nativeChannel = channel

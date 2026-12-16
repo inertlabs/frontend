@@ -20,6 +20,7 @@ import 'package:heliumapp/data/models/planner/grade_course_model.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
+import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 
@@ -28,6 +29,25 @@ typedef GpaAcrossTermsPoint = ({String title, double? termGpa, double? cumulativ
 enum PaceStatus { warmingUp, allDone, ahead, onTrack, behind }
 
 class GradeHelper {
+  /// Whether any of [categories] has a weight.
+  static bool hasExplicitWeights(List<GradeCategoryModel> categories) => categories.any((cat) => cat.weight > 0);
+
+  /// The weighted categories with exactly one assignment left, which the Grade Calculator can solve for.
+  static List<GradeCategoryModel> calculatorTargetCategories(List<GradeCategoryModel> categories) {
+    final eligible = categories.where((cat) => cat.weight > 0 && cat.numHomework - cat.numHomeworkGraded == 1).toList();
+    Sort.byGradeCategoryTitle(eligible);
+    return eligible;
+  }
+
+  /// The goal the Grade Calculator opens with from an at-risk class: the student's [atRiskThreshold] when the
+  /// calculator has a category or assignment to solve for, otherwise null (its usual default).
+  static double? atRiskCalculatorGoal(GradeCourseModel course, double atRiskThreshold) {
+    final hasTarget = hasExplicitWeights(course.categories)
+        ? calculatorTargetCategories(course.categories).isNotEmpty
+        : course.ungradedAssignments.isNotEmpty;
+    return hasTarget ? atRiskThreshold : null;
+  }
+
   /// Identifies one occurrence: a repeating assignment's occurrences share their series [HomeworkSeriesItemModel.id].
   static (int, DateTime) projectionKey(HomeworkSeriesItemModel item) => (item.id, item.start);
 

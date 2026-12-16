@@ -2,10 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 final _log = Logger('utils');
 
-const _channel = MethodChannel('com.heliumedu.heliumapp/native');
+const _channel = MethodChannel(AppConstants.nativeChannelName);
 
 /// An iPad build running on an Apple silicon Mac reports as iOS but runs on
 /// macOS and is driven by a pointer. Read synchronously, so it resolves out of

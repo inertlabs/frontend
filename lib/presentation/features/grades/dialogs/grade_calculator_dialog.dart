@@ -26,7 +26,6 @@ import 'package:heliumapp/presentation/ui/feedback/warning_container.dart';
 import 'package:heliumapp/presentation/ui/layout/reveal_on_mount.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
-import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:heliumapp/utils/app_globals.dart';
@@ -43,6 +42,7 @@ class GradeCalculatorDialog extends StatefulWidget {
   final double currentOverallGrade;
   final Color courseColor;
   final double defaultDesiredGradeBoost;
+  final double? desiredGrade;
   final List<HomeworkSeriesItemModel> ungradedAssignments;
   final GradeCalculatorMode mode;
   final GradeCalculatorGpa? gpa;
@@ -56,6 +56,7 @@ class GradeCalculatorDialog extends StatefulWidget {
     required this.currentOverallGrade,
     required this.courseColor,
     this.defaultDesiredGradeBoost = 5.0,
+    this.desiredGrade,
     this.mode = GradeCalculatorMode.classGrade,
     this.gpa,
     this.termWeek,
@@ -75,16 +76,9 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
   String? _validationErrorMessage;
   bool _isCalculating = false;
 
-  bool get _hasExplicitWeights => widget.categories.any((cat) => cat.weight > 0);
+  bool get _hasExplicitWeights => GradeHelper.hasExplicitWeights(widget.categories);
 
-  List<GradeCategoryModel> get _eligibleTargetCategories {
-    final eligible = widget.categories.where((cat) {
-      final remainingItems = cat.numHomework - cat.numHomeworkGraded;
-      return cat.weight > 0 && remainingItems == 1;
-    }).toList();
-    Sort.byGradeCategoryTitle(eligible);
-    return eligible;
-  }
+  List<GradeCategoryModel> get _eligibleTargetCategories => GradeHelper.calculatorTargetCategories(widget.categories);
 
   List<HomeworkSeriesItemModel> get _eligibleTargetAssignments {
     final seenIds = <int>{};
@@ -132,7 +126,7 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
       return HeliumNumber.format(oneStepBetter.clamp(_minGpa, _maxGpa).toDouble(), fractionDigits: 2);
     }
     return HeliumNumber.format(
-      (widget.currentOverallGrade + widget.defaultDesiredGradeBoost).clamp(0, 100).toDouble(),
+      (widget.desiredGrade ?? widget.currentOverallGrade + widget.defaultDesiredGradeBoost).clamp(0, 100).toDouble(),
       fractionDigits: 1,
     );
   }

@@ -26,7 +26,7 @@ struct AgendaContent {
   var hasUpcoming: Bool { groups.contains { !$0.isOverdue } }
 
   var overdueCount: Int {
-    (groups.first(where: \.isOverdue)?.items.count ?? 0) + olderOverdueCount
+    (groups.first(where: \.isOverdue)?.items.filter { !$0.completed }.count ?? 0) + olderOverdueCount
   }
 
   init(snapshot: AgendaSnapshot, at date: Date, strings: Bundle) {
@@ -36,12 +36,11 @@ struct AgendaContent {
     var upcoming: [(title: String, items: [AgendaItem])] = []
 
     for item in snapshot.items {
-      if item.completed && item.day < today { continue }
-
-      if !item.completed && item.day < today {
+      if item.isShownOverdue(today: today) {
         overdue.append(item)
         continue
       }
+      if item.day < today { continue }
       let title = calendar.groupTitle(for: item, today: today, days: snapshot.days, strings: strings)
       if let index = upcoming.firstIndex(where: { $0.title == title }) {
         upcoming[index].items.append(item)
@@ -50,11 +49,13 @@ struct AgendaContent {
       }
     }
 
+    let shownOverdue = Array(overdue.suffix(HeliumAppGroup.agendaMaxShownOverdue))
+    olderOverdueCount = snapshot.olderOverdueCount + overdue.count - shownOverdue.count
     groups =
-      (overdue.isEmpty && snapshot.olderOverdueCount == 0
-        ? [] : [AgendaGroup(title: String(localized: "Overdue", bundle: strings), isOverdue: true, items: overdue)])
+      (shownOverdue.isEmpty && olderOverdueCount == 0
+        ? []
+        : [AgendaGroup(title: String(localized: "Overdue", bundle: strings), isOverdue: true, items: shownOverdue)])
       + upcoming.map { AgendaGroup(title: $0.title, isOverdue: false, items: $0.items) }
-    olderOverdueCount = snapshot.olderOverdueCount
     self.today = today
     todayLabel = snapshot.days[today]?.date
     days = snapshot.days

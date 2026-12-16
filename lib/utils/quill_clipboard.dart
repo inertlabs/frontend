@@ -2,8 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
-const _channel = MethodChannel('com.heliumedu.heliumapp/native');
+const _channel = MethodChannel(AppConstants.nativeChannelName);
 
 /// Copies a note's selection with its formatting, and pastes it back with that
 /// formatting anywhere in the app. Every copy path goes through here: the

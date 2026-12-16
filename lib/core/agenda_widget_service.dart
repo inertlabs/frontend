@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -41,18 +40,24 @@ final _log = Logger('core.agenda_widget');
 /// it never calls the API itself.
 class AgendaWidgetService {
   static const appGroupId = 'group.com.heliumedu.heliumapp';
-  static const _urlScheme = 'heliumwidget';
-  static const _snapshotKey = 'agenda_snapshot';
+  static const urlScheme = 'heliumwidget';
+  static const snapshotKey = 'agenda_snapshot';
+  static const snapshotVersion = 1;
+  static const completeHost = 'complete';
+  static const completeKeyParameter = 'key';
   static const _changedKey = 'agenda_widget_changed';
-  static const _iosName = 'HeliumAgendaWidget';
+  static const _completionPendingSinceKey = 'completionPendingSince';
+  static const _completionPendingFor = Duration(minutes: 5);
+  static const iosName = 'HeliumAgendaWidget';
   static const _androidName = 'com.heliumedu.heliumapp.widget.AgendaWidgetReceiver';
   static const _refreshDelay = Duration(seconds: 2);
   static const _windowDays = 7;
-  static const _maxOverdue = 3;
+  static const maxShownOverdue = 3;
   static const _maxAfterToday = 20;
-  static const _nativeChannel = MethodChannel('com.heliumedu.heliumapp/native');
+  static const _nativeChannel = MethodChannel(AppConstants.nativeChannelName);
 
   Timer? _refreshTimer;
+  bool _pendingRefreshFromServer = false;
 
   static final AgendaWidgetService _instance = AgendaWidgetService._internal();
 
@@ -76,28 +81,32 @@ class AgendaWidgetService {
     AppLifecycleListener(onHide: _refreshNowIfPending);
   }
 
-  void scheduleRefresh() {
+  /// Refreshes the widget shortly; [fromServer] skips the app's cache, so changes made on another device show.
+  void scheduleRefresh({bool fromServer = false}) {
     if (!_isSupported) return;
 
+    _pendingRefreshFromServer = _pendingRefreshFromServer || fromServer;
     _refreshTimer?.cancel();
-    _refreshTimer = Timer(_refreshDelay, () => unawaited(refresh()));
+    _refreshTimer = Timer(_refreshDelay, _runPendingRefresh);
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool fromServer = false}) async {
     if (!_isSupported) return;
 
     final dioClient = DioClient();
     try {
       if (!await dioClient.isAuthenticated()) return;
+      final changedBeforeFetch = await HomeWidget.getWidgetData<bool>(_changedKey) == true;
+      fromServer = fromServer || changedBeforeFetch;
 
-      final settings = await dioClient.getSettings();
+      final settings = await dioClient.getSettings(forceRefresh: fromServer);
       if (settings == null || settings.setupState != SetupState.complete) return;
 
       final now = DateTime.now();
       final today = HeliumDateTime.midnightIn(now, settings.timeZone);
       final courseRepository = CourseRepositoryImpl(remoteDataSource: CourseRemoteDataSourceImpl(dioClient: dioClient));
-      final from = _olderOverdueFrom(
-        await courseRepository.getCourseGroups(shownOnCalendar: true),
+      final from = _overdueFrom(
+        await courseRepository.getCourseGroups(shownOnCalendar: true, forceRefresh: fromServer),
         HeliumDateTime.addDays(today, -_windowDays),
         settings.timeZone,
       );
@@ -106,12 +115,12 @@ class AgendaWidgetService {
       final results = await Future.wait([
         HomeworkRepositoryImpl(
           remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: dioClient),
-        ).getHomeworks(from: from, to: to, shownOnCalendar: true),
-        courseRepository.getCourses(shownOnCalendar: true),
+        ).getHomeworks(from: from, to: to, shownOnCalendar: true, forceRefresh: fromServer),
+        courseRepository.getCourses(shownOnCalendar: true, forceRefresh: fromServer),
         if (settings.colorByCategory)
           CategoryRepositoryImpl(
             remoteDataSource: CategoryRemoteDataSourceImpl(dioClient: dioClient),
-          ).getCategories(shownOnCalendar: true),
+          ).getCategories(shownOnCalendar: true, forceRefresh: fromServer),
       ]);
 
       final snapshot = buildSnapshot(
@@ -120,10 +129,14 @@ class AgendaWidgetService {
         categories: settings.colorByCategory ? results[2] as List<CategoryModel> : const [],
         settings: settings,
         now: now,
-        olderOverdueFrom: from,
+        overdueFrom: from,
       );
       if (!await dioClient.isAuthenticated()) return;
+      keepPendingCompletions(snapshot, await _storedSnapshot(), DateTime.now());
       await _writeSnapshot(snapshot);
+      if (!changedBeforeFetch && await HomeWidget.getWidgetData<bool>(_changedKey) == true) {
+        scheduleRefresh(fromServer: true);
+      }
       if ((await HomeWidget.getInstalledWidgets()).isNotEmpty) {
         unawaited(AnalyticsService().setUserProperty(name: 'uses_agenda_widget', value: 'true'));
       }
@@ -138,7 +151,7 @@ class AgendaWidgetService {
 
     _refreshTimer?.cancel();
     await _writeSnapshot({
-      'version': 1,
+      'version': snapshotVersion,
       'signedIn': false,
       'language': LocaleNotifier().displayedLanguage,
       'generatedAt': DateTime.now().toUtc().toIso8601String(),
@@ -156,15 +169,14 @@ class AgendaWidgetService {
     required List<CategoryModel> categories,
     required UserSettingsModel settings,
     required DateTime now,
-    required DateTime olderOverdueFrom,
+    required DateTime overdueFrom,
   }) {
     final timeZone = settings.timeZone;
     final agenda = PlannerHelper.agendaItems(
       homeworks: homeworks,
       timeZone: timeZone,
       now: now,
-      olderOverdueFrom: olderOverdueFrom,
-      daysBack: _windowDays,
+      overdueFrom: overdueFrom,
       daysAhead: _windowDays,
     );
     final today = HeliumDateTime.midnightIn(now, timeZone);
@@ -172,7 +184,7 @@ class AgendaWidgetService {
     final overdue = <HomeworkModel>[];
     final dueToday = <HomeworkModel>[];
     final afterToday = <HomeworkModel>[];
-    for (final item in agenda.items) {
+    for (final item in agenda) {
       if (PlannerHelper.isOverdueByDay(completed: item.completed, start: item.start, today: today)) {
         overdue.add(item);
       } else if (item.start.isBefore(tomorrow)) {
@@ -181,27 +193,45 @@ class AgendaWidgetService {
         afterToday.add(item);
       }
     }
-    final shownOverdue = overdue.skip(max(0, overdue.length - _maxOverdue)).toList();
-    final olderOverdueCount = agenda.olderOverdueCount + overdue.length - shownOverdue.length;
-    final items = [...shownOverdue, ...dueToday, ...afterToday.take(_maxAfterToday)];
+    final items = [...overdue, ...dueToday, ...afterToday.take(_maxAfterToday)];
     final coursesById = {for (final course in courses) course.id: course};
     final categoriesById = {for (final category in categories) category.id: category};
 
     return {
-      'version': 1,
+      'version': snapshotVersion,
       'signedIn': true,
       'language': LocaleNotifier().displayedLanguage,
       'generatedAt': now.toUtc().toIso8601String(),
       'timeZone': timeZone.name,
-      'olderOverdueCount': olderOverdueCount,
-      'days': _days(today),
+      'olderOverdueCount': 0,
+      'days': _days(today, overdue.isEmpty ? today : HeliumDateTime.midnightIn(overdue.first.start, timeZone)),
       'items': [for (final item in items) _itemJson(item, coursesById, categoriesById, settings)],
     };
   }
 
+  /// Carries each check-off the widget is still saving from [stored] into [snapshot], so a refresh fetched before the
+  /// save landed doesn't undo it, as the Planner keeps a pending checkbox over fetched data. A check-off whose save
+  /// never settled stops counting after [_completionPendingFor].
+  @visibleForTesting
+  static void keepPendingCompletions(Map<String, dynamic> snapshot, Map<String, dynamic>? stored, DateTime now) {
+    if (stored == null) return;
+
+    final pendingFrom = now.subtract(_completionPendingFor).millisecondsSinceEpoch;
+    final pending = {
+      for (final item in (stored['items'] as List<dynamic>).cast<Map<String, dynamic>>())
+        if ((item[_completionPendingSinceKey] as int? ?? 0) > pendingFrom) item['key']: item,
+    };
+    for (final item in (snapshot['items'] as List<dynamic>).cast<Map<String, dynamic>>()) {
+      final pendingItem = pending[item['key']];
+      if (pendingItem == null) continue;
+      item['completed'] = pendingItem['completed'];
+      item[_completionPendingSinceKey] = pendingItem[_completionPendingSinceKey];
+    }
+  }
+
   /// The start of the Todos window (the user's visible terms), or [overdueFrom] when that is earlier or there are
   /// none.
-  static DateTime _olderOverdueFrom(List<CourseGroupModel> courseGroups, DateTime overdueFrom, tz.Location timeZone) {
+  static DateTime _overdueFrom(List<CourseGroupModel> courseGroups, DateTime overdueFrom, tz.Location timeZone) {
     final window = PlannerHelper.courseGroupDateWindow(courseGroups);
     if (window == null) return overdueFrom;
     final (windowFrom, _) = HeliumDateTime.dayRangeIn(window.from, window.to, timeZone);
@@ -209,12 +239,17 @@ class AgendaWidgetService {
   }
 
   /// Each day's names, formatted the way the app formats them, for the widgets to label by day without formatting
-  /// dates themselves: from the oldest overdue day through two weeks out, so a stale snapshot still names today.
-  static Map<String, Map<String, String>> _days(tz.TZDateTime today) => {
-    for (var offset = -_windowDays; offset <= _windowDays * 2; offset++)
-      HeliumDateTime.formatDateForApi(HeliumDateTime.addDays(today, offset)): {
-        'weekday': HeliumDateTime.formatDayName(HeliumDateTime.addDays(today, offset)),
-        'date': HeliumDateTime.formatDateForTodos(HeliumDateTime.addDays(today, offset)),
+  /// dates themselves: from [oldestDay] (the oldest overdue day) through two weeks out, so a stale snapshot still
+  /// names today.
+  static Map<String, Map<String, String>> _days(DateTime today, DateTime oldestDay) => {
+    for (
+      var day = oldestDay;
+      !day.isAfter(HeliumDateTime.addDays(today, _windowDays * 2));
+      day = HeliumDateTime.addDays(day, 1)
+    )
+      HeliumDateTime.formatDateForApi(day): {
+        'weekday': HeliumDateTime.formatDayName(day),
+        'date': HeliumDateTime.formatDateForTodos(day),
       },
   };
 
@@ -252,16 +287,22 @@ class AgendaWidgetService {
   }
 
   static String _itemUrl(int homeworkId, {DateTime? occurrenceStart}) =>
-      '$_urlScheme://open${reminderEntityRoute(homeworkId: homeworkId, occurrenceStart: occurrenceStart)!}';
+      '$urlScheme://open${reminderEntityRoute(homeworkId: homeworkId, occurrenceStart: occurrenceStart)!}';
 
   void _refreshNowIfPending() {
     if (_refreshTimer?.isActive != true) return;
     _refreshTimer!.cancel();
-    unawaited(refresh());
+    _runPendingRefresh();
+  }
+
+  void _runPendingRefresh() {
+    final fromServer = _pendingRefreshFromServer;
+    _pendingRefreshFromServer = false;
+    unawaited(refresh(fromServer: fromServer));
   }
 
   Future<void> _onResume() async {
-    scheduleRefresh();
+    scheduleRefresh(fromServer: true);
     if (await HomeWidget.getWidgetData<bool>(_changedKey) != true) return;
 
     await HomeWidget.saveWidgetData<bool>(_changedKey, false);
@@ -278,9 +319,9 @@ final _completingOccurrences = <String>{};
 /// it its own assignment, which the row then stands for.
 @pragma('vm:entry-point')
 Future<void> agendaWidgetInteraction(Uri? uri) async {
-  if (uri == null || uri.host != 'complete') return;
+  if (uri == null || uri.host != AgendaWidgetService.completeHost) return;
 
-  final key = uri.queryParameters['key'];
+  final key = uri.queryParameters[AgendaWidgetService.completeKeyParameter];
   if (key == null) return;
 
   WidgetsFlutterBinding.ensureInitialized();
@@ -308,10 +349,14 @@ Future<void> _completeFromWidget(String key) async {
   }
   try {
     final saved = await _saveCompletion(latest, latestCompleted);
-    if (repeating) await _replaceStoredOccurrence(key, saved);
+    if (repeating) {
+      await _settleStoredItem(key, occurrenceCompletion: saved);
+    } else if (_widgetTaps[key] == tap) {
+      await _settleStoredItem(key);
+    }
   } on HeliumException catch (e, s) {
     _log.warning('Widget completion of homework ${latest['id']} failed', e, s);
-    if (_widgetTaps[key] == tap) await _setStoredCompleted(key, !latestCompleted);
+    if (_widgetTaps[key] == tap) await _settleStoredItem(key, completed: !latestCompleted);
   } finally {
     if (repeating) _completingOccurrences.remove(key);
     if (_widgetTaps[key] == tap) _widgetTaps.remove(key);
@@ -334,12 +379,14 @@ Future<HomeworkModel> _saveCompletion(Map<String, dynamic> item, bool completed)
   return saved;
 }
 
-Future<void> _replaceStoredOccurrence(String key, HomeworkModel homework) async {
-  final snapshotJson = await HomeWidget.getWidgetData<String>(AgendaWidgetService._snapshotKey);
-  if (snapshotJson == null) return;
-  final snapshot = jsonDecode(snapshotJson) as Map<String, dynamic>;
-  replaceOccurrenceInSnapshot(snapshot, key, homework);
-  await _writeSnapshot(snapshot);
+Future<void> _settleStoredItem(String key, {bool? completed, HomeworkModel? occurrenceCompletion}) async {
+  final snapshot = await _storedSnapshot();
+  final item = snapshot == null ? null : _snapshotItem(snapshot, key);
+  if (item == null) return;
+  item.remove(AgendaWidgetService._completionPendingSinceKey);
+  if (completed != null) item['completed'] = completed;
+  if (occurrenceCompletion != null) replaceOccurrenceInSnapshot(snapshot!, key, occurrenceCompletion);
+  await _writeSnapshot(snapshot!);
 }
 
 /// Points the row for the occurrence at [key] in [snapshot] to [homework], the assignment completing it split off.
@@ -354,17 +401,14 @@ void replaceOccurrenceInSnapshot(Map<String, dynamic> snapshot, String key, Home
   });
 }
 
-Future<Map<String, dynamic>?> _storedItem(String key) async {
-  final snapshotJson = await HomeWidget.getWidgetData<String>(AgendaWidgetService._snapshotKey);
-  return snapshotJson == null ? null : _snapshotItem(jsonDecode(snapshotJson) as Map<String, dynamic>, key);
+Future<Map<String, dynamic>?> _storedSnapshot() async {
+  final snapshotJson = await HomeWidget.getWidgetData<String>(AgendaWidgetService.snapshotKey);
+  return snapshotJson == null ? null : jsonDecode(snapshotJson) as Map<String, dynamic>;
 }
 
-Future<void> _setStoredCompleted(String key, bool completed) async {
-  final snapshotJson = await HomeWidget.getWidgetData<String>(AgendaWidgetService._snapshotKey);
-  if (snapshotJson == null) return;
-  final snapshot = jsonDecode(snapshotJson) as Map<String, dynamic>;
-  _snapshotItem(snapshot, key)?['completed'] = completed;
-  await _writeSnapshot(snapshot);
+Future<Map<String, dynamic>?> _storedItem(String key) async {
+  final snapshot = await _storedSnapshot();
+  return snapshot == null ? null : _snapshotItem(snapshot, key);
 }
 
 Map<String, dynamic>? _snapshotItem(Map<String, dynamic> snapshot, String key) {
@@ -375,9 +419,9 @@ Map<String, dynamic>? _snapshotItem(Map<String, dynamic> snapshot, String key) {
 }
 
 Future<void> _writeSnapshot(Map<String, dynamic> snapshot) async {
-  await HomeWidget.saveWidgetData<String>(AgendaWidgetService._snapshotKey, jsonEncode(snapshot));
+  await HomeWidget.saveWidgetData<String>(AgendaWidgetService.snapshotKey, jsonEncode(snapshot));
   await HomeWidget.updateWidget(
-    iOSName: AgendaWidgetService._iosName,
+    iOSName: AgendaWidgetService.iosName,
     qualifiedAndroidName: AgendaWidgetService._androidName,
   );
 }

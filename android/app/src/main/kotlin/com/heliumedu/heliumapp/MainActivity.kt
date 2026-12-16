@@ -12,14 +12,13 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
 
     companion object {
-        private const val NATIVE_CHANNEL_NAME = "com.heliumedu.heliumapp/native"
         private const val REMINDER_NOTIFICATION_ID = 0
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NATIVE_CHANNEL_NAME).setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HeliumShared.NATIVE_CHANNEL_NAME).setMethodCallHandler { call, result ->
             when (call.method) {
                 "isTestFarmDevice" -> result.success(HeliumApplication.isTestFarmDevice)
                 "getSystemProxy" -> result.success(systemProxy())
