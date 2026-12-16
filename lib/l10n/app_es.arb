@@ -2283,6 +2283,10 @@
   "plannerItemGradeInvalidError": "Introduce una calificación como 85 o 17/20.",
   "plannerItemNoClassesInfo": "Cuando hayas creado al menos una clase que aparezca en el Planificador, también podrás agregar tareas desde aquí.",
   "plannerItemPriorityLabel": "Prioridad",
+  "plannerItemPrioritySuggestedHint": "Sugerida según esta clase y categoría",
+  "@plannerItemPrioritySuggestedHint": {
+    "description": "Shown under the Priority slider while the app suggested its value and the student hasn't changed it."
+  },
   "plannerItemResourcesLabel": "Recursos",
   "plannerItemSelectResourcesButton": "Seleccionar recursos",
   "plannerItemShowEndLabel": "Mostrar fin",

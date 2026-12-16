@@ -14,7 +14,7 @@ Chrome window and writes each PNG straight into the www project:
 The press page's other web shots are symlinks to the feature shots, and the
 Flutter onboarding copies are synced at the end, so neither needs capturing.
 
-Runs unattended against the local platform (make start-platform): it builds Helium for
+Runs unattended against the local platform (started by bin/grab-screenshots.sh): it builds Helium for
 the web pointed at localhost:8000, serves it on localhost:8080, signs in as the local
 screenshots account (bin/screenshot-fixtures.py, registered by bin/grab-screenshots.sh
 or here if there's none), and puts each shot's screen in place, with its data set
@@ -545,7 +545,7 @@ def grade_calculator(browser):
     desired.click()
     time.sleep(0.5)
     desired.evaluate("""(el) => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '87');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '70');
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }""")
     click(page, "Calculate")

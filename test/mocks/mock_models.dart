@@ -271,6 +271,9 @@ class MockModels {
     List<int> notes = const [],
     List<GradeScaleBandModel>? gradeScale,
     int? gradeScaleTemplate,
+    int? numHomework,
+    int? numHomeworkCompleted,
+    int? numHomeworkGraded,
   }) {
     return CourseModel(
       shareToken: '',
@@ -293,6 +296,9 @@ class MockModels {
       notes: notes,
       gradeScale: gradeScale,
       gradeScaleTemplate: gradeScaleTemplate,
+      numHomework: numHomework,
+      numHomeworkCompleted: numHomeworkCompleted,
+      numHomeworkGraded: numHomeworkGraded,
     );
   }
 
@@ -306,6 +312,7 @@ class MockModels {
     double? averageGrade,
     double? gradeByWeight,
     int courseGroup = 1,
+    int? numHomework,
   }) {
     return CategoryModel(
       id: id,
@@ -316,6 +323,7 @@ class MockModels {
       weight: weight,
       averageGrade: averageGrade,
       gradeByWeight: gradeByWeight,
+      numHomework: numHomework,
     );
   }
 

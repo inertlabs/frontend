@@ -307,7 +307,7 @@ class _AtRiskBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.warning_outlined,
+            Icons.error_outline,
             size: Responsive.getIconSize(context, mobile: 12, tablet: 13, desktop: 14),
             color: context.colorScheme.error,
           ),

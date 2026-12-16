@@ -16,7 +16,8 @@
 # screenshots in alphabetical filename order, so the prefix preserves display
 # order in the App Store and Play Store listings.
 #
-# Runs unattended against the local platform (make start-platform): it registers a
+# Runs unattended against the local platform, built and started from a sibling
+# platform checkout when there is one (make start-platform otherwise): it registers a
 # fresh account with the example schedule (bin/screenshot-fixtures.py), then for each
 # device boots the simulator or emulator, installs and launches Helium on it, signs in,
 # puts each shot's screen in place (bin/screenshot-driver.py), captures, and shuts the
@@ -640,11 +641,22 @@ wait_for_platform() {
   return 1
 }
 
-prepare_local_account() {
-  if ! curl -sf "$LOCAL_API/status/" >/dev/null; then
-    echo "❌ The local platform isn't running; run make start-platform." >&2
+start_platform() {
+  local platform_repo="$REPO/../platform"
+  if [ -d "$platform_repo/.git" ]; then
+    echo "Building and starting the local platform checkout ..."
+    make -C "$platform_repo" build-docker || exit 1
+    (cd "$platform_repo" && docker compose up -d) || exit 1
+  else
+    make -C "$REPO" start-platform || exit 1
+  fi
+  if ! wait_for_platform; then
+    echo "❌ The local platform didn't come up." >&2
     exit 1
   fi
+}
+
+prepare_local_account() {
   wait_for_capture_date
   echo "Registering a fresh account with the example schedule ..."
   "$FIXTURES" bootstrap || exit 1
@@ -654,6 +666,7 @@ prepare_local_account() {
 authorize_clock_change
 "$WEB_PYTHON" "$WEB_SCRIPT" --build-only || exit 1
 build_helium
+start_platform
 prepare_local_account
 echo "iOS shots    → $IOS_DEST"
 echo "Pixel phone  → $ANDROID_PHONE_DEST"

@@ -50,12 +50,12 @@ import 'package:heliumapp/presentation/ui/components/helium_checkbox_list_tile.d
 import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/presentation/ui/components/helium_text_form_field.dart';
 import 'package:heliumapp/presentation/ui/components/notes_editor.dart';
+import 'package:heliumapp/presentation/ui/components/priority_slider.dart';
 import 'package:heliumapp/presentation/ui/components/resource_title_label.dart';
 import 'package:heliumapp/presentation/ui/feedback/loading_indicator.dart';
 import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
-import 'package:heliumapp/utils/color_helpers.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
@@ -63,6 +63,7 @@ import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
+import 'package:heliumapp/utils/priority_helpers.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
@@ -133,6 +134,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   CourseModel? _itemCourse;
   List<CourseScheduleModel> _courseSchedules = [];
   List<CategoryModel> _categories = [];
+  bool _isPrioritySuggested = false;
   List<DropdownItemModel<CategoryModel>> _categoryItems = [];
   Set<int> _weightedCourseIds = {};
   List<ResourceModel> _resources = [];
@@ -308,6 +310,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                               if (!_isEvent && formController.selectedCourse == null && _courses.isNotEmpty) {
                                 _selectCourse(_pickInitialCourseId(formController.startDate));
                               }
+                              _applySuggestedPriority();
                             });
                             widget.onIsEventChanged?.call(_isEvent);
                           },
@@ -547,36 +550,18 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   }
 
   Widget _buildPrioritySlider(BuildContext context) {
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(AppLocalizations.of(context).plannerItemPriorityLabel, style: AppStyles.formLabel(context)),
-          const SizedBox(height: AppConstants.labelGap),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: HeliumColors.getColorForPriority(formController.priorityValue),
-              thumbColor: HeliumColors.getColorForPriority(formController.priorityValue),
-              overlayColor: HeliumColors.getColorForPriority(formController.priorityValue).withValues(alpha: 0.2),
-              valueIndicatorTextStyle: AppStyles.buttonText(context),
-            ),
-            child: Slider(
-              value: formController.priorityValue,
-              min: 0,
-              max: 100,
-              divisions: 10,
-              label: '${(formController.priorityValue / 10).round()}',
-              onChanged: (value) {
-                formController.markChanged();
-                Feedback.forTap(context);
-                setState(() {
-                  formController.priorityValue = value;
-                });
-              },
-            ),
-          ),
-        ],
-      ),
+    return PrioritySlider(
+      label: AppLocalizations.of(context).plannerItemPriorityLabel,
+      value: formController.priorityValue,
+      helperText: _isPrioritySuggested ? AppLocalizations.of(context).plannerItemPrioritySuggestedHint : null,
+      onChanged: (value) {
+        formController.markChanged();
+        setState(() {
+          formController.priorityValue = value;
+          formController.userChangedPriority = true;
+          _isPrioritySuggested = false;
+        });
+      },
     );
   }
 
@@ -1363,6 +1348,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           formController.endTime = noon;
         }
       }
+      _applySuggestedPriority();
     });
   }
 
@@ -1370,7 +1356,25 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     setState(() {
       formController.selectedCategory = categoryId;
       _preferredCategoryName = _categories.where((c) => c.id == categoryId).firstOrNull?.title;
+      _applySuggestedPriority();
     });
+  }
+
+  void _applySuggestedPriority() {
+    if (widget.isEdit || formController.userChangedPriority) return;
+    final course = _courseById(formController.selectedCourse);
+    final category = _categories.firstWhereOrNull((c) => c.id == formController.selectedCategory);
+    _isPrioritySuggested = !_isEvent && course != null && category != null;
+    formController.priorityValue = _isPrioritySuggested
+        ? PriorityHelpers.suggest(
+            course: course!,
+            category: category!,
+            courseCategories: _categories.where((c) => c.course == course.id).toList(),
+            courses: _courses,
+            atRiskThreshold: widget.userSettings.atRiskThreshold.toDouble(),
+            onTrackTolerance: widget.userSettings.onTrackTolerance.toDouble(),
+          )
+        : 50.0;
   }
 
   void _updateSelectedResources(List<int> resourceIds) {

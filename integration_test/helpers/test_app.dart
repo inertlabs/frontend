@@ -745,7 +745,7 @@ Future<void> expectOnGradesScreen(WidgetTester tester) async {
     findsNWidgets(2),
     reason: 'Grades: Overall Grade should be shown in summary, and as series in trend graph',
   );
-  expect(find.text('All classes passing!'), findsOneWidget, reason: 'Grades: At-Risk text did not match expectation');
+  expect(find.text('below 70%'), findsOneWidget, reason: 'Grades: At-Risk Classes should flag the one class below 70%');
   expect(find.text('Pending Impact'), findsOneWidget, reason: 'Grades: Pending Impact summary should be shown');
   // Find the Pending Impact value (should be > 0)
   final pendingImpactCard = find.ancestor(of: find.text('Pending Impact'), matching: find.byType(Card));

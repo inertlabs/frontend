@@ -60,19 +60,13 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:syncfusion_flutter_charts/charts.dart' as charts;
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 
-enum _PaceStatus {
-  warmingUp,
-  allDone,
-  ahead,
-  onTrack,
-  behind;
-
+extension on PaceStatus {
   String get label => switch (this) {
-    warmingUp => LocaleNotifier().localizations.gradesPaceWarmingUp,
-    allDone => LocaleNotifier().localizations.gradesPaceAllDone,
-    ahead => LocaleNotifier().localizations.gradesPaceAhead,
-    onTrack => LocaleNotifier().localizations.gradesPaceOnTrack,
-    behind => LocaleNotifier().localizations.gradesPaceBehind,
+    PaceStatus.warmingUp => LocaleNotifier().localizations.gradesPaceWarmingUp,
+    PaceStatus.allDone => LocaleNotifier().localizations.gradesPaceAllDone,
+    PaceStatus.ahead => LocaleNotifier().localizations.gradesPaceAhead,
+    PaceStatus.onTrack => LocaleNotifier().localizations.gradesPaceOnTrack,
+    PaceStatus.behind => LocaleNotifier().localizations.gradesPaceBehind,
   };
 }
 
@@ -450,17 +444,13 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
   Widget _buildOverallGradeCard(GradeCourseGroupModel selectedGroup) {
     final grade = selectedGroup.overallGrade;
     final gradeDisplay = GradeHelper.gradeForDisplay(grade);
-    final overallGradeUrgency = grade >= _atRiskThreshold + _onTrackTolerance
-        ? 1
-        : grade >= _atRiskThreshold
-        ? 2
-        : 3;
+    final overallGradeUrgency = GradeHelper.gradeUrgency(grade, _atRiskThreshold, _onTrackTolerance);
     final overallGradeColor = HeliumColors.urgencyColor(context, overallGradeUrgency);
     final overallGradeTierIcon = GradeHelper.parseGrade(grade) == null
         ? null
         : switch (overallGradeUrgency) {
             2 => Icons.warning_amber,
-            3 => Icons.warning_outlined,
+            3 => Icons.error_outline,
             _ => null,
           };
 
@@ -624,36 +614,27 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
   Widget _buildProgressVsPaceCard(GradeCourseGroupModel selectedGroup) {
     final courseGroup = _courseGroups.firstWhere((g) => g.id == _selectedGroupId);
 
-    // Calculate completion percentage
-    final completionPercent = selectedGroup.numHomework > 0
-        ? (selectedGroup.numHomeworkCompleted / selectedGroup.numHomework * 100).round()
-        : 0;
-
-    // Calculate time passed percentage
+    final completionPercent = GradeHelper.completionPercent(
+      selectedGroup.numHomework,
+      selectedGroup.numHomeworkCompleted,
+    );
     final timePercent = HeliumDateTime.getPercentDiffBetween(courseGroup.startDate, courseGroup.endDate);
-
-    final difference = completionPercent - timePercent;
-    final isWarmingUp = selectedGroup.numHomework == 0 || (timePercent == 0 && completionPercent == 0);
-    final _PaceStatus status;
+    final status = GradeHelper.paceStatus(
+      numHomework: selectedGroup.numHomework,
+      numHomeworkCompleted: selectedGroup.numHomeworkCompleted,
+      timePercent: timePercent,
+      onTrackTolerance: _onTrackTolerance,
+    );
     final Color statusColor;
     IconData? behindIcon;
-    if (isWarmingUp) {
-      status = _PaceStatus.warmingUp;
+    if (status == PaceStatus.warmingUp) {
       statusColor = context.colorScheme.outline;
-    } else if (completionPercent >= 100 && timePercent >= 100) {
-      status = _PaceStatus.allDone;
-      statusColor = HeliumColors.urgencyColor(context, 1);
-    } else if (difference > _onTrackTolerance) {
-      status = _PaceStatus.ahead;
-      statusColor = HeliumColors.urgencyColor(context, 1);
-    } else if (difference >= -_onTrackTolerance) {
-      status = _PaceStatus.onTrack;
+    } else if (status != PaceStatus.behind) {
       statusColor = HeliumColors.urgencyColor(context, 1);
     } else {
-      status = _PaceStatus.behind;
       final expectedWorkAtRiskCutoff = timePercent * (_atRiskThreshold / 100);
       final behindUrgency = completionPercent < expectedWorkAtRiskCutoff ? 3 : 2;
-      behindIcon = behindUrgency == 3 ? Icons.warning_outlined : Icons.warning_amber;
+      behindIcon = behindUrgency == 3 ? Icons.error_outline : Icons.warning_amber;
       statusColor = HeliumColors.urgencyColor(context, behindUrgency);
     }
 
@@ -710,13 +691,13 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  status == _PaceStatus.warmingUp
+                  status == PaceStatus.warmingUp
                       ? Icons.hourglass_top_outlined
-                      : status == _PaceStatus.allDone
+                      : status == PaceStatus.allDone
                       ? Icons.celebration_outlined
-                      : status == _PaceStatus.ahead
+                      : status == PaceStatus.ahead
                       ? Icons.fast_forward_outlined
-                      : status == _PaceStatus.behind
+                      : status == PaceStatus.behind
                       ? behindIcon
                       : Icons.check_circle_outline,
                   size: 18,

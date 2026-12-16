@@ -167,16 +167,9 @@ class GradeTrendChart {
       }
     }
 
-    // Apply formula: lowest_point - (100 - highest_point)
-    final double calculatedMin = lowestPoint - (100 - highestPoint);
+    final headroom = (100 - highestPoint).clamp(5.0, 100.0);
+    final minimum = (lowestPoint - headroom).clamp(0.0, 95.0).floorToDouble();
 
-    // Ensure minimum doesn't go below 0 and add some padding
-    double minimum = (calculatedMin - 5).clamp(0.0, 95.0).toDouble();
-
-    // Round to nearest whole number for cleaner axis labels
-    minimum = minimum.floorToDouble();
-
-    // Maximum always stays at 100
     return GradeTrendGradeRange(min: minimum, max: 100.0);
   }
 

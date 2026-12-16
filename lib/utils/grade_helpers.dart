@@ -25,6 +25,8 @@ import 'package:heliumapp/utils/platform_limits.dart';
 
 typedef GpaAcrossTermsPoint = ({String title, double? termGpa, double? cumulativeGpa});
 
+enum PaceStatus { warmingUp, allDone, ahead, onTrack, behind }
+
 class GradeHelper {
   /// Identifies one occurrence: a repeating assignment's occurrences share their series [HomeworkSeriesItemModel.id].
   static (int, DateTime) projectionKey(HomeworkSeriesItemModel item) => (item.id, item.start);
@@ -313,6 +315,33 @@ class GradeHelper {
 
   static bool isAtRisk(GradeCourseModel course, double atRiskThreshold) =>
       course.numHomeworkGraded > 0 && hasGrade(course) && course.overallGrade < atRiskThreshold;
+
+  /// 1 at or above the at-risk threshold plus the on-track tolerance, 2 below
+  /// that, 3 below the at-risk threshold.
+  static int gradeUrgency(double grade, double atRiskThreshold, double onTrackTolerance) =>
+      grade >= atRiskThreshold + onTrackTolerance
+      ? 1
+      : grade >= atRiskThreshold
+      ? 2
+      : 3;
+
+  static int completionPercent(int numHomework, int numHomeworkCompleted) =>
+      numHomework > 0 ? (numHomeworkCompleted / numHomework * 100).round() : 0;
+
+  static PaceStatus paceStatus({
+    required int numHomework,
+    required int numHomeworkCompleted,
+    required int timePercent,
+    required double onTrackTolerance,
+  }) {
+    final completion = completionPercent(numHomework, numHomeworkCompleted);
+    if (numHomework == 0 || (timePercent == 0 && completion == 0)) return PaceStatus.warmingUp;
+    if (numHomeworkCompleted >= numHomework) return PaceStatus.allDone;
+    final difference = completion - timePercent;
+    if (difference > onTrackTolerance) return PaceStatus.ahead;
+    if (difference >= -onTrackTolerance) return PaceStatus.onTrack;
+    return PaceStatus.behind;
+  }
 
   /// The letter range of a grade scale's bands (ordered lowest first), like
   /// "A+ to F", or null for a scale without letters.

@@ -584,7 +584,7 @@ UNCHECKED_STATES = {
 # The Duo has the tablet layout, with room for the legend.
 GRADES_HIDE_LEGEND = {"iphone": True, "duo": False, "pixel-phone": True, "ipad": False, "pixel-tablet": False}
 # Scroll offsets, in Flutter logical pixels, for the phones' shots that open scrolled.
-GRADES_SCROLL = {"iphone": 86, "duo": 0, "pixel-phone": 86}
+GRADES_SCROLL = {"iphone": 50, "duo": 0, "pixel-phone": 50}
 EDIT_ASSIGNMENT_SCROLL = {"iphone": 440, "duo": 300, "pixel-phone": 423}
 
 SETUPS = {

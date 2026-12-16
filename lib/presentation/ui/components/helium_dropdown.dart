@@ -186,12 +186,7 @@ class HeliumDropdown<T> extends StatelessWidget {
           const SizedBox(height: 4),
           Padding(
             padding: const EdgeInsets.only(left: AppStyles.formFieldContentPadding),
-            child: Text(
-              helperText!,
-              style: AppStyles.smallSecondaryText(
-                context,
-              ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),
-            ),
+            child: Text(helperText!, style: AppStyles.formHelperText(context)),
           ),
         ],
       ],

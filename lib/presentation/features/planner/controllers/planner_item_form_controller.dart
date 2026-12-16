@@ -31,6 +31,7 @@ class PlannerItemFormController extends BasicFormController with LinkedNoteFormF
   /// schedule's class time. Parallels [isChanged] but scoped to time only.
   bool userChangedTime = false;
   double priorityValue = 50.0;
+  bool userChangedPriority = false;
 
   PlannerItemFormController() {
     gradeFocusNode.addListener(_onGradeFocusChange);
