@@ -82,6 +82,7 @@ enum HeliumWidgetLinks {
   static let scheme = "${AgendaWidgetService.urlScheme}"
   static let completeHost = "${AgendaWidgetService.completeHost}"
   static let completeKeyParameter = "${AgendaWidgetService.completeKeyParameter}"
+  static let completeCompletedParameter = "${AgendaWidgetService.completeCompletedParameter}"
 }
 
 enum HeliumNative {
@@ -113,6 +114,7 @@ object HeliumShared {
     const val WIDGET_URL_SCHEME = "${AgendaWidgetService.urlScheme}"
     const val WIDGET_COMPLETE_HOST = "${AgendaWidgetService.completeHost}"
     const val WIDGET_COMPLETE_KEY_PARAMETER = "${AgendaWidgetService.completeKeyParameter}"
+    const val WIDGET_COMPLETE_COMPLETED_PARAMETER = "${AgendaWidgetService.completeCompletedParameter}"
     const val COMPLETED_ALPHA = ${AppStyles.completedAlpha}f
     const val BLACK_TEXT_LUMINANCE = ${HeliumColors.blackTextLuminance}f
 }

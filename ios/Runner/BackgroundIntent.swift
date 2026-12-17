@@ -3,16 +3,14 @@ import Foundation
 
 #if !WIDGET_EXTENSION
   import Flutter
-  import UIKit
-  import WidgetKit
   import home_widget
 #endif
 
-/// The Agenda widget's checkbox. It runs in the app: it flips the item in the snapshot, marked pending until its save
-/// settles, and reloads the widget, then returns, so the row redraws at once and the widget takes the next tap.
-/// home_widget hands the flipped value to the Dart interactivity callback, which settles rapid taps and saves, after
-/// that. The flip reads the snapshot, not the URL, since a second tap before the reload carries the first tap's URL.
-/// The widget extension only needs the type to build the toggle.
+/// The Agenda widget's checkbox. It runs in the app: it toggles the row's stored state, which the system already shows,
+/// marks it pending until its save settles, and hands the new state to the Dart interactivity callback, which settles
+/// rapid taps and saves. The toggle reads the stored state, since the intent's URL carries only the row's key. It
+/// returns once the callback does, so the timeline reload that follows draws the saved state. The widget extension
+/// only needs the type to build the toggle.
 @available(iOS 17, *)
 struct BackgroundIntent: AppIntent {
   static var title: LocalizedStringResource = "Complete assignment"
@@ -32,8 +30,7 @@ struct BackgroundIntent: AppIntent {
       guard let url, await HeadlessWidgetEngine.prepare(),
         let toggledURL = try await AgendaSnapshotEditor.toggleCompleted(from: url)
       else { return .result() }
-      WidgetCenter.shared.reloadTimelines(ofKind: HeliumAppGroup.agendaWidgetKind)
-      await CompletionHandoff.start(toggledURL)
+      await HomeWidgetBackgroundWorker.run(url: toggledURL, appGroup: HeliumAppGroup.id)
     #endif
     return .result()
   }
@@ -72,23 +69,6 @@ extension BackgroundIntent: ForegroundContinuableIntent {}
     }
   }
 
-  /// Runs the Dart callback after the intent returns. The callback waits for taps to settle and saves, so the app is
-  /// held awake for it, as it may have been launched in the background for this tap.
-  @available(iOS 17, *)
-  @MainActor
-  private enum CompletionHandoff {
-    static func start(_ url: URL) {
-      var backgroundTask = UIBackgroundTaskIdentifier.invalid
-      backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Save widget check-off") {
-        UIApplication.shared.endBackgroundTask(backgroundTask)
-      }
-      Task {
-        await HomeWidgetBackgroundWorker.run(url: url, appGroup: HeliumAppGroup.id)
-        UIApplication.shared.endBackgroundTask(backgroundTask)
-      }
-    }
-  }
-
   @MainActor
   private enum AgendaSnapshotEditor {
     static func toggleCompleted(from url: URL) throws -> URL? {
@@ -111,7 +91,7 @@ extension BackgroundIntent: ForegroundContinuableIntent {}
 
       components.queryItems = [
         URLQueryItem(name: HeliumWidgetLinks.completeKeyParameter, value: key),
-        URLQueryItem(name: "completed", value: String(!wasCompleted)),
+        URLQueryItem(name: HeliumWidgetLinks.completeCompletedParameter, value: String(!wasCompleted)),
       ]
       return components.url!
     }

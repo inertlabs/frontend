@@ -69,6 +69,12 @@ class PlannerItemMetaRow extends StatelessWidget {
     return false;
   }
 
+  static int attachmentCountOf(PlannerItemBaseModel plannerItem, int pulledThroughAttachmentCount) =>
+      plannerItem.attachments.length + pulledThroughAttachmentCount;
+
+  static int resourceCountOf(PlannerItemBaseModel plannerItem, List<ResourceModel> resources) =>
+      plannerItem is HomeworkModel ? resources.length : 0;
+
   static int? _linkedNoteId(PlannerItemBaseModel plannerItem) {
     if (plannerItem is HomeworkModel && plannerItem.notes.isNotEmpty) {
       return plannerItem.notes.first.id;
@@ -100,7 +106,7 @@ class PlannerItemMetaRow extends StatelessWidget {
       entries.add(_MetaEntry.iconOnly(icon: Icons.repeat, color: context.colorScheme.primary.withValues(alpha: 0.9)));
     }
 
-    final attachmentCount = item.attachments.length + pulledThroughAttachmentCount;
+    final attachmentCount = attachmentCountOf(item, pulledThroughAttachmentCount);
     if (attachmentCount > 0) {
       entries.add(
         _MetaEntry.count(
@@ -114,11 +120,12 @@ class PlannerItemMetaRow extends StatelessWidget {
       );
     }
 
-    if (item is HomeworkModel && resources.isNotEmpty) {
+    final resourceCount = resourceCountOf(item, resources);
+    if (resourceCount > 0) {
       entries.add(
         _MetaEntry.count(
           icon: Icons.book_outlined,
-          count: resources.length,
+          count: resourceCount,
           color: userSettings.resourceColor.withValues(alpha: 0.9),
         ),
       );

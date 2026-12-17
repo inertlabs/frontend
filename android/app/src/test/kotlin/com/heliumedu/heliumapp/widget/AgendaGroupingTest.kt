@@ -74,6 +74,18 @@ class AgendaGroupingTest {
     }
 
     @Test
+    fun test_overdueListsNewestFirstSoCheckingOffTheTopSlidesTheRestUp() {
+        // GIVEN
+        val overdue = (1..5).map { item("o$it", today.minusDays(it.toLong()), "10:00", amsterdam, completed = it == 1) }
+
+        // WHEN
+        val groups = AgendaGrouping.groups(snapshotOf(amsterdam, overdue), at(today, "09:00", amsterdam))
+
+        // THEN
+        assertEquals(listOf("o2", "o3", "o4"), group(groups, AgendaGroup.Kind.OVERDUE)!!.items.map { it.key })
+    }
+
+    @Test
     fun test_completedItemsFromEarlierDaysNeverCountAsOverdue() {
         // GIVEN
         val items = listOf(

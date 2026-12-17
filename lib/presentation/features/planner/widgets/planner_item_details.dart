@@ -8,6 +8,7 @@ import 'package:heliumapp/config/analytics_event.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/core/agenda_widget_service.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/data/models/dropdown_item_model.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
@@ -164,15 +165,17 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       }
     });
 
-    _fetchScreenData();
+    unawaited(_fetchScreenData());
   }
 
-  void _fetchScreenData() {
+  Future<void> _fetchScreenData() async {
     setState(() {
       isLoading = true;
       _error = null;
     });
 
+    if (_homeworkId != null) await AgendaWidgetService().waitForWidgetSaves(homeworkId: _homeworkId);
+    if (!mounted) return;
     context.read<PlannerItemBloc>().add(
       FetchPlannerItemScreenDataEvent(
         origin: EventOrigin.subScreen,
@@ -893,8 +896,11 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   ) {
     String? gradeValue;
     if (_showsGradeField) {
-      final gradeText = GradeHelper.normalizeFraction(formController.gradeController.text);
-      gradeValue = gradeText.isEmpty ? '-1/100' : gradeText;
+      final existing = _plannerItem;
+      gradeValue = GradeHelper.gradeToSave(
+        formController.gradeController.text,
+        existingGrade: widget.isEdit && existing is HomeworkModel ? existing.currentGrade : null,
+      );
     } else if (!widget.isEdit) {
       gradeValue = '-1/100';
     }
@@ -1080,7 +1086,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
           formController.selectedCourse = plannerItem.course.id;
           formController.isCompleted = plannerItem.completed;
           if (plannerItem.currentGrade != null && plannerItem.currentGrade!.isNotEmpty) {
-            if (plannerItem.currentGrade == '-1/100') {
+            if (GradeHelper.isUngraded(plannerItem.currentGrade)) {
               formController.gradeController.text = '';
             } else {
               formController.gradeController.text = HeliumNumber.localize(plannerItem.currentGrade!);
@@ -1392,6 +1398,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
             courses: _courses,
             atRiskThreshold: widget.userSettings.atRiskThreshold.toDouble(),
             onTrackTolerance: widget.userSettings.onTrackTolerance.toDouble(),
+            timeZone: widget.userSettings.timeZone,
             isCountedInCategory: savedCategoryId == formController.selectedCategory,
           )
         : 50.0;

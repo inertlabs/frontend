@@ -15,7 +15,7 @@ object AgendaGrouping {
         val (overdue, upcoming) = snapshot.items
             .filter { it.isShownOverdue(today) || !it.day.isBefore(today) }
             .partition { it.isShownOverdue(today) }
-        val shownOverdue = overdue.takeLast(HeliumShared.AGENDA_MAX_SHOWN_OVERDUE)
+        val shownOverdue = overdue.takeLast(HeliumShared.AGENDA_MAX_SHOWN_OVERDUE).reversed()
         val olderOverdueCount = snapshot.olderOverdueCount + overdue.size - shownOverdue.size
         val overdueGroups = if (shownOverdue.isEmpty() && olderOverdueCount == 0) {
             emptyList()

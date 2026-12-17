@@ -44,6 +44,17 @@ final class AgendaContentTests: XCTestCase {
     XCTAssertEqual(content.overdueCount, 5)
   }
 
+  func test_overdueListsNewestFirstSoCheckingOffTheTopSlidesTheRestUp() {
+    // GIVEN
+    let items = (1...5).map { item("o\($0)", day(today, -$0), "10:00", amsterdam, completed: $0 == 1) }
+
+    // WHEN
+    let content = AgendaContent(snapshot: snapshotOf(amsterdam, items), at: at(today, "09:00", amsterdam), strings: .main)
+
+    // THEN
+    XCTAssertEqual(overdue(content)!.items.map(\.key), ["o2", "o3", "o4"])
+  }
+
   func test_completedItemsFromEarlierDaysNeverCountAsOverdue() {
     // GIVEN
     var items = [item("open", day(today, -1), "10:00", amsterdam)]

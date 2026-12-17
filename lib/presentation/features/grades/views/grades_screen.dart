@@ -622,7 +622,11 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
       selectedGroup.numHomework,
       selectedGroup.numHomeworkCompleted,
     );
-    final timePercent = HeliumDateTime.getPercentDiffBetween(courseGroup.startDate, courseGroup.endDate);
+    final timePercent = HeliumDateTime.getPercentDiffBetween(
+      courseGroup.startDate,
+      courseGroup.endDate,
+      userSettings.timeZone,
+    );
     final status = GradeHelper.paceStatus(
       numHomework: selectedGroup.numHomework,
       numHomeworkCompleted: selectedGroup.numHomeworkCompleted,

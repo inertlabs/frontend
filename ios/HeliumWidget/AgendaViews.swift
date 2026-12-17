@@ -233,7 +233,7 @@ struct AgendaLayout {
       guard shown > 0 || hidden > 0 else { break }
       let cost = CGFloat(shown) * (rowSpacing + rowHeight) + (hidden > 0 ? rowSpacing + noteHeight : 0)
       if cost <= room {
-        return (FittedGroup(group: group, items: Array(group.items.suffix(shown)), olderOverdueCount: hidden), cost)
+        return (FittedGroup(group: group, items: Array(group.items.prefix(shown)), olderOverdueCount: hidden), cost)
       }
     }
     return nil
@@ -559,10 +559,7 @@ private struct AgendaRectangularView: View {
           .widgetAccentable()
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(group.title)
-          if let item = group.isOverdue
-            ? group.items.last(where: { !$0.completed })
-            : group.items.first(where: { !$0.completed })
-          {
+          if let item = group.items.first(where: { !$0.completed }) {
             Text(item.title)
               .font(.body)
               .lineLimit(1)

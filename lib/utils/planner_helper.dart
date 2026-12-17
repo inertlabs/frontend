@@ -268,8 +268,8 @@ class PlannerHelper {
     }
   }
 
-  static AlignmentGeometry getAlignmentForView(BuildContext context, bool isInAgenda, PlannerView view) {
-    if (Responsive.isMobile(context)) {
+  static AlignmentGeometry getAlignmentForView(bool isMobile, bool isInAgenda, PlannerView view) {
+    if (isMobile) {
       return Alignment.topLeft;
     }
 

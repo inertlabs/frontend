@@ -5,6 +5,7 @@ import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class PriorityHelpers {
   PriorityHelpers._();
@@ -21,6 +22,7 @@ class PriorityHelpers {
     required List<CourseModel> courses,
     required double atRiskThreshold,
     required double onTrackTolerance,
+    required tz.Location timeZone,
     bool isCountedInCategory = false,
   }) {
     final isWeighted = courseCategories.any((c) => c.weight > 0);
@@ -46,7 +48,7 @@ class PriorityHelpers {
     final paceStatus = GradeHelper.paceStatus(
       numHomework: course.numHomework!,
       numHomeworkCompleted: course.numHomeworkCompleted!,
-      timePercent: HeliumDateTime.getPercentDiffBetween(course.startDate, course.endDate),
+      timePercent: HeliumDateTime.getPercentDiffBetween(course.startDate, course.endDate, timeZone),
       onTrackTolerance: onTrackTolerance,
     );
     final termCredits = courses.where((c) => c.courseGroup == course.courseGroup).map((c) => c.credits);

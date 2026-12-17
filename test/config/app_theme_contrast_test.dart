@@ -73,7 +73,7 @@ void main() {
         }
       });
 
-      testWidgets('muted text and icon alphas read at WCAG AA on the surface', (tester) async {
+      test('muted text and icon alphas read at WCAG AA on the surface', () {
         final onSurface = theme.colorScheme.onSurface;
         final surface = theme.colorScheme.surface;
 
@@ -89,9 +89,7 @@ void main() {
         );
       });
 
-      testWidgets('without Increase Contrast, buttons keep the brand primary and its default label color', (
-        tester,
-      ) async {
+      test('without Increase Contrast, buttons keep the brand primary and its default label color', () {
         final colorScheme = theme.colorScheme;
 
         expect(AppTheme.onPrimaryText(colorScheme), colorScheme.onPrimary);
@@ -99,16 +97,13 @@ void main() {
         expect(colorScheme.primary, mode == 'light' ? seedColor : const Color(0xff5aa2c2));
       });
 
-      testWidgets('with Increase Contrast on, button labels read at WCAG AA without moving the brand primary', (
-        tester,
-      ) async {
+      test('with Increase Contrast on, button labels read at WCAG AA without moving the brand primary', () {
         ContrastService().init(true);
         addTearDown(() => ContrastService().init(false));
-        final context = await _pumpTheme(tester, theme);
         final colorScheme = theme.colorScheme;
 
         expect(
-          HeliumColors.contrastRatio(AppStyles.buttonText(context).color!, colorScheme.primary),
+          HeliumColors.contrastRatio(AppTheme.onPrimaryText(colorScheme), colorScheme.primary),
           greaterThanOrEqualTo(_wcagAaTextMinimum),
           reason: 'label on filled buttons in $mode',
         );
@@ -129,19 +124,15 @@ void main() {
         );
       });
 
-      testWidgets('without Increase Contrast, tile text keeps the brand rule (white on mid-tone colors)', (
-        tester,
-      ) async {
+      test('without Increase Contrast, tile text keeps the brand rule (white on mid-tone colors)', () {
         expect(ContrastService().increaseContrast, isFalse);
         expect(PlannerTypeColors.homework.contrasting, Colors.white);
       });
 
-      testWidgets('with Increase Contrast on, text on every palette color reads at WCAG AA on tiles and badges', (
-        tester,
-      ) async {
+      test('with Increase Contrast on, text on every palette color reads at WCAG AA on tiles and badges', () {
         ContrastService().init(true);
         addTearDown(() => ContrastService().init(false));
-        final context = await _pumpTheme(tester, theme);
+        final colorScheme = theme.colorScheme;
 
         for (final color in HeliumColors.preferredColors) {
           final hex = color.toARGB32().toRadixString(16);
@@ -151,7 +142,10 @@ void main() {
             reason: 'tile text on $hex in $mode',
           );
           expect(
-            HeliumColors.contrastRatio(BadgeColors.foreground(context, color), BadgeColors.background(context, color)),
+            HeliumColors.contrastRatio(
+              BadgeColors.foregroundForScheme(colorScheme, color),
+              BadgeColors.backgroundForScheme(colorScheme, color),
+            ),
             greaterThanOrEqualTo(_wcagAaTextMinimum),
             reason: 'badge text on $hex in $mode',
           );

@@ -23,7 +23,7 @@ class CompleteAction : ActionCallback {
             .scheme(HeliumShared.WIDGET_URL_SCHEME)
             .authority(HeliumShared.WIDGET_COMPLETE_HOST)
             .appendQueryParameter(HeliumShared.WIDGET_COMPLETE_KEY_PARAMETER, key)
-            .appendQueryParameter("completed", completed.toString())
+            .appendQueryParameter(HeliumShared.WIDGET_COMPLETE_COMPLETED_PARAMETER, completed.toString())
             .build()
         HomeWidgetBackgroundIntent.getBroadcast(context, uri).send()
     }

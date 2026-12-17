@@ -14,6 +14,7 @@ enum HeliumWidgetLinks {
   static let scheme = "heliumwidget"
   static let completeHost = "complete"
   static let completeKeyParameter = "key"
+  static let completeCompletedParameter = "completed"
 }
 
 enum HeliumNative {

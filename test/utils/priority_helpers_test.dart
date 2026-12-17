@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
 import 'package:heliumapp/utils/priority_helpers.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../mocks/mock_models.dart';
 
@@ -13,14 +14,14 @@ CourseModel _givenCourse({
   int numHomeworkGraded = 5,
   int numHomeworkCompleted = 5,
 }) {
-  final now = DateTime.now();
+  final today = DateTime.now().toUtc();
   return MockModels.createCourse(
     id: id,
     courseGroup: courseGroup,
     credits: credits,
     currentGrade: currentGrade,
-    startDate: now.subtract(const Duration(days: 50)),
-    endDate: now.add(const Duration(days: 50)),
+    startDate: DateTime(today.year, today.month, today.day - 50),
+    endDate: DateTime(today.year, today.month, today.day + 50),
     numHomework: 10,
     numHomeworkCompleted: numHomeworkCompleted,
     numHomeworkGraded: numHomeworkGraded,
@@ -44,6 +45,7 @@ double _suggest(
     courses: courses ?? [course],
     atRiskThreshold: 70,
     onTrackTolerance: 10,
+    timeZone: tz.UTC,
     isCountedInCategory: isCountedInCategory,
   );
 }

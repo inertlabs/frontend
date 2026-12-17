@@ -128,12 +128,12 @@ class BadgeColors {
   /// Creates a subtle background tint by blending the color with the surface.
   /// Works in both light and dark mode, unlike alpha transparency.
   static Color background(BuildContext context, Color color) {
-    return Color.lerp(context.colorScheme.surface, color, 0.15)!;
+    return backgroundForScheme(context.colorScheme, color);
   }
 
   /// Creates a border color by blending the color with the surface at higher ratio
   static Color border(BuildContext context, Color color) {
-    return Color.lerp(context.colorScheme.surface, color, 0.35)!;
+    return borderForScheme(context.colorScheme, color);
   }
 
   /// Returns a foreground color (for text/icons) that ensures readability.
@@ -141,11 +141,23 @@ class BadgeColors {
   /// When the OS asks for increased contrast, moves the color only as far as
   /// needed to read at WCAG AA against [background] instead.
   static Color foreground(BuildContext context, Color color) {
-    final isDark = context.isDarkMode;
+    return foregroundForScheme(context.colorScheme, color);
+  }
+
+  static Color backgroundForScheme(ColorScheme colorScheme, Color color) {
+    return Color.lerp(colorScheme.surface, color, 0.15)!;
+  }
+
+  static Color borderForScheme(ColorScheme colorScheme, Color color) {
+    return Color.lerp(colorScheme.surface, color, 0.35)!;
+  }
+
+  static Color foregroundForScheme(ColorScheme colorScheme, Color color) {
+    final isDark = colorScheme.brightness == Brightness.dark;
     if (ContrastService().increaseContrast) {
       return HeliumColors.ensureContrast(
         color,
-        background: background(context, color),
+        background: backgroundForScheme(colorScheme, color),
         target: isDark ? Colors.white : Colors.black,
       );
     }

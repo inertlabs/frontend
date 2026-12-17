@@ -235,6 +235,123 @@ void main() {
     });
   });
 
+  group('hasPendingCompletion', () {
+    test('test_an_assignment_checked_off_on_the_widget_is_pending_until_its_save_settles', () {
+      // GIVEN
+      final stored = buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z')]);
+      itemsOf(stored).first
+        ..['completed'] = true
+        ..['completionPendingSince'] = now.subtract(const Duration(seconds: 1)).millisecondsSinceEpoch;
+
+      // WHEN
+      final pending = AgendaWidgetService.hasPendingCompletion(stored, now, homeworkId: 1);
+
+      // THEN
+      expect(pending, isTrue);
+    });
+
+    test('test_nothing_is_pending_once_the_save_settled', () {
+      // GIVEN
+      final stored = buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z', completed: true)]);
+
+      // WHEN
+      final pending = AgendaWidgetService.hasPendingCompletion(stored, now);
+
+      // THEN
+      expect(pending, isFalse);
+    });
+
+    test('test_another_assignments_save_does_not_hold_this_one', () {
+      // GIVEN
+      final stored = buildAt(
+        homeworks: [givenHomework(1, '2026-11-19T15:00:00Z'), givenHomework(2, '2026-11-20T15:00:00Z')],
+      );
+      itemsOf(stored).first
+        ..['completed'] = true
+        ..['completionPendingSince'] = now.millisecondsSinceEpoch;
+
+      // WHEN
+      final pendingForOther = AgendaWidgetService.hasPendingCompletion(stored, now, homeworkId: 2);
+      final pendingForAny = AgendaWidgetService.hasPendingCompletion(stored, now);
+
+      // THEN
+      expect(pendingForOther, isFalse);
+      expect(pendingForAny, isTrue);
+    });
+
+    test('test_a_save_that_never_settled_stops_counting_as_pending', () {
+      // GIVEN
+      final stored = buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z')]);
+      itemsOf(stored).first
+        ..['completed'] = true
+        ..['completionPendingSince'] = now.subtract(const Duration(minutes: 6)).millisecondsSinceEpoch;
+
+      // WHEN
+      final pending = AgendaWidgetService.hasPendingCompletion(stored, now, homeworkId: 1);
+
+      // THEN
+      expect(pending, isFalse);
+    });
+
+    test('test_nothing_is_pending_without_a_stored_snapshot', () {
+      // WHEN
+      final pending = AgendaWidgetService.hasPendingCompletion(null, now);
+
+      // THEN
+      expect(pending, isFalse);
+    });
+  });
+
+  group('settleItem', () {
+    test('test_a_finished_save_settles_its_own_tap', () {
+      // GIVEN
+      final tapPendingSince = now.millisecondsSinceEpoch;
+      final item = itemsOf(buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z')])).first
+        ..['completed'] = true
+        ..['completionPendingSince'] = tapPendingSince;
+
+      // WHEN
+      final settled = AgendaWidgetService.settleItem(item, tapPendingSince: tapPendingSince);
+
+      // THEN
+      expect(settled, isTrue);
+      expect(item.containsKey('completionPendingSince'), isFalse);
+      expect(item['completed'], isTrue);
+    });
+
+    test('test_a_save_finishing_after_a_newer_tap_leaves_the_row_to_that_tap', () {
+      // GIVEN
+      final firstTap = now.millisecondsSinceEpoch;
+      final secondTap = now.add(const Duration(seconds: 1)).millisecondsSinceEpoch;
+      final item = itemsOf(buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z')])).first
+        ..['completed'] = false
+        ..['completionPendingSince'] = secondTap;
+
+      // WHEN
+      final settled = AgendaWidgetService.settleItem(item, tapPendingSince: firstTap, completed: true);
+
+      // THEN
+      expect(settled, isFalse);
+      expect(item['completionPendingSince'], secondTap, reason: 'the second tap still has to save');
+      expect(item['completed'], isFalse);
+    });
+
+    test('test_a_failed_save_puts_the_box_back', () {
+      // GIVEN
+      final tapPendingSince = now.millisecondsSinceEpoch;
+      final item = itemsOf(buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z')])).first
+        ..['completed'] = true
+        ..['completionPendingSince'] = tapPendingSince;
+
+      // WHEN
+      AgendaWidgetService.settleItem(item, tapPendingSince: tapPendingSince, completed: false);
+
+      // THEN
+      expect(item['completed'], isFalse);
+      expect(item.containsKey('completionPendingSince'), isFalse);
+    });
+  });
+
   group('keepPendingCompletions', () {
     test('test_a_refresh_keeps_a_check_off_the_widget_is_still_saving', () {
       // GIVEN

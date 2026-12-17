@@ -574,7 +574,7 @@ class PlannerItemCalendarTile extends StatelessWidget {
           backgroundColor: color,
           child: UnconstrainedBox(
             constrainedAxis: Axis.horizontal,
-            alignment: PlannerHelper.getAlignmentForView(context, false, currentView),
+            alignment: PlannerHelper.getAlignmentForView(Responsive.isMobile(context), false, currentView),
             clipBehavior: Clip.hardEdge,
             child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: centerWidget),
           ),

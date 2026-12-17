@@ -43,6 +43,12 @@ void main() {
 
       // THEN
       expect(groups.map((g) => g.heading?.title), [null, 'Biology', 'Campbell Biology', 'Lab Manual']);
+      expect(groups.map((g) => g.heading?.icon), [
+        null,
+        Icons.school_outlined,
+        Icons.book_outlined,
+        Icons.book_outlined,
+      ]);
       expect(groups[0].attachments, [ownBrief, ownRubric]);
       expect(groups[1].attachments, [syllabus]);
       expect(groups[2].attachments, [textbookChapter]);
@@ -143,6 +149,15 @@ void main() {
 
       // THEN
       expect(groups.map((g) => g.heading?.title), [null, 'Campbell Biology']);
+    });
+
+    test('lists only its own, without a heading, when its resources have none', () {
+      // WHEN
+      final groups = AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: resourceColor);
+
+      // THEN
+      expect(groups.single.heading, isNull);
+      expect(groups.single.attachments, [syllabus]);
     });
 
     test('lists only its resources\' attachments when it has none of its own', () {

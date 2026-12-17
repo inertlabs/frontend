@@ -49,6 +49,20 @@ void main() {
         expect(atRisk, isFalse);
       });
 
+      test('a grade shown rounded up to the threshold is not at risk', () {
+        // GIVEN
+        final roundsUp = _gradedCourse(overallGrade: 69.995, numHomeworkGraded: 3);
+        final roundsDown = _gradedCourse(overallGrade: 69.9949, numHomeworkGraded: 3);
+
+        // WHEN
+        final roundsUpAtRisk = GradeHelper.isAtRisk(roundsUp, 70);
+        final roundsDownAtRisk = GradeHelper.isAtRisk(roundsDown, 70);
+
+        // THEN
+        expect(roundsUpAtRisk, isFalse);
+        expect(roundsDownAtRisk, isTrue);
+      });
+
       test('a low grade with no graded assignments is not at risk', () {
         // GIVEN
         final course = _gradedCourse(overallGrade: 20, numHomeworkGraded: 0);
@@ -69,6 +83,63 @@ void main() {
 
         // THEN
         expect(atRisk, isFalse, reason: '-1 is the API sentinel for no grade');
+      });
+    });
+
+    group('gradeUrgency', () {
+      test('a grade shown rounded up to a cutoff takes that cutoff', () {
+        // WHEN
+        final shownAsOnTrack = GradeHelper.gradeUrgency(74.995, 70, 5);
+        final shownAsThreshold = GradeHelper.gradeUrgency(69.995, 70, 5);
+        final shownBelowThreshold = GradeHelper.gradeUrgency(69.9949, 70, 5);
+
+        // THEN
+        expect(shownAsOnTrack, 1);
+        expect(shownAsThreshold, 2);
+        expect(shownBelowThreshold, 3);
+      });
+    });
+
+    group('defaultDesiredGrade', () {
+      test('a graded class aims a boost above its grade', () {
+        // WHEN
+        final goal = GradeHelper.defaultDesiredGrade(desiredGrade: null, classGrade: 82, termGrade: 90, boost: 5);
+
+        // THEN
+        expect(goal, 87);
+      });
+
+      test('a class with no grade yet aims a boost above the term grade', () {
+        // WHEN
+        final goal = GradeHelper.defaultDesiredGrade(desiredGrade: null, classGrade: -1, termGrade: 84, boost: 5);
+
+        // THEN
+        expect(goal, 89);
+      });
+
+      test('nothing graded in the term leaves the goal empty', () {
+        // WHEN
+        final noTermGrade = GradeHelper.defaultDesiredGrade(
+          desiredGrade: null,
+          classGrade: -1,
+          termGrade: -1,
+          boost: 5,
+        );
+        final noTerm = GradeHelper.defaultDesiredGrade(desiredGrade: null, classGrade: -1, termGrade: null, boost: 5);
+
+        // THEN
+        expect(noTermGrade, isNull);
+        expect(noTerm, isNull);
+      });
+
+      test('a requested goal wins and the goal never passes 100', () {
+        // WHEN
+        final requested = GradeHelper.defaultDesiredGrade(desiredGrade: 70, classGrade: 82, termGrade: 90, boost: 5);
+        final capped = GradeHelper.defaultDesiredGrade(desiredGrade: null, classGrade: 98, termGrade: 90, boost: 5);
+
+        // THEN
+        expect(requested, 70);
+        expect(capped, 100);
       });
     });
 

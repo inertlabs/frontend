@@ -182,62 +182,22 @@ void main() {
     });
 
     group('getAlignmentForView', () {
-      testWidgets('returns topLeft on mobile regardless of view', (tester) async {
-        await tester.pumpWidget(
-          MediaQuery(
-            data: const MediaQueryData(size: Size(400, 800)),
-            child: Builder(
-              builder: (context) {
-                expect(PlannerHelper.getAlignmentForView(context, false, PlannerView.month), Alignment.topLeft);
-                expect(PlannerHelper.getAlignmentForView(context, true, PlannerView.week), Alignment.topLeft);
-                return const SizedBox();
-              },
-            ),
-          ),
-        );
+      test('returns topLeft on mobile regardless of view', () {
+        expect(PlannerHelper.getAlignmentForView(true, false, PlannerView.month), Alignment.topLeft);
+        expect(PlannerHelper.getAlignmentForView(true, true, PlannerView.week), Alignment.topLeft);
       });
 
-      testWidgets('returns topLeft for month view in agenda on non-mobile', (tester) async {
-        await tester.pumpWidget(
-          MediaQuery(
-            data: const MediaQueryData(size: Size(1024, 768)),
-            child: Builder(
-              builder: (context) {
-                expect(PlannerHelper.getAlignmentForView(context, true, PlannerView.month), Alignment.topLeft);
-                return const SizedBox();
-              },
-            ),
-          ),
-        );
+      test('returns topLeft for month view in agenda on non-mobile', () {
+        expect(PlannerHelper.getAlignmentForView(false, true, PlannerView.month), Alignment.topLeft);
       });
 
-      testWidgets('returns centerLeft for month view not in agenda on non-mobile', (tester) async {
-        await tester.pumpWidget(
-          MediaQuery(
-            data: const MediaQueryData(size: Size(1024, 768)),
-            child: Builder(
-              builder: (context) {
-                expect(PlannerHelper.getAlignmentForView(context, false, PlannerView.month), Alignment.centerLeft);
-                return const SizedBox();
-              },
-            ),
-          ),
-        );
+      test('returns centerLeft for month view not in agenda on non-mobile', () {
+        expect(PlannerHelper.getAlignmentForView(false, false, PlannerView.month), Alignment.centerLeft);
       });
 
-      testWidgets('returns topLeft for non-month views on non-mobile', (tester) async {
-        await tester.pumpWidget(
-          MediaQuery(
-            data: const MediaQueryData(size: Size(1024, 768)),
-            child: Builder(
-              builder: (context) {
-                expect(PlannerHelper.getAlignmentForView(context, false, PlannerView.week), Alignment.topLeft);
-                expect(PlannerHelper.getAlignmentForView(context, false, PlannerView.day), Alignment.topLeft);
-                return const SizedBox();
-              },
-            ),
-          ),
-        );
+      test('returns topLeft for non-month views on non-mobile', () {
+        expect(PlannerHelper.getAlignmentForView(false, false, PlannerView.week), Alignment.topLeft);
+        expect(PlannerHelper.getAlignmentForView(false, false, PlannerView.day), Alignment.topLeft);
       });
     });
 

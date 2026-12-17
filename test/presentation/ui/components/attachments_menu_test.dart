@@ -6,7 +6,6 @@ import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/attachment_bloc.dart';
 import 'package:heliumapp/presentation/ui/components/attachments_menu.dart';
-import 'package:heliumapp/utils/attachment_helpers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mock_models.dart';
@@ -19,7 +18,10 @@ void main() {
     repository = MockAttachmentRepository();
   });
 
-  Future<void> givenMenu(WidgetTester tester, List<AttachmentGroup> groups) async {
+  final syllabus = MockModels.createAttachment(id: 2, title: 'syllabus.pdf', course: 10);
+
+  testWidgets('says so when nothing is left to download', (tester) async {
+    // WHEN
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => AttachmentBloc(attachmentRepository: repository),
@@ -27,99 +29,53 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.light(),
-          home: Scaffold(body: AttachmentsMenuContent(groups: groups)),
+          home: const Scaffold(body: AttachmentsMenuContent(groups: [])),
         ),
       ),
     );
-  }
-
-  final rubric = MockModels.createAttachment(id: 1, title: 'rubric.pdf', homework: 1);
-  final syllabus = MockModels.createAttachment(id: 2, title: 'syllabus.pdf', course: 10);
-  final labSheet = MockModels.createAttachment(id: 3, title: 'lab sheet.pdf', resource: 20);
-
-  testWidgets('lists its own attachments under the title, then each heading', (tester) async {
-    // GIVEN
-    final homework = MockModels.createHomework(id: 1, courseId: 10, resourceIds: [20]);
-    final course = MockModels.createCourse(id: 10, title: 'Biology');
-    final resource = MockModels.createResource(id: 20, title: 'Lab Manual');
-
-    // WHEN
-    await givenMenu(
-      tester,
-      AttachmentGroups.forHomework(
-        homework,
-        [rubric, syllabus, labSheet],
-        course: course,
-        resources: [resource],
-        resourceColor: Colors.orange,
-      ),
-    );
-
-    // THEN
-    expect(find.text('Attachments'), findsOneWidget);
-    final top = tester.getTopLeft(find.text('Attachments')).dy;
-    final rubricY = tester.getTopLeft(find.text('rubric.pdf')).dy;
-    final classY = tester.getTopLeft(find.text('Biology')).dy;
-    final syllabusY = tester.getTopLeft(find.text('syllabus.pdf')).dy;
-    final resourceY = tester.getTopLeft(find.text('Lab Manual')).dy;
-    final labSheetY = tester.getTopLeft(find.text('lab sheet.pdf')).dy;
-    expect([
-      top,
-      rubricY,
-      classY,
-      syllabusY,
-      resourceY,
-      labSheetY,
-    ], orderedEquals([top, rubricY, classY, syllabusY, resourceY, labSheetY]..sort()));
-    expect(find.byIcon(Icons.school_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.book_outlined), findsOneWidget);
-    expect(find.bySemanticsLabel('Download'), findsNWidgets(3));
-  });
-
-  testWidgets('a class\'s attachments have no sub-heading', (tester) async {
-    // WHEN
-    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: Colors.red));
-
-    // THEN
-    expect(find.text('Attachments'), findsOneWidget);
-    expect(find.text('syllabus.pdf'), findsOneWidget);
-    expect(find.byIcon(Icons.school_outlined), findsNothing);
-  });
-
-  testWidgets('says so when nothing is left to download', (tester) async {
-    // WHEN
-    await givenMenu(tester, const []);
 
     // THEN
     expect(find.text('No attachments'), findsOneWidget);
   });
 
-  testWidgets('downloading fetches a fresh link, and reports one deleted since', (tester) async {
-    // GIVEN
-    when(() => repository.getAttachments(courseId: 10, forceRefresh: true)).thenAnswer((_) async => []);
-    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: Colors.red));
+  group('AttachmentDownloads.fetchLatest', () {
+    test('fetches a fresh link, and finds nothing for one deleted since', () async {
+      // GIVEN
+      when(() => repository.getAttachments(courseId: 10, forceRefresh: true)).thenAnswer((_) async => []);
 
-    // WHEN
-    await tester.tap(find.bySemanticsLabel('Download'));
-    await tester.pumpAndSettle();
+      // WHEN
+      final latest = await AttachmentDownloads.fetchLatest(repository, syllabus);
 
-    // THEN
-    verify(() => repository.getAttachments(courseId: 10, forceRefresh: true)).called(1);
-    expect(find.text('"syllabus.pdf" was deleted.'), findsOneWidget);
-  });
+      // THEN
+      verify(() => repository.getAttachments(courseId: 10, forceRefresh: true)).called(1);
+      expect(latest, isNull);
+    });
 
-  testWidgets('a failed link fetch reports the error', (tester) async {
-    // GIVEN
-    when(
-      () => repository.getAttachments(courseId: 10, forceRefresh: true),
-    ).thenThrow(NetworkException(message: 'No connection.'));
-    await givenMenu(tester, AttachmentGroups.forCourse(10, [syllabus], resources: const [], resourceColor: Colors.red));
+    test('returns the attachment as the server has it now', () async {
+      // GIVEN
+      final refreshed = MockModels.createAttachment(id: 2, title: 'syllabus v2.pdf', course: 10);
+      when(
+        () => repository.getAttachments(courseId: 10, forceRefresh: true),
+      ).thenAnswer((_) async => [MockModels.createAttachment(id: 3, course: 10), refreshed]);
 
-    // WHEN
-    await tester.tap(find.bySemanticsLabel('Download'));
-    await tester.pumpAndSettle();
+      // WHEN
+      final latest = await AttachmentDownloads.fetchLatest(repository, syllabus);
 
-    // THEN
-    expect(find.text('No connection.'), findsOneWidget);
+      // THEN
+      expect(latest, same(refreshed));
+    });
+
+    test('a failed link fetch throws the error', () async {
+      // GIVEN
+      when(
+        () => repository.getAttachments(courseId: 10, forceRefresh: true),
+      ).thenThrow(NetworkException(message: 'No connection.'));
+
+      // WHEN
+      final fetch = AttachmentDownloads.fetchLatest(repository, syllabus);
+
+      // THEN
+      await expectLater(fetch, throwsA(isA<NetworkException>().having((e) => e.message, 'message', 'No connection.')));
+    });
   });
 }

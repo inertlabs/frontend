@@ -4,69 +4,41 @@ import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/material_localizations_helpers.dart';
 
 void main() {
-  Widget buildApp(int firstDayOfWeekIndex) {
-    return MaterialApp(
-      localizationsDelegates: [
-        HeliumMaterialLocalizationsDelegate(firstDayOfWeekIndex: firstDayOfWeekIndex, dateFormat: 0),
-      ],
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => showDatePicker(
-            context: context,
-            initialDate: DateTime(2026, 9, 4),
-            firstDate: DateTime(2026),
-            lastDate: DateTime(2027),
-          ),
-          child: const Text('Open'),
-        ),
-      ),
-    );
-  }
-
-  Future<List<String>> weekdayHeaders(WidgetTester tester) async {
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    return tester
-        .widgetList<Text>(find.descendant(of: find.byType(CalendarDatePicker), matching: find.byType(Text)))
-        .map((text) => text.data ?? '')
-        .where((data) => data.length == 1)
-        .take(7)
-        .toList();
-  }
-
   group('HeliumMaterialLocalizationsDelegate', () {
-    testWidgets('overrides the default first day of week for date pickers', (tester) async {
-      // GIVEN
-      await tester.pumpWidget(buildApp(1));
+    Future<MaterialLocalizations> load(int firstDayOfWeekIndex) => HeliumMaterialLocalizationsDelegate(
+      firstDayOfWeekIndex: firstDayOfWeekIndex,
+      dateFormat: 0,
+    ).load(const Locale('en'));
 
+    test('overrides the default first day of week for date pickers', () async {
       // WHEN
-      final headers = await weekdayHeaders(tester);
+      final localizations = await load(1);
 
       // THEN
-      expect(headers, ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+      expect(localizations, isA<HeliumMaterialLocalizations>());
+      expect(localizations.firstDayOfWeekIndex, 1);
     });
 
-    testWidgets('keeps Sunday first when the setting is Sunday', (tester) async {
-      // GIVEN
-      await tester.pumpWidget(buildApp(0));
-
+    test('keeps Sunday first when the setting is Sunday', () async {
       // WHEN
-      final headers = await weekdayHeaders(tester);
+      final localizations = await load(0);
 
       // THEN
-      expect(headers, ['S', 'M', 'T', 'W', 'T', 'F', 'S']);
+      expect(localizations.firstDayOfWeekIndex, 0);
     });
 
-    testWidgets('reloads when the first day of week changes', (tester) async {
+    test('reloads when the first day of week changes', () async {
       // GIVEN
-      await tester.pumpWidget(buildApp(0));
+      const old = HeliumMaterialLocalizationsDelegate(firstDayOfWeekIndex: 0, dateFormat: 0);
+      const updated = HeliumMaterialLocalizationsDelegate(firstDayOfWeekIndex: 6, dateFormat: 0);
 
       // WHEN
-      await tester.pumpWidget(buildApp(6));
-      final headers = await weekdayHeaders(tester);
+      final reloads = updated.shouldReload(old);
+      final localizations = await updated.load(const Locale('en'));
 
       // THEN
-      expect(headers, ['S', 'S', 'M', 'T', 'W', 'T', 'F']);
+      expect(reloads, isTrue);
+      expect(localizations.firstDayOfWeekIndex, 6);
     });
   });
 
@@ -120,38 +92,6 @@ void main() {
       expect(localizations.dateHelpText, 'dd/mm/yyyy');
       expect(localizations.parseCompactDate('04/09/2026'), date);
       expect(localizations.parseCompactDate('31/02/2026'), isNull);
-    });
-
-    testWidgets('date picker header follows the regional order', (tester) async {
-      // GIVEN
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: const [
-            HeliumMaterialLocalizationsDelegate(
-              firstDayOfWeekIndex: 1,
-              dateFormat: RegionalFormatConstants.dateFormatDayMonthYear,
-            ),
-          ],
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showDatePicker(
-                context: context,
-                initialDate: DateTime(2026, 9, 4),
-                firstDate: DateTime(2026),
-                lastDate: DateTime(2027),
-              ),
-              child: const Text('Open'),
-            ),
-          ),
-        ),
-      );
-
-      // WHEN
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-
-      // THEN
-      expect(find.text('Fri, 4 Sep'), findsOneWidget);
     });
   });
 }

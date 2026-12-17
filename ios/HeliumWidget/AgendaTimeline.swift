@@ -49,7 +49,7 @@ struct AgendaContent {
       }
     }
 
-    let shownOverdue = Array(overdue.suffix(HeliumAppGroup.agendaMaxShownOverdue))
+    let shownOverdue = Array(overdue.suffix(HeliumAppGroup.agendaMaxShownOverdue).reversed())
     olderOverdueCount = snapshot.olderOverdueCount + overdue.count - shownOverdue.count
     groups =
       (shownOverdue.isEmpty && olderOverdueCount == 0

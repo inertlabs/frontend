@@ -547,32 +547,20 @@ class HeliumDateTime {
     );
   }
 
-  static int getPercentDiffBetween(DateTime startDate, DateTime endDate) {
-    final now = DateTime.now();
+  /// How far through the date-only range [startDate] to [endDate] today is in [timeZone], as a whole percent from 0
+  /// to 100.
+  static int getPercentDiffBetween(DateTime startDate, DateTime endDate, tz.Location timeZone, {DateTime? now}) {
+    final today = midnightIn(now ?? DateTime.now(), timeZone);
+    final todayDate = DateTime.utc(today.year, today.month, today.day);
+    final start = DateTime.utc(startDate.year, startDate.month, startDate.day);
+    final end = DateTime.utc(endDate.year, endDate.month, endDate.day);
 
-    // If before start date, return 0%
-    if (now.isBefore(startDate)) {
-      return 0;
-    }
+    if (todayDate.isBefore(start)) return 0;
+    if (todayDate.isAfter(end)) return 100;
 
-    // If after end date, return 100%
-    if (now.isAfter(endDate)) {
-      return 100;
-    }
-
-    // Calculate percentage
-    final totalDays = endDate.difference(startDate).inDays;
-    if (totalDays <= 0) {
-      return 0;
-    }
-
-    final daysElapsed = now.difference(startDate).inDays;
-    final percentage = (daysElapsed / totalDays * 100).round();
-
-    // Clamp between 0 and 100
-    if (percentage < 0) return 0;
-    if (percentage > 100) return 100;
-    return percentage;
+    final totalDays = end.difference(start).inDays;
+    if (totalDays <= 0) return 0;
+    return (todayDate.difference(start).inDays / totalDays * 100).round();
   }
 
   /// Returns the ISO-8601 week number for [date], matching what SfCalendar

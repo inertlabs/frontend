@@ -71,7 +71,10 @@ class PlatformBehavior {
   /// Whether screens opened as dialogs take the whole screen instead: on a
   /// phone, or on a tablet held upright.
   static bool showsDialogsFullScreen(BuildContext context) =>
-      Responsive.useCompactLayout(context) || (!isDesktopHost && Responsive.isPortraitTablet(context));
+      showsDialogsFullScreenFor(MediaQuery.of(context).size, isDesktopHost: isDesktopHost);
+
+  static bool showsDialogsFullScreenFor(Size size, {required bool isDesktopHost}) =>
+      Responsive.useCompactLayoutForSize(size) || (!isDesktopHost && Responsive.isPortraitTabletForSize(size));
 
   /// Focusing a field on open raises the on-screen keyboard on native touch
   /// devices, covering the form before the user has chosen to type. Screenshot
