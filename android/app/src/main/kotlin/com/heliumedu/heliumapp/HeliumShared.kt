@@ -12,6 +12,7 @@ object HeliumShared {
     const val WIDGET_URL_SCHEME = "heliumwidget"
     const val WIDGET_COMPLETE_HOST = "complete"
     const val WIDGET_COMPLETE_KEY_PARAMETER = "key"
+    const val WIDGET_COMPLETE_COMPLETED_PARAMETER = "completed"
     const val COMPLETED_ALPHA = 0.8f
     const val BLACK_TEXT_LUMINANCE = 0.5f
 }

@@ -124,10 +124,10 @@ REGION_TZ_us := America/Chicago
 REGION_UI_LANG_us := en-US
 REGION_ACCEPT_LANG_us := en-US
 REGION_LANGUAGE_us := en_US
-REGION_TZ_de := Europe/Berlin
-REGION_UI_LANG_de := de
-REGION_ACCEPT_LANG_de := de-DE
-REGION_LANGUAGE_de := de_DE
+REGION_TZ_fi := Europe/Helsinki
+REGION_UI_LANG_fi := fi
+REGION_ACCEPT_LANG_fi := fi-FI
+REGION_LANGUAGE_fi := fi_FI
 BROWSER_REGION := $(or $(INTEGRATION_REGION),us)
 DRIVE_ARGS += --web-browser-flag="--lang=$(REGION_UI_LANG_$(BROWSER_REGION))"
 DRIVE_ARGS += --web-browser-flag="--accept-lang=$(REGION_ACCEPT_LANG_$(BROWSER_REGION))"

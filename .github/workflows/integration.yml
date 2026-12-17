@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
 
     # The full suite runs as a US browser; a second, signup-only leg runs as a
-    # German browser to prove setup detects the regional time zone and formats.
+    # Finnish browser to prove setup detects the regional time zone and formats.
     # The smoke suite only needs the US leg.
     strategy:
       fail-fast: false
@@ -81,7 +81,7 @@ jobs:
         include: >-
           ${{ inputs.suite == 'smoke'
               && fromJSON('[{"region": "us", "target": "integration_test/full_test.dart"}]')
-              || fromJSON('[{"region": "us", "target": "integration_test/full_test.dart"}, {"region": "de", "target": "integration_test/signup_user_test.dart"}]') }}
+              || fromJSON('[{"region": "us", "target": "integration_test/full_test.dart"}, {"region": "fi", "target": "integration_test/signup_user_test.dart"}]') }}
 
     env:
       ENVIRONMENT: ${{ inputs.environment || 'dev-local' }}

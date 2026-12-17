@@ -302,21 +302,6 @@ void main() {
     });
   });
 
-  group('isAwaitingSave', () {
-    test('test_a_tap_that_reaches_the_app_after_its_check_off_went_stale_is_not_saved', () {
-      // GIVEN
-      final item = itemsOf(buildAt(homeworks: [givenHomework(1, '2026-11-19T15:00:00Z', completed: true)])).first
-        ..['completed'] = false
-        ..['completionPendingSince'] = now.subtract(const Duration(hours: 2)).millisecondsSinceEpoch;
-
-      // WHEN
-      final awaitingSave = AgendaWidgetService.isAwaitingSave(item, now);
-
-      // THEN
-      expect(awaitingSave, isFalse);
-    });
-  });
-
   group('settleItem', () {
     test('test_a_finished_save_settles_its_own_tap', () {
       // GIVEN
@@ -349,7 +334,6 @@ void main() {
       expect(settled, isFalse);
       expect(item['completionPendingSince'], secondTap, reason: 'the second tap still has to save');
       expect(item['completed'], isFalse);
-      expect(AgendaWidgetService.isAwaitingSave(item, now), isTrue);
     });
 
     test('test_a_failed_save_puts_the_box_back', () {

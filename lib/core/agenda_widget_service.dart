@@ -45,6 +45,7 @@ class AgendaWidgetService {
   static const snapshotVersion = 1;
   static const completeHost = 'complete';
   static const completeKeyParameter = 'key';
+  static const completeCompletedParameter = 'completed';
   static const _changedKey = 'agenda_widget_changed';
   static const _completionPendingSinceKey = 'completionPendingSince';
   static const _completionPendingFor = Duration(minutes: 5);
@@ -228,12 +229,6 @@ class AgendaWidgetService {
   static bool hasPendingCompletion(Map<String, dynamic>? stored, DateTime now, {int? homeworkId}) =>
       _pendingCompletions(stored, now).any((item) => homeworkId == null || item['id'] == homeworkId);
 
-  /// Whether [item] was checked off on the widget recently enough that its save still counts as pending. A tap
-  /// whose save didn't start by then (the app was suspended) is stale.
-  @visibleForTesting
-  static bool isAwaitingSave(Map<String, dynamic> item, DateTime now) =>
-      (item[_completionPendingSinceKey] as int? ?? 0) > now.subtract(_completionPendingFor).millisecondsSinceEpoch;
-
   /// Ends the pending check-off on [item] stamped [tapPendingSince], setting [completed] when given. A newer tap
   /// restamps the row, so a save finishing after it leaves the row to that tap. Returns whether it settled.
   @visibleForTesting
@@ -261,7 +256,10 @@ class AgendaWidgetService {
   static Iterable<Map<String, dynamic>> _pendingCompletions(Map<String, dynamic>? stored, DateTime now) {
     if (stored == null) return const [];
 
-    return (stored['items'] as List<dynamic>).cast<Map<String, dynamic>>().where((item) => isAwaitingSave(item, now));
+    final pendingFrom = now.subtract(_completionPendingFor).millisecondsSinceEpoch;
+    return (stored['items'] as List<dynamic>).cast<Map<String, dynamic>>().where(
+      (item) => (item[_completionPendingSinceKey] as int? ?? 0) > pendingFrom,
+    );
   }
 
   /// The start of the Todos window (the user's visible terms), or [overdueFrom] when that is earlier or there are
@@ -349,11 +347,10 @@ class AgendaWidgetService {
 final _widgetTaps = <String, int>{};
 final _completingOccurrences = <String>{};
 
-/// Saves a widget checkbox tap from a background engine, the way the Planner's own checkbox does: the widget has
-/// already drawn and stored the new state, so rapid taps on one assignment settle into a single save of the latest
-/// state, and a failed save puts the box back unless a newer tap followed. A tap that reaches the app only after its
-/// check-off went stale is dropped, and the row takes the server's state, or for a repeating occurrence goes back
-/// unchecked. Completing a repeating occurrence makes it its own assignment, which the row then stands for.
+/// Saves a widget checkbox tap from a background engine, the way the Planner's own checkbox does: the tap carries the
+/// state the student chose, which the widget already shows and stores as pending, so rapid taps on one assignment
+/// settle into a single save of the latest choice, and a failed save puts the box back unless a newer tap followed.
+/// Completing a repeating occurrence makes it its own assignment, which the row then stands for.
 @pragma('vm:entry-point')
 Future<void> agendaWidgetInteraction(Uri? uri) async {
   if (uri == null || uri.host != AgendaWidgetService.completeHost) return;
@@ -363,10 +360,12 @@ Future<void> agendaWidgetInteraction(Uri? uri) async {
 
   WidgetsFlutterBinding.ensureInitialized();
   LogService().init();
-  await SentryService().runInBackground(() => _completeFromWidget(key));
+  await SentryService().runInBackground(
+    () => _completeFromWidget(key, bool.parse(uri.queryParameters[AgendaWidgetService.completeCompletedParameter]!)),
+  );
 }
 
-Future<void> _completeFromWidget(String key) async {
+Future<void> _completeFromWidget(String key, bool completed) async {
   tz_data.initializeTimeZones();
   await HomeWidget.setAppGroupId(AgendaWidgetService.appGroupId);
   await PrefService().init();
@@ -379,19 +378,13 @@ Future<void> _completeFromWidget(String key) async {
   final latest = await _storedItem(key);
   if (latest == null) return;
   final pendingSince = latest[AgendaWidgetService._completionPendingSinceKey] as int?;
-  if (!AgendaWidgetService.isAwaitingSave(latest, DateTime.now())) {
-    if (_widgetTaps[key] == tap) _widgetTaps.remove(key);
-    if (pendingSince != null) await _settleStaleItem(key, latest, pendingSince);
-    return;
-  }
-  final latestCompleted = latest['completed'] as bool;
   final repeating = latest['repeating'] == true;
-  if (repeating && (!latestCompleted || !_completingOccurrences.add(key))) {
+  if (repeating && (!completed || !_completingOccurrences.add(key))) {
     _widgetTaps.remove(key);
     return;
   }
   try {
-    final saved = await _saveCompletion(latest, latestCompleted);
+    final saved = await _saveCompletion(latest, completed);
     if (repeating) {
       await _settleOccurrence(key, saved);
     } else {
@@ -399,7 +392,7 @@ Future<void> _completeFromWidget(String key) async {
     }
   } on HeliumException catch (e, s) {
     _log.warning('Widget completion of homework ${latest['id']} failed', e, s);
-    await _settleStoredItem(key, tapPendingSince: pendingSince, completed: !latestCompleted);
+    await _settleStoredItem(key, tapPendingSince: pendingSince, completed: !completed);
   } finally {
     if (repeating) _completingOccurrences.remove(key);
     if (_widgetTaps[key] == tap) _widgetTaps.remove(key);
@@ -437,23 +430,6 @@ Future<void> _settleOccurrence(String key, HomeworkModel occurrenceCompletion) a
   item.remove(AgendaWidgetService._completionPendingSinceKey);
   replaceOccurrenceInSnapshot(snapshot!, key, occurrenceCompletion);
   await _writeSnapshot(snapshot);
-}
-
-Future<void> _settleStaleItem(String key, Map<String, dynamic> item, int pendingSince) async {
-  _log.info('Dropped a stale widget tap on homework ${item['id']}');
-  final bool completed;
-  if (item['repeating'] == true) {
-    completed = false;
-  } else {
-    try {
-      final repository = HomeworkRepositoryImpl(remoteDataSource: HomeworkRemoteDataSourceImpl(dioClient: DioClient()));
-      completed = (await repository.getHomework(id: item['id'] as int, forceRefresh: true)).completed;
-    } on HeliumException catch (e, s) {
-      _log.warning('Fetching homework ${item['id']} after a stale widget tap failed', e, s);
-      return;
-    }
-  }
-  await _settleStoredItem(key, tapPendingSince: pendingSince, completed: completed);
 }
 
 /// Points the row for the occurrence at [key] in [snapshot] to [homework], the assignment completing it split off.
