@@ -80,9 +80,9 @@ enum IntegrationRegion {
     numberFormat: 0,
     atRiskThreshold: 70,
   ),
-  de(
-    languageCode: 'de',
-    timeZone: 'Europe/Berlin',
+  fi(
+    languageCode: 'fi',
+    timeZone: 'Europe/Helsinki',
     weekStartsOn: 1,
     dateFormat: 1,
     timeFormat: 1,

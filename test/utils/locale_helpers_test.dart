@@ -18,15 +18,15 @@ void main() {
 
     test('picks the first preference the app is translated into', () {
       // WHEN
-      final resolved = HeliumLocale.resolve([const Locale('fr', 'FR'), const Locale('es', 'ES')], supported);
+      final resolved = HeliumLocale.resolve([const Locale('ia'), const Locale('es', 'ES')], supported);
 
       // THEN
-      expect(resolved, const Locale('es'), reason: 'French is untranslated, so the next preference applies');
+      expect(resolved, const Locale('es'), reason: 'Interlingua is untranslated, so the next preference applies');
     });
 
     test('falls back to English when no preference is translated', () {
       // WHEN
-      final resolved = HeliumLocale.resolve([const Locale('ja', 'JP'), const Locale('de')], supported);
+      final resolved = HeliumLocale.resolve([const Locale('ia'), const Locale('io')], supported);
 
       // THEN
       expect(resolved, const Locale('en'));
@@ -122,7 +122,7 @@ void main() {
 
     test('hides the choice when the stored language is not offered', () {
       // WHEN
-      final offered = HeliumLocale.offersLanguageChoice(languages: ['en', 'es'], stored: 'fr');
+      final offered = HeliumLocale.offersLanguageChoice(languages: ['en', 'es'], stored: 'ia');
 
       // THEN
       expect(offered, isFalse, reason: 'Saving must leave a language set on another build alone');
