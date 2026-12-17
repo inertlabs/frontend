@@ -32,7 +32,6 @@ import 'package:heliumapp/presentation/features/planner/bloc/planneritem_state.d
 import 'package:heliumapp/presentation/features/grades/dialogs/grade_calculator_container.dart';
 import 'package:heliumapp/presentation/features/grades/widgets/grade_course_card.dart';
 import 'package:heliumapp/presentation/features/grades/widgets/grade_trend_chart.dart';
-import 'package:heliumapp/presentation/features/planner/views/planner_item_add_screen.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
 import 'package:heliumapp/presentation/ui/components/grade_label.dart';
 import 'package:heliumapp/presentation/ui/components/group_dropdown.dart';
@@ -358,6 +357,11 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
                     isAtRisk: GradeHelper.isAtRisk(course, _atRiskThreshold),
                     userSettings: userSettings,
                     onToggle: () => _toggleExpandedCourse(course.id),
+                    onAtRiskPressed: () => _openGradeCalculator(
+                      course,
+                      source: GradeCalculatorSource.atRiskBadge,
+                      desiredGrade: GradeHelper.atRiskCalculatorGoal(course, _atRiskThreshold),
+                    ),
                   ),
                 );
               },
@@ -618,7 +622,11 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
       selectedGroup.numHomework,
       selectedGroup.numHomeworkCompleted,
     );
-    final timePercent = HeliumDateTime.getPercentDiffBetween(courseGroup.startDate, courseGroup.endDate);
+    final timePercent = HeliumDateTime.getPercentDiffBetween(
+      courseGroup.startDate,
+      courseGroup.endDate,
+      userSettings.timeZone,
+    );
     final status = GradeHelper.paceStatus(
       numHomework: selectedGroup.numHomework,
       numHomeworkCompleted: selectedGroup.numHomeworkCompleted,
@@ -918,39 +926,46 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
               SizedBox(height: Responsive.getResponsiveValue(context, mobile: 2, desktop: 4)),
               MouseRegion(
                 cursor: SystemMouseCursors.click,
-                child: Semantics(
-                  button: true,
-                  child: GestureDetector(
-                    onTap: () {
-                      Feedback.forTap(context);
-                      showPlannerItemAdd(context, homeworkId: impactAssignment!.id, isEdit: true, isNew: false);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: BadgeColors.background(context, displayCourse.color),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: BadgeColors.border(context, displayCourse.color)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.bolt_outlined,
-                            size: 12,
-                            color: BadgeColors.foreground(context, displayCourse.color),
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              impactTitle,
-                              style: AppStyles.smallSecondaryText(
-                                context,
-                              ).copyWith(color: BadgeColors.foreground(context, displayCourse.color)),
-                              overflow: TextOverflow.ellipsis,
+                child: Tooltip(
+                  message: AppLocalizations.of(context).gradesGradeCalculatorTooltip,
+                  child: Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      onTap: () {
+                        Feedback.forTap(context);
+                        _openGradeCalculator(
+                          displayCourse,
+                          source: GradeCalculatorSource.impactAssignment,
+                          focusedAssignmentKey: GradeHelper.projectionKey(impactAssignment!),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: BadgeColors.background(context, displayCourse.color),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: BadgeColors.border(context, displayCourse.color)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.bolt_outlined,
+                              size: 12,
+                              color: BadgeColors.foreground(context, displayCourse.color),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                impactTitle,
+                                style: AppStyles.smallSecondaryText(
+                                  context,
+                                ).copyWith(color: BadgeColors.foreground(context, displayCourse.color)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -976,14 +991,14 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
     List<GradeCourseModel> courses,
   ) {
     if (courses.length == 1) {
-      _openGradeCalculator(courses.first);
+      _openGradeCalculator(courses.first, source: GradeCalculatorSource.menu);
       return;
     }
 
     if (!_graphViewMode.isTerm) {
       final filteredCourse = courses.where((c) => c.id == _graphViewMode.courseId).firstOrNull;
       if (filteredCourse != null) {
-        _openGradeCalculator(filteredCourse);
+        _openGradeCalculator(filteredCourse, source: GradeCalculatorSource.menu);
         return;
       }
     }
@@ -1021,7 +1036,7 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
                 contentPadding: EdgeInsets.zero,
                 onTap: () {
                   Navigator.pop(menuContext);
-                  _openGradeCalculator(courses[i]);
+                  _openGradeCalculator(courses[i], source: GradeCalculatorSource.menu);
                 },
               ),
             ),
@@ -1031,11 +1046,16 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
     );
   }
 
-  void _openGradeCalculator(GradeCourseModel course) {
+  void _openGradeCalculator(
+    GradeCourseModel course, {
+    required GradeCalculatorSource source,
+    double? desiredGrade,
+    (int, DateTime)? focusedAssignmentKey,
+  }) {
     unawaited(
       AnalyticsService().logEvent(
         name: AnalyticsEvent.gradeCalculatorOpen,
-        parameters: {'category': AnalyticsCategory.featureInteraction.value},
+        parameters: {'category': AnalyticsCategory.featureInteraction.value, 'source': source.name},
       ),
     );
     unawaited(AnalyticsService().setUserProperty(name: 'uses_grade_calculator', value: 'true'));
@@ -1051,6 +1071,8 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
           cumulativeGpa: _cumulativeGpa,
           userSettings: userSettings,
           defaultDesiredGradeBoost: _defaultDesiredGradeBoost,
+          desiredGrade: desiredGrade,
+          focusedAssignmentKey: focusedAssignmentKey,
           termWeek: CourseGroupHelpers.termWeekOf(_getCourseGroupForId(_selectedGroupId!), userSettings.timeZone),
         ),
       ),

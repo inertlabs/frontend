@@ -3,6 +3,7 @@ package com.heliumedu.heliumapp.widget
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import com.heliumedu.heliumapp.HeliumShared
 import es.antonborri.home_widget.HomeWidgetPlugin
 import java.time.DateTimeException
 import kotlinx.coroutines.sync.Mutex
@@ -21,7 +22,7 @@ object AgendaStore {
     }
 
     fun read(preferences: SharedPreferences): State {
-        val json = preferences.getString(AgendaSnapshot.SNAPSHOT_KEY, null) ?: return State.Missing
+        val json = preferences.getString(HeliumShared.AGENDA_SNAPSHOT_KEY, null) ?: return State.Missing
         val snapshot = try {
             AgendaSnapshot.parse(json)
         } catch (e: Exception) {
@@ -37,17 +38,21 @@ object AgendaStore {
     }
 
     /**
-     * Flips [key] done (or not) right away and returns its new state, or `null` when it is no longer in the snapshot;
-     * the app's interactivity callback then saves it or reverts.
+     * Flips [key] done (or not) right away, marked pending until its save settles, and returns its new state, or
+     * `null` when it is no longer in the snapshot or is a checked occurrence of a repeating assignment; the app's
+     * interactivity callback then saves it or reverts.
      */
     suspend fun toggleCompleted(context: Context, key: String): Boolean? = writeLock.withLock {
         val preferences = HomeWidgetPlugin.getData(context)
-        val json = preferences.getString(AgendaSnapshot.SNAPSHOT_KEY, null) ?: return null
+        val json = preferences.getString(HeliumShared.AGENDA_SNAPSHOT_KEY, null) ?: return null
         val root = JSONObject(json)
         val item = root.getJSONArray("items").objects().firstOrNull { it.getString("key") == key } ?: return null
-        val completed = !item.getBoolean("completed")
+        val wasCompleted = item.getBoolean("completed")
+        if (wasCompleted && item.getBoolean("repeating")) return null
+        val completed = !wasCompleted
         item.put("completed", completed)
-        preferences.edit().putString(AgendaSnapshot.SNAPSHOT_KEY, root.toString()).commit()
+        item.put("completionPendingSince", System.currentTimeMillis())
+        preferences.edit().putString(HeliumShared.AGENDA_SNAPSHOT_KEY, root.toString()).commit()
         completed
     }
 }

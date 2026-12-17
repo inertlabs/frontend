@@ -11,28 +11,48 @@ class GradePointLabel extends StatelessWidget {
 
   const GradePointLabel({super.key, required this.gradePoint, required this.credits, this.letterGrade});
 
-  @override
-  Widget build(BuildContext context) {
+  /// The label's text and tooltip for a class's [letterGrade] and [gradePoint], or null when it shows neither.
+  static ({String text, String tooltip})? contentOf(
+    AppLocalizations l10n, {
+    required double? gradePoint,
+    required double credits,
+    String? letterGrade,
+  }) {
     final showsGradePoint = gradePoint != null && credits > 0;
     final showsLetterGrade = letterGrade?.isNotEmpty ?? false;
     if (!showsGradePoint && !showsLetterGrade) {
+      return null;
+    }
+
+    return (
+      text: [
+        if (showsLetterGrade) letterGrade!,
+        if (showsGradePoint) l10n.gradePointValueLabel(GradeHelper.gradePointForDisplay(gradePoint)),
+      ].join(' • '),
+      tooltip: showsGradePoint
+          ? (showsLetterGrade ? l10n.gradePointLetterAndPointTooltip : l10n.gradePointPointTooltip)
+          : l10n.gradePointLetterTooltip,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final content = contentOf(
+      AppLocalizations.of(context),
+      gradePoint: gradePoint,
+      credits: credits,
+      letterGrade: letterGrade,
+    );
+    if (content == null) {
       return const SizedBox.shrink();
     }
 
     return Padding(
       padding: const EdgeInsets.only(left: 8),
       child: Tooltip(
-        message: showsGradePoint
-            ? (showsLetterGrade
-                  ? AppLocalizations.of(context).gradePointLetterAndPointTooltip
-                  : AppLocalizations.of(context).gradePointPointTooltip)
-            : AppLocalizations.of(context).gradePointLetterTooltip,
+        message: content.tooltip,
         child: Text(
-          [
-            if (showsLetterGrade) letterGrade!,
-            if (showsGradePoint)
-              AppLocalizations.of(context).gradePointValueLabel(GradeHelper.gradePointForDisplay(gradePoint!)),
-          ].join(' • '),
+          content.text,
           style: AppStyles.standardBodyText(
             context,
           ).copyWith(color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha)),

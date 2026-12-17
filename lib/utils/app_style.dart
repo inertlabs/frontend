@@ -13,10 +13,16 @@ extension AppStyles on BuildContext {
   /// (3:1) as an icon or control on the surface in both themes.
   static const double mutedIconAlpha = 0.55;
 
+  /// The opacity of an item the student checked off, slightly quieter so open
+  /// work draws the eye.
+  static const double completedAlpha = 0.8;
+
   /// [alpha] by default; opaque when the OS asks for increased contrast, since
   /// a translucent foreground can't hold WCAG AA on an arbitrary background
   /// such as a course color.
   static double increasedContrastAlpha(double alpha) => ContrastService().increaseContrast ? 1.0 : alpha;
+
+  static double completedOpacity(bool isCompleted) => isCompleted ? increasedContrastAlpha(completedAlpha) : 1.0;
 
   /// The height every single-line form field shares, its border included.
   static const double formFieldHeight = kMinInteractiveDimension;

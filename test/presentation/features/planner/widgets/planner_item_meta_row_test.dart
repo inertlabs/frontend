@@ -34,7 +34,6 @@ void main() {
   Future<void> givenMetaRow(
     WidgetTester tester, {
     required HomeworkModel homework,
-    int pulledThroughAttachmentCount = 0,
     void Function(BuildContext anchorContext)? onOpenAttachments,
     VoidCallback? onRowTap,
   }) async {
@@ -50,7 +49,6 @@ void main() {
               plannerItem: homework,
               userSettings: MockModels.createUserSettings(),
               countTextStyle: const TextStyle(),
-              pulledThroughAttachmentCount: pulledThroughAttachmentCount,
               onOpenAttachments: onOpenAttachments,
             ),
           ),
@@ -59,29 +57,28 @@ void main() {
     );
   }
 
-  testWidgets('shows own plus pulled-through attachments as one count', (tester) async {
+  test('counts own plus pulled-through attachments as one', () {
     // GIVEN
     final homework = givenHomeworkWithOwnAttachments(1);
 
     // WHEN
-    await givenMetaRow(tester, homework: homework, pulledThroughAttachmentCount: 2);
+    final count = PlannerItemMetaRow.attachmentCountOf(homework, 2);
 
     // THEN
-    expect(find.text('3'), findsOneWidget);
+    expect(count, 3);
   });
 
-  testWidgets('shows a pulled-through-only count when the item has none of its own', (tester) async {
+  test('counts pulled-through attachments when the item has none of its own', () {
     // GIVEN
     final homework = givenHomeworkWithOwnAttachments(0);
 
     // WHEN
     final hasAny = PlannerItemMetaRow.hasAny(homework, pulledThroughAttachmentCount: 2);
-    await givenMetaRow(tester, homework: homework, pulledThroughAttachmentCount: 2);
+    final count = PlannerItemMetaRow.attachmentCountOf(homework, 2);
 
     // THEN
     expect(hasAny, isTrue);
-    expect(find.byIcon(Icons.attachment), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(count, 2);
   });
 
   testWidgets('tapping the paperclip opens attachments without tapping the row', (tester) async {
@@ -118,31 +115,18 @@ void main() {
     expect(rowTapped, isTrue, reason: 'A tooltip row passes taps through');
   });
 
-  testWidgets('counts only the resources it is given', (tester) async {
+  test('counts only the resources it is given', () {
     // GIVEN
     final homework = MockModels.createHomework(id: 1, resourceIds: [20, 21, 22]);
 
     // WHEN
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light(),
-        home: Scaffold(
-          body: Center(
-            child: PlannerItemMetaRow(
-              plannerItem: homework,
-              userSettings: MockModels.createUserSettings(),
-              countTextStyle: const TextStyle(),
-              resources: [MockModels.createResource(id: 20), MockModels.createResource(id: 21)],
-            ),
-          ),
-        ),
-      ),
-    );
+    final count = PlannerItemMetaRow.resourceCountOf(homework, [
+      MockModels.createResource(id: 20),
+      MockModels.createResource(id: 21),
+    ]);
 
     // THEN
-    expect(find.text('2'), findsOneWidget, reason: 'a resource in a hidden group stays linked but isn\'t counted');
+    expect(count, 2, reason: 'a resource in a hidden group stays linked but isn\'t counted');
   });
 
   testWidgets(

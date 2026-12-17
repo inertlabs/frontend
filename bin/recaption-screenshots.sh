@@ -2,7 +2,7 @@
 # Regenerates the captioned store screenshots from the plain framed shots in
 # screenshots/framed/, without capturing anything, for English and every
 # language with a bin/screenshot-captions.<lang>.csv. Run after changing the
-# captions or bin/caption-screenshot.sh.
+# captions or bin/caption-screenshot.sh; make screenshots also runs it after a capture.
 
 set -euo pipefail
 

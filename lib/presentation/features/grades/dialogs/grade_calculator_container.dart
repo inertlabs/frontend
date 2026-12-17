@@ -35,6 +35,8 @@ class GradeCalculatorContainer extends StatefulWidget {
   final double? cumulativeGpa;
   final UserSettingsModel userSettings;
   final double defaultDesiredGradeBoost;
+  final double? desiredGrade;
+  final (int, DateTime)? focusedAssignmentKey;
   final String? termWeek;
 
   const GradeCalculatorContainer({
@@ -44,8 +46,13 @@ class GradeCalculatorContainer extends StatefulWidget {
     this.cumulativeGpa,
     required this.userSettings,
     this.defaultDesiredGradeBoost = 5.0,
+    this.desiredGrade,
+    this.focusedAssignmentKey,
     this.termWeek,
   });
+
+  static String? missingCreditsHintOf(AppLocalizations l10n, GradeCourseModel course) =>
+      course.credits <= 0 ? l10n.gradeCalculatorGpaNeedsCreditsHint : null;
 
   @override
   State<GradeCalculatorContainer> createState() => _GradeCalculatorContainerState();
@@ -54,6 +61,7 @@ class GradeCalculatorContainer extends StatefulWidget {
 class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   late final GradeCalculatorGpa? _gpa;
+  late final double? _termGrade;
   GradeCalculatorMode _mode = GradeCalculatorMode.classGrade;
 
   @override
@@ -61,6 +69,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
     super.initState();
     _tabController = TabController(
       length: GradeCalculatorTab.values.length,
+      initialIndex: widget.desiredGrade == null ? 0 : GradeCalculatorTab.whatDoINeed.index,
       vsync: this,
       animationDuration: MotionService().effectiveDuration(AppConstants.uiAnimationDuration),
     );
@@ -68,23 +77,19 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
     final courseGroup = widget.courseGroups
         .where((group) => group.courses.any((c) => c.id == widget.course.id))
         .firstOrNull;
-    _gpa = courseGroup == null || widget.course.gradeScale.isEmpty || _hasNoCredits
-        ? null
-        : GradeCalculatorGpa.of(
+    _termGrade = courseGroup?.overallGrade;
+    _gpa = GradeHelper.canCalculateGpa(widget.course, courseGroup)
+        ? GradeCalculatorGpa.of(
             widget.course,
-            courseGroup,
+            courseGroup!,
             widget.courseGroups,
             widget.cumulativeGpa,
             priorCredits: widget.userSettings.priorCredits,
             priorGpa: widget.userSettings.priorGpa,
-          );
+          )
+        : null;
     _logScreenView();
   }
-
-  bool get _hasNoCredits => widget.course.credits <= 0;
-
-  String? get _missingCreditsHint =>
-      _hasNoCredits ? AppLocalizations.of(context).gradeCalculatorGpaNeedsCreditsHint : null;
 
   @override
   void dispose() {
@@ -188,14 +193,17 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
                             gpa: _gpa,
                             hasAssignments: widget.course.numHomework > 0,
                             termWeek: widget.termWeek,
+                            focusedAssignmentKey: widget.focusedAssignmentKey,
                           ),
                           GradeCalculatorDialog(
                             courseId: widget.course.id,
                             categories: widget.course.categories,
                             ungradedAssignments: widget.course.ungradedAssignments,
                             currentOverallGrade: widget.course.overallGrade,
+                            termGrade: _termGrade,
                             courseColor: widget.course.color,
                             defaultDesiredGradeBoost: widget.defaultDesiredGradeBoost,
+                            desiredGrade: widget.desiredGrade,
                             mode: _mode,
                             gpa: _gpa,
                             termWeek: widget.termWeek,
@@ -251,7 +259,7 @@ class _GradeCalculatorContainerState extends State<GradeCalculatorContainer> wit
             initialValue: modes[_mode.index],
             items: modes,
             onChanged: _gpa == null ? null : _onModeChanged,
-            helperText: _missingCreditsHint,
+            helperText: GradeCalculatorContainer.missingCreditsHintOf(AppLocalizations.of(context), widget.course),
           ),
         ],
       ],

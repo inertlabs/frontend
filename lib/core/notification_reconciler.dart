@@ -5,6 +5,7 @@ import 'package:heliumapp/data/repositories/reminder_repository_impl.dart';
 import 'package:heliumapp/data/sources/reminder_remote_data_source.dart';
 import 'package:heliumapp/domain/repositories/reminder_repository.dart';
 import 'package:logging/logging.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 final _log = Logger('core.notification_reconciler');
 
@@ -23,7 +24,7 @@ final _log = Logger('core.notification_reconciler');
 /// is fetched, so a reminder that fires in between cannot be cleared by mistake,
 /// and a fetch failure throws past the clear step.
 class NotificationReconciler {
-  static const _nativeChannel = MethodChannel('com.heliumedu.heliumapp/native');
+  static const _nativeChannel = MethodChannel(AppConstants.nativeChannelName);
   static final RegExp _reminderIdentifier = RegExp(r'^reminder_(\d+)$');
 
   final ReminderRepository _reminderRepository;

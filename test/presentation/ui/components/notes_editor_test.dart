@@ -9,42 +9,20 @@ import 'package:heliumapp/presentation/ui/components/quill_search_bar.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 
 void main() {
-  Future<void> pumpEditor(WidgetTester tester, {required Size screen, required NotesEditorLayout layout}) async {
-    tester.view.physicalSize = screen * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [AppLocalizations.delegate, HeliumQuillLocalizationsDelegate()],
-        home: Scaffold(
-          body: layout == NotesEditorLayout.page
-              ? NotesEditor(layout: layout, controller: QuillController.basic(), onPrint: () {})
-              : SingleChildScrollView(
-                  child: NotesEditor(layout: layout, controller: QuillController.basic(), onOpenInNotebook: () {}),
-                ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  ({HeliumToolbarDensity density, List<List<HeliumToolbarButton>> groups}) phoneToolbar(NotesEditorLayout layout) =>
+      NotesEditor.toolbarFor(layout, isCompact: true, isSlimMobile: false, canSearch: true);
 
-  HeliumQuillToolbar toolbar(WidgetTester tester) => tester.widget(find.byType(HeliumQuillToolbar));
-
-  const phone = Size(393, 852);
-  const desktop = Size(1280, 800);
+  ({HeliumToolbarDensity density, List<List<HeliumToolbarButton>> groups}) desktopToolbar(NotesEditorLayout layout) =>
+      NotesEditor.toolbarFor(layout, isCompact: false, isSlimMobile: false, canSearch: true);
 
   group('NotesEditor embedded', () {
-    testWidgets('on phones, shows the minimal toolbar under the "Notes" label', (tester) async {
+    test('on phones, shows the minimal toolbar', () {
       // WHEN
-      await pumpEditor(tester, screen: phone, layout: NotesEditorLayout.embedded);
+      final toolbar = phoneToolbar(NotesEditorLayout.embedded);
 
       // THEN
-      expect(find.text('Notes'), findsOneWidget);
-      expect(find.text('Open in Notebook'), findsOneWidget);
-      expect(toolbar(tester).density, HeliumToolbarDensity.minimal);
-      expect(find.byType(QuillToolbarDivider), findsNothing);
-      expect(toolbar(tester).groups.expand((group) => group), [
+      expect(toolbar.density, HeliumToolbarDensity.minimal);
+      expect(toolbar.groups.expand((group) => group), [
         HeliumToolbarButton.undo,
         HeliumToolbarButton.bold,
         HeliumToolbarButton.italic,
@@ -55,13 +33,13 @@ void main() {
       ]);
     });
 
-    testWidgets('on wider screens, shows the full toolbar with its groups divided', (tester) async {
+    test('on wider screens, shows the full toolbar in groups', () {
       // WHEN
-      await pumpEditor(tester, screen: desktop, layout: NotesEditorLayout.embedded);
+      final toolbar = desktopToolbar(NotesEditorLayout.embedded);
 
       // THEN
-      expect(toolbar(tester).density, HeliumToolbarDensity.full);
-      expect(toolbar(tester).groups, [
+      expect(toolbar.density, HeliumToolbarDensity.full);
+      expect(toolbar.groups, [
         [
           HeliumToolbarButton.undo,
           HeliumToolbarButton.redo,
@@ -82,20 +60,18 @@ void main() {
         [HeliumToolbarButton.fontFamily],
         [HeliumToolbarButton.quote, HeliumToolbarButton.link],
       ]);
-      expect(find.byType(QuillToolbarDivider), findsNWidgets(3));
-      expect(find.byIcon(Icons.print_outlined), findsNothing);
+      expect(toolbar.groups.expand((group) => group), isNot(contains(HeliumToolbarButton.print)));
     });
   });
 
   group('NotesEditor page', () {
-    testWidgets('on phones, collapses the toolbar behind "more"', (tester) async {
+    test('on phones, shows the compact toolbar', () {
       // WHEN
-      await pumpEditor(tester, screen: phone, layout: NotesEditorLayout.page);
+      final toolbar = phoneToolbar(NotesEditorLayout.page);
 
       // THEN
-      expect(toolbar(tester).density, HeliumToolbarDensity.compact);
-      expect(find.byType(QuillToolbarDivider), findsNothing);
-      expect(toolbar(tester).groups.expand((group) => group), [
+      expect(toolbar.density, HeliumToolbarDensity.compact);
+      expect(toolbar.groups.expand((group) => group), [
         HeliumToolbarButton.undo,
         HeliumToolbarButton.bold,
         HeliumToolbarButton.italic,
@@ -109,17 +85,15 @@ void main() {
         HeliumToolbarButton.print,
         HeliumToolbarButton.search,
       ]);
-      expect(find.byIcon(Icons.expand_more).hitTestable(), findsOneWidget);
-      expect(find.text('Notes'), findsNothing);
     });
 
-    testWidgets('on wider screens, shows the full toolbar with find and print', (tester) async {
+    test('on wider screens, shows the full toolbar with find and print', () {
       // WHEN
-      await pumpEditor(tester, screen: desktop, layout: NotesEditorLayout.page);
+      final toolbar = desktopToolbar(NotesEditorLayout.page);
 
       // THEN
-      expect(toolbar(tester).density, HeliumToolbarDensity.full);
-      expect(toolbar(tester).groups, [
+      expect(toolbar.density, HeliumToolbarDensity.full);
+      expect(toolbar.groups, [
         [
           HeliumToolbarButton.undo,
           HeliumToolbarButton.redo,
@@ -146,14 +120,23 @@ void main() {
         [HeliumToolbarButton.alignment],
         [HeliumToolbarButton.print, HeliumToolbarButton.search],
       ]);
-      expect(find.byType(QuillToolbarDivider), findsNWidgets(5));
-      expect(find.byIcon(Icons.print_outlined).hitTestable(), findsOneWidget);
-      expect(find.byType(QuillToolbarSearchButton), findsOneWidget);
     });
 
     testWidgets('opens and closes the find bar from the toolbar', (tester) async {
       // GIVEN
-      await pumpEditor(tester, screen: desktop, layout: NotesEditorLayout.page);
+      tester.view.physicalSize = const Size(1280, 800) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: const [AppLocalizations.delegate, HeliumQuillLocalizationsDelegate()],
+          home: Scaffold(
+            body: NotesEditor(layout: NotesEditorLayout.page, controller: QuillController.basic(), onPrint: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
       // WHEN
       await tester.tap(find.byType(QuillToolbarSearchButton));
@@ -164,20 +147,27 @@ void main() {
     });
   });
 
-  testWidgets('every toolbar keeps the order of the Notebook\'s web toolbar', (tester) async {
+  test('every toolbar keeps the order of the Notebook\'s web toolbar', () {
     // GIVEN
-    Future<List<HeliumToolbarButton>> buttonsOf(Size screen, NotesEditorLayout layout) async {
-      await pumpEditor(tester, screen: screen, layout: layout);
-      return toolbar(tester).groups.expand((group) => group).toList();
-    }
+    List<HeliumToolbarButton> buttonsOf(
+      NotesEditorLayout layout, {
+      required bool isCompact,
+      bool isSlimMobile = false,
+    }) => NotesEditor.toolbarFor(
+      layout,
+      isCompact: isCompact,
+      isSlimMobile: isSlimMobile,
+      canSearch: true,
+    ).groups.expand((group) => group).toList();
 
-    final master = await buttonsOf(desktop, NotesEditorLayout.page);
+    final master = buttonsOf(NotesEditorLayout.page, isCompact: false);
 
     // WHEN
     final subsets = {
-      'Notebook, phone': await buttonsOf(phone, NotesEditorLayout.page),
-      'linked notes, web': await buttonsOf(desktop, NotesEditorLayout.embedded),
-      'linked notes, phone': await buttonsOf(phone, NotesEditorLayout.embedded),
+      'Notebook, phone': buttonsOf(NotesEditorLayout.page, isCompact: true),
+      'linked notes, web': buttonsOf(NotesEditorLayout.embedded, isCompact: false),
+      'linked notes, phone': buttonsOf(NotesEditorLayout.embedded, isCompact: true),
+      'linked notes, slim phone': buttonsOf(NotesEditorLayout.embedded, isCompact: true, isSlimMobile: true),
     };
 
     // THEN

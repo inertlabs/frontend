@@ -1,13 +1,14 @@
 package com.heliumedu.heliumapp.widget
 
 import android.graphics.Color
+import com.heliumedu.heliumapp.HeliumShared
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The snapshot the app writes under [SNAPSHOT_KEY]; see `AgendaWidgetService` on the Dart side. */
+/** The snapshot the app writes under [HeliumShared.AGENDA_SNAPSHOT_KEY]; see `AgendaWidgetService` on the Dart side. */
 data class AgendaSnapshot(
     val signedIn: Boolean,
     val language: String?,
@@ -18,12 +19,9 @@ data class AgendaSnapshot(
     val items: List<AgendaItem>,
 ) {
     companion object {
-        const val SNAPSHOT_KEY = "agenda_snapshot"
-        private const val SUPPORTED_VERSION = 1
-
         fun parse(json: String): AgendaSnapshot? {
             val root = JSONObject(json)
-            if (root.getInt("version") != SUPPORTED_VERSION) return null
+            if (root.getInt("version") != HeliumShared.AGENDA_SNAPSHOT_VERSION) return null
             return AgendaSnapshot(
                 signedIn = root.getBoolean("signedIn"),
                 language = if (root.isNull("language")) null else root.getString("language"),
@@ -57,7 +55,11 @@ data class AgendaItem(
     val color: Int,
     val completed: Boolean,
     val url: String,
+    val completionPending: Boolean = false,
 ) {
+    /** Overdue and not done, or checked off from the widget while its save is still pending. */
+    fun isShownOverdue(today: LocalDate) = day.isBefore(today) && (!completed || completionPending)
+
     companion object {
         fun parse(json: JSONObject) = AgendaItem(
             key = json.getString("key"),
@@ -69,11 +71,12 @@ data class AgendaItem(
             color = Color.parseColor(json.getString("color")),
             completed = json.getBoolean("completed"),
             url = json.getString("url"),
+            completionPending = !json.isNull("completionPendingSince"),
         )
     }
 }
 
-data class AgendaGroup(val kind: Kind, val items: List<AgendaItem>) {
+data class AgendaGroup(val kind: Kind, val items: List<AgendaItem>, val olderOverdueCount: Int = 0) {
     enum class Kind { OVERDUE, TODAY, TOMORROW, LATER }
 }
 

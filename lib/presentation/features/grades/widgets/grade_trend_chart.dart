@@ -169,8 +169,9 @@ class GradeTrendChart {
 
     final headroom = (100 - highestPoint).clamp(5.0, 100.0);
     final minimum = (lowestPoint - headroom).clamp(0.0, 95.0).floorToDouble();
+    final maximum = (highestPoint + 5).clamp(100.0, double.infinity).ceilToDouble();
 
-    return GradeTrendGradeRange(min: minimum, max: 100.0);
+    return GradeTrendGradeRange(min: minimum, max: maximum);
   }
 
   static GradeTrendDateRange calculateXAxisRange(
@@ -274,7 +275,7 @@ class GradeTrendChart {
         .map(
           (item) => GradeTrendPoint(
             date: item.start,
-            grade: item.cumulativeGrade ?? 0.0,
+            grade: item.cumulativeGrade!,
             homeworkId: item.id,
             homeworkTitle: item.title,
             homeworkGrade: item.homeworkGrade,

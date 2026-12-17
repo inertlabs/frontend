@@ -150,6 +150,8 @@ jobs:
 
       - name: Build Android
         run: make build-android
+      - name: Test Android native
+        run: make test-native-android
 
   build-ios:
     name: Build iOS
@@ -186,6 +188,8 @@ jobs:
         env:
           COCOAPODS_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: make build-ios
+      - name: Test iOS native
+        run: make test-native-ios
 
   build-web:
     name: Build web
@@ -473,6 +477,7 @@ jobs:
       runs_on: '"xcode-27"'
       dotenv: ''
       crashlytics: false
+      test_target: test-native-ios
     secrets:
       app_store_connect_api_key_id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       app_store_connect_api_issuer_id: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
@@ -494,6 +499,7 @@ jobs:
     with:
       app_name: helium-frontend
       dotenv: ''
+      test_target: test-native-android
     secrets:
       google_play_service_account_key: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY }}
       android_keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

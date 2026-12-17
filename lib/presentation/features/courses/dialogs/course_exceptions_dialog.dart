@@ -53,12 +53,68 @@ class CourseExceptionsDialog extends StatefulWidget {
   State<CourseExceptionsDialog> createState() => _CourseExceptionsDialogState();
 }
 
+/// The exception dates a [CourseExceptionsDialog] is editing: those for all
+/// meetings, and each schedule's in [scheduleLabels].
+class CourseExceptionsDraft {
+  final Map<int, String> scheduleLabels;
+  List<DateTime> _exceptions;
+  final Map<int, List<DateTime>> _scheduleExceptions;
+
+  CourseExceptionsDraft({
+    required List<DateTime> exceptions,
+    this.scheduleLabels = const {},
+    Map<int, List<DateTime>> scheduleExceptions = const {},
+  }) : _exceptions = List<DateTime>.from(exceptions),
+       _scheduleExceptions = {
+         for (final scheduleId in scheduleLabels.keys)
+           scheduleId: List<DateTime>.from(scheduleExceptions[scheduleId] ?? const []),
+       };
+
+  List<DateTime> get exceptions => _exceptions;
+
+  Map<int, List<DateTime>> get scheduleExceptions => _scheduleExceptions;
+
+  bool get showsScopes => scheduleLabels.isNotEmpty;
+
+  List<({DateTime date, int? scheduleId})> get entries => [
+    for (final date in _exceptions) (date: date, scheduleId: null),
+    for (final MapEntry(key: scheduleId, value: dates) in _scheduleExceptions.entries)
+      for (final date in dates) (date: date, scheduleId: scheduleId),
+  ]..sort((a, b) => a.date.compareTo(b.date));
+
+  String scopeLabel(AppLocalizations l10n, int? scheduleId) =>
+      scheduleId == null ? l10n.courseExceptionsAllMeetings : scheduleLabels[scheduleId]!;
+
+  List<DateTime> cancelledFor(int? scheduleId) => [
+    ..._exceptions,
+    if (scheduleId != null) ..._scheduleExceptions[scheduleId]!,
+  ];
+
+  void add(DateTime date, int? scheduleId) {
+    if (scheduleId case final scheduleId?) {
+      _scheduleExceptions[scheduleId] = [..._scheduleExceptions[scheduleId]!, date]..sort();
+    } else {
+      _exceptions = [..._exceptions, date]..sort();
+    }
+  }
+
+  void remove(DateTime date, int? scheduleId) {
+    if (scheduleId case final scheduleId?) {
+      _scheduleExceptions[scheduleId] = _without(_scheduleExceptions[scheduleId]!, date);
+    } else {
+      _exceptions = _without(_exceptions, date);
+    }
+  }
+
+  List<DateTime> _without(List<DateTime> dates, DateTime date) =>
+      dates.where((excepted) => !Sort.isSameDate(excepted, date)).toList();
+}
+
 class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialog> {
   static const _datesListHeight = 300.0;
 
   final BasicFormController _formController = BasicFormController();
-  late List<DateTime> _exceptions;
-  late Map<int, List<DateTime>> _scheduleExceptions;
+  late final CourseExceptionsDraft _draft;
 
   @override
   String get dialogTitle => widget.title;
@@ -69,29 +125,12 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
   @override
   void initState() {
     super.initState();
-    _exceptions = List<DateTime>.from(widget.exceptions);
-    _scheduleExceptions = {
-      for (final scheduleId in widget.scheduleLabels.keys)
-        scheduleId: List<DateTime>.from(widget.scheduleExceptions[scheduleId] ?? const []),
-    };
+    _draft = CourseExceptionsDraft(
+      exceptions: widget.exceptions,
+      scheduleLabels: widget.scheduleLabels,
+      scheduleExceptions: widget.scheduleExceptions,
+    );
   }
-
-  bool get _showsScopes => widget.scheduleLabels.isNotEmpty;
-
-  List<({DateTime date, int? scheduleId})> get _entries => [
-    for (final date in _exceptions) (date: date, scheduleId: null),
-    for (final MapEntry(key: scheduleId, value: dates) in _scheduleExceptions.entries)
-      for (final date in dates) (date: date, scheduleId: scheduleId),
-  ]..sort((a, b) => a.date.compareTo(b.date));
-
-  String _scopeLabel(int? scheduleId) => scheduleId == null
-      ? AppLocalizations.of(context).courseExceptionsAllMeetings
-      : widget.scheduleLabels[scheduleId]!;
-
-  List<DateTime> _cancelledFor(int? scheduleId) => [
-    ..._exceptions,
-    if (scheduleId != null) ..._scheduleExceptions[scheduleId]!,
-  ];
 
   @override
   Widget buildMainArea(BuildContext context) {
@@ -115,7 +154,7 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
   }
 
   void _addDate(BuildContext anchorContext) {
-    if (!_showsScopes) {
+    if (!_draft.showsScopes) {
       _pickDate(null);
       return;
     }
@@ -136,7 +175,7 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
                 dense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                 title: Text(
-                  _scopeLabel(option),
+                  _draft.scopeLabel(AppLocalizations.of(context), option),
                   style: AppStyles.formText(menuContext),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -156,7 +195,7 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
     final range = scheduleId == null ? null : widget.scheduleDateRanges[scheduleId];
     final firstDate = range?.start ?? widget.firstDate;
     final lastDate = range?.end ?? widget.lastDate;
-    final cancelled = _cancelledFor(scheduleId);
+    final cancelled = _draft.cancelledFor(scheduleId);
     final picked = await showHeliumDatePicker(
       context: context,
       initialDate: _selectableInitialDate(cancelled, firstDate, lastDate),
@@ -168,30 +207,15 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
 
     final dateOnly = HeliumDateTime.dateOnly(picked);
     _formController.markChanged();
-    setState(() {
-      if (scheduleId case final scheduleId?) {
-        _scheduleExceptions[scheduleId] = [..._scheduleExceptions[scheduleId]!, dateOnly]..sort();
-      } else {
-        _exceptions = [..._exceptions, dateOnly]..sort();
-      }
-    });
+    setState(() => _draft.add(dateOnly, scheduleId));
   }
 
   bool _isSelectable(List<DateTime> cancelled, DateTime date) => !CourseExceptionHelpers.isExcepted(cancelled, date);
 
   void _removeDate(DateTime date, int? scheduleId) {
     _formController.markChanged();
-    setState(() {
-      if (scheduleId case final scheduleId?) {
-        _scheduleExceptions[scheduleId] = _without(_scheduleExceptions[scheduleId]!, date);
-      } else {
-        _exceptions = _without(_exceptions, date);
-      }
-    });
+    setState(() => _draft.remove(date, scheduleId));
   }
-
-  List<DateTime> _without(List<DateTime> dates, DateTime date) =>
-      dates.where((excepted) => !Sort.isSameDate(excepted, date)).toList();
 
   @override
   Future<void> handleSubmit() async {
@@ -203,9 +227,9 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
     if (!isSubmitting) return;
     setState(() => errorMessage = null);
 
-    final edited = List<DateTime>.unmodifiable(_exceptions);
+    final edited = List<DateTime>.unmodifiable(_draft.exceptions);
     final onConfirm = widget.onConfirm;
-    final error = onConfirm == null ? null : await onConfirm(edited, Map.unmodifiable(_scheduleExceptions));
+    final error = onConfirm == null ? null : await onConfirm(edited, Map.unmodifiable(_draft.scheduleExceptions));
     if (!mounted) return;
     if (error != null) {
       setState(() {
@@ -218,7 +242,7 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
   }
 
   Widget _buildEditableSection(BuildContext context) {
-    final entries = _entries;
+    final entries = _draft.entries;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -269,9 +293,9 @@ class _CourseExceptionsDialogState extends BaseDialogState<CourseExceptionsDialo
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(HeliumDateTime.formatDate(date), style: AppStyles.standardBodyTextLight(context)),
-                  if (_showsScopes)
+                  if (_draft.showsScopes)
                     Text(
-                      _scopeLabel(scheduleId),
+                      _draft.scopeLabel(AppLocalizations.of(context), scheduleId),
                       style: AppStyles.smallSecondaryTextLight(context),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

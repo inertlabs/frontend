@@ -127,6 +127,32 @@ class NotesEditor extends StatefulWidget {
     this.onPrint,
   });
 
+  static ({HeliumToolbarDensity density, List<List<HeliumToolbarButton>> groups}) toolbarFor(
+    NotesEditorLayout layout, {
+    required bool isCompact,
+    required bool isSlimMobile,
+    required bool canSearch,
+  }) => switch (layout) {
+    NotesEditorLayout.embedded => (
+      density: isCompact ? HeliumToolbarDensity.minimal : HeliumToolbarDensity.full,
+      groups: !isCompact
+          ? _embeddedFullButtons
+          : isSlimMobile
+          ? _embeddedSlimButtons
+          : _embeddedMinimalButtons,
+    ),
+    NotesEditorLayout.page => (
+      density: isCompact ? HeliumToolbarDensity.compact : HeliumToolbarDensity.full,
+      groups: [
+        for (final group in isCompact ? _pageCompactButtons : _pageFullButtons)
+          [
+            for (final button in group)
+              if (canSearch || button != HeliumToolbarButton.search) button,
+          ],
+      ],
+    ),
+  };
+
   /// Builds theme-aware default styles for Quill editors.
   ///
   /// Flutter Quill's default strikethrough/underline/link styles don't set
@@ -269,6 +295,12 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
   }
 
   Widget _buildEmbedded(BuildContext context, bool isCompact) {
+    final toolbar = NotesEditor.toolbarFor(
+      NotesEditorLayout.embedded,
+      isCompact: isCompact,
+      isSlimMobile: Responsive.isSlimMobile(context),
+      canSearch: !Responsive.isPhoneLandscape(context),
+    );
     return Column(
       key: _editorKey,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,15 +334,7 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                HeliumQuillToolbar(
-                  controller: widget.controller,
-                  density: isCompact ? HeliumToolbarDensity.minimal : HeliumToolbarDensity.full,
-                  groups: !isCompact
-                      ? NotesEditor._embeddedFullButtons
-                      : Responsive.isSlimMobile(context)
-                      ? NotesEditor._embeddedSlimButtons
-                      : NotesEditor._embeddedMinimalButtons,
-                ),
+                HeliumQuillToolbar(controller: widget.controller, density: toolbar.density, groups: toolbar.groups),
                 const Divider(height: 1),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 125.0, maxHeight: 300.0),
@@ -346,8 +370,12 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
         ? BorderRadius.zero
         : const BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8));
     final bottomInset = HeliumFullScreenScrollView.insetOf(context);
-    final canSearch = !Responsive.isPhoneLandscape(context);
-    final buttons = isCompact ? NotesEditor._pageCompactButtons : NotesEditor._pageFullButtons;
+    final toolbar = NotesEditor.toolbarFor(
+      NotesEditorLayout.page,
+      isCompact: isCompact,
+      isSlimMobile: Responsive.isSlimMobile(context),
+      canSearch: !Responsive.isPhoneLandscape(context),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Container(
@@ -373,14 +401,8 @@ class _NotesEditorState extends State<NotesEditor> with WidgetsBindingObserver {
                 padding: EdgeInsets.symmetric(horizontal: isCompact ? AppConstants.pageEdgeInset : 0),
                 child: HeliumQuillToolbar(
                   controller: widget.controller,
-                  density: isCompact ? HeliumToolbarDensity.compact : HeliumToolbarDensity.full,
-                  groups: [
-                    for (final group in buttons)
-                      [
-                        for (final button in group)
-                          if (canSearch || button != HeliumToolbarButton.search) button,
-                      ],
-                  ],
+                  density: toolbar.density,
+                  groups: toolbar.groups,
                   onSearch: _toggleSearch,
                   onPrint: widget.onPrint,
                 ),

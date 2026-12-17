@@ -7,6 +7,7 @@ import 'package:heliumapp/utils/planner_helper.dart';
 class AppConstants {
   static const appName = 'Helium';
   static const legalName = 'Inert Labs, LLC';
+  static const nativeChannelName = 'com.heliumedu.heliumapp/native';
 
   static const assignmentIcon = Icons.assignment_outlined;
   static const eventIcon = Icons.event_outlined;

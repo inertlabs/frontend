@@ -78,7 +78,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="@string/agenda_widget_sample_older_overdue"
+        android:text="@string/agenda_widget_sample_more_overdue"
         android:textColor="@color/agenda_widget_on_surface_muted"
         android:textSize="12sp" />
 

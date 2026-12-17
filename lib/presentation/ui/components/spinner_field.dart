@@ -41,6 +41,13 @@ class SpinnerField extends StatelessWidget {
     this.trailing,
   });
 
+  static String? cappedText(String value, {required double minValue, double? maxValue, bool allowDecimal = false}) {
+    if (maxValue != null && (HeliumNumber.parse(value) ?? minValue) > maxValue) {
+      return _formatValue(maxValue, allowDecimal);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -160,11 +167,11 @@ class SpinnerField extends StatelessWidget {
   }
 
   void _onTextChanged(String value) {
+    final capped = cappedText(value, minValue: minValue, maxValue: maxValue, allowDecimal: allowDecimal);
     if (value.isEmpty) {
-      controller.text = _formatValue(minValue);
+      controller.text = _formatValue(minValue, allowDecimal);
       onChanged?.call(value);
-    } else if (maxValue != null && (HeliumNumber.parse(value) ?? minValue) > maxValue!) {
-      final capped = _formatValue(maxValue!);
+    } else if (capped != null) {
       controller.value = TextEditingValue(
         text: capped,
         selection: TextSelection.collapsed(offset: capped.length),
@@ -179,7 +186,7 @@ class SpinnerField extends StatelessWidget {
     final currentValue = HeliumNumber.parse(controller.text) ?? minValue;
     final newValue = currentValue + step;
     if (maxValue == null || newValue <= maxValue!) {
-      controller.text = _formatValue(newValue);
+      controller.text = _formatValue(newValue, allowDecimal);
       onChanged?.call(controller.text);
     }
   }
@@ -188,12 +195,12 @@ class SpinnerField extends StatelessWidget {
     final currentValue = HeliumNumber.parse(controller.text) ?? minValue;
     final newValue = currentValue - step;
     if (newValue >= minValue) {
-      controller.text = _formatValue(newValue);
+      controller.text = _formatValue(newValue, allowDecimal);
       onChanged?.call(controller.text);
     }
   }
 
-  String _formatValue(double value) {
+  static String _formatValue(double value, bool allowDecimal) {
     if (allowDecimal) {
       return HeliumNumber.format(value, trimZeros: true);
     } else {

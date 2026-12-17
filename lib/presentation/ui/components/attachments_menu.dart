@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/core/helium_exception.dart';
 import 'package:heliumapp/data/models/planner/attachment_model.dart';
+import 'package:heliumapp/domain/repositories/attachment_repository.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/planner/bloc/attachment_bloc.dart';
 import 'package:heliumapp/presentation/ui/components/helium_icon_button.dart';
@@ -38,13 +39,7 @@ class AttachmentDownloads {
     final repository = context.read<AttachmentBloc>().attachmentRepository;
     final AttachmentModel? latest;
     try {
-      latest = (await repository.getAttachments(
-        courseId: attachment.course,
-        eventId: attachment.event,
-        homeworkId: attachment.homework,
-        resourceId: attachment.resource,
-        forceRefresh: true,
-      )).firstWhereOrNull((a) => a.id == attachment.id);
+      latest = await fetchLatest(repository, attachment);
     } on HeliumException catch (e) {
       if (context.mounted) {
         SnackBarHelper.show(context, e.message, type: SnackType.error);
@@ -69,6 +64,19 @@ class AttachmentDownloads {
     } else {
       SnackBarHelper.show(context, result.errorMessage!, type: SnackType.error);
     }
+  }
+
+  /// [attachment] as the server has it now, with a fresh link, or null when it
+  /// has been deleted since it was listed.
+  static Future<AttachmentModel?> fetchLatest(AttachmentRepository repository, AttachmentModel attachment) async {
+    final attachments = await repository.getAttachments(
+      courseId: attachment.course,
+      eventId: attachment.event,
+      homeworkId: attachment.homework,
+      resourceId: attachment.resource,
+      forceRefresh: true,
+    );
+    return attachments.firstWhereOrNull((a) => a.id == attachment.id);
   }
 }
 

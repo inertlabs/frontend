@@ -7,20 +7,22 @@ struct AgendaPalette {
   let onSurface: Color
   let muted: Color
   let error: Color
+  let completedOpacity: Double
 
   init(colorScheme: ColorScheme, contrast: ColorSchemeContrast) {
-    let mutedAlpha = contrast == .increased ? 1 : 0.65
+    let mutedAlpha = contrast == .increased ? 1 : HeliumTheme.mutedTextAlpha
+    completedOpacity = contrast == .increased ? 1 : HeliumTheme.completedAlpha
     switch colorScheme {
     case .dark:
-      primary = Color(hex: 0x5AA2C2)
-      surface = Color(hex: 0x0F1417)
-      onSurface = Color(hex: 0xDFE3E7)
-      error = Color(hex: 0xE15C7B)
+      primary = Color(hex: HeliumTheme.Dark.primary)
+      surface = Color(hex: HeliumTheme.Dark.surface)
+      onSurface = Color(hex: HeliumTheme.Dark.onSurface)
+      error = Color(hex: HeliumTheme.Dark.error)
     default:
-      primary = Color(hex: 0x418EB9)
-      surface = Color(hex: 0xF6FAFE)
-      onSurface = Color(hex: 0x181C1F)
-      error = Color(hex: 0xC51D4B)
+      primary = Color(hex: HeliumTheme.Light.primary)
+      surface = Color(hex: HeliumTheme.Light.surface)
+      onSurface = Color(hex: HeliumTheme.Light.onSurface)
+      error = Color(hex: HeliumTheme.Light.error)
     }
     muted = onSurface.opacity(mutedAlpha)
   }
@@ -59,7 +61,7 @@ enum ContrastingInk {
       let onWhite = 1.05 / (luminance + 0.05)
       return onBlack >= onWhite ? .black : .white
     }
-    return luminance > 0.5 ? .black : .white
+    return luminance > HeliumTheme.blackTextLuminance ? .black : .white
   }
 
   private static func relativeLuminance(_ hex: String) -> Double {

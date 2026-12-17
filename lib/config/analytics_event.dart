@@ -12,6 +12,9 @@ enum AnalyticsCategory {
   };
 }
 
+/// Where on Grades the Grade Calculator was opened from.
+enum GradeCalculatorSource { menu, atRiskBadge, impactAssignment }
+
 /// Where in the app a tracked link that leaves it was opened from.
 enum OutboundLinkSource {
   agendaTileEmail,

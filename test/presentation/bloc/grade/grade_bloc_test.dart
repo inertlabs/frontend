@@ -187,6 +187,27 @@ void main() {
           isA<NeededGradeError>().having((e) => e.message, 'message', 'Select an ungraded assignment in this class.'),
         ],
       );
+
+      blocTest<GradeBloc, GradeState>(
+        'answers a failed calculation with the backend\'s error for the inputs it was asked',
+        build: () {
+          when(
+            () => mockGradeRepository.getNeededGrade(
+              courseId: any(named: 'courseId'),
+              targetId: any(named: 'targetId'),
+              desiredGrade: any(named: 'desiredGrade'),
+            ),
+          ).thenThrow(ServerException(message: 'Failed to calculate needed grade.'));
+          return gradeBloc;
+        },
+        act: (bloc) => bloc.add(CalculateNeededGradeEvent(courseId: 1, targetId: 2, desiredGrade: 85)),
+        expect: () => [
+          isA<NeededGradeCalculating>(),
+          isA<NeededGradeError>()
+              .having((e) => (e.courseId, e.targetId, e.desiredGrade, e.desiredGpa), 'inputs', (1, 2, 85.0, null))
+              .having((e) => e.message, 'message', 'Failed to calculate needed grade.'),
+        ],
+      );
     });
   });
 }

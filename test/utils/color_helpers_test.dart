@@ -107,46 +107,30 @@ void main() {
   });
 
   group('BadgeColors', () {
-    testWidgets('background returns a blended color', (tester) async {
-      late Color result;
+    final colorScheme = ThemeData.light().colorScheme;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.light(),
-          home: Builder(
-            builder: (context) {
-              result = BadgeColors.background(context, Colors.red);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
+    void expectBlend(Color result, Color color, double ratio) {
+      final surface = colorScheme.surface;
+      expect(result.a, closeTo(1.0, 0.001));
+      expect(result.r, closeTo(surface.r + (color.r - surface.r) * ratio, 0.001));
+      expect(result.g, closeTo(surface.g + (color.g - surface.g) * ratio, 0.001));
+      expect(result.b, closeTo(surface.b + (color.b - surface.b) * ratio, 0.001));
+    }
 
-      // Result should be a valid color (not null, not transparent)
-      expect((result.a * 255.0).round(), equals(255));
-      // Result should be different from pure red (it's blended)
-      expect(result, isNot(equals(Colors.red)));
+    test('background blends 15% of the color into the surface', () {
+      // WHEN
+      final result = BadgeColors.backgroundForScheme(colorScheme, Colors.red);
+
+      // THEN
+      expectBlend(result, Colors.red, 0.15);
     });
 
-    testWidgets('border returns a blended color', (tester) async {
-      late Color result;
+    test('border blends 35% of the color into the surface', () {
+      // WHEN
+      final result = BadgeColors.borderForScheme(colorScheme, Colors.red);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.light(),
-          home: Builder(
-            builder: (context) {
-              result = BadgeColors.border(context, Colors.red);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-
-      // Result should be a valid color
-      expect((result.a * 255.0).round(), equals(255));
-      // Result should be different from pure red
-      expect(result, isNot(equals(Colors.red)));
+      // THEN
+      expectBlend(result, Colors.red, 0.35);
     });
   });
 }

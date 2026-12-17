@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 final _log = Logger('core');
 
@@ -15,7 +16,7 @@ class SentryService {
 
   SentryService._internal();
 
-  static const _nativeChannel = MethodChannel('com.heliumedu.heliumapp/native');
+  static const _nativeChannel = MethodChannel(AppConstants.nativeChannelName);
 
   static const _releaseVersion = String.fromEnvironment('RELEASE_VERSION');
 
@@ -36,6 +37,9 @@ class SentryService {
     r'dioexception \[(connection timeout|send timeout|receive timeout|connection error)\]',
   );
 
+  int _backgroundRuns = 0;
+  Future<void>? _backgroundStart;
+  Future<void> _backgroundStop = Future.value();
   int? _logicalScreenWidth;
   int? _logicalScreenHeight;
 
@@ -86,21 +90,30 @@ class SentryService {
   }
 
   /// Runs [body] under a Dart-only Sentry in a background engine, such as a widget's, which shares the process with
-  /// the app's native SDK and so must not start it again.
+  /// the app's native SDK and so must not start it again. Overlapping runs share one Sentry, closed (and flushed) when
+  /// the last one ends.
   Future<void> runInBackground(Future<void> Function() body) async {
     if (!isEnabled) {
       await body();
       return;
     }
 
-    await SentryFlutter.init((options) {
-      _configure(options);
-      options.autoInitializeNativeSdk = false;
-    });
+    _backgroundRuns++;
+    _backgroundStart ??= _backgroundStop.then(
+      (_) => SentryFlutter.init((options) {
+        _configure(options);
+        options.autoInitializeNativeSdk = false;
+      }),
+    );
     try {
+      await _backgroundStart;
       await body();
     } finally {
-      await Sentry.close();
+      if (--_backgroundRuns == 0) {
+        _backgroundStart = null;
+        _backgroundStop = Sentry.close();
+        await _backgroundStop;
+      }
     }
   }
 

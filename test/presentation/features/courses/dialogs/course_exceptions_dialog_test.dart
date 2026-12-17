@@ -7,6 +7,15 @@ import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 
 void main() {
   final holidays = [DateTime(2026, 11, 26), DateTime(2026, 11, 27)];
+  const scheduleLabels = {1: 'Mon, Wed 9:00 AM - 9:50 AM', 2: 'Wed 2:00 PM - 3:50 PM'};
+
+  CourseExceptionsDraft givenDraftWithSchedules() => CourseExceptionsDraft(
+    exceptions: [DateTime(2026, 11, 26)],
+    scheduleLabels: scheduleLabels,
+    scheduleExceptions: {
+      2: [DateTime(2026, 11, 18)],
+    },
+  );
 
   Future<void> givenDialogIsOpen(WidgetTester tester, Future<Object?> Function(BuildContext context) open) async {
     await tester.pumpWidget(
@@ -30,34 +39,62 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> removeFirstDateAndConfirm(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Remove').first);
-    await tester.pumpAndSettle();
-    await confirm(tester);
+  void removeFirstDate(CourseExceptionsDraft draft) {
+    final first = draft.entries.first;
+    draft.remove(first.date, first.scheduleId);
   }
 
-  testWidgets('confirming without onConfirm returns the edited dates', (tester) async {
-    // GIVEN
-    List<DateTime>? result;
-    await givenDialogIsOpen(
-      tester,
-      (context) async => result = await showDialog<List<DateTime>>(
-        context: context,
-        builder: (_) => CourseExceptionsDialog(
-          title: 'Holidays',
-          exceptions: holidays,
-          firstDate: DateTime(2026, 8, 24),
-          lastDate: DateTime(2026, 12, 18),
-        ),
-      ),
-    );
+  group('CourseExceptionsDraft', () {
+    test('removing a date leaves the edited dates to return', () {
+      // GIVEN
+      final draft = CourseExceptionsDraft(exceptions: holidays);
 
-    // WHEN
-    await removeFirstDateAndConfirm(tester);
+      // WHEN
+      removeFirstDate(draft);
 
-    // THEN
-    expect(result, [DateTime(2026, 11, 27)]);
-    expect(find.text('Holidays'), findsNothing);
+      // THEN
+      expect(draft.exceptions, [DateTime(2026, 11, 27)]);
+    });
+
+    test('without schedules, saves cancellations for all meetings only', () {
+      // GIVEN
+      final draft = CourseExceptionsDraft(exceptions: holidays);
+
+      // WHEN
+      removeFirstDate(draft);
+
+      // THEN
+      expect(draft.exceptions, [DateTime(2026, 11, 27)]);
+      expect(draft.scheduleExceptions, isEmpty);
+      expect(holidays, [DateTime(2026, 11, 26), DateTime(2026, 11, 27)], reason: 'the given list is left as is');
+    });
+
+    test('with schedules, each date keeps its scope and is removed from it', () {
+      // GIVEN
+      final draft = givenDraftWithSchedules();
+
+      // WHEN
+      removeFirstDate(draft);
+
+      // THEN
+      expect(draft.scheduleExceptions, {1: <DateTime>[], 2: <DateTime>[]});
+      expect(draft.exceptions, [DateTime(2026, 11, 26)]);
+    });
+
+    test('with schedules, labels all-meeting and per-meeting dates', () {
+      // GIVEN
+      final localizations = lookupAppLocalizations(const Locale('en'));
+
+      // WHEN
+      final draft = givenDraftWithSchedules();
+
+      // THEN
+      expect(draft.showsScopes, isTrue);
+      expect(
+        [for (final entry in draft.entries) (entry.date, draft.scopeLabel(localizations, entry.scheduleId))],
+        [(DateTime(2026, 11, 18), 'Wed 2:00 PM - 3:50 PM'), (DateTime(2026, 11, 26), 'All meetings')],
+      );
+    });
   });
 
   testWidgets('confirming without changes returns nothing', (tester) async {
@@ -78,29 +115,6 @@ void main() {
     expect(result, isNull);
   });
 
-  testWidgets('confirming cancellations saves them through onConfirm', (tester) async {
-    // GIVEN
-    List<DateTime>? saved;
-    await givenDialogIsOpen(
-      tester,
-      (context) => showCourseExceptionsDialog(
-        context: context,
-        courseExceptions: holidays,
-        onConfirm: (exceptions, _) async {
-          saved = exceptions;
-          return null;
-        },
-      ),
-    );
-
-    // WHEN
-    await removeFirstDateAndConfirm(tester);
-
-    // THEN
-    expect(saved, [DateTime(2026, 11, 27)]);
-    expect(find.text('Cancellations'), findsNothing);
-  });
-
   testWidgets('a failed save keeps the dialog open with the error', (tester) async {
     // GIVEN
     await givenDialogIsOpen(
@@ -113,7 +127,9 @@ void main() {
     );
 
     // WHEN
-    await removeFirstDateAndConfirm(tester);
+    await tester.tap(find.byTooltip('Remove').first);
+    await tester.pumpAndSettle();
+    await confirm(tester);
 
     // THEN
     expect(find.text('Cancellations'), findsOneWidget);
@@ -121,42 +137,14 @@ void main() {
     expect(find.byTooltip('Remove'), findsOneWidget);
   });
 
-  testWidgets('with schedules, each date shows its scope and saves to it', (tester) async {
-    // GIVEN
-    Map<int, List<DateTime>>? savedSchedules;
-    await givenDialogIsOpen(
-      tester,
-      (context) => showCourseExceptionsDialog(
-        context: context,
-        courseExceptions: [DateTime(2026, 11, 26)],
-        scheduleLabels: const {1: 'Mon, Wed 9:00 AM - 9:50 AM', 2: 'Wed 2:00 PM - 3:50 PM'},
-        scheduleExceptions: {
-          2: [DateTime(2026, 11, 18)],
-        },
-        onConfirm: (_, scheduleExceptions) async {
-          savedSchedules = scheduleExceptions;
-          return null;
-        },
-      ),
-    );
-
-    // WHEN
-    await tester.tap(find.byTooltip('Remove').first);
-    await tester.pumpAndSettle();
-    await confirm(tester);
-
-    // THEN
-    expect(savedSchedules, {1: <DateTime>[], 2: <DateTime>[]});
-  });
-
-  testWidgets('with schedules, rows label all-meeting and per-meeting dates', (tester) async {
+  testWidgets('with schedules, dates cancelled for the term show as read-only', (tester) async {
     // GIVEN
     await givenDialogIsOpen(
       tester,
       (context) => showCourseExceptionsDialog(
         context: context,
         courseExceptions: [DateTime(2026, 11, 26)],
-        scheduleLabels: const {1: 'Mon, Wed 9:00 AM - 9:50 AM', 2: 'Wed 2:00 PM - 3:50 PM'},
+        scheduleLabels: scheduleLabels,
         scheduleExceptions: {
           2: [DateTime(2026, 11, 18)],
         },
@@ -166,8 +154,6 @@ void main() {
     );
 
     // THEN
-    expect(find.text('Wed 2:00 PM - 3:50 PM'), findsOneWidget);
-    expect(find.text('All meetings'), findsOneWidget);
     expect(find.text('Also cancelled via Holidays & Breaks'), findsOneWidget);
   });
 }

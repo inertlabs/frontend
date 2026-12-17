@@ -33,11 +33,77 @@ void main() {
       });
     });
 
+    group('isUngraded', () {
+      test('a numerator of -1 over points possible above 0 is ungraded', () {
+        // WHEN
+        final results = ['-1/100', '-1/150', '-1.0/100', '-1/7.5'].map(GradeHelper.isUngraded);
+
+        // THEN
+        expect(results, everyElement(isTrue));
+      });
+
+      test('a grade, a malformed value or no value is not ungraded', () {
+        // WHEN
+        final results = ['45/50', '0/100', '-2/100', '-1/0', '-1/-100', '-1', '', null].map(GradeHelper.isUngraded);
+
+        // THEN
+        expect(results, everyElement(isFalse));
+      });
+    });
+
+    group('gradeToSave', () {
+      test('an entered grade is saved as entered, normalized', () {
+        // WHEN
+        final grade = GradeHelper.gradeToSave(' 45/50 ', existingGrade: '-1/150');
+
+        // THEN
+        expect(grade, '45/50');
+      });
+
+      test('with no grade entered, an existing ungraded marker keeps its points', () {
+        // WHEN
+        final grade = GradeHelper.gradeToSave('', existingGrade: '-1/150');
+
+        // THEN
+        expect(grade, '-1/150');
+      });
+
+      test('with no grade entered, a new assignment is saved ungraded out of 100', () {
+        // WHEN
+        final grade = GradeHelper.gradeToSave('');
+
+        // THEN
+        expect(grade, '-1/100');
+      });
+
+      test('clearing a grade saves the assignment ungraded out of 100', () {
+        // WHEN
+        final grade = GradeHelper.gradeToSave('', existingGrade: '45/50');
+
+        // THEN
+        expect(grade, '-1/100');
+      });
+    });
+
     group('parseGrade', () {
       test('parses numeric grades', () {
         expect(GradeHelper.parseGrade(85.5), 85.5);
         expect(GradeHelper.parseGrade(90), 90.0);
         expect(GradeHelper.parseGrade(0), 0.0);
+      });
+
+      test('an ungraded marker worth any points is not a grade', () {
+        // WHEN
+        final results = ['-1/100', '-1/150', '-1.0/100', '-1/7.5'].map(GradeHelper.parseGrade);
+
+        // THEN
+        expect(results, everyElement(isNull));
+      });
+
+      test('a fraction with no points possible is not a grade', () {
+        expect(GradeHelper.parseGrade('5/0'), isNull);
+        expect(GradeHelper.parseGrade('0/0'), isNull);
+        expect(GradeHelper.parseGrade('5/-10'), isNull);
       });
 
       test('parses fraction strings typed with a comma decimal separator', () {
@@ -189,6 +255,36 @@ void main() {
 
         // THEN
         expect(presets, isEmpty);
+      });
+    });
+
+    group('extraCreditCeiling', () {
+      test('without extra credit the top is full marks', () {
+        // WHEN
+        final whole = GradeHelper.extraCreditCeiling(10, 9.5);
+        final fractional = GradeHelper.extraCreditCeiling(7.5, 7.5);
+
+        // THEN
+        expect(whole, 10);
+        expect(fractional, 7.5, reason: 'full marks is never rounded up into extra credit');
+      });
+
+      test('extra credit rounds the top up to a whole number', () {
+        // WHEN
+        final points = GradeHelper.extraCreditCeiling(10, 10.4);
+        final percent = GradeHelper.extraCreditCeiling(100, 110);
+
+        // THEN
+        expect(points, 11);
+        expect(percent, 110);
+      });
+
+      test('nothing possible keeps the top at zero', () {
+        // WHEN
+        final top = GradeHelper.extraCreditCeiling(0, 0);
+
+        // THEN
+        expect(top, 0);
       });
     });
   });

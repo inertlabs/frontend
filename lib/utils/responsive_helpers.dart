@@ -50,23 +50,19 @@ class Responsive {
   }
 
   static bool isPhoneLandscape(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return size.width >= ResponsiveBreakpoints.mobile && size.width < ResponsiveBreakpoints.tablet && size.height < 500;
+    return isPhoneLandscapeForSize(MediaQuery.of(context).size);
   }
 
   /// Returns true when compact/mobile layout should be used.
   /// This includes both mobile portrait and phone landscape orientations.
   static bool useCompactLayout(BuildContext context) {
-    return isMobile(context) || isPhoneLandscape(context);
+    return useCompactLayoutForSize(MediaQuery.of(context).size);
   }
 
   static int defaultRowsPerPage(BuildContext context) => useCompactLayout(context) ? 10 : 25;
 
   static bool isPortraitTablet(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return size.width >= ResponsiveBreakpoints.mobile &&
-        size.width <= ResponsiveBreakpoints.tablet &&
-        size.height > size.width;
+    return isPortraitTabletForSize(MediaQuery.of(context).size);
   }
 
   static bool isTablet(BuildContext context) {
@@ -105,6 +101,20 @@ class Responsive {
     return width < 800;
   }
 
+  static bool isPhoneLandscapeForSize(Size size) {
+    return size.width >= ResponsiveBreakpoints.mobile && size.width < ResponsiveBreakpoints.tablet && size.height < 500;
+  }
+
+  static bool useCompactLayoutForSize(Size size) {
+    return isMobileWidth(size.width) || isPhoneLandscapeForSize(size);
+  }
+
+  static bool isPortraitTabletForSize(Size size) {
+    return size.width >= ResponsiveBreakpoints.mobile &&
+        size.width <= ResponsiveBreakpoints.tablet &&
+        size.height > size.width;
+  }
+
   static int getColumnCountForWidth(double width, {required int mobile, required int tablet, required int desktop}) {
     final deviceType = getDeviceTypeFromSize(Size(width, 0));
     switch (deviceType) {
@@ -118,14 +128,7 @@ class Responsive {
   }
 
   static DeviceType getDeviceType(BuildContext context) {
-    final double width = MediaQuery.of(context).size.width;
-    if (width >= ResponsiveBreakpoints.tablet) {
-      return DeviceType.desktop;
-    } else if (width >= ResponsiveBreakpoints.mobile) {
-      return DeviceType.tablet;
-    } else {
-      return DeviceType.mobile;
-    }
+    return getDeviceTypeFromSize(MediaQuery.of(context).size);
   }
 
   static DeviceType getDeviceTypeFromSize(Size size) {
@@ -139,7 +142,10 @@ class Responsive {
   }
 
   static double getIconSize(BuildContext context, {double? mobile, double? tablet, double? desktop}) {
-    final deviceType = getDeviceType(context);
+    return getIconSizeForDeviceType(getDeviceType(context), mobile: mobile, tablet: tablet, desktop: desktop);
+  }
+
+  static double getIconSizeForDeviceType(DeviceType deviceType, {double? mobile, double? tablet, double? desktop}) {
     switch (deviceType) {
       case DeviceType.desktop:
         return desktop ?? 32.0;
@@ -157,10 +163,26 @@ class Responsive {
     double? tablet,
     double? desktop,
   }) {
-    if (slimMobile != null && isSlimMobile(context)) {
+    return getFontSizeForSize(
+      MediaQuery.of(context).size,
+      mobile: mobile,
+      slimMobile: slimMobile,
+      tablet: tablet,
+      desktop: desktop,
+    );
+  }
+
+  static double getFontSizeForSize(
+    Size size, {
+    required double mobile,
+    double? slimMobile,
+    double? tablet,
+    double? desktop,
+  }) {
+    if (slimMobile != null && isSlimMobileWidth(size.width)) {
       return slimMobile;
     }
-    final deviceType = getDeviceType(context);
+    final deviceType = getDeviceTypeFromSize(size);
     switch (deviceType) {
       case DeviceType.desktop:
         return desktop ?? tablet ?? mobile;
@@ -194,8 +216,12 @@ class Responsive {
   }
 
   static double getDialogWidth(BuildContext context, {double fallback = 350}) {
-    if (isMobile(context)) {
-      return MediaQuery.of(context).size.width * 0.9;
+    return getDialogWidthForSize(MediaQuery.of(context).size, fallback: fallback);
+  }
+
+  static double getDialogWidthForSize(Size size, {double fallback = 350}) {
+    if (isMobileWidth(size.width)) {
+      return size.width * 0.9;
     } else {
       return fallback;
     }

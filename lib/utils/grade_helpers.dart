@@ -11,6 +11,7 @@
 
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/course_model.dart';
@@ -20,6 +21,7 @@ import 'package:heliumapp/data/models/planner/grade_course_model.dart';
 import 'package:heliumapp/data/models/planner/grade_scale_band_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
 import 'package:heliumapp/utils/format_helpers.dart';
+import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 
@@ -28,11 +30,97 @@ typedef GpaAcrossTermsPoint = ({String title, double? termGpa, double? cumulativ
 enum PaceStatus { warmingUp, allDone, ahead, onTrack, behind }
 
 class GradeHelper {
+  /// Whether any of [categories] has a weight.
+  static bool hasExplicitWeights(List<GradeCategoryModel> categories) => categories.any((cat) => cat.weight > 0);
+
+  /// The top of a scale that tops out at [fullMarks]: [fullMarks], or [value] rounded up to a whole number when extra
+  /// credit takes it above [fullMarks].
+  static double extraCreditCeiling(double fullMarks, double value) =>
+      value > fullMarks ? value.ceilToDouble() : fullMarks;
+
+  /// The weighted categories with exactly one assignment left, which the Grade Calculator can solve for.
+  static List<GradeCategoryModel> calculatorTargetCategories(List<GradeCategoryModel> categories) {
+    final eligible = categories.where((cat) => cat.weight > 0 && cat.numHomework - cat.numHomeworkGraded == 1).toList();
+    Sort.byGradeCategoryTitle(eligible);
+    return eligible;
+  }
+
+  /// The grade calculator's starting goal: [desiredGrade] when given, else the class grade plus [boost], or, for a
+  /// class with no grade yet, the term grade plus [boost]; null when neither has a grade.
+  static double? defaultDesiredGrade({
+    required double? desiredGrade,
+    required double classGrade,
+    required double? termGrade,
+    required double boost,
+  }) {
+    if (desiredGrade != null) return desiredGrade.clamp(0, 100).toDouble();
+    final baseline = classGrade >= 0 ? classGrade : termGrade;
+    if (baseline == null || baseline < 0) return null;
+    return (baseline + boost).clamp(0, 100).toDouble();
+  }
+
+  /// The grade calculator's starting term GPA goal: one [step] better than [termGpa] on [gradeScale], or, with no
+  /// term GPA yet, the scale's best grade point; kept within the scale.
+  static double defaultDesiredGpa({
+    required double? termGpa,
+    required List<GradeScaleBandModel> gradeScale,
+    required double step,
+  }) {
+    final isHigherBetter = isHigherGradePointBetter(gradeScale);
+    final minGpa = minGradePoint(gradeScale);
+    final maxGpa = maxGradePoint(gradeScale);
+    final oneStepBetter = termGpa == null
+        ? (isHigherBetter ? maxGpa : minGpa)
+        : (isHigherBetter ? termGpa + step : termGpa - step);
+    return oneStepBetter.clamp(minGpa, maxGpa).toDouble();
+  }
+
+  static double minGradePoint(List<GradeScaleBandModel> gradeScale) =>
+      gradeScale.map((band) => band.gradePoint).reduce(math.min);
+
+  static double maxGradePoint(List<GradeScaleBandModel> gradeScale) =>
+      gradeScale.map((band) => band.gradePoint).reduce(math.max);
+
+  /// Whether the grade calculator can work in GPA for [course] in [courseGroup]: it needs the class's term, a grade
+  /// scale and credits.
+  static bool canCalculateGpa(GradeCourseModel course, GradeCourseGroupModel? courseGroup) =>
+      courseGroup != null && course.gradeScale.isNotEmpty && course.credits > 0;
+
+  /// The goal the Grade Calculator opens with from an at-risk class: the student's [atRiskThreshold] when the
+  /// calculator has a category or assignment to solve for, otherwise null (its usual default).
+  static double? atRiskCalculatorGoal(GradeCourseModel course, double atRiskThreshold) {
+    final hasTarget = hasExplicitWeights(course.categories)
+        ? calculatorTargetCategories(course.categories).isNotEmpty
+        : course.ungradedAssignments.isNotEmpty;
+    return hasTarget ? atRiskThreshold : null;
+  }
+
   /// Identifies one occurrence: a repeating assignment's occurrences share their series [HomeworkSeriesItemModel.id].
   static (int, DateTime) projectionKey(HomeworkSeriesItemModel item) => (item.id, item.start);
 
+  /// The starting score for each ungraded assignment in "What Could I Get?", keyed by [projectionKey], so an
+  /// untouched projection equals the current grade: its category's average in a weighted class, otherwise the class
+  /// grade, or 100 when there's no grade yet.
+  static Map<(int, DateTime), double> defaultProjections({
+    required List<GradeCategoryModel> categories,
+    required List<HomeworkSeriesItemModel> ungradedAssignments,
+    required double currentOverallGrade,
+  }) {
+    final hasWeightedGrading = hasExplicitWeights(categories);
+    final classGrade = currentOverallGrade >= 0 ? currentOverallGrade : 100.0;
+    final result = <(int, DateTime), double>{};
+    for (final item in ungradedAssignments) {
+      if ((item.pointsPossible ?? 0) <= 0) continue;
+      final categoryAverage = hasWeightedGrading
+          ? categories.firstWhereOrNull((c) => c.id == item.categoryId)?.overallGrade ?? -1.0
+          : -1.0;
+      result[projectionKey(item)] = categoryAverage >= 0 ? categoryAverage : classGrade;
+    }
+    return result;
+  }
+
   /// Projects an overall grade given hypothetical scores for ungraded assignments.
-  /// [projections] maps each occurrence's [projectionKey] to a hypothetical score as a percentage (0-100).
+  /// [projections] maps each occurrence's [projectionKey] to a hypothetical score as a percentage.
   ///
   /// Returns the projected grade as a percentage (0-100), or -1 when there is
   /// insufficient data to compute a result (no assignments, no weight).
@@ -113,6 +201,23 @@ class GradeHelper {
   /// Normalizes each side of the `/` on its own, so both read as decimals.
   static String normalizeFraction(String text) => text.split('/').map(HeliumNumber.normalize).join('/');
 
+  /// Whether [grade] marks an assignment ungraded: a numerator of -1 over points possible above 0 (`-1/100`, or
+  /// `-1/150` for one worth 150 points).
+  static bool isUngraded(String? grade) {
+    final parts = grade?.split('/');
+    if (parts == null || parts.length != 2) return false;
+    final pointsPossible = HeliumNumber.parse(parts[1]);
+    return HeliumNumber.parse(parts[0]) == -1 && pointsPossible != null && pointsPossible > 0;
+  }
+
+  /// The grade the assignment editor saves for [enteredText]: the entered grade, or with none, [existingGrade] when it
+  /// already marks the assignment ungraded, otherwise the ungraded marker `-1/100`.
+  static String gradeToSave(String enteredText, {String? existingGrade}) {
+    final grade = normalizeFraction(enteredText);
+    if (grade.isNotEmpty) return grade;
+    return isUngraded(existingGrade) ? existingGrade! : '-1/100';
+  }
+
   static String? validateGrade(String? text) {
     if (text == null || text.trim().isEmpty) return null;
     final l10n = LocaleNotifier().localizations;
@@ -126,7 +231,7 @@ class GradeHelper {
   /// Parses a grade value from various formats (strings like "X/Y", numbers, etc.)
   /// Returns the grade as a percentage (0-100) or null if invalid/not graded
   static double? parseGrade(dynamic grade) {
-    if (grade == null || grade == '' || grade == '-1/100' || grade == -1.0) {
+    if (grade == null || grade == '' || (grade is String && isUngraded(grade)) || grade == -1.0) {
       return null;
     }
 
@@ -134,7 +239,9 @@ class GradeHelper {
       try {
         final split = grade.split('/');
         if (split.length == 2) {
-          return (HeliumNumber.parse(split[0])! / HeliumNumber.parse(split[1])!) * 100;
+          final pointsPossible = HeliumNumber.parse(split[1])!;
+          if (pointsPossible <= 0) return null;
+          return (HeliumNumber.parse(split[0])! / pointsPossible) * 100;
         }
         return null;
       } catch (e) {
@@ -202,10 +309,10 @@ class GradeHelper {
   static GradeScaleBandModel? gradeBandFor(double? grade, List<GradeScaleBandModel> gradeScale) {
     if (grade == null || grade < 0 || gradeScale.isEmpty) return null;
 
-    final displayedGrade = _roundHalfUp(_roundHalfUp(grade, 4), 2);
+    final displayed = displayedGrade(grade);
     var gradeBand = gradeScale.first;
     for (final band in gradeScale) {
-      if (displayedGrade < band.minGrade) break;
+      if (displayed < band.minGrade) break;
       gradeBand = band;
     }
     return gradeBand;
@@ -270,6 +377,8 @@ class GradeHelper {
     return value < 0 ? -rounded : rounded;
   }
 
+  static double displayedGrade(double grade) => _roundHalfUp(_roundHalfUp(grade, 4), 2);
+
   static double displayedGpa(double gpa) => _roundHalfUp(gpa, 2);
 
   static String gradePointForDisplay(double gradePoint) => HeliumNumber.format(gradePoint, fractionDigits: 2);
@@ -314,14 +423,14 @@ class GradeHelper {
   static bool hasGrade(GradeCourseModel course) => GradeHelper.parseGrade(course.overallGrade) != null;
 
   static bool isAtRisk(GradeCourseModel course, double atRiskThreshold) =>
-      course.numHomeworkGraded > 0 && hasGrade(course) && course.overallGrade < atRiskThreshold;
+      course.numHomeworkGraded > 0 && hasGrade(course) && displayedGrade(course.overallGrade) < atRiskThreshold;
 
-  /// 1 at or above the at-risk threshold plus the on-track tolerance, 2 below
-  /// that, 3 below the at-risk threshold.
+  /// For [grade] as displayed: 1 at or above the at-risk threshold plus the
+  /// on-track tolerance, 2 below that, 3 below the at-risk threshold.
   static int gradeUrgency(double grade, double atRiskThreshold, double onTrackTolerance) =>
-      grade >= atRiskThreshold + onTrackTolerance
+      displayedGrade(grade) >= atRiskThreshold + onTrackTolerance
       ? 1
-      : grade >= atRiskThreshold
+      : displayedGrade(grade) >= atRiskThreshold
       ? 2
       : 3;
 

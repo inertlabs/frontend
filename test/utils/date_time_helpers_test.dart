@@ -560,48 +560,48 @@ void main() {
     });
 
     group('getPercentDiffBetween', () {
-      test('returns 0 when before start date', () {
-        final now = DateTime.now();
-        final futureStart = now.add(const Duration(days: 30));
-        final futureEnd = now.add(const Duration(days: 60));
+      test('is 0 before the range and 100 after it', () {
+        // GIVEN
+        final utc = tz.getLocation('UTC');
+        final now = DateTime.utc(2026, 9, 15, 12);
 
-        final result = HeliumDateTime.getPercentDiffBetween(futureStart, futureEnd);
-        expect(result, equals(0));
+        // WHEN
+        final before = HeliumDateTime.getPercentDiffBetween(
+          DateTime(2026, 10, 1),
+          DateTime(2026, 12, 1),
+          utc,
+          now: now,
+        );
+        final after = HeliumDateTime.getPercentDiffBetween(DateTime(2026, 6, 1), DateTime(2026, 8, 1), utc, now: now);
+
+        // THEN
+        expect(before, 0);
+        expect(after, 100);
       });
 
-      test('returns 100 when after end date', () {
-        final now = DateTime.now();
-        final pastStart = now.subtract(const Duration(days: 60));
-        final pastEnd = now.subtract(const Duration(days: 30));
+      test('counts days by the date in the student\'s zone, not the device\'s', () {
+        // GIVEN
+        final now = DateTime.utc(2026, 9, 5, 23, 30);
+        final start = DateTime(2026, 9, 1);
+        final end = DateTime(2026, 9, 11);
 
-        final result = HeliumDateTime.getPercentDiffBetween(pastStart, pastEnd);
-        expect(result, equals(100));
-      });
+        // WHEN
+        final amsterdam = HeliumDateTime.getPercentDiffBetween(
+          start,
+          end,
+          tz.getLocation('Europe/Amsterdam'),
+          now: now,
+        );
+        final losAngeles = HeliumDateTime.getPercentDiffBetween(
+          start,
+          end,
+          tz.getLocation('America/Los_Angeles'),
+          now: now,
+        );
 
-      test('result is always between 0 and 100', () {
-        final now = DateTime.now();
-
-        final pastStart = now.subtract(const Duration(days: 60));
-        final pastEnd = now.subtract(const Duration(days: 30));
-        final result1 = HeliumDateTime.getPercentDiffBetween(pastStart, pastEnd);
-        expect(result1, greaterThanOrEqualTo(0));
-        expect(result1, lessThanOrEqualTo(100));
-
-        final futureStart = now.add(const Duration(days: 30));
-        final futureEnd = now.add(const Duration(days: 60));
-        final result2 = HeliumDateTime.getPercentDiffBetween(futureStart, futureEnd);
-        expect(result2, greaterThanOrEqualTo(0));
-        expect(result2, lessThanOrEqualTo(100));
-      });
-
-      test('returns approximately 50% at midpoint of range', () {
-        final now = DateTime.now();
-        final start = now.subtract(const Duration(days: 50));
-        final end = now.add(const Duration(days: 50));
-
-        final result = HeliumDateTime.getPercentDiffBetween(start, end);
-        expect(result, greaterThanOrEqualTo(45));
-        expect(result, lessThanOrEqualTo(55));
+        // THEN
+        expect(amsterdam, 50);
+        expect(losAngeles, 40);
       });
     });
 

@@ -4,10 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
+import 'package:heliumapp/utils/app_globals.dart';
 
 final _log = Logger('core');
 
-const _channel = MethodChannel('com.heliumedu.heliumapp/native');
+const _channel = MethodChannel(AppConstants.nativeChannelName);
 
 const _direct = 'DIRECT';
 

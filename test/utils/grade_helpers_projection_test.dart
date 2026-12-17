@@ -301,6 +301,77 @@ void main() {
       });
     });
   });
+
+  group('GradeHelper.defaultProjections', () {
+    test('an untouched weighted projection equals the current grade, extra credit included', () {
+      // GIVEN
+      final categories = [
+        _createCategory(id: 1, title: 'Homework', weight: 40, grade: 104, pointsEarned: 104, pointsPossible: 100),
+        _createCategory(id: 2, title: 'Exams', weight: 60, grade: 80, pointsEarned: 80, pointsPossible: 100),
+      ];
+      final ungraded = [
+        _createAssignment(id: 1, categoryId: 1, pointsPossible: 100),
+        _createAssignment(id: 2, categoryId: 2, pointsPossible: 100),
+      ];
+
+      // WHEN
+      final defaults = GradeHelper.defaultProjections(
+        categories: categories,
+        ungradedAssignments: ungraded,
+        currentOverallGrade: 89.6,
+      );
+      final projected = GradeHelper.calculateProjectedGrade(
+        categories: categories,
+        ungradedAssignments: ungraded,
+        projections: defaults,
+        pointsEarned: 184,
+        pointsPossible: 200,
+      );
+
+      // THEN
+      expect(defaults[GradeHelper.projectionKey(ungraded.first)], 104);
+      expect(projected, closeTo(89.6, 0.01));
+    });
+
+    test('an untouched points-based projection equals the current grade', () {
+      // GIVEN
+      final categories = [_createCategory(id: 1, title: 'Uncategorized', weight: 0, grade: 90)];
+      final ungraded = [_createAssignment(id: 1, categoryId: 1, pointsPossible: 100)];
+
+      // WHEN
+      final defaults = GradeHelper.defaultProjections(
+        categories: categories,
+        ungradedAssignments: ungraded,
+        currentOverallGrade: 90,
+      );
+      final projected = GradeHelper.calculateProjectedGrade(
+        categories: categories,
+        ungradedAssignments: ungraded,
+        projections: defaults,
+        pointsEarned: 45,
+        pointsPossible: 50,
+      );
+
+      // THEN
+      expect(projected, closeTo(90, 0.01));
+    });
+
+    test('a class with no grade yet starts every assignment at 100', () {
+      // GIVEN
+      final categories = [_createCategory(id: 1, title: 'Homework', weight: 100, grade: -1)];
+      final ungraded = [_createAssignment(id: 1, categoryId: 1, pointsPossible: 20)];
+
+      // WHEN
+      final defaults = GradeHelper.defaultProjections(
+        categories: categories,
+        ungradedAssignments: ungraded,
+        currentOverallGrade: -1,
+      );
+
+      // THEN
+      expect(defaults.values, [100]);
+    });
+  });
 }
 
 GradeCategoryModel _createCategory({

@@ -1,4 +1,4 @@
-.PHONY: all env install screenshots screenshots-caption clean clean-chrome icons sync-assets build-android build-android-release build-aab build-ios-dev build-ios build-ios-release build-ipa update-version firebase-config build-web upload-web-symbols upload-ios-symbols upload-android-symbols test check format generate-forwarding-localizations run-pseudo-locale start-platform stop-platform install-chromedriver test-integration test-integration-smoke test-playwright coverage run-devserver build-docker-local build-docker run-docker stop-docker restart-docker publish promote
+.PHONY: all env install screenshots screenshots-caption clean clean-chrome icons sync-assets build-android build-android-release build-aab build-ios-dev build-ios build-ios-release build-ipa update-version firebase-config build-web upload-web-symbols upload-ios-symbols upload-android-symbols test test-native test-native-android test-native-ios check format generate run-pseudo-locale start-platform stop-platform install-chromedriver test-integration test-integration-smoke test-playwright coverage run-devserver build-docker-local build-docker run-docker stop-docker restart-docker publish promote
 
 SHELL := /usr/bin/env bash
 FLUTTER_DART := $(dir $(shell command -v flutter))dart
@@ -166,6 +166,7 @@ screenshots:
 	@.venv/bin/python -c 'import playwright, PIL' 2>/dev/null || .venv/bin/pip install -q playwright pillow
 	@[ -x .venv/bin/idb ] || .venv/bin/pip install -q fb-idb
 	@IDB=.venv/bin/idb ./bin/grab-screenshots.sh $(if $(INTERACTIVE),--interactive)
+	@./bin/recaption-screenshots.sh
 
 screenshots-caption:
 	@brew list imagemagick >/dev/null 2>&1 || brew install imagemagick
@@ -262,6 +263,15 @@ firebase-config:
 test: install
 	flutter test --no-pub --coverage
 
+test-native: test-native-android test-native-ios
+
+test-native-android: install
+	flutter build apk --config-only
+	cd android && ./gradlew :app:testDebugUnitTest -q
+
+test-native-ios:
+	cd ios/AgendaTests && swift test -q
+
 check: install
 	flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
 	$(FLUTTER_DART) format --output=none --set-exit-if-changed $(DART_SOURCES)
@@ -273,14 +283,21 @@ check: install
 	python3 bin/sync-arb-metadata.py --check
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart .dart_tool/forwarding_localizations.dart
 	@diff -u lib/utils/forwarding_localizations.dart .dart_tool/forwarding_localizations.dart || \
-		{ echo "lib/utils/forwarding_localizations.dart is out of date: run make generate-forwarding-localizations"; exit 1; }
+		{ echo "lib/utils/forwarding_localizations.dart is out of date: run make generate"; exit 1; }
+	rm -rf .dart_tool/native_constants
+	NATIVE_CONSTANTS_OUT=.dart_tool/native_constants flutter test --no-pub bin/generate_native_constants.dart > /dev/null
+	@for f in $$(cd .dart_tool/native_constants && find . -type f); do \
+		diff -u "$$f" ".dart_tool/native_constants/$$f" || \
+			{ echo "$$f is out of date: run make generate"; exit 1; }; \
+	done
 
 format: install
 	$(FLUTTER_DART) format $(DART_SOURCES)
 	python3 bin/sync-arb-metadata.py
 
-generate-forwarding-localizations: install
+generate: install
 	$(FLUTTER_DART) bin/generate_forwarding_localizations.dart
+	flutter test --no-pub bin/generate_native_constants.dart
 
 run-pseudo-locale: install
 	python3 bin/generate-pseudo-locale.py

@@ -41,7 +41,7 @@ void main() {
         expect(range.max, 100);
       });
 
-      test('the axis floor keeps at least 5 below the lowest grade when grades reach the top', () {
+      test('the axis keeps at least 5 below the lowest grade and above the highest when grades reach 100', () {
         // GIVEN
         final series = [
           _series([_point(DateTime(2025, 9, 1), 80.5), _point(DateTime(2025, 9, 8), 100)]),
@@ -52,7 +52,21 @@ void main() {
 
         // THEN
         expect(range.min, 75, reason: '80.5 - 5 = 75.5, floored');
-        expect(range.max, 100);
+        expect(range.max, 105, reason: '100 + 5');
+      });
+
+      test('extra credit stretches the axis top to 5 above the highest grade', () {
+        // GIVEN
+        final series = [
+          _series([_point(DateTime(2025, 9, 1), 85), _point(DateTime(2025, 9, 8), 109.5)]),
+        ];
+
+        // WHEN
+        final range = GradeTrendChart.calculateYAxisRange(series);
+
+        // THEN
+        expect(range.max, 115, reason: '109.5 + 5 = 114.5, rounded up');
+        expect(range.min, 80, reason: '85 - 5 = 80');
       });
 
       test('a wide grade spread clamps the floor at 0', () {

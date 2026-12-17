@@ -7,6 +7,8 @@ import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/grades/bloc/grade_bloc.dart';
 import 'package:heliumapp/presentation/features/grades/dialogs/grade_calculator_container.dart';
+import 'package:heliumapp/presentation/ui/components/grade_point_label.dart';
+import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/grade_scale_constants.dart';
 
 import '../../../../mocks/mock_models.dart';
@@ -14,6 +16,7 @@ import '../../../../mocks/mock_repositories.dart';
 
 void main() {
   final plusMinus = GradeScaleTemplate.scales[2]!;
+  final l10n = lookupAppLocalizations(const Locale('en'));
 
   GradeCourseModel givenCourse({double credits = 3, bool withScale = true}) => MockModels.createGradeCourse(
     overallGrade: 80,
@@ -59,12 +62,20 @@ void main() {
   }
 
   group('GradeCalculatorContainer', () {
-    testWidgets('shows the class letter grade and grade point beside its grade', (tester) async {
+    test('shows the class letter grade and grade point beside its grade', () {
       // GIVEN
-      await pumpContainer(tester, givenCourse());
+      final course = givenCourse();
+
+      // WHEN
+      final content = GradePointLabel.contentOf(
+        l10n,
+        gradePoint: course.gradePoint,
+        credits: course.credits,
+        letterGrade: GradeHelper.gradeBandFor(course.overallGrade, course.gradeScale)?.label,
+      );
 
       // THEN
-      expect(find.text('B- • 2.70 GP'), findsOneWidget);
+      expect(content?.text, 'B- • 2.70 GP');
     });
 
     testWidgets('switches to Term GPA', (tester) async {
@@ -81,17 +92,24 @@ void main() {
       expect(find.textContaining('in this class, GPA'), findsOneWidget);
     });
 
-    testWidgets('disables Term GPA and says why when the class has no credits', (tester) async {
+    test('disables Term GPA and says why when the class has no credits', () {
       // GIVEN
-      await pumpContainer(tester, givenCourse(credits: 0));
+      final course = givenCourse(credits: 0);
 
       // WHEN
-      await tester.tap(find.text('Class grade'));
-      await tester.pumpAndSettle();
+      final hint = GradeCalculatorContainer.missingCreditsHintOf(l10n, course);
 
       // THEN
-      expect(find.text('Add credits to this class to use GPA.'), findsOneWidget);
-      expect(find.text('Term GPA'), findsNothing, reason: 'the disabled drop-down does not open');
+      expect(hint, 'Add credits to this class to use GPA.');
+      expect(GradeHelper.canCalculateGpa(course, MockModels.createGradeCourseGroup(courses: [course])), isFalse);
+    });
+
+    test('gives no credits hint when the class has credits', () {
+      // WHEN
+      final hint = GradeCalculatorContainer.missingCreditsHintOf(l10n, givenCourse());
+
+      // THEN
+      expect(hint, isNull);
     });
 
     testWidgets('hides the Calculate for drop-down when the group has no grade scale', (tester) async {

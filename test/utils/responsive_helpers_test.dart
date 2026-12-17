@@ -24,218 +24,78 @@ void main() {
     });
   });
 
-  group('Responsive with BuildContext', () {
-    testWidgets('isMobile returns true for mobile width', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.isMobile(context), isTrue);
-              expect(Responsive.isTablet(context), isFalse);
-              expect(Responsive.isDesktop(context), isFalse);
-              return const SizedBox();
-            },
-          ),
-        ),
+  group('Responsive by size', () {
+    test('isMobileWidth returns true for mobile width', () {
+      expect(Responsive.isMobileWidth(400), isTrue);
+      expect(Responsive.isTabletWidth(400), isFalse);
+      expect(Responsive.isDesktopWidth(400), isFalse);
+    });
+
+    test('isTabletWidth returns true for tablet width', () {
+      expect(Responsive.isMobileWidth(800), isFalse);
+      expect(Responsive.isTabletWidth(800), isTrue);
+      expect(Responsive.isDesktopWidth(800), isFalse);
+    });
+
+    test('isDesktopWidth returns true for desktop width', () {
+      expect(Responsive.isMobileWidth(1440), isFalse);
+      expect(Responsive.isTabletWidth(1440), isFalse);
+      expect(Responsive.isDesktopWidth(1440), isTrue);
+    });
+
+    test('getDeviceTypeFromSize returns correct device type', () {
+      expect(Responsive.getDeviceTypeFromSize(const Size(400, 800)), DeviceType.mobile);
+    });
+
+    test('getIconSizeForDeviceType returns default values for each device type', () {
+      expect(Responsive.getIconSizeForDeviceType(Responsive.getDeviceTypeFromSize(const Size(400, 800))), 24.0);
+      expect(Responsive.getIconSizeForDeviceType(Responsive.getDeviceTypeFromSize(const Size(800, 1024))), 28.0);
+      expect(Responsive.getIconSizeForDeviceType(Responsive.getDeviceTypeFromSize(const Size(1440, 900))), 32.0);
+    });
+
+    test('getIconSizeForDeviceType returns custom values when provided', () {
+      expect(
+        Responsive.getIconSizeForDeviceType(Responsive.getDeviceTypeFromSize(const Size(400, 800)), mobile: 16.0),
+        16.0,
       );
     });
 
-    testWidgets('isTablet returns true for tablet width', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(800, 1024)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.isMobile(context), isFalse);
-              expect(Responsive.isTablet(context), isTrue);
-              expect(Responsive.isDesktop(context), isFalse);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
+    test('getFontSizeForSize returns correct size for mobile', () {
+      expect(Responsive.getFontSizeForSize(const Size(400, 800), mobile: 14.0), 14.0);
     });
 
-    testWidgets('isDesktop returns true for desktop width', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(1440, 900)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.isMobile(context), isFalse);
-              expect(Responsive.isTablet(context), isFalse);
-              expect(Responsive.isDesktop(context), isTrue);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
+    test('getFontSizeForSize falls back correctly', () {
+      const desktop = Size(1440, 900);
+
+      expect(Responsive.getFontSizeForSize(desktop, mobile: 14.0), 14.0);
+      expect(Responsive.getFontSizeForSize(desktop, mobile: 14.0, tablet: 16.0), 16.0);
+      expect(Responsive.getFontSizeForSize(desktop, mobile: 14.0, tablet: 16.0, desktop: 18.0), 18.0);
     });
 
-    testWidgets('getDeviceType returns correct device type', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getDeviceType(context), DeviceType.mobile);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
+    test('getDialogWidthForSize returns percentage width for mobile', () {
+      expect(Responsive.getDialogWidthForSize(const Size(400, 800)), 360.0);
     });
 
-    testWidgets('getIconSize returns default values for each device type', (tester) async {
-      // Mobile
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getIconSize(context), 24.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-
-      // Tablet
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(800, 1024)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getIconSize(context), 28.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-
-      // Desktop
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(1440, 900)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getIconSize(context), 32.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-    });
-
-    testWidgets('getIconSize returns custom values when provided', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getIconSize(context, mobile: 16.0), 16.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-    });
-
-    testWidgets('getFontSize returns correct size for mobile', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getFontSize(context, mobile: 14.0), 14.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-    });
-
-    testWidgets('getFontSize falls back correctly', (tester) async {
-      // Desktop falls back to tablet, then mobile
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(1440, 900)),
-          child: Builder(
-            builder: (context) {
-              // No desktop or tablet specified, falls back to mobile
-              expect(Responsive.getFontSize(context, mobile: 14.0), 14.0);
-              // Tablet specified, desktop falls back to tablet
-              expect(Responsive.getFontSize(context, mobile: 14.0, tablet: 16.0), 16.0);
-              // Desktop specified
-              expect(Responsive.getFontSize(context, mobile: 14.0, tablet: 16.0, desktop: 18.0), 18.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-    });
-
-    testWidgets('getDialogWidth returns percentage width for mobile', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getDialogWidth(context), 360.0); // 400 * 0.9
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-    });
-
-    testWidgets('getDialogWidth returns fixed width for non-mobile', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(1024, 768)),
-          child: Builder(
-            builder: (context) {
-              expect(Responsive.getDialogWidth(context), 350.0);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
+    test('getDialogWidthForSize returns fixed width for non-mobile', () {
+      expect(Responsive.getDialogWidthForSize(const Size(1024, 768)), 350.0);
     });
   });
 
-  group('Responsive.isPortraitTablet', () {
-    Future<bool> givenScreen(WidgetTester tester, Size size) async {
-      late bool portraitTablet;
-      await tester.pumpWidget(
-        MediaQuery(
-          data: MediaQueryData(size: size),
-          child: Builder(
-            builder: (context) {
-              portraitTablet = Responsive.isPortraitTablet(context);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-      return portraitTablet;
-    }
-
-    testWidgets('a tablet held upright is a portrait tablet', (tester) async {
+  group('Responsive.isPortraitTabletForSize', () {
+    test('a tablet held upright is a portrait tablet', () {
       // WHEN
-      final iPadMini = await givenScreen(tester, const Size(744, 1133));
-      final iPadPro = await givenScreen(tester, const Size(1024, 1366));
+      final iPadMini = Responsive.isPortraitTabletForSize(const Size(744, 1133));
+      final iPadPro = Responsive.isPortraitTabletForSize(const Size(1024, 1366));
 
       // THEN
       expect(iPadMini, isTrue);
       expect(iPadPro, isTrue);
     });
 
-    testWidgets('a phone or a landscape screen is not', (tester) async {
+    test('a phone or a landscape screen is not', () {
       // WHEN
-      final phone = await givenScreen(tester, const Size(390, 844));
-      final landscape = await givenScreen(tester, const Size(1180, 820));
+      final phone = Responsive.isPortraitTabletForSize(const Size(390, 844));
+      final landscape = Responsive.isPortraitTabletForSize(const Size(1180, 820));
 
       // THEN
       expect(phone, isFalse);

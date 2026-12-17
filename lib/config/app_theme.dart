@@ -10,25 +10,25 @@ import 'package:heliumapp/utils/platform_behavior.dart';
 const Color seedColor = Color(0xff418eb9);
 
 class AppTheme {
-  static ThemeData light({bool reduceMotion = false}) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.light,
-      primary: seedColor,
-      error: const Color(0xffc51d4b),
-    );
-    return _buildTheme(colorScheme, SemanticColors.light, reduceMotion: reduceMotion);
-  }
+  static ColorScheme get lightColorScheme => ColorScheme.fromSeed(
+    seedColor: seedColor,
+    brightness: Brightness.light,
+    primary: seedColor,
+    error: const Color(0xffc51d4b),
+  );
 
-  static ThemeData dark({bool reduceMotion = false}) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-      primary: const Color(0xff5aa2c2),
-      error: const Color(0xffe15c7b),
-    );
-    return _buildTheme(colorScheme, SemanticColors.dark, reduceMotion: reduceMotion);
-  }
+  static ColorScheme get darkColorScheme => ColorScheme.fromSeed(
+    seedColor: seedColor,
+    brightness: Brightness.dark,
+    primary: const Color(0xff5aa2c2),
+    error: const Color(0xffe15c7b),
+  );
+
+  static ThemeData light({bool reduceMotion = false}) =>
+      _buildTheme(lightColorScheme, SemanticColors.light, reduceMotion: reduceMotion);
+
+  static ThemeData dark({bool reduceMotion = false}) =>
+      _buildTheme(darkColorScheme, SemanticColors.dark, reduceMotion: reduceMotion);
 
   /// Text color for labels sitting on the brand primary. The primary itself is
   /// never adjusted; when the OS asks for increased contrast the label flips

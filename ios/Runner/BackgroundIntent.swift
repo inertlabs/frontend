@@ -8,17 +8,11 @@ import Foundation
   import home_widget
 #endif
 
-enum HeliumAppGroup {
-  static let id = "group.com.heliumedu.heliumapp"
-  static let agendaSnapshotKey = "agenda_snapshot"
-  static let agendaWidgetKind = "HeliumAgendaWidget"
-}
-
-/// The Agenda widget's checkbox. It runs in the app: it flips the item in the snapshot and reloads the widget, then
-/// returns, so the row redraws at once and the widget takes the next tap. home_widget hands the flipped value to the
-/// Dart interactivity callback, which settles rapid taps and saves, after that. The flip reads the snapshot, not the
-/// URL, since a second tap before the reload carries the first tap's URL. The widget extension only needs the type
-/// to build the toggle.
+/// The Agenda widget's checkbox. It runs in the app: it flips the item in the snapshot, marked pending until its save
+/// settles, and reloads the widget, then returns, so the row redraws at once and the widget takes the next tap.
+/// home_widget hands the flipped value to the Dart interactivity callback, which settles rapid taps and saves, after
+/// that. The flip reads the snapshot, not the URL, since a second tap before the reload carries the first tap's URL.
+/// The widget extension only needs the type to build the toggle.
 @available(iOS 17, *)
 struct BackgroundIntent: AppIntent {
   static var title: LocalizedStringResource = "Complete assignment"
@@ -99,7 +93,7 @@ extension BackgroundIntent: ForegroundContinuableIntent {}
   private enum AgendaSnapshotEditor {
     static func toggleCompleted(from url: URL) throws -> URL? {
       var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
-      let key = components.queryItems!.first { $0.name == "key" }!.value!
+      let key = components.queryItems!.first { $0.name == HeliumWidgetLinks.completeKeyParameter }!.value!
 
       let defaults = UserDefaults(suiteName: HeliumAppGroup.id)!
       guard let json = defaults.string(forKey: HeliumAppGroup.agendaSnapshotKey) else { return nil }
@@ -110,12 +104,13 @@ extension BackgroundIntent: ForegroundContinuableIntent {}
       if wasCompleted && items[index]["repeating"] as! Bool { return nil }
 
       items[index]["completed"] = !wasCompleted
+      items[index]["completionPendingSince"] = Int64(Date().timeIntervalSince1970 * 1000)
       snapshot["items"] = items
       let data = try JSONSerialization.data(withJSONObject: snapshot)
       defaults.set(String(decoding: data, as: UTF8.self), forKey: HeliumAppGroup.agendaSnapshotKey)
 
       components.queryItems = [
-        URLQueryItem(name: "key", value: key),
+        URLQueryItem(name: HeliumWidgetLinks.completeKeyParameter, value: key),
         URLQueryItem(name: "completed", value: String(!wasCompleted)),
       ]
       return components.url!

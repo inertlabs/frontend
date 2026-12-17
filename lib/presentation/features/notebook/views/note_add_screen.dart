@@ -1333,7 +1333,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
       _ => null,
     };
 
-    Widget badgeWidget = badge;
+    Widget badgeWidget = Opacity(opacity: AppStyles.completedOpacity(completed == true), child: badge);
     if (entityId != null) {
       final route = switch (entityType) {
         'homework' =>
@@ -1362,7 +1362,7 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
                 _pendingRedirectRoute = route;
                 _saveAndClose();
               },
-              child: badge,
+              child: badgeWidget,
             ),
           ),
         );
@@ -1696,45 +1696,48 @@ class _NoteAddScreenState extends BasePageScreenState<NoteAddScreen> with Widget
                   return item.repeats ? AppLocalizations.of(context).noteLinkRepeatsFromDate(formatted) : formatted;
                 }()
               : null;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(left: BorderSide(color: accent, width: 3)),
-              ),
-              child: ListTile(
-                dense: true,
-                contentPadding: const EdgeInsets.only(left: 10, right: 4),
-                title: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        item.title,
-                        style: AppStyles.formText(context).copyWith(
-                          decoration: item.completed ? TextDecoration.lineThrough : null,
-                          decorationColor: context.colorScheme.onSurface,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (item.repeats) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.repeat,
-                        size: 14,
-                        color: context.colorScheme.primary.withValues(alpha: 0.9),
-                        semanticLabel: AppLocalizations.of(context).noteLinkRepeatsLabel,
-                      ),
-                    ],
-                  ],
+          return Opacity(
+            opacity: AppStyles.completedOpacity(item.completed),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(left: BorderSide(color: accent, width: 3)),
                 ),
-                trailing: dateText != null
-                    ? Text(
-                        dateText,
-                        style: AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.outline),
-                      )
-                    : null,
-                onTap: () => _linkNoteTo(_linkPickerType, item.id, item.title),
+                child: ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 10, right: 4),
+                  title: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.title,
+                          style: AppStyles.formText(context).copyWith(
+                            decoration: item.completed ? TextDecoration.lineThrough : null,
+                            decorationColor: context.colorScheme.onSurface,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (item.repeats) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.repeat,
+                          size: 14,
+                          color: context.colorScheme.primary.withValues(alpha: 0.9),
+                          semanticLabel: AppLocalizations.of(context).noteLinkRepeatsLabel,
+                        ),
+                      ],
+                    ],
+                  ),
+                  trailing: dateText != null
+                      ? Text(
+                          dateText,
+                          style: AppStyles.smallSecondaryText(context).copyWith(color: context.colorScheme.outline),
+                        )
+                      : null,
+                  onTap: () => _linkNoteTo(_linkPickerType, item.id, item.title),
+                ),
               ),
             ),
           );

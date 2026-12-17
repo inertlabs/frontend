@@ -29,6 +29,7 @@ class GradeCourseCard extends StatelessWidget {
   final bool isAtRisk;
   final UserSettingsModel userSettings;
   final VoidCallback onToggle;
+  final VoidCallback onAtRiskPressed;
 
   const GradeCourseCard({
     super.key,
@@ -39,6 +40,7 @@ class GradeCourseCard extends StatelessWidget {
     required this.isAtRisk,
     required this.userSettings,
     required this.onToggle,
+    required this.onAtRiskPressed,
   });
 
   @override
@@ -218,16 +220,19 @@ class GradeCourseCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: CourseTitleLabel(title: course.title, color: course.color),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: CourseTitleLabel(title: course.title, color: course.color),
+                        ),
                       ),
-                    ),
-                    if (isAtRisk) ...[const SizedBox(width: 8), const _AtRiskBadge()],
-                  ],
+                      if (isAtRisk) ...[const SizedBox(width: 8), _AtRiskBadge(onPressed: onAtRiskPressed)],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 4),
                 _buildGradeSummaryRow(context),
@@ -292,12 +297,35 @@ class GradeExpandButton extends StatelessWidget {
 }
 
 class _AtRiskBadge extends StatelessWidget {
-  const _AtRiskBadge();
+  final VoidCallback onPressed;
+
+  const _AtRiskBadge({required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: Tooltip(
+        message: AppLocalizations.of(context).gradesGradeCalculatorTooltip,
+        child: Semantics(
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              Feedback.forTap(context);
+              onPressed();
+            },
+            child: _buildPill(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPill(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: context.colorScheme.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999.0),

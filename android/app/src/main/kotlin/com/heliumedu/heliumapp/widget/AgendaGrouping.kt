@@ -1,5 +1,6 @@
 package com.heliumedu.heliumapp.widget
 
+import com.heliumedu.heliumapp.HeliumShared
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -12,12 +13,14 @@ object AgendaGrouping {
     fun groups(snapshot: AgendaSnapshot, now: Instant): List<AgendaGroup> {
         val today = now.atZone(snapshot.timeZone).toLocalDate()
         val (overdue, upcoming) = snapshot.items
-            .filterNot { it.completed && it.day.isBefore(today) }
-            .partition { !it.completed && it.day.isBefore(today) }
-        val overdueGroups = if (overdue.isEmpty() && snapshot.olderOverdueCount == 0) {
+            .filter { it.isShownOverdue(today) || !it.day.isBefore(today) }
+            .partition { it.isShownOverdue(today) }
+        val shownOverdue = overdue.takeLast(HeliumShared.AGENDA_MAX_SHOWN_OVERDUE).reversed()
+        val olderOverdueCount = snapshot.olderOverdueCount + overdue.size - shownOverdue.size
+        val overdueGroups = if (shownOverdue.isEmpty() && olderOverdueCount == 0) {
             emptyList()
         } else {
-            listOf(AgendaGroup(AgendaGroup.Kind.OVERDUE, overdue))
+            listOf(AgendaGroup(AgendaGroup.Kind.OVERDUE, shownOverdue, olderOverdueCount))
         }
         val dayGroups = upcoming
             .groupBy { it.day }

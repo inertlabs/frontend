@@ -1,5 +1,5 @@
 CALENDARIOS INTELIGENTES
-Organiza por colores las clases, tareas y eventos personales en las vistas de mes, semana, 3 días, día y agenda, y alterna entre el modo claro y el oscuro. Importa tus calendarios de Google, Apple o cualquier iCal, o exporta Helium a ellos.
+Organiza por colores las clases, tareas y eventos personales en las vistas de mes, semana, 3 días, día y agenda, y alterna entre el modo claro y el oscuro. Importa tus calendarios de Google, Apple o cualquier otro, o exporta Helium a ellos.
 
 SEGUIMIENTO Y CALCULADORA DE CALIFICACIONES EN TIEMPO REAL
 Helium recalcula tus calificaciones en tiempo real: por clase, por categoría y en todo el periodo. Elige la escala de calificaciones de tu escuela para ver la calificación con letra de tus clases, y agrega créditos para seguir tu promedio. El panel muestra tu calificación general y tu promedio, Clases en riesgo, Progreso vs. ritmo e Impacto pendiente de un vistazo. Pregunta "¿Qué podría obtener?" para proyectar tu calificación final según cómo vaya el resto del periodo, o "¿Qué necesito?" para saber exactamente qué necesitas en el examen final. Cambia a "Promedio del periodo" para ver cómo una clase mueve tu promedio, o qué necesitas para alcanzar el promedio que quieres.

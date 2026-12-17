@@ -62,6 +62,7 @@ void main() {
               isAtRisk: false,
               userSettings: MockModels.createUserSettings(),
               onToggle: () {},
+              onAtRiskPressed: () {},
             ),
           ),
         ),
