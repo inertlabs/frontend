@@ -13,6 +13,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 store_locales() {
   case "$1" in
     es) echo "es-MX es-419" ;;
+    fr) echo "fr-FR fr-FR" ;;
     *) echo "❌ No store listing folders for captions language '$1'" >&2; exit 1 ;;
   esac
 }

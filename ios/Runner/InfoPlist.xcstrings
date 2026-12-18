@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "Helium"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helium"
+          }
         }
       },
       "shouldTranslate" : false
@@ -15,6 +21,12 @@
     "CFBundleName" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helium"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Helium"
@@ -37,6 +49,12 @@
             "state" : "translated",
             "value" : "Helium puede guardar en tu biblioteca de fotos un archivo adjunto que hayas descargado."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helium peut enregistrer une pièce jointe téléchargée dans votre bibliothèque de photos."
+          }
         }
       }
     },
@@ -53,6 +71,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Helium puede guardar en tu biblioteca de fotos un archivo adjunto que hayas descargado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helium peut enregistrer une pièce jointe téléchargée dans votre bibliothèque de photos."
           }
         }
       }

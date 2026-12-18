@@ -10,7 +10,7 @@ class HeliumLocale {
 
   /// Each language's name in itself, shown untranslated wherever a student
   /// picks a language; every translated language needs one.
-  static const nativeNames = {'en': 'English', 'es': 'Español'};
+  static const nativeNames = {'en': 'English', 'es': 'Español', 'fr': 'Français'};
 
   static List<String> languagesIn(Iterable<Locale> supported) =>
       supported.map((locale) => locale.languageCode).toSet().toList();

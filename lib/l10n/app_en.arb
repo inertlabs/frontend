@@ -2028,7 +2028,7 @@
   },
   "notebookHideHiddenGroupsLabel": "Hide notes linked to hidden terms and groups",
   "@notebookHideHiddenGroupsLabel": {
-    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources."
+    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources. Keep it to 60 characters or fewer, so it fits in three lines."
   },
   "notebookLinkedToColumn": "Linked To",
   "notebookModifiedColumn": "Modified",

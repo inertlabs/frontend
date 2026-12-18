@@ -2028,7 +2028,7 @@
   },
   "notebookHideHiddenGroupsLabel": "Ocultar notas vinculadas a periodos y grupos ocultos",
   "@notebookHideHiddenGroupsLabel": {
-    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources."
+    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources. Keep it to 60 characters or fewer, so it fits in three lines."
   },
   "notebookLinkedToColumn": "Vinculada a",
   "notebookModifiedColumn": "Modificada",

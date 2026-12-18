@@ -58,6 +58,34 @@
               }
             }
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$#@due@"
+          },
+          "substitutions" : {
+            "due" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg à rendre"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg à rendre"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -94,6 +122,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld más"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de plus"
                 }
               }
             }
@@ -138,6 +184,24 @@
               }
             }
           }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld en retard"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld en retard"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -178,6 +242,24 @@
               }
             }
           }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld de plus"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -191,6 +273,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agenda"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agenda"
@@ -211,6 +299,12 @@
             "state" : "translated",
             "value" : "Todo al día"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes à jour"
+          }
         }
       }
     },
@@ -228,12 +322,24 @@
             "state" : "translated",
             "value" : "Completar %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer %@ comme terminé"
+          }
         }
       }
     },
     "Complete assignment" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Complete assignment"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Complete assignment"
@@ -255,6 +361,12 @@
             "state" : "translated",
             "value" : "Completada"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
         }
       }
     },
@@ -272,6 +384,12 @@
             "state" : "translated",
             "value" : "Marcar %@ como pendiente"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer %@ comme non terminé"
+          }
         }
       }
     },
@@ -287,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada pendiente en los próximos 7 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à rendre dans les 7 prochains jours"
           }
         }
       }
@@ -304,6 +428,12 @@
             "state" : "translated",
             "value" : "Abrir Helium"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Helium"
+          }
         }
       }
     },
@@ -319,6 +449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Helium para ver qué tienes pendiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Helium pour voir ce qui doit être fait"
           }
         }
       }
@@ -337,6 +473,12 @@
             "state" : "translated",
             "value" : "Abrir Planificador"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le Planning"
+          }
         }
       }
     },
@@ -352,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vencidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En retard"
           }
         }
       }
@@ -370,6 +518,12 @@
             "state" : "translated",
             "value" : "Consulta lo que tienes pendiente esta semana y marca tareas como completadas desde la pantalla de inicio."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultez les devoirs à rendre cette semaine et cochez les devoirs terminés directement depuis votre écran d’accueil."
+          }
         }
       }
     },
@@ -385,6 +539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia sesión en Helium"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous à Helium"
           }
         }
       }
@@ -402,6 +562,12 @@
             "state" : "translated",
             "value" : "Hoy"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
+          }
         }
       }
     },
@@ -417,6 +583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mañana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demain"
           }
         }
       }
@@ -458,6 +630,24 @@
               }
             }
           }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mis à jour il y a %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mis à jour il y a %lld jours"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -475,12 +665,24 @@
             "state" : "translated",
             "value" : "Actualizado hace %lldd"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis à jour il y a %lld j"
+          }
         }
       }
     },
     "Widget URL" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Widget URL"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Widget URL"
