@@ -279,10 +279,11 @@ class _RecurrencePickerState extends State<RecurrencePicker> {
         if (draft.end == RecurrenceEnd.onDate) ...[
           const SizedBox(width: _gap),
           Expanded(
-            child: HeliumDateField(
-              label: AppLocalizations.of(context).recurrenceEndDateLabel,
-              date: draft.until ?? widget.localStart,
-              onTap: _selectUntilDate,
+            child: HeliumDateRangeFields(
+              from: draft.until ?? widget.localStart,
+              onFromTap: _selectUntilDate,
+              showsEnd: false,
+              fromLabel: AppLocalizations.of(context).recurrenceEndDateLabel,
             ),
           ),
         ],

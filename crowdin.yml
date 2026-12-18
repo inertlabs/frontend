@@ -18,10 +18,6 @@ files:
     multilingual: true
     export_only_approved: true
   - source: /ios/fastlane/metadata/en-US/*.txt
-    ignore:
-      - /ios/fastlane/metadata/en-US/marketing_url.txt
-      - /ios/fastlane/metadata/en-US/privacy_url.txt
-      - /ios/fastlane/metadata/en-US/support_url.txt
     translation: /ios/fastlane/metadata/%locale%/%original_file_name%
     languages_mapping:
       locale:

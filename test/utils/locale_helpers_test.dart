@@ -110,22 +110,4 @@ void main() {
       expect(unnamed, isEmpty, reason: 'Add each new language to HeliumLocale.nativeNames');
     });
   });
-
-  group('HeliumLocale.offersLanguageChoice', () {
-    test('shows the choice with two languages and an offered stored language', () {
-      // WHEN
-      final offered = HeliumLocale.offersLanguageChoice(languages: ['en', 'es'], stored: 'es');
-
-      // THEN
-      expect(offered, isTrue);
-    });
-
-    test('hides the choice when the stored language is not offered', () {
-      // WHEN
-      final offered = HeliumLocale.offersLanguageChoice(languages: ['en', 'es'], stored: 'ia');
-
-      // THEN
-      expect(offered, isFalse, reason: 'Saving must leave a language set on another build alone');
-    });
-  });
 }

@@ -96,6 +96,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
 
   final GlobalKey<FormState> _remindersFormKey = GlobalKey<FormState>();
   String? _savedTimeZone;
+  String? _savedLanguage;
   String? _savedDefaultView;
   late int _savedReminderType;
   bool? _hasCourseSchedules;
@@ -184,7 +185,8 @@ class PreferencesScreenState extends State<PreferencesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionHeader(AppLocalizations.of(context).preferencesGeneralSection),
-            if (_offersLanguageChoice) ...[_buildLanguageField(), const SizedBox(height: AppConstants.itemGap)],
+            _buildLanguageField(),
+            const SizedBox(height: AppConstants.itemGap),
             SearchableDropdown(
               label: AppLocalizations.of(context).preferencesTimeZoneLabel,
               key: const Key(PreferencesScreen.timeZoneField),
@@ -536,7 +538,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
           dateFormat: _selectedDateFormat,
           timeFormat: _selectedTimeFormat,
           numberFormat: _selectedNumberFormat,
-          language: _offersLanguageChoice ? _selectedLanguage : null,
+          language: _selectedLanguage == _savedLanguage ? null : _selectedLanguage,
         ),
       ),
     );
@@ -615,11 +617,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     );
   }
 
-  bool get _offersLanguageChoice => HeliumLocale.offersLanguageChoice(
-    languages: HeliumLocale.supportedLanguages,
-    stored: widget.user.settings.language,
-  );
-
   Widget _buildLanguageField() {
     final l10n = AppLocalizations.of(context);
     final items = [
@@ -629,7 +626,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     return HeliumDropdown<String>(
       key: const Key(PreferencesScreen.languageField),
       label: l10n.preferencesLanguageLabel,
-      initialValue: items.firstWhere((item) => item.value == _selectedLanguage),
+      initialValue: items.where((item) => item.value == _selectedLanguage).firstOrNull,
       items: items,
       onChanged: (item) {
         setState(() {
@@ -692,6 +689,7 @@ class PreferencesScreenState extends State<PreferencesScreen> {
     _selectedTimeZone = HeliumDateTime.resolveTimeZone(settings.timeZone.name);
     _savedTimeZone = _selectedTimeZone;
     _selectedLanguage = settings.language;
+    _savedLanguage = _selectedLanguage;
     _selectedDateFormat = settings.dateFormat;
     _selectedTimeFormat = settings.timeFormat;
     _selectedNumberFormat = settings.numberFormat;

@@ -47,7 +47,8 @@ class RegionalFormatScope extends StatelessWidget {
 }
 
 /// Word-month dates and typed numeric dates follow the regional day/month
-/// order instead of [base]'s.
+/// order instead of [base]'s, and the 12/24-hour setting decides the clock
+/// even where [base]'s language defaults to 24-hour.
 class HeliumMaterialLocalizations extends ForwardingMaterialLocalizations {
   @override
   final int firstDayOfWeekIndex;
@@ -96,4 +97,29 @@ class HeliumMaterialLocalizations extends ForwardingMaterialLocalizations {
 
   @override
   String get dateHelpText => _compactPattern.toLowerCase();
+
+  bool _forcesTwelveHour(bool alwaysUse24HourFormat) =>
+      !alwaysUse24HourFormat && hourFormat(of: super.timeOfDayFormat()) != HourFormat.h;
+
+  @override
+  TimeOfDayFormat timeOfDayFormat({bool alwaysUse24HourFormat = false}) => _forcesTwelveHour(alwaysUse24HourFormat)
+      ? TimeOfDayFormat.h_colon_mm_space_a
+      : super.timeOfDayFormat(alwaysUse24HourFormat: alwaysUse24HourFormat);
+
+  @override
+  String formatHour(TimeOfDay timeOfDay, {bool alwaysUse24HourFormat = false}) {
+    if (!_forcesTwelveHour(alwaysUse24HourFormat)) {
+      return super.formatHour(timeOfDay, alwaysUse24HourFormat: alwaysUse24HourFormat);
+    }
+    return formatDecimal(timeOfDay.hourOfPeriod == 0 ? 12 : timeOfDay.hourOfPeriod);
+  }
+
+  @override
+  String formatTimeOfDay(TimeOfDay timeOfDay, {bool alwaysUse24HourFormat = false}) {
+    if (!_forcesTwelveHour(alwaysUse24HourFormat)) {
+      return super.formatTimeOfDay(timeOfDay, alwaysUse24HourFormat: alwaysUse24HourFormat);
+    }
+    final dayPeriod = timeOfDay.period == DayPeriod.am ? anteMeridiemAbbreviation : postMeridiemAbbreviation;
+    return '${formatHour(timeOfDay)}:${formatMinute(timeOfDay)} $dayPeriod';
+  }
 }

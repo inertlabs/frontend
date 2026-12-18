@@ -17,12 +17,6 @@ class HeliumLocale {
 
   static List<String> get supportedLanguages => languagesIn(AppLocalizations.supportedLocales);
 
-  /// Whether a student can pick a language among [languages]: never over a
-  /// [stored] language this build can't offer, so saving leaves that language
-  /// alone.
-  static bool offersLanguageChoice({required List<String> languages, required String stored}) =>
-      languages.contains(stored);
-
   /// The first of the device's [preferred] languages the app is translated
   /// into, matched exactly or else by language code (Mexican Spanish gets
   /// `es`); English when none is.

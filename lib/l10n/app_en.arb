@@ -638,6 +638,9 @@
   "externalEventOpenLinkAction": "Open event link",
   "feedsAssignmentsLabel": "Assignments",
   "feedsClassSchedulesLabel": "Class Schedules",
+  "@feedsClassSchedulesLabel": {
+    "description": "Name of a calendar feed, sharing a row with its Copy link button. Keep it and the button's text to about 22 characters combined, using a shorter word if needed."
+  },
   "feedsEnabledLabel": "Feeds",
   "@feedsEnabledLabel": {
     "description": "Label of the switch that turns Feeds on or off. A feature name."
@@ -1509,6 +1512,9 @@
     "description": "Label of the bar for how much of the term's work is done."
   },
   "gradesPendingImpactTitle": "Pending Impact",
+  "@gradesPendingImpactTitle": {
+    "description": "Title of the Grades card showing the ungraded assignment that could change the grade most. Must fit on one line: keep it to 14 characters or fewer, using a common abbreviation ending in a period if needed."
+  },
   "gradesPriorCreditsHint": "{credits, plural, =1{All includes {formatted} prior credit at a {gpa} GPA.} other{All includes {formatted} prior credits at a {gpa} GPA.}}",
   "@gradesPriorCreditsHint": {
     "description": "All is the GPA across all terms.",
@@ -1705,10 +1711,16 @@
   "importExportInvalidJsonError": "This file isn't valid JSON.",
   "importExportLoadClassesFailedMessage": "Could not load your classes.",
   "importExportNoFileSelectedLabel": "No file selected",
+  "@importExportNoFileSelectedLabel": {
+    "description": "Shown in the import file field until a file is chosen. Keep it to 20 characters or fewer."
+  },
   "importExportNothingExportedMessage": "Nothing exported.",
   "importExportNothingToImportMessage": "Nothing to import from this file.",
   "importExportReimportExampleButton": "Re-Import Example Schedule",
   "importExportSharedFileOption": "Helium file to share (without sensitive data)",
+  "@importExportSharedFileOption": {
+    "description": "Export menu item, below the full backup option. Keep it to 42 characters or fewer."
+  },
   "linkedNoteBothChangedAtDeleteMessage": "{item, select, assignment{This assignment and its note changed on another device after you opened it, most recently {when}. Save your changes and delete the note?} event{This event and its note changed on another device after you opened it, most recently {when}. Save your changes and delete the note?} class{This class and its note changed on another device after you opened it, most recently {when}. Save your changes and delete the note?} resource{This resource and its note changed on another device after you opened it, most recently {when}. Save your changes and delete the note?} other{This item and its note changed on another device after you opened it, most recently {when}. Save your changes and delete the note?}}",
   "@linkedNoteBothChangedAtDeleteMessage": {
     "description": "Shown when both the item and its note changed on another device and the user cleared the note to delete it, with when that device last saved.",
@@ -1889,7 +1901,11 @@
   },
   "navPlannerLabel": "Planner",
   "@navPlannerLabel": {
-    "description": "Name of the app's calendar tab, in the navigation bar and as that screen's title."
+    "description": "Name of the app's calendar screen, as its title and in the browser tab."
+  },
+  "navPlannerTabLabel": "Planner",
+  "@navPlannerTabLabel": {
+    "description": "Name of the calendar tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "navResourcesLabel": "Resources",
   "@navResourcesLabel": {

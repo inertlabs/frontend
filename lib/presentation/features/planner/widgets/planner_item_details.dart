@@ -66,6 +66,7 @@ import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
 import 'package:heliumapp/utils/priority_helpers.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
+import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 import 'package:logging/logging.dart';
@@ -418,67 +419,23 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
   }
 
   Widget _buildDateTimeSection(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildDatePicker(
-                context,
-                AppLocalizations.of(context).plannerItemStartDateLabel,
-                formController.startDate,
-                () => _selectDate(context, true),
-              ),
-            ),
-            if (formController.showEndDateTime) ...[
-              const SizedBox(width: AppConstants.itemGap),
-              Expanded(
-                child: _buildDatePicker(
-                  context,
-                  AppLocalizations.of(context).plannerItemEndDateLabel,
-                  formController.endDate,
-                  () => _selectDate(context, false),
-                ),
-              ),
-            ],
-          ],
-        ),
-        if (!formController.isAllDay) ...[
-          const SizedBox(height: AppConstants.itemGap),
-          Row(
-            children: [
-              Expanded(
-                child: _buildTimePicker(
-                  context,
-                  AppLocalizations.of(context).plannerItemStartTimeLabel,
-                  formController.startTime,
-                  () => _selectTime(context, true),
-                ),
-              ),
-              if (formController.showEndDateTime) ...[
-                const SizedBox(width: AppConstants.itemGap),
-                Expanded(
-                  child: _buildTimePicker(
-                    context,
-                    AppLocalizations.of(context).plannerItemEndTimeLabel,
-                    formController.endTime,
-                    () => _selectTime(context, false),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ],
+    final l10n = AppLocalizations.of(context);
+    final showsTime = !formController.isAllDay;
+    return HeliumDateRangeFields(
+      from: formController.startDate,
+      onFromTap: () => _selectDate(context, true),
+      to: formController.endDate,
+      onToTap: () => _selectDate(context, false),
+      showsEnd: formController.showEndDateTime,
+      fromTime: formController.startTime,
+      onFromTimeTap: showsTime ? () => _selectTime(context, true) : null,
+      toTime: formController.endTime,
+      onToTimeTap: showsTime ? () => _selectTime(context, false) : null,
+      fromLabel: l10n.plannerItemStartDateLabel,
+      toLabel: l10n.plannerItemEndDateLabel,
+      fromTimeLabel: l10n.plannerItemStartTimeLabel,
+      toTimeLabel: l10n.plannerItemEndTimeLabel,
     );
-  }
-
-  Widget _buildDatePicker(BuildContext context, String label, DateTime date, VoidCallback onTap) {
-    return HeliumDateField(label: label, date: date, onTap: onTap);
-  }
-
-  Widget _buildTimePicker(BuildContext context, String label, TimeOfDay time, VoidCallback onTap) {
-    return HeliumTimeField(label: label, time: time, onTap: onTap);
   }
 
   Widget _buildHomeworkFields(BuildContext context) {
@@ -641,15 +598,17 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                     onFieldSubmitted: _onGradeFieldSubmitted,
                   ),
                 ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 98,
-                  child: GradeLabel(
-                    grade: GradeHelper.gradeForDisplay(formController.gradeController.text.trim()),
-                    userSettings: widget.userSettings,
-                    compact: true,
+                if (!Responsive.isSlimMobile(context)) ...[
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 98,
+                    child: GradeLabel(
+                      grade: GradeHelper.gradeForDisplay(formController.gradeController.text.trim()),
+                      userSettings: widget.userSettings,
+                      compact: true,
+                    ),
                   ),
-                ),
+                ],
               ],
             ],
           ),

@@ -573,16 +573,22 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
 
               // Status and Price Row
               Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  ...[
-                    if (statusLabel != null) ...[PillBadge(text: statusLabel), const SizedBox(width: 8)],
-                    if (conditionLabel != null && resource.status != ResourceConstants.statusDigital) ...[
-                      PillBadge(text: conditionLabel),
-                      const SizedBox(width: 8),
-                    ],
-                  ],
-                  const Spacer(),
-                  if (hasPrice) ...[const SizedBox(width: 12), Text(price, style: AppStyles.headingText(context))],
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (statusLabel != null) PillBadge(text: statusLabel),
+                        if (conditionLabel != null && resource.status != ResourceConstants.statusDigital)
+                          PillBadge(text: conditionLabel),
+                      ],
+                    ),
+                  ),
+                  if (hasPrice) ...[const SizedBox(width: 8), Text(price, style: AppStyles.headingText(context))],
                 ],
               ),
 

@@ -32,7 +32,13 @@ class CourseCardDetail extends StatelessWidget {
           color: context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedIconAlpha),
         ),
         const SizedBox(width: 4),
-        if (selectable) SelectableText(text, style: style) else Text(text, style: style),
+        Flexible(
+          child: selectable
+              ? SelectionArea(
+                  child: Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+                )
+              : Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
       ],
     );
     return tooltip == null ? detail : Tooltip(message: tooltip, child: detail);
