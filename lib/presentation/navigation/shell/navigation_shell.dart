@@ -159,6 +159,7 @@ enum NavigationPage {
   };
 
   String get tabLabel => switch (this) {
+    planner => LocaleNotifier().localizations.navPlannerTabLabel,
     grades => LocaleNotifier().localizations.navGradesTabLabel,
     _ => label,
   };

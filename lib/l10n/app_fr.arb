@@ -1,0 +1,3711 @@
+{
+  "accountManageSignInMethodsLabel": "Gérer les méthodes de connexion",
+  "agendaWidgetAllDay": "Journée entière",
+  "assignmentAddTitle": "Ajouter un devoir",
+  "assignmentEditTitle": "Modifier le devoir",
+  "attachmentDeletedElsewhereMessage": "« {title} » a été supprimé.",
+  "@attachmentDeletedElsewhereMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "syllabus.pdf"
+      }
+    }
+  },
+  "attachmentDeletedMessage": "Pièce jointe supprimée.",
+  "attachmentDownloadedMessage": "« {title} » téléchargé.",
+  "@attachmentDownloadedMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "syllabus.pdf"
+      }
+    }
+  },
+  "attachmentsChooseFilesButton": "Choisir des fichiers",
+  "attachmentsEmptyMessage": "Cliquez sur « Choisir des fichiers » pour ajouter des pièces jointes",
+  "attachmentsMenuEmptyMessage": "Pas de pièces jointes",
+  "attachmentsMenuTitle": "Pièces jointes",
+  "attachmentsNothingSelectedMessage": "Aucun élément sélectionné pour l’importation.",
+  "attachmentsRemoveFromUploadLabel": "Retirer de l’importation",
+  "attachmentsShowTooltip": "Afficher les pièces jointes",
+  "attachmentsTitle": "Pièces jointes",
+  "attachmentsTooManyFilesMessage": "Vous ne pouvez pas importer plus de {count} fichiers à la fois.",
+  "@attachmentsTooManyFilesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "attachmentsUploadButton": "Importer",
+  "@attachmentsUploadButton": {
+    "description": "Button that uploads the chosen files as attachments."
+  },
+  "attachmentsUploadFailedCount": "{count, plural, =1{1 pièce jointe n’a pas pu être importée} other{{count} pièces jointes n’ont pas pu être importées}}",
+  "@attachmentsUploadFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "attachmentsUploadedCount": "{count, plural, =1{1 pièce jointe importée.} other{{count} pièces jointes importées.}}",
+  "@attachmentsUploadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "authBackToSignInLink": "Retour à la connexion",
+  "authEmailHint": "E-mail",
+  "authEmailUsesOtherMethodLinkMessage": "Cette adresse e-mail est déjà enregistrée avec une autre méthode de connexion. Connectez-vous de cette façon pour lier également {provider}.",
+  "@authEmailUsesOtherMethodLinkMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "authEmailUsesOtherMethodMessage": "Cette adresse e-mail est déjà enregistrée avec une autre méthode de connexion. Veuillez vous connecter de cette façon.",
+  "authOAuthSignInFailedMessage": "La connexion avec {provider} a échoué. Veuillez réessayer.",
+  "@authOAuthSignInFailedMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "authOrDivider": "OU",
+  "@authOrDivider": {
+    "description": "Divider between the email and password form and the Google, Apple and Microsoft buttons."
+  },
+  "authPasswordHint": "Mot de passe",
+  "authProviderSignInFailedMessage": "Échec de la connexion avec {provider}.",
+  "@authProviderSignInFailedMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "authProviderUnavailableMessage": "La connexion avec {provider} est temporairement indisponible.",
+  "@authProviderUnavailableMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "authSignInFailedMessage": "Échec de la connexion.",
+  "authSignInToContinueMessage": "Veuillez vous connecter pour continuer.",
+  "authSignOutFailedMessage": "Échec de la déconnexion.",
+  "authVerificationEmailSentMessage": "E-mail de vérification envoyé ! Veuillez consulter votre boîte de réception.",
+  "calendarNoEventsLabel": "Rien à voir ici",
+  "calendarNoSelectedDateLabel": "Sélectionnez une date pour commencer",
+  "categoryAddLabel": "Ajouter une catégorie",
+  "categoryAssignmentsTooltip": "Devoirs",
+  "@categoryAssignmentsTooltip": {
+    "description": "Tooltip on how many assignments a category has."
+  },
+  "categoryDeleteWarning": "Tous les devoirs associés à cette catégorie seront déplacés vers « {category} ».",
+  "@categoryDeleteWarning": {
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Uncategorized",
+        "description": "The built-in category's name, categoryUncategorizedTitle."
+      }
+    }
+  },
+  "categoryDeletedMessage": "Catégorie supprimée.",
+  "categoryDialogTitle": "Catégorie",
+  "categoryEmptyMessage": "Cliquez sur « + » pour ajouter une catégorie",
+  "categoryNotFoundMessage": "Catégorie introuvable.",
+  "categorySavedMessage": "Catégorie enregistrée.",
+  "categoryTitleLabel": "Titre",
+  "categoryUncategorizedTitle": "Sans catégorie",
+  "@categoryUncategorizedTitle": {
+    "description": "Name of the built-in category that holds a class's assignments without one. The platform's django.po names it in its error messages; translate them the same way."
+  },
+  "categoryWeightLabel": "Poids (%)",
+  "@categoryWeightLabel": {
+    "description": "Label of the category's share of the class grade, in percent."
+  },
+  "categoryWeightTooltip": "Poids",
+  "@categoryWeightTooltip": {
+    "description": "Tooltip on a category's share of the class grade."
+  },
+  "changeEmailCancelledMessage": "La modification d’adresse e-mail en attente a été annulée.",
+  "changeEmailMustDifferError": "La nouvelle adresse e-mail doit être différente de votre adresse actuelle",
+  "changeEmailNewEmailLabel": "Nouvel e-mail",
+  "changeEmailSentMessage": "E-mail de vérification envoyé à {email}.",
+  "@changeEmailSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alex@example.com",
+        "description": "The new email address."
+      }
+    }
+  },
+  "changePasswordChangeTitle": "Changer le mot de passe",
+  "changePasswordConfirmLabel": "Confirmez le mot de passe",
+  "changePasswordNewLabel": "Nouveau mot de passe",
+  "changePasswordRevokesTokenWarning": "Modifier votre mot de passe révoque également votre jeton API ; par conséquent, tout ce qui l’utilise cessera de fonctionner.",
+  "changePasswordSetTitle": "Définir un mot de passe",
+  "clearExampleDataButton": "Effacer",
+  "@clearExampleDataButton": {
+    "description": "Button that removes the example schedule."
+  },
+  "clearExampleDataMessage": "Cela supprime les données d’exemple. Tout ce que vous avez ajouté ou modifié reste inchangé.",
+  "clearExampleDataTitle": "Effacer les données d’exemple ?",
+  "colorPickerCustomButton": "Couleur personnalisée",
+  "colorPickerPresetsButton": "Préréglages",
+  "colorPickerSwatchLabel": "Couleur {index} sur {count}",
+  "@colorPickerSwatchLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "commonAddToGetStartedMessage": "Cliquez sur « + » pour commencer",
+  "commonClearTooltip": "Effacer",
+  "@commonClearTooltip": {
+    "description": "Tooltip and spoken name of the X button that empties a search field."
+  },
+  "commonColorLabel": "Couleur",
+  "commonDismissLabel": "Ignorer",
+  "commonDownloadLabel": "Télécharger",
+  "@commonDownloadLabel": {
+    "description": "Spoken name of the button that downloads an attached file."
+  },
+  "commonEditLabel": "Modifier",
+  "commonKeepEditingButton": "Continuer",
+  "commonLearnMoreTooltip": "Plus d’informations",
+  "commonListJoin": "{first}, {second}",
+  "@commonListJoin": {
+    "description": "Joins two items of a list, or a list so far and one more item.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Mon",
+        "description": "The first item, or the list so far."
+      },
+      "second": {
+        "type": "String",
+        "example": "Wed",
+        "description": "The item added to the list."
+      }
+    }
+  },
+  "commonPrintTooltip": "Imprimer",
+  "@commonPrintTooltip": {
+    "description": "Button that prints the page."
+  },
+  "commonReloadButton": "Actualiser",
+  "commonRemoveLabel": "Enlever",
+  "commonRotatedMessage": "Renouvellement réussi.",
+  "commonSearchHint": "Recherche...",
+  "commonSupportPortalButton": "Portail d’assistance",
+  "@commonSupportPortalButton": {
+    "description": "Button that opens Helium's help website. \"Support Portal\" is the name of that website."
+  },
+  "commonUnexpectedErrorMessage": "Une erreur inattendue est survenue.",
+  "confirmDeleteNamedMessage": "Voulez-vous vraiment supprimer « {name} » ? Cette action est irréversible.",
+  "@confirmDeleteNamedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Lab report",
+        "description": "The item's title."
+      }
+    }
+  },
+  "confirmDeleteNamedWarningMessage": "Voulez-vous vraiment supprimer « {name} » ? {warning} Cette action est irréversible.",
+  "@confirmDeleteNamedWarningMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Lab report",
+        "description": "The item's title."
+      },
+      "warning": {
+        "type": "String",
+        "example": "Its attachments and note will also be deleted.",
+        "description": "A sentence saying what else is deleted."
+      }
+    }
+  },
+  "confirmDeleteTitle": "Confirmer la suppression",
+  "confirmDeleteUnnamedMessage": "Confirmez-vous la suppression de cet élément ? Cette action est irréversible.",
+  "confirmDeleteUnnamedWarningMessage": "Voulez-vous vraiment supprimer cet élément ? {warning} Cette action est irréversible.",
+  "@confirmDeleteUnnamedWarningMessage": {
+    "placeholders": {
+      "warning": {
+        "type": "String",
+        "example": "Its attachments and note will also be deleted.",
+        "description": "A sentence saying what else is deleted."
+      }
+    }
+  },
+  "conflictChangedAtMessage": "{item, select, assignment{Ce devoir a été modifié sur un autre appareil {when}, après que vous l’avez ouvert. Enregistrer vos modifications sur cette version ?} event{Cet événement a été modifié sur un autre appareil {when}, après que vous l’avez ouvert. Enregistrer vos modifications sur cette version ?} class{Ce cours a été modifié sur un autre appareil {when}, après que vous l’avez ouvert. Enregistrer vos modifications sur cette version ?} resource{Cette ressource a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications sur cette version ?} note{Cette note a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications sur cette version ?} other{Cela a été modifié sur un autre appareil {when}, après que vous l’avez ouvert. Enregistrer vos modifications sur cette version ?}}",
+  "@conflictChangedAtMessage": {
+    "description": "Message of the dialog shown when what the user is editing was saved on another device first, with when that device saved it.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class, resource or note."
+      },
+      "when": {
+        "type": "String",
+        "example": "on Tue at 5:42 PM",
+        "description": "When the other device saved it, from a dateTime* message."
+      }
+    }
+  },
+  "conflictChangedElsewhereMessage": "Cela a été changé sur un autre appareil.",
+  "conflictChangedMessage": "{item, select, assignment{Ce devoir a été modifié sur un autre appareil après que vous l’avez ouvert. Voulez-vous enregistrer vos modifications sur cette version ?} event{Cet événement a été modifié sur un autre appareil après que vous l’avez ouvert. Voulez-vous enregistrer vos modifications sur cette version ?} class{Ce cours a été modifié sur un autre appareil après que vous l’avez ouvert. Voulez-vous enregistrer vos modifications sur cette version ?} resource{Cette ressource a été modifiée sur un autre appareil après que vous l’avez ouverte. Voulez-vous enregistrer vos modifications sur cette version ?} note{Cette note a été modifiée sur un autre appareil après que vous l’avez ouverte. Voulez-vous enregistrer vos modifications sur cette version ?} other{Ceci a été modifié sur un autre appareil après que vous l’avez ouvert. Voulez-vous enregistrer vos modifications sur cette version ?}}",
+  "@conflictChangedMessage": {
+    "description": "Message of the dialog shown when what the user is editing was saved on another device first.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class, resource or note."
+      }
+    }
+  },
+  "conflictChangedTitle": "Modifié depuis un autre appareil",
+  "conflictDiscardChangesButton": "Annuler les modifications",
+  "conflictKeepEditingButton": "Continuer",
+  "conflictSaveChangesButton": "Enregistrer les modifications",
+  "connectAllowButton": "Autoriser",
+  "connectDenyButton": "Refuser",
+  "connectInvalidRequestMessage": "Retournez à l’application d’où vous venez et recommencez la connexion.",
+  "connectInvalidRequestTitle": "Le lien ne fonctionne pas",
+  "connectRequestMessage": "{clientName} souhaite accéder à votre compte Helium.",
+  "@connectRequestMessage": {
+    "placeholders": {
+      "clientName": {
+        "type": "String",
+        "example": "Claude",
+        "description": "The name of the app asking for access."
+      }
+    }
+  },
+  "connectReturnMessage": "Retournez à {clientName} pour terminer.",
+  "@connectReturnMessage": {
+    "placeholders": {
+      "clientName": {
+        "type": "String",
+        "example": "Claude",
+        "description": "The name of the app asking for access."
+      }
+    }
+  },
+  "connectReturnUnknownAppMessage": "Retournez à l’application d’où vous venez pour terminer.",
+  "connectReturningMessage": "Retour à {clientName}...",
+  "@connectReturningMessage": {
+    "placeholders": {
+      "clientName": {
+        "type": "String",
+        "example": "Claude",
+        "description": "The name of the app asking for access."
+      }
+    }
+  },
+  "connectReturningUnknownAppMessage": "Vous êtes redirigé vers l’application d’où vous venez...",
+  "connectScopesIntro": "Il pourra :",
+  "@connectScopesIntro": {
+    "description": "Introduces the list of what the other app will be able to do in the user's account."
+  },
+  "connectSwitchAccountButton": "Ce n’est pas vous ?",
+  "@connectSwitchAccountButton": {
+    "description": "Link under the signed-in account's email to sign in with a different account."
+  },
+  "connectTitle": "Connexion à Helium",
+  "connectWarningMessage": "Autorisez cela uniquement si vous connectez {clientName} à Helium vous-même.",
+  "@connectWarningMessage": {
+    "placeholders": {
+      "clientName": {
+        "type": "String",
+        "example": "Claude",
+        "description": "The name of the app asking for access."
+      }
+    }
+  },
+  "copyLinkButton": "Copier",
+  "courseAddTitle": "Ajouter un cours",
+  "courseCancellationsTitle": "Annulations",
+  "@courseCancellationsTitle": {
+    "description": "Title of the dialog listing dates a class doesn't meet, and the button that opens it."
+  },
+  "courseCategoriesTitle": "Catégories",
+  "courseCreatedMessage": "Cours créé.",
+  "courseCreditsLabel": "Crédits",
+  "courseCustomScaleNoAlternativesHint": "Cette échelle personnalisée n’a aucune autre échelle compatible.",
+  "courseDeleteWarning": "Ses devoirs, ses pièces jointes et sa note, ainsi que toutes autres données, seront également supprimés.",
+  "courseDeletedMessage": "Cours supprimé.",
+  "courseDetailsStep": "Détails",
+  "courseEditTitle": "Modifier le cours",
+  "courseExceptionsAddLabel": "Ajouter une date",
+  "courseExceptionsAllMeetings": "Toutes les séances",
+  "courseExceptionsDatesTitle": "Dates",
+  "courseExceptionsEmptyMessage": "Cliquez sur « + » pour ajouter une date",
+  "courseExceptionsGroupCancelledLabel": "Également annulées par « Jours fériés et vacances »",
+  "@courseExceptionsGroupCancelledLabel": {
+    "description": "Heading of dates the class also skips because its term's Holidays & Breaks cancel them. Holidays & Breaks is a feature name."
+  },
+  "courseExceptionsScopeTitle": "Annuler quelles séances ?",
+  "courseGradeScaleSameAsGroupOption": "Idem période ({scale})",
+  "@courseGradeScaleSameAsGroupOption": {
+    "placeholders": {
+      "scale": {
+        "type": "String",
+        "example": "Standard",
+        "description": "The term's grade scale name."
+      }
+    }
+  },
+  "courseGroupAddMenuItem": "Ajouter une période",
+  "@courseGroupAddMenuItem": {
+    "description": "Menu item at the end of the term dropdown's list that creates a new term."
+  },
+  "courseGroupCreatedMessage": "Période créée.",
+  "courseGroupDeleteWarning": "Tout élément de cette période, y compris les cours et leurs devoirs, les pièces jointes, les notes et autres données, sera également supprimé.",
+  "courseGroupDeletedMessage": "Période supprimée.",
+  "courseGroupDialogTitle": "Période",
+  "@courseGroupDialogTitle": {
+    "description": "Title of the dialog for adding or editing a term: the student's classes for a period of time, of any length."
+  },
+  "courseGroupHideLabel": "Masquer les cours et les devoirs de cette période dans le Planning et les Ressources",
+  "courseGroupHolidaysTitle": "Jours fériés et vacances",
+  "@courseGroupHolidaysTitle": {
+    "description": "Title of the dialog listing a term's days off, and the button that opens it. A feature name."
+  },
+  "courseGroupNotFoundMessage": "Période non trouvée.",
+  "courseGroupTitleLabel": "Titre",
+  "courseLocationLabel": "Lieu",
+  "courseOnlineLabel": "En ligne",
+  "courseScaleNoAlternativesHint": "{scale} n’a pas d’autres échelles compatibles.",
+  "@courseScaleNoAlternativesHint": {
+    "placeholders": {
+      "scale": {
+        "type": "String",
+        "example": "Pass/Fail",
+        "description": "The grade scale's name."
+      }
+    }
+  },
+  "courseScheduleEditAction": "Modifier l’horaire du cours",
+  "courseScheduleFromDateLabel": "À partir du {date}",
+  "@courseScheduleFromDateLabel": {
+    "description": "When a schedule has a start date but no end date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sep 4"
+      }
+    }
+  },
+  "courseScheduleNotFoundMessage": "Aucun horaire trouvé pour le cours.",
+  "courseScheduleOpenLinksAction": "Ouvrir les liens",
+  "@courseScheduleOpenLinksAction": {
+    "description": "Action on a class meeting that opens the class's website and resources."
+  },
+  "courseScheduleOpenResourceWebsiteAction": "Ouvrir le site internet de la ressource",
+  "courseScheduleOpenWebsiteAction": "Ouvrir le site web du cours",
+  "courseScheduleRemindersStep": "Rappels d’horaire",
+  "courseScheduleRemindersTitle": "Rappels d’horaire",
+  "courseScheduleSkipClassAction": "Pas de cours ce jour-là",
+  "courseScheduleSkipDayAction": "Passer toutes les séances du {date}",
+  "@courseScheduleSkipDayAction": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sep 4",
+        "description": "The date, without the year."
+      }
+    }
+  },
+  "courseScheduleSkipMeetingAction": "Passer cette séance",
+  "courseScheduleUntilDateLabel": "Jusqu’au {date}",
+  "@courseScheduleUntilDateLabel": {
+    "description": "When a schedule has an end date but no start date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 12"
+      }
+    }
+  },
+  "courseSchedulesTitle": "Horaires",
+  "courseTeacherEmailLabel": "E-mail",
+  "courseTeacherLabel": "Professeur",
+  "courseTitleLabel": "Titre",
+  "courseWebsiteLabel": "Site web",
+  "coursesCategoryCount": "{count, plural, =1{1 catégorie} other{{count} catégories}}",
+  "@coursesCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "coursesCreateGroupFirstMessage": "Créez une période en premier.",
+  "coursesCreditCount": "{credits, plural, =1{{formatted} crédit} other{{formatted} crédits}}",
+  "@coursesCreditCount": {
+    "description": "How many credits a class is worth, on its card.",
+    "placeholders": {
+      "credits": {
+        "type": "num",
+        "example": "3",
+        "description": "The credits, to pick the plural form."
+      },
+      "formatted": {
+        "type": "String",
+        "example": "3",
+        "description": "The credits, written in the user's number format."
+      }
+    }
+  },
+  "coursesGradeScaleTooltip": "Échelle de notation",
+  "coursesNoClassesInGroupTitle": "Pas encore de cours dans la période",
+  "coursesNoClassesTitle": "Pas de cours à montrer",
+  "coursesNoGroupsMessage": "Cliquez sur « Ajouter une période » pour commencer",
+  "coursesNoGroupsTitle": "Vous n’avez pas encore ajouté de périodes",
+  "coursesWeightedGradingTooltip": "Notation pondérée",
+  "coursesWhereToStartButton": "Par où commencer",
+  "@coursesWhereToStartButton": {
+    "description": "Button that opens the Where to Start support article."
+  },
+  "dateTimeAboutDays": "{days, plural, =1{environ un jour} other{environ {days} jours}}",
+  "@dateTimeAboutDays": {
+    "description": "A length of time, rounded to the nearest day.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dateTimeAboutHours": "{hours, plural, =1{environ une heure} other{environ {hours} heures}}",
+  "@dateTimeAboutHours": {
+    "description": "A length of time, rounded to the nearest hour.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "dateTimeAtTime": "à {time}",
+  "@dateTimeAtTime": {
+    "description": "When something happened earlier today. Completes a sentence like \"…changed on another device at 5:42 PM, after you opened it.\"",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "5:42 PM",
+        "description": "The time, in the user's time format."
+      }
+    }
+  },
+  "dateTimeDateRange": "Du {startDate} au {endDate}",
+  "@dateTimeDateRange": {
+    "placeholders": {
+      "startDate": {
+        "type": "String",
+        "example": "Sep 4"
+      },
+      "endDate": {
+        "type": "String",
+        "example": "Dec 12"
+      }
+    }
+  },
+  "dateTimeMinutes": "{minutes, plural, =1{une minute} other{{minutes} minutes}}",
+  "@dateTimeMinutes": {
+    "description": "A length of time, rounded up to the minute.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dateTimeMultiDayRange": "{startDate} • {startTime} à {endDate} • {endTime}",
+  "@dateTimeMultiDayRange": {
+    "description": "When something starts and ends on different days.",
+    "placeholders": {
+      "startDate": {
+        "type": "String",
+        "example": "Sep 4"
+      },
+      "startTime": {
+        "type": "String",
+        "example": "9:00 AM"
+      },
+      "endDate": {
+        "type": "String",
+        "example": "Sep 5"
+      },
+      "endTime": {
+        "type": "String",
+        "example": "5:00 PM"
+      }
+    }
+  },
+  "dateTimeOnDateAtTime": "le {date} à {time}",
+  "@dateTimeOnDateAtTime": {
+    "description": "When something happened more than a week ago. Completes a sentence like \"…changed on another device on Oct 21 at 5:42 PM, after you opened it.\"",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Oct 21",
+        "description": "The date, with the year when it isn't this year."
+      },
+      "time": {
+        "type": "String",
+        "example": "5:42 PM",
+        "description": "The time, in the user's time format."
+      }
+    }
+  },
+  "dateTimeOnWeekdayAtTime": "le {weekday} à {time}",
+  "@dateTimeOnWeekdayAtTime": {
+    "description": "When something happened within the past week. Completes a sentence like \"…changed on another device on Tue at 5:42 PM, after you opened it.\"",
+    "placeholders": {
+      "weekday": {
+        "type": "String",
+        "example": "Tue",
+        "description": "The short weekday name."
+      },
+      "time": {
+        "type": "String",
+        "example": "5:42 PM",
+        "description": "The time, in the user's time format."
+      }
+    }
+  },
+  "discardChangesButton": "Abandonner",
+  "discardChangesMessage": "Vos modifications n’ont pas été enregistrées. Voulez-vous vraiment les abandonner ?",
+  "discardChangesTitle": "Modifications non enregistrées",
+  "dropdownShowOptionsLabel": "Afficher les options",
+  "emptyCardTitle": "Rien à voir ici",
+  "eventAddTitle": "Ajouter un événement",
+  "eventEditTitle": "Modifier l’événement",
+  "externalCalendarCreatedMessage": "Calendrier externe créé.",
+  "externalCalendarDeletedMessage": "Calendrier externe supprimé.",
+  "externalCalendarDialogTitle": "Calendrier externe",
+  "externalCalendarEnabledLabel": "Activé",
+  "@externalCalendarEnabledLabel": {
+    "description": "Label of the switch that turns an external calendar on or off. An adjective: the calendar is enabled."
+  },
+  "externalCalendarNameLabel": "Nom",
+  "externalCalendarNotFoundMessage": "Calendrier externe introuvable.",
+  "externalCalendarUrlLabel": "URL",
+  "@externalCalendarUrlLabel": {
+    "description": "Label of the external calendar's web address field."
+  },
+  "externalCalendarsAddLabel": "Ajouter un calendrier externe",
+  "externalCalendarsEmptyMessage": "Cliquez sur « + » pour ajouter un calendrier externe",
+  "externalCalendarsInfo": "Les calendriers externes vous permettent d’importer d’autres calendriers dans Helium.",
+  "@externalCalendarsInfo": {
+    "description": "Explains the External Calendars settings screen. External Calendars is a feature name."
+  },
+  "externalEventManageAction": "Gérer les calendriers externes",
+  "@externalEventManageAction": {
+    "description": "Action on an external calendar event that opens the External Calendars settings. External Calendars is a feature name."
+  },
+  "externalEventOpenLinkAction": "Ouvrir le lien de l’événement",
+  "feedsAssignmentsLabel": "Devoirs",
+  "feedsClassSchedulesLabel": "Horaires de cours",
+  "@feedsClassSchedulesLabel": {
+    "description": "Name of a calendar feed, sharing a row with its Copy link button. Keep it and the button's text to about 22 characters combined, using a shorter word if needed."
+  },
+  "feedsEnabledLabel": "Liens de calendrier",
+  "@feedsEnabledLabel": {
+    "description": "Label of the switch that turns Feeds on or off. A feature name."
+  },
+  "feedsEventsLabel": "Événements",
+  "feedsEverythingLabel": "Tout",
+  "@feedsEverythingLabel": {
+    "description": "Name of the feed holding all of the user's assignments, class schedules and events in one calendar."
+  },
+  "feedsInfo": "Les Liens de calendrier vous permettent d’utiliser les calendriers d’Helium ailleurs.",
+  "@feedsInfo": {
+    "description": "Explains the Feeds settings screen. Feeds is a feature name."
+  },
+  "feedsLinkCopiedMessage": "Lien de calendrier copié.",
+  "feedsRotateMessage": "Le renouvellement remplace vos liens de calendrier ; les liens actuels cesseront donc de fonctionner et vous devrez vous abonner à nouveau avec les nouveaux.",
+  "feedsRotateTitle": "Renouveler les liens de calendrier",
+  "feedsSecretWarning": "Gardez vos liens de calendrier secrets. Renouvelez-les s’ils ne sont plus privés.",
+  "footerAboutLink": "À propos d’Helium",
+  "footerApiLink": "API",
+  "footerPrivacyLink": "Confidentialité",
+  "@footerPrivacyLink": {
+    "description": "Footer link to the Privacy Policy."
+  },
+  "footerStatusLink": "État du service",
+  "@footerStatusLink": {
+    "description": "Footer link to the page that shows whether Helium is up or having an outage."
+  },
+  "footerSupportLink": "Assistance",
+  "@footerSupportLink": {
+    "description": "Footer link to Helium's help website."
+  },
+  "footerTermsLink": "Conditions d’utilisation",
+  "@footerTermsLink": {
+    "description": "Footer link to the Terms of Service."
+  },
+  "forgotPasswordCheckEmailMessage": "Vérifiez votre e-mail pour obtenir un lien pour réinitialiser votre mot de passe.",
+  "forgotPasswordInstructions": "Saisissez l’adresse e-mail associée à votre compte et nous vous enverrons un lien de réinitialisation de mot de passe.",
+  "forgotPasswordSendButton": "Envoyer le lien de réinitialisation",
+  "forgotPasswordSentDetail": "Si un compte avec un mot de passe existe pour cette adresse, vous recevrez un lien de réinitialisation sous peu.",
+  "forgotPasswordTitle": "Mot de passe oublié",
+  "formConfirmPasswordRequiredError": "Saisissez à nouveau le mot de passe",
+  "formInvalidEmailError": "Veuillez entrer une adresse e-mail valide",
+  "formInvalidUrlError": "Veuillez entrer une URL valide",
+  "formPasswordTooShortError": "Le mot de passe doit contenir au moins 8 caractères",
+  "formPasswordsMismatchError": "Les mots de passe ne correspondent pas",
+  "formRequiredFieldError": "Ce champ est requis",
+  "gettingStartedClassesDescription": "Consultez la section « Cours » pour voir comment vos horaires, catégories, devoirs et Ressources sont liés. Partagez un cours via un lien : vos camarades pourront l’ajouter à leur Planning en un clic.",
+  "@gettingStartedClassesDescription": {
+    "description": "Body of the Getting Started card about classes. \"Classes\" and \"Resources\" are names of tabs in the app (Resources holds textbooks and other materials)."
+  },
+  "gettingStartedClassesTitle": "Organisé par cours",
+  "gettingStartedClearExampleDataButton": "Effacer les données d’exemple",
+  "gettingStartedClearExampleDataFailedMessage": "Échec de la suppression des données d’exemple : {error}",
+  "@gettingStartedClearExampleDataFailedMessage": {
+    "description": "Error shown when clearing the example schedule from the Getting Started dialog fails.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Server error. Please try again later.",
+        "description": "Helium's explanation of what went wrong."
+      }
+    }
+  },
+  "gettingStartedDevicesDescription": "Applications natives pour iOS et Android, et accès web depuis n’importe quel navigateur moderne. Votre agenda et vos notes restent synchronisés quel que soit l’appareil utilisé : ils sont toujours à portée de main.",
+  "gettingStartedDevicesTitle": "Disponible partout",
+  "gettingStartedExploreButton": "Je vais d’abord explorer",
+  "gettingStartedGoToPageLabel": "Aller à la page {page}",
+  "@gettingStartedGoToPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "gettingStartedGradesDescription": "Consultez la section « Notes » pour voir vos résultats par cours, catégorie et période en temps réel. Identifiez vos priorités, repérez les travaux en attente et calculez la note nécessaire pour l’examen final.",
+  "@gettingStartedGradesDescription": {
+    "description": "Body of the Getting Started card about grades. \"Grades\" is the name of a tab; \"the final\" is a class's final exam."
+  },
+  "gettingStartedGradesTitle": "Connaître vos notes",
+  "gettingStartedNextLabel": "Suivant",
+  "@gettingStartedNextLabel": {
+    "description": "Button that shows the next Getting Started card."
+  },
+  "gettingStartedNotesDescription": "Prenez des notes liées à tout élément de votre Planning : résumés de cours, brouillons, etc. Formatez-les comme un document, effectuez des recherches et imprimez-les lorsque vous en avez besoin.",
+  "@gettingStartedNotesDescription": {
+    "description": "Body of the Getting Started card about notes. \"Planner\" is the name of the app's calendar tab."
+  },
+  "gettingStartedNotesTitle": "Notes pour tout",
+  "gettingStartedPlannerDescription": "Passez d’un affichage à l’autre : Mois, Semaine, Jour, Agenda et À faire. Ouvrez pour plus de détails, déplacez pour reprogrammer, filtrez, recherchez, triez : tout ce dont vous avez besoin pour une gestion optimale de votre emploi du temps.",
+  "@gettingStartedPlannerDescription": {
+    "description": "Body of the Getting Started card about the Planner. Month, Week, Day, Agenda and Todos are names of some of the Planner's views."
+  },
+  "gettingStartedPlannerTitle": "Un seul Planning, toutes les vues",
+  "@gettingStartedPlannerTitle": {
+    "description": "Title of the Getting Started card about the Planner tab. \"Planner\" is the name of the app's calendar tab."
+  },
+  "gettingStartedPreviousLabel": "Précédent",
+  "@gettingStartedPreviousLabel": {
+    "description": "Button that shows the previous Getting Started card."
+  },
+  "gettingStartedReadyDescription": "Ce message de bienvenue s’affiche sur tous vos appareils jusqu’à ce que vous effaciez les données d’exemple. En attendant, n’hésitez pas à explorer Helium et à découvrir toutes ses fonctionnalités.",
+  "gettingStartedReadyTitle": "Prêt quand vous l’êtes",
+  "gettingStartedSyncDescription": "Utilisez les calendriers externes pour importer des événements depuis Google, Apple ou d’autres calendriers. Activez les Liens de calendrier pour partager votre planning Helium avec ces autres applications.",
+  "@gettingStartedSyncDescription": {
+    "description": "Body of the Getting Started card about calendar sync. \"External Calendars\" and \"Feeds\" are names of settings in the app; Google and Apple are the calendar providers."
+  },
+  "gettingStartedSyncTitle": "Synchroniser avec d’autres calendriers",
+  "gettingStartedWelcomeDescription": "Nous avons préchargé votre compte avec des données d’exemple pour que vous puissiez voir Helium en action. Prenez le temps d’explorer : cliquez pour découvrir toutes les possibilités.",
+  "@gettingStartedWelcomeDescription": {
+    "description": "Body of the first Getting Started card, under \"Welcome to Helium!\". \"Click through\" means paging through the dialog's cards."
+  },
+  "gettingStartedWelcomeTitle": "Bienvenue sur Helium !",
+  "googleAccountContinueButton": "Continuer en tant que {name}",
+  "@googleAccountContinueButton": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Alex Smith",
+        "description": "The Google account's name, or its email address when it has no name."
+      }
+    }
+  },
+  "googleAccountUseDifferentButton": "Ce n’est pas vous ? Utilisez un autre compte",
+  "gradeCalculatorAssignmentAboveTargetMessage": "Vous atteindrez {target} dans ce cours même avec {score} à « {assignment} ».",
+  "@gradeCalculatorAssignmentAboveTargetMessage": {
+    "placeholders": {
+      "target": {
+        "type": "String",
+        "example": "90%",
+        "description": "The class grade the student wants."
+      },
+      "score": {
+        "type": "String",
+        "example": "0%",
+        "description": "Zero, as a percentage."
+      },
+      "assignment": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's title."
+      }
+    }
+  },
+  "gradeCalculatorAssignmentAchievableMessage": "Vous devez obtenir {score} à « {assignment} » pour atteindre {target} dans ce cours.",
+  "@gradeCalculatorAssignmentAchievableMessage": {
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85% (17 / 20 points)",
+        "description": "The needed score, with its points when the assignment isn't out of 100."
+      },
+      "assignment": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's title."
+      },
+      "target": {
+        "type": "String",
+        "example": "90%",
+        "description": "The class grade the student wants."
+      }
+    }
+  },
+  "gradeCalculatorAssignmentLabel": "Devoir",
+  "gradeCalculatorAssignmentOption": "{title} ({points} pts)",
+  "@gradeCalculatorAssignmentOption": {
+    "description": "An assignment in the dropdown, with its points possible (pts is short for points).",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's title."
+      },
+      "points": {
+        "type": "String",
+        "example": "20",
+        "description": "The assignment's points possible."
+      }
+    }
+  },
+  "gradeCalculatorAssignmentUnachievableMessage": "Il faudrait obtenir {score} à « {assignment} » pour atteindre {target} dans ce cours.",
+  "@gradeCalculatorAssignmentUnachievableMessage": {
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85% (17 / 20 points)",
+        "description": "The needed score, with its points when the assignment isn't out of 100."
+      },
+      "assignment": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's title."
+      },
+      "target": {
+        "type": "String",
+        "example": "90%",
+        "description": "The class grade the student wants."
+      }
+    }
+  },
+  "gradeCalculatorBandWithLetter": "{letter} ({minGrade})",
+  "@gradeCalculatorBandWithLetter": {
+    "description": "A grade band: its letter and lowest percent, such as A (90%+).",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "A",
+        "description": "The band's letter grade."
+      },
+      "minGrade": {
+        "type": "String",
+        "example": "90%+",
+        "description": "The band's lowest percent."
+      }
+    }
+  },
+  "gradeCalculatorBandWithPoint": "{minGrade} ({points})",
+  "@gradeCalculatorBandWithPoint": {
+    "description": "A grade band without a letter: its lowest percent and grade point, such as 90%+ (4.0).",
+    "placeholders": {
+      "minGrade": {
+        "type": "String",
+        "example": "90%+",
+        "description": "The band's lowest percent."
+      },
+      "points": {
+        "type": "String",
+        "example": "4.0",
+        "description": "The band's grade point."
+      }
+    }
+  },
+  "gradeCalculatorCalculateButton": "Calculer",
+  "gradeCalculatorCalculateForLabel": "Calculer pour",
+  "@gradeCalculatorCalculateForLabel": {
+    "description": "Label before the choice of calculating for a class grade or a term GPA."
+  },
+  "gradeCalculatorCategoryAboveTargetMessage": "Vous atteindrez {target} dans ce cours même avec {score} à « {category} ».",
+  "@gradeCalculatorCategoryAboveTargetMessage": {
+    "placeholders": {
+      "target": {
+        "type": "String",
+        "example": "90%",
+        "description": "The class grade the student wants."
+      },
+      "score": {
+        "type": "String",
+        "example": "0%",
+        "description": "Zero, as a percentage."
+      },
+      "category": {
+        "type": "String",
+        "example": "Exams",
+        "description": "The category's title."
+      }
+    }
+  },
+  "gradeCalculatorCategoryAchievableMessage": "Vous devez obtenir {score} à « {category} » pour atteindre {target} dans ce cours.",
+  "@gradeCalculatorCategoryAchievableMessage": {
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85%",
+        "description": "The grade needed."
+      },
+      "category": {
+        "type": "String",
+        "example": "Exams",
+        "description": "The category's title."
+      },
+      "target": {
+        "type": "String",
+        "example": "90%",
+        "description": "The class grade the student wants."
+      }
+    }
+  },
+  "gradeCalculatorCategoryLabel": "Catégorie",
+  "gradeCalculatorCategoryUnachievableMessage": "Il faudrait obtenir {score} à « {category} » pour atteindre {target} dans ce cours.",
+  "@gradeCalculatorCategoryUnachievableMessage": {
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85%",
+        "description": "The grade needed."
+      },
+      "category": {
+        "type": "String",
+        "example": "Exams",
+        "description": "The category's title."
+      },
+      "target": {
+        "type": "String",
+        "example": "90%",
+        "description": "The class grade the student wants."
+      }
+    }
+  },
+  "gradeCalculatorClassGradeOption": "Note du cours",
+  "gradeCalculatorComeBackLaterTitle": "Veuillez revenir plus tard",
+  "gradeCalculatorDesiredGpaLabel": "Moyenne souhaitée pour la période",
+  "gradeCalculatorDesiredGradeLabel": "Note du cours désirée (%)",
+  "gradeCalculatorGpaAboveTargetMessage": "Vous atteindrez une moyenne de {gpa} pour la période même avec {score} à « {item} ».",
+  "@gradeCalculatorGpaAboveTargetMessage": {
+    "placeholders": {
+      "gpa": {
+        "type": "String",
+        "example": "3.4",
+        "description": "The target term GPA."
+      },
+      "score": {
+        "type": "String",
+        "example": "0%",
+        "description": "Zero, as a percentage."
+      },
+      "item": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's or category's title."
+      }
+    }
+  },
+  "gradeCalculatorGpaAchievableMessage": "Vous devez obtenir {score} à « {item} » pour atteindre {band} dans ce cours, pour une moyenne de {gpa} pour la période.",
+  "@gradeCalculatorGpaAchievableMessage": {
+    "description": "Grade Calculator result when a score on the assignment or category reaches the target GPA.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85% (17 / 20 points)",
+        "description": "The needed score, with its points when the assignment isn't out of 100."
+      },
+      "item": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's or category's title."
+      },
+      "band": {
+        "type": "String",
+        "example": "B+ (87%+)",
+        "description": "The grade band to reach: its letter and lowest percent."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.33",
+        "description": "The term GPA that band gives this class."
+      }
+    }
+  },
+  "gradeCalculatorGpaNeedsCreditsHint": "Ajoutez des crédits à ce cours pour utiliser la moyenne.",
+  "gradeCalculatorGpaUnachievableMessage": "Il faudrait obtenir {score} à « {item} » pour atteindre {band} dans ce cours, pour une moyenne de {gpa} pour la période.",
+  "@gradeCalculatorGpaUnachievableMessage": {
+    "description": "Grade Calculator result when the score needed for the target GPA isn't possible.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85% (17 / 20 points)",
+        "description": "The needed score, with its points when the assignment isn't out of 100."
+      },
+      "item": {
+        "type": "String",
+        "example": "Essay 7",
+        "description": "The assignment's or category's title."
+      },
+      "band": {
+        "type": "String",
+        "example": "B+ (87%+)",
+        "description": "The grade band to reach: its letter and lowest percent."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.33",
+        "description": "The term GPA that band gives this class."
+      }
+    }
+  },
+  "gradeCalculatorGpaUnreachableMessage": "Même {band} dans ce cours ne peut pas faire passer votre moyenne de la période à {gpa}.",
+  "@gradeCalculatorGpaUnreachableMessage": {
+    "placeholders": {
+      "band": {
+        "type": "String",
+        "example": "A (93%+)",
+        "description": "The highest grade band: its letter and lowest percent."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.8",
+        "description": "The target term GPA."
+      }
+    }
+  },
+  "gradeCalculatorInvalidGpaError": "Saisissez une moyenne valide comprise entre {min} et {max}",
+  "@gradeCalculatorInvalidGpaError": {
+    "placeholders": {
+      "min": {
+        "type": "String",
+        "example": "0.0",
+        "description": "The scale's lowest grade point."
+      },
+      "max": {
+        "type": "String",
+        "example": "4.0",
+        "description": "The scale's highest grade point."
+      }
+    }
+  },
+  "gradeCalculatorInvalidGradeError": "Entrez une note valide entre 0 et 100",
+  "gradeCalculatorNeedsLastUngradedMessage": "Revenez consulter cette page lorsqu’il ne restera plus qu’un dernier devoir non noté dans une catégorie.",
+  "gradeCalculatorNeedsUngradedMessage": "Revenez consulter cette page lorsqu’un devoir non noté sera disponible pour ce cours.",
+  "gradeCalculatorNoWeightMessage": "La catégorie sélectionnée n’a pas de poids, nous ne pouvons donc pas vous aider à faire des prédictions précises.",
+  "gradeCalculatorPointsOfLabel": "{needed} / {possible} points",
+  "@gradeCalculatorPointsOfLabel": {
+    "placeholders": {
+      "needed": {
+        "type": "String",
+        "example": "17",
+        "description": "The points needed."
+      },
+      "possible": {
+        "type": "String",
+        "example": "20",
+        "description": "The points possible."
+      }
+    }
+  },
+  "gradeCalculatorScoreWithPoints": "{score} ({points})",
+  "@gradeCalculatorScoreWithPoints": {
+    "description": "A needed score and the points it means, such as 85% (17 / 20 points).",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "85%",
+        "description": "The grade needed."
+      },
+      "points": {
+        "type": "String",
+        "example": "17 / 20 points",
+        "description": "The points that grade means."
+      }
+    }
+  },
+  "gradeCalculatorSelectAssignmentError": "Sélectionnez un devoir",
+  "gradeCalculatorSelectCategoryError": "Sélectionnez une catégorie",
+  "gradeCalculatorTermGpaOption": "Moyenne de la période",
+  "gradeCalculatorThisCategoryFallback": "cette catégorie",
+  "@gradeCalculatorThisCategoryFallback": {
+    "description": "Stands in for a category's name when it can't be found, inside a sentence about the category."
+  },
+  "gradeCalculatorTitle": "Calculateur de notes",
+  "@gradeCalculatorTitle": {
+    "description": "Title of the Grade Calculator dialog. Grade Calculator is a feature name. Keep it to 21 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "gradeCalculatorWhatCouldIGetTab": "Quelle note ?",
+  "@gradeCalculatorWhatCouldIGetTab": {
+    "description": "Grade Calculator tab that projects the grade from hypothetical scores."
+  },
+  "gradeCalculatorWhatDoINeedTab": "Que me faut-il ?",
+  "@gradeCalculatorWhatDoINeedTab": {
+    "description": "Grade Calculator tab that works out the score needed for a target."
+  },
+  "gradeNotAvailableLabel": "N/D",
+  "@gradeNotAvailableLabel": {
+    "description": "Shown in place of a grade or weight that doesn't exist yet. A short abbreviation for \"not available\"."
+  },
+  "gradePointLetterAndPointTooltip": "Note en lettres et point de note",
+  "gradePointLetterTooltip": "Note en lettre",
+  "gradePointPointTooltip": "Points de note",
+  "gradePointValueLabel": "{gradePoint} pts",
+  "@gradePointValueLabel": {
+    "description": "A grade point, as shown beside a class's grade. GP abbreviates grade point.",
+    "placeholders": {
+      "gradePoint": {
+        "type": "String",
+        "example": "3.30"
+      }
+    }
+  },
+  "gradeProjectionAllCaughtUpMessage": "Revenez consulter cette page lorsque vous aurez des travaux non notés pour utiliser cette fonctionnalité.",
+  "gradeProjectionAllCaughtUpTitle": "Vous êtes à jour",
+  "gradeProjectionGpaLetterStatus": "{changes, select, changed{Prévision : {letter} dans ce cours, moyenne {gpa} ({change})} other{Prévision : {letter} dans ce cours, moyenne {gpa}}}",
+  "@gradeProjectionGpaLetterStatus": {
+    "description": "The class's projected letter grade and the projected term GPA, with how much it changes when it changes.",
+    "placeholders": {
+      "changes": {
+        "type": "String",
+        "example": "changed",
+        "description": "changed when the GPA changes, otherwise none."
+      },
+      "letter": {
+        "type": "String",
+        "example": "B+",
+        "description": "The projected letter grade in this class, from its grade scale."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The projected term GPA."
+      },
+      "change": {
+        "type": "String",
+        "example": "+0.1",
+        "description": "The signed change in the term GPA."
+      }
+    }
+  },
+  "gradeProjectionGpaLetterWithAllStatus": "{changes, select, both{Prévision : {letter} dans ce cours, moyenne {gpa} ({change}) • Cumul {allGpa} ({allChange})} term{Prévision : {letter} dans ce cours, moyenne {gpa} ({change}) • Cumul {allGpa}} all{Prévision : {letter} dans ce cours, moyenne {gpa} • Cumul {allGpa} ({allChange})} other{Prévision : {letter} dans ce cours, moyenne {gpa} • Cumul {allGpa}}}",
+  "@gradeProjectionGpaLetterWithAllStatus": {
+    "description": "The class's projected letter grade and the projected term GPA and the GPA across all terms (All), each with how much it changes when it changes.",
+    "placeholders": {
+      "changes": {
+        "type": "String",
+        "example": "both",
+        "description": "Which GPAs change: both, term, all, or none."
+      },
+      "letter": {
+        "type": "String",
+        "example": "B+",
+        "description": "The projected letter grade in this class, from its grade scale."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The projected term GPA."
+      },
+      "change": {
+        "type": "String",
+        "example": "+0.1",
+        "description": "The signed change in the term GPA."
+      },
+      "allGpa": {
+        "type": "String",
+        "example": "3.5",
+        "description": "The projected GPA across all terms."
+      },
+      "allChange": {
+        "type": "String",
+        "example": "+0.1",
+        "description": "The signed change in the GPA across all terms."
+      }
+    }
+  },
+  "gradeProjectionGpaStatus": "{changes, select, changed{Moyenne projetée : {gpa} ({change})} other{Moyenne projetée : {gpa}}}",
+  "@gradeProjectionGpaStatus": {
+    "description": "The projected term GPA, with how much it changes when it changes.",
+    "placeholders": {
+      "changes": {
+        "type": "String",
+        "example": "changed",
+        "description": "changed when the GPA changes, otherwise none."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The projected term GPA."
+      },
+      "change": {
+        "type": "String",
+        "example": "+0.1",
+        "description": "The signed change in the term GPA."
+      }
+    }
+  },
+  "gradeProjectionGpaWithAllStatus": "{changes, select, both{Moyenne projetée : {gpa} ({change}) • Cumul {allGpa} ({allChange})} term{Moyenne projetée : {gpa} ({change}) • Cumul {allGpa}} all{Moyenne projetée : {gpa} • Cumul {allGpa} ({allChange})} other{Moyenne projetée : {gpa} • Cumul {allGpa}}}",
+  "@gradeProjectionGpaWithAllStatus": {
+    "description": "The projected term GPA and the GPA across all terms (All), each with how much it changes when it changes.",
+    "placeholders": {
+      "changes": {
+        "type": "String",
+        "example": "both",
+        "description": "Which GPAs change: both, term, all, or none."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The projected term GPA."
+      },
+      "change": {
+        "type": "String",
+        "example": "+0.1",
+        "description": "The signed change in the term GPA."
+      },
+      "allGpa": {
+        "type": "String",
+        "example": "3.5",
+        "description": "The projected GPA across all terms."
+      },
+      "allChange": {
+        "type": "String",
+        "example": "+0.1",
+        "description": "The signed change in the GPA across all terms."
+      }
+    }
+  },
+  "gradeProjectionGradeStatus": "Note projetée : {grade}",
+  "@gradeProjectionGradeStatus": {
+    "placeholders": {
+      "grade": {
+        "type": "String",
+        "example": "91.5%",
+        "description": "The projected class grade."
+      }
+    }
+  },
+  "gradeProjectionNeedsAssignmentsMessage": "Revenez quand ce cours aura des devoirs.",
+  "gradeProjectionResetButton": "Réinitialiser",
+  "gradeScale15Pass50": "1.0-5.0 (réussite à 50%)",
+  "@gradeScale15Pass50": {
+    "description": "Grade scale name: the 1.0 to 5.0 scale where 50% is a passing grade. Keep the numbers as written."
+  },
+  "gradeScale15Pass75": "1.0-5.0 (réussite à 75%)",
+  "@gradeScale15Pass75": {
+    "description": "Grade scale name: the 1.0 to 5.0 scale where 75% is a passing grade. Keep the numbers as written."
+  },
+  "gradeScale40PlusMinus": "4.0 avec +/-",
+  "@gradeScale40PlusMinus": {
+    "description": "Grade scale name: the 4.0 grade point scale with plus and minus letter grades. Keep the numbers as written."
+  },
+  "gradeScale433PlusMinus": "4.33 avec +/-",
+  "@gradeScale433PlusMinus": {
+    "description": "Grade scale name: the 4.33 grade point scale with plus and minus letter grades. Keep the numbers as written."
+  },
+  "gradeScaleCustom": "Personnalisée",
+  "@gradeScaleCustom": {
+    "description": "Grade scale choice for a scale the student defines."
+  },
+  "gradeScaleDialogTitle": "Échelle de notation {scale}",
+  "@gradeScaleDialogTitle": {
+    "placeholders": {
+      "scale": {
+        "type": "String",
+        "example": "Standard",
+        "description": "The grade scale's name."
+      }
+    }
+  },
+  "gradeScaleFieldLabel": "Échelle de notation",
+  "gradeScaleGradeColumn": "Note",
+  "@gradeScaleGradeColumn": {
+    "description": "Grade scale column: the lowest percent for each band. Keep it to 10 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "gradeScaleLetterColumn": "Lettre",
+  "@gradeScaleLetterColumn": {
+    "description": "Grade scale column: the letter grade for each band."
+  },
+  "gradeScaleLetterRange": "{highest} à {lowest}",
+  "@gradeScaleLetterRange": {
+    "description": "The range of a grade scale's letters, such as A+ to F.",
+    "placeholders": {
+      "highest": {
+        "type": "String",
+        "example": "A+",
+        "description": "The scale's highest letter."
+      },
+      "lowest": {
+        "type": "String",
+        "example": "F",
+        "description": "The scale's lowest letter."
+      }
+    }
+  },
+  "gradeScaleNone": "Pourcentages seulement",
+  "@gradeScaleNone": {
+    "description": "Grade scale choice that shows grades as percentages only, with no letter grades or grade points."
+  },
+  "gradeScalePointsColumn": "Points",
+  "@gradeScalePointsColumn": {
+    "description": "Grade scale column: the grade points for each band."
+  },
+  "gradeScaleTopBand": "Note maximale : {minGrade} = {points}",
+  "@gradeScaleTopBand": {
+    "description": "Summary of a grade scale's top band: its lowest percent and grade points.",
+    "placeholders": {
+      "minGrade": {
+        "type": "String",
+        "example": "93%",
+        "description": "The band's lowest grade."
+      },
+      "points": {
+        "type": "String",
+        "example": "4.0",
+        "description": "The band's grade points."
+      }
+    }
+  },
+  "gradeScaleTopBandWithLetter": "Note maximale : {letter} à {minGrade} = {points}",
+  "@gradeScaleTopBandWithLetter": {
+    "description": "Summary of a grade scale's top band: its letter, lowest percent and grade points.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "A",
+        "description": "The band's letter grade."
+      },
+      "minGrade": {
+        "type": "String",
+        "example": "93%",
+        "description": "The band's lowest grade."
+      },
+      "points": {
+        "type": "String",
+        "example": "4.0",
+        "description": "The band's grade points."
+      }
+    }
+  },
+  "gradeScaleViewLabel": "Afficher l’échelle de notation",
+  "gradeTrendAllSeries": "Cumul",
+  "@gradeTrendAllSeries": {
+    "description": "Legend name of the line for the GPA across all terms (All GPA)."
+  },
+  "gradeTrendNoTitleFallback": "Pas de titre de devoir",
+  "gradeTrendOverallPoint": "Globale • {grade}",
+  "@gradeTrendOverallPoint": {
+    "placeholders": {
+      "grade": {
+        "type": "String",
+        "example": "91.5%",
+        "description": "The class grade at this point."
+      }
+    },
+    "description": "Grade-trend tooltip: the class grade at this point."
+  },
+  "gradeTrendOverallSeries": "Globale",
+  "@gradeTrendOverallSeries": {
+    "description": "Legend name of the overall grade line. The legend is narrow on phones: keep it short."
+  },
+  "gradeTrendTermGpaPoint": "Moyenne de la période • {gpa}",
+  "@gradeTrendTermGpaPoint": {
+    "placeholders": {
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The term GPA at this point."
+      }
+    },
+    "description": "Grade-trend tooltip: the term GPA at this point."
+  },
+  "gradeTrendTermGpaSeries": "Moyenne",
+  "@gradeTrendTermGpaSeries": {
+    "description": "Legend name of the term GPA line. The legend is narrow on phones: keep it short."
+  },
+  "gradesAllGpaSummary": "Cumul {gpa}",
+  "@gradesAllGpaSummary": {
+    "description": "The GPA across all terms (All GPA).",
+    "placeholders": {
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The GPA across all terms."
+      }
+    }
+  },
+  "gradesAllPassingMessage": "Tous les cours sont réussis !",
+  "gradesAtRiskBadge": "À risque",
+  "@gradesAtRiskBadge": {
+    "description": "Badge on a class whose grade is below the at-risk threshold."
+  },
+  "gradesAtRiskTitle": "Cours à risque",
+  "gradesAtRiskZoneLabel": "À risque",
+  "@gradesAtRiskZoneLabel": {
+    "description": "Label of the shaded band on the grade graph below the at-risk threshold."
+  },
+  "gradesAutoAdjustOption": "Ajuster automatiquement à la plage de notes",
+  "gradesAverageColumn": "Moyenne",
+  "gradesBelowThresholdLabel": "inférieur à {threshold}%",
+  "@gradesBelowThresholdLabel": {
+    "description": "Under the count of at-risk classes: their grade is below the at-risk threshold.",
+    "placeholders": {
+      "threshold": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesCategoryColumn": "Catégorie",
+  "gradesClassesWithoutCreditsHint": "{count, plural, =1{Un cours sans crédits n’est pas comptabilisé.} other{{count} cours sans crédits ne sont pas comptabilisés.}}",
+  "@gradesClassesWithoutCreditsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesCollapseLabel": "Réduire",
+  "gradesContributionColumn": "Contribution",
+  "@gradesContributionColumn": {
+    "description": "Column for how much the category adds to the class grade."
+  },
+  "gradesEntireTermTitle": "Période entière",
+  "gradesExpandLabel": "Agrandir",
+  "gradesGpaAcrossTermsTitle": "Moyenne sur l’ensemble des périodes",
+  "gradesGpaMenuTitle": "Moyenne",
+  "gradesGradeCalculatorTooltip": "Calculateur de notes",
+  "@gradesGradeCalculatorTooltip": {
+    "description": "Grade Calculator is a feature name."
+  },
+  "gradesGradePreferencesOption": "Préférences de note",
+  "gradesGradeTrendTitle": "Tendances des notes",
+  "gradesGradedColumn": "Notés",
+  "@gradesGradedColumn": {
+    "description": "Column for how many of the category's assignments are graded. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "gradesGradedCount": "{count, plural, =1{1 noté} other{{count} notés}}",
+  "@gradesGradedCount": {
+    "description": "How many of the class's assignments are graded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesGradedOfTotal": "{graded} sur {total}",
+  "@gradesGradedOfTotal": {
+    "placeholders": {
+      "graded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    },
+    "description": "How many of the category's assignments are graded, in the Graded column."
+  },
+  "gradesGraphErrorMessage": "Une erreur inconnue s’est produite lors du chargement du graphique",
+  "gradesGraphSettingsLabel": "Paramètres du graphique",
+  "gradesHideLegendOption": "Masquer la légende",
+  "gradesNoClassesInTermTitle": "Pas encore de cours dans la période",
+  "gradesNoClassesMessage": "Rendez-vous dans la section « Cours » pour commencer.",
+  "@gradesNoClassesMessage": {
+    "description": "\"Classes\" is the name of the Classes tab."
+  },
+  "gradesNoGradesMessage": "Notez un devoir sur le Planning et votre tendance apparaît ici.",
+  "gradesNoGradesTitle": "Pas encore de notes",
+  "gradesNotCountedMessage": "{count, plural, =1{1 devoir noté n’est pas pris en compte dans cette note} other{{count} devoirs notés ne sont pas pris en compte dans cette note}}",
+  "@gradesNotCountedMessage": {
+    "description": "Under a class's grade, when graded assignments are in a category with no weight in a class with weighted grading. Tapping it shows them on the Planner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesOverallGradeTitle": "Note globale",
+  "gradesPaceAhead": "En avance",
+  "@gradesPaceAhead": {
+    "description": "Pace status: work done is ahead of the time passed in the term."
+  },
+  "gradesPaceAllDone": "Terminé",
+  "@gradesPaceAllDone": {
+    "description": "Pace status when all work and the term are complete."
+  },
+  "gradesPaceBehind": "En retard",
+  "@gradesPaceBehind": {
+    "description": "Pace status: work done is behind the time passed in the term."
+  },
+  "gradesPaceOnTrack": "En bonne voie",
+  "@gradesPaceOnTrack": {
+    "description": "Pace status: work done keeps up with the time passed in the term."
+  },
+  "gradesPaceTimeLabel": "Temps",
+  "@gradesPaceTimeLabel": {
+    "description": "Label of the bar for how much of the term has passed."
+  },
+  "gradesPaceWarmingUp": "Échauffement",
+  "@gradesPaceWarmingUp": {
+    "description": "Pace status before there's enough work to compare against the term's progress."
+  },
+  "gradesPaceWorkLabel": "Travail",
+  "@gradesPaceWorkLabel": {
+    "description": "Label of the bar for how much of the term's work is done."
+  },
+  "gradesPendingImpactTitle": "Impact à venir",
+  "@gradesPendingImpactTitle": {
+    "description": "Title of the Grades card showing the ungraded assignment that could change the grade most. Must fit on one line: keep it to 14 characters or fewer, using a common abbreviation ending in a period if needed."
+  },
+  "gradesPriorCreditsHint": "{credits, plural, =1{Le cumul inclut {formatted} crédit antérieur avec une moyenne de {gpa}.} other{Le cumul inclut {formatted} crédits antérieurs avec une moyenne de {gpa}.}}",
+  "@gradesPriorCreditsHint": {
+    "description": "All is the GPA across all terms.",
+    "placeholders": {
+      "credits": {
+        "type": "num"
+      },
+      "formatted": {
+        "type": "String",
+        "example": "12.5",
+        "description": "{credits}, written in the user's number format."
+      },
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The prior credits' GPA."
+      }
+    }
+  },
+  "gradesPriorCreditsPoint": "Antérieur",
+  "@gradesPriorCreditsPoint": {
+    "description": "Point on the GPA Across Terms graph for credits from before using Helium."
+  },
+  "gradesProgressPaceTitle": "Progrès et rythme",
+  "gradesScaleDiffersHint": "L’échelle de notation de cette période diffère de celle de votre période la plus récente ; par conséquent, cette période n’est pas prise en compte dans le calcul de votre moyenne sur l’ensemble des périodes.",
+  "gradesShowGpaDetailsTooltip": "Afficher les détails de la moyenne",
+  "gradesShowNotCountedTooltip": "Afficher ces devoirs",
+  "gradesTermGpaSummary": "Moyenne {gpa}",
+  "@gradesTermGpaSummary": {
+    "description": "The selected term's GPA.",
+    "placeholders": {
+      "gpa": {
+        "type": "String",
+        "example": "3.6",
+        "description": "The selected term's GPA."
+      }
+    }
+  },
+  "gradesUngradedLabel": "sans note",
+  "@gradesUngradedLabel": {
+    "description": "Under the count of ungraded assignments, which is shown separately above it. Keep it to 18 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "gradesUngradedInClassLabel": "{count} dans {className}",
+  "@gradesUngradedInClassLabel": {
+    "description": "How many of the ungraded assignments are in the class they affect most.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String",
+        "example": "Intro to Psychology",
+        "description": "The class's title."
+      }
+    }
+  },
+  "importExportCalendarAssignmentsOption": "Devoirs",
+  "importExportCalendarClassSchedulesOption": "Horaires de cours",
+  "importExportCalendarEventsOption": "Événements",
+  "importExportCalendarEverythingOption": "Tout",
+  "@importExportCalendarEverythingOption": {
+    "description": "Export option: one calendar file with all assignments, class schedules and events."
+  },
+  "importExportCalendarHeader": "Calendrier (.ics)",
+  "@importExportCalendarHeader": {
+    "description": "Heading in the export picker above the calendar file options (.ics is the file type)."
+  },
+  "importExportChooseButton": "Choisir",
+  "importExportCreateClassOption": "Créer un nouveau cours",
+  "importExportCreateCourseGroupsOption": "Créer de nouvelles périodes",
+  "importExportDestinationHint": "Sélectionnez une destination",
+  "importExportDestinationLabel": "Importer dans",
+  "importExportDownloadedMessage": "« {filename} » téléchargé.",
+  "@importExportDownloadedMessage": {
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "Helium_backup.json",
+        "description": "The exported file's name."
+      }
+    }
+  },
+  "importExportExampleDescription": "Restaurez les données d’exemple pour explorer Helium",
+  "importExportExampleFailedMessage": "Échec de l’importation des données d’exemple.",
+  "importExportExampleImportedMessage": "Données d’exemple réimportées.",
+  "importExportExampleTitle": "Données d’exemple",
+  "importExportExportAsLabel": "Exporter en tant que",
+  "importExportExportButton": "Exporter",
+  "importExportExportDescription": "Exportez vos données vers un fichier Helium (sans pièces jointes) ou un fichier calendrier",
+  "importExportExportFailedMessage": "L’exportation a échoué.",
+  "importExportExportTitle": "Exporter",
+  "importExportFailedMessage": "Échec de l’importation.",
+  "importExportFileFailedMessage": "Impossible d’importer le fichier.",
+  "importExportHeliumFileOption": "Fichier Helium (copie de sauvegarde)",
+  "importExportImportAsEventsOption": "Importer en tant qu’événements",
+  "importExportImportButton": "Importer",
+  "importExportImportCompleteMessage": "Importation terminée.",
+  "importExportImportDescription": "Importer un fichier",
+  "importExportImportTitle": "Importer",
+  "importExportImportedAssignments": "{count, plural, =1{1 devoir} other{{count} devoirs}}",
+  "@importExportImportedAssignments": {
+    "description": "How many assignments an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedCategories": "{count, plural, =1{1 catégorie} other{{count} catégories}}",
+  "@importExportImportedCategories": {
+    "description": "How many assignment categories an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedClasses": "{count, plural, =1{1 cours} other{{count} cours}}",
+  "@importExportImportedClasses": {
+    "description": "How many classes an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedEvents": "{count, plural, =1{1 événement} other{{count} événements}}",
+  "@importExportImportedEvents": {
+    "description": "How many events an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedExternalCalendars": "{count, plural, =1{1 calendrier externe} other{{count} calendriers externes}}",
+  "@importExportImportedExternalCalendars": {
+    "description": "How many external calendars an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedMessage": "Importé : {items}.",
+  "@importExportImportedMessage": {
+    "description": "Confirmation after an import. {items} lists what was imported, such as \"3 classes, 12 assignments\".",
+    "placeholders": {
+      "items": {
+        "type": "String",
+        "example": "3 classes, 12 assignments",
+        "description": "What was imported, as a list."
+      }
+    }
+  },
+  "importExportImportedNotes": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@importExportImportedNotes": {
+    "description": "How many notes an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedReminders": "{count, plural, =1{1 rappel} other{{count} rappels}}",
+  "@importExportImportedReminders": {
+    "description": "How many reminders an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportImportedResources": "{count, plural, =1{1 ressource} other{{count} ressources}}",
+  "@importExportImportedResources": {
+    "description": "How many resources an import added. Joined with the others into the import summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importExportInfo": "Sauvegardez, restaurez ou importez des données à partir d’un outil automatisé ou d’un horaire partagé.",
+  "importExportInvalidCalendarError": "Cela ne ressemble pas à un fichier de calendrier valide.",
+  "importExportInvalidHeliumFileError": "Cela ne ressemble pas à un fichier d’exportation Helium.",
+  "importExportInvalidJsonError": "Ce fichier n’est pas un JSON valide.",
+  "importExportLoadClassesFailedMessage": "Impossible de charger vos cours.",
+  "importExportNoFileSelectedLabel": "Aucun fichier",
+  "@importExportNoFileSelectedLabel": {
+    "description": "Shown in the import file field until a file is chosen. Keep it to 20 characters or fewer."
+  },
+  "importExportNothingExportedMessage": "Aucune exportation.",
+  "importExportNothingToImportMessage": "Rien à importer depuis ce fichier.",
+  "importExportReimportExampleButton": "Réimporter les données d’exemple",
+  "importExportSharedFileOption": "Copie à partager (sans données sensibles)",
+  "@importExportSharedFileOption": {
+    "description": "Export menu item, below the full backup option. Keep it to 42 characters or fewer."
+  },
+  "linkedNoteBothChangedAtDeleteMessage": "{item, select, assignment{Ce devoir et sa note ont été modifiés sur un autre appareil après que vous l’avez ouvert, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications et supprimer la note ?} event{Cet événement et sa note ont été modifiés sur un autre appareil après que vous l’avez ouvert, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications et supprimer la note ?} class{Ce cours et sa note ont été modifiés sur un autre appareil après que vous l’avez ouvert, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications et supprimer la note ?} resource{Cette ressource et sa note ont été modifiées sur un autre appareil après que vous l’avez ouverte, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications et supprimer la note ?} other{Cet élément et sa note ont été modifiés sur un autre appareil après que vous l’avez ouvert, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications et supprimer la note ?}}",
+  "@linkedNoteBothChangedAtDeleteMessage": {
+    "description": "Shown when both the item and its note changed on another device and the user cleared the note to delete it, with when that device last saved.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      },
+      "when": {
+        "type": "String",
+        "example": "on Tue at 5:42 PM",
+        "description": "When the other device saved it, from a dateTime* message."
+      }
+    }
+  },
+  "linkedNoteBothChangedAtSaveMessage": "{item, select, assignment{Ce devoir et sa note ont été modifiés sur un autre appareil après son ouverture, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications sur ces versions ?} event{Cet événement et sa note ont été modifiés sur un autre appareil après son ouverture, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications sur ces versions ?} class{Ce cours et sa note ont été modifiés sur un autre appareil après son ouverture, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications sur ces versions ?} resource{Cette ressource et sa note ont été modifiées sur un autre appareil après son ouverture, la dernière modification ayant eu lieu {when}. Enregistrer vos modifications sur ces versions ?} other{Cet élément et sa note ont été modifiés sur un autre appareil après son ouverture, la dernière modification étant {when}. Enregistrer vos modifications sur ces versions ?}}",
+  "@linkedNoteBothChangedAtSaveMessage": {
+    "description": "Shown when both the item and its note were changed on another device first, with when that device last saved.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      },
+      "when": {
+        "type": "String",
+        "example": "on Tue at 5:42 PM",
+        "description": "When the other device saved it, from a dateTime* message."
+      }
+    }
+  },
+  "linkedNoteBothChangedDeleteMessage": "{item, select, assignment{Ce devoir et sa note ont été modifiés sur un autre appareil après son ouverture. Enregistrer vos modifications et supprimer la note ?} event{Cet événement et sa note ont été modifiés sur un autre appareil après son ouverture. Enregistrer vos modifications et supprimer la note ?} class{Ce cours et sa note ont été modifiés sur un autre appareil après son ouverture. Enregistrer vos modifications et supprimer la note ?} resource{Cette ressource et sa note ont été modifiées sur un autre appareil après son ouverture. Enregistrer vos modifications et supprimer la note ?} other{Cet élément et sa note ont été modifiés sur un autre appareil après son ouverture. Enregistrer vos modifications et supprimer la note ?}}",
+  "@linkedNoteBothChangedDeleteMessage": {
+    "description": "Shown when both changed on another device and the user cleared the note to delete it.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      }
+    }
+  },
+  "linkedNoteBothChangedSaveMessage": "{item, select, assignment{Ce devoir et sa note ont été modifiés sur un autre appareil après son ouverture. Souhaitez-vous enregistrer vos modifications sur ces versions ?} event{Cet événement et sa note ont été modifiés sur un autre appareil après son ouverture. Souhaitez-vous enregistrer vos modifications sur ces versions ?} class{Ce cours et sa note ont été modifiés sur un autre appareil après son ouverture. Souhaitez-vous enregistrer vos modifications sur ces versions ?} resource{Cette ressource et sa note ont été modifiées sur un autre appareil après son ouverture. Souhaitez-vous enregistrer vos modifications sur ces versions ?} other{Cet élément et sa note ont été modifiés sur un autre appareil après son ouverture. Souhaitez-vous enregistrer vos modifications sur ces versions ?}}",
+  "@linkedNoteBothChangedSaveMessage": {
+    "description": "Shown when both the item and its note were changed on another device first.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      }
+    }
+  },
+  "linkedNoteChangedAtDeleteMessage": "{item, select, assignment{Vos autres modifications sont enregistrées, mais la note de ce devoir a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Supprimer la note malgré tout, y compris ces modifications ?} event{Vos autres modifications sont enregistrées, mais la note de cet événement a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Supprimer la note malgré tout, y compris ces modifications ?} class{Vos autres modifications sont enregistrées, mais la note de ce cours a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Supprimer la note malgré tout, y compris ces modifications ?} resource{Vos autres modifications sont enregistrées, mais la note de cette ressource a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Supprimer la note malgré tout, y compris ces modifications ?} other{Vos autres modifications sont enregistrées, mais la note de cet élément a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Supprimer la note malgré tout, y compris ces modifications ?}}",
+  "@linkedNoteChangedAtDeleteMessage": {
+    "description": "Shown when the user cleared the note to delete it, but it was changed on another device first, with when that device saved it.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      },
+      "when": {
+        "type": "String",
+        "example": "on Tue at 5:42 PM",
+        "description": "When the other device saved it, from a dateTime* message."
+      }
+    }
+  },
+  "linkedNoteChangedAtSaveMessage": "{item, select, assignment{Vos autres modifications sont enregistrées, mais la note de ce devoir a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications de note par-dessus cette version ?} event{Vos autres modifications sont enregistrées, mais la note de cet événement a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications de note par-dessus cette version ?} class{Vos autres modifications sont enregistrées, mais la note de ce cours a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications de note par-dessus cette version ?} resource{Vos autres modifications sont enregistrées, mais la note de cette ressource a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications de note par-dessus cette version ?} other{Vos autres modifications sont enregistrées, mais la note de cet élément a été modifiée sur un autre appareil {when}, après que vous l’avez ouverte. Enregistrer vos modifications de note par-dessus cette version ?}}",
+  "@linkedNoteChangedAtSaveMessage": {
+    "description": "Shown when the item saved but its note was changed on another device first, with when that device saved it.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      },
+      "when": {
+        "type": "String",
+        "example": "on Tue at 5:42 PM",
+        "description": "When the other device saved it, from a dateTime* message."
+      }
+    }
+  },
+  "linkedNoteChangedDeleteMessage": "{item, select, assignment{Vos autres modifications sont enregistrées, mais la note de ce devoir a été modifiée sur un autre appareil après son ouverture. Supprimer la note malgré tout, y compris ces modifications ?} event{Vos autres modifications sont enregistrées, mais la note de cet événement a été modifiée sur un autre appareil après son ouverture. Supprimer la note malgré tout, y compris ces modifications ?} class{Vos autres modifications sont enregistrées, mais la note de ce cours a été modifiée sur un autre appareil après son ouverture. Supprimer la note malgré tout, y compris ces modifications ?} resource{Vos autres modifications sont enregistrées, mais la note de cette ressource a été modifiée sur un autre appareil après son ouverture. Supprimer la note malgré tout, y compris ces modifications ?} other{Vos autres modifications sont enregistrées, mais la note de cet élément a été modifiée sur un autre appareil après son ouverture. Supprimer la note malgré tout, y compris ces modifications ?}}",
+  "@linkedNoteChangedDeleteMessage": {
+    "description": "Shown when the user cleared the note to delete it, but it was changed on another device first.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      }
+    }
+  },
+  "linkedNoteChangedSaveMessage": "{item, select, assignment{Vos autres modifications sont enregistrées, mais la note de ce devoir a été modifiée sur un autre appareil après son ouverture. Enregistrer vos modifications de note par-dessus cette version ?} event{Vos autres modifications sont enregistrées, mais la note de cet événement a été modifiée sur un autre appareil après son ouverture. Enregistrer vos modifications de note par-dessus cette version ?} class{Vos autres modifications sont enregistrées, mais la note de ce cours a été modifiée sur un autre appareil après son ouverture. Enregistrer vos modifications de note par-dessus cette version ?} resource{Vos autres modifications sont enregistrées, mais la note de cette ressource a été modifiée sur un autre appareil après son ouverture. Enregistrer vos modifications de note par-dessus cette version ?} other{Vos autres modifications sont enregistrées, mais la note de cet élément a été modifiée sur un autre appareil après son ouverture. Enregistrer vos modifications de note par-dessus cette version ?}}",
+  "@linkedNoteChangedSaveMessage": {
+    "description": "Shown when the item saved but its note was changed on another device first.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What changed: assignment, event, class or resource."
+      }
+    }
+  },
+  "linkedNoteChangedTitle": "Note modifiée depuis un autre appareil",
+  "linkedNoteDeleteButton": "Supprimer la note",
+  "linkedNoteKeepButton": "Conserver la note",
+  "linkedNoteRecreatedMessage": "Cette note ayant été supprimée sur un autre appareil, elle a été enregistrée comme une nouvelle note.",
+  "linkedNoteSaveFailedMessage": "Vos autres modifications ont été enregistrées, mais la note n’a pas pu être enregistrée : {reason}",
+  "@linkedNoteSaveFailedMessage": {
+    "description": "Error when the item saved but its note didn't. The reason comes from the server.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Server error. Please try again later.",
+        "description": "Why the note didn't save."
+      }
+    }
+  },
+  "linksMenuClassWebsiteLabel": "Site web du cours",
+  "linksMenuTitle": "Liens",
+  "@linksMenuTitle": {
+    "description": "Title of the menu listing a class's or assignment's website and resources."
+  },
+  "linksShowTooltip": "Afficher les liens",
+  "mobileWebAppStoreButton": "Télécharger dans l’App Store",
+  "@mobileWebAppStoreButton": {
+    "description": "Text of the Apple App Store button on the get-the-app screen. Use Apple's official wording for the App Store badge in your language."
+  },
+  "mobileWebContinueOnWebButton": "Continuer sur le web",
+  "mobileWebGooglePlayButton": "Disponible sur Google Play",
+  "@mobileWebGooglePlayButton": {
+    "description": "Text of the Google Play button on the get-the-app screen. Use Google's official wording for the Google Play badge in your language."
+  },
+  "mobileWebNativeAppPitch": "L’application native est plus rapide, plus fluide et conçue pour votre téléphone.",
+  "mobileWebNotificationsDescription": "Restez au courant de tout grâce aux rappels.",
+  "mobileWebNotificationsTitle": "Notifications push",
+  "mobileWebStoreLinkFailedMessage": "Impossible d’ouvrir la page de téléchargement de l’application.",
+  "mobileWebSyncDescription": "Passez en toute fluidité du web à iOS et Android.",
+  "mobileWebSyncTitle": "Tout est synchronisé",
+  "mobileWebTitle": "Téléchargez l’application Helium",
+  "mobileWebTouchDescription": "Conçu pour le tactile, les gestes et les petits écrans.",
+  "mobileWebTouchTitle": "Meilleure expérience utilisateur mobile",
+  "@mobileWebTouchTitle": {
+    "description": "Name of a benefit of the native app, on the get-the-app screen. \"UX\" means user experience."
+  },
+  "navAppStoreTooltip": "Télécharger dans l’App Store",
+  "@navAppStoreTooltip": {
+    "description": "Tooltip of the Apple button in the web app's side navigation that opens the iOS app's App Store page. Use Apple's official wording for your language."
+  },
+  "navClassesLabel": "Cours",
+  "@navClassesLabel": {
+    "description": "Name of the tab where students manage their classes (courses), in the navigation bar and as that screen's title."
+  },
+  "navGooglePlayTooltip": "Disponible sur Google Play",
+  "@navGooglePlayTooltip": {
+    "description": "Tooltip of the Android button in the web app's side navigation that opens the Google Play page. Use Google's official wording for your language."
+  },
+  "navGradesLabel": "Notes",
+  "@navGradesLabel": {
+    "description": "Title of the grades screen, also shown in the browser tab."
+  },
+  "navGradesTabLabel": "Notes",
+  "@navGradesTabLabel": {
+    "description": "Name of the grades tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "navKeepHeliumFreeTooltip": "Garder Helium gratuit",
+  "@navKeepHeliumFreeTooltip": {
+    "description": "Tooltip of the heart button in the side navigation that opens Helium's Patreon page to support the app."
+  },
+  "navNotebookLabel": "Cahier",
+  "@navNotebookLabel": {
+    "description": "Name of the tab where students write notes, in the navigation bar and as that screen's title."
+  },
+  "navPlannerLabel": "Planning",
+  "@navPlannerLabel": {
+    "description": "Name of the app's calendar screen, as its title and in the browser tab."
+  },
+  "navPlannerTabLabel": "Planning",
+  "@navPlannerTabLabel": {
+    "description": "Name of the calendar tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "navResourcesLabel": "Ressources",
+  "@navResourcesLabel": {
+    "description": "Name of the tab for textbooks and other class materials, in the navigation bar and as that screen's title."
+  },
+  "networkServerErrorMessage": "Erreur serveur. Veuillez réessayer plus tard.",
+  "networkTimedOutMessage": "Helium a mis trop de temps à répondre. Veuillez vérifier votre connexion et réessayer.",
+  "networkUnreachableMessage": "Impossible d’accéder à Helium. Vérifiez votre connexion et réessayez.",
+  "noteAddTitle": "Ajouter une note",
+  "noteAutoSaveActiveTooltip": "Sauvegarde automatique activée",
+  "noteAutoSaveInactiveTooltip": "La sauvegarde automatique n’est pas encore activée",
+  "noteAutoSavePausedLabel": "Sauvegarde automatique suspendue",
+  "noteAutoSavePausedRetryingLabel": "La sauvegarde automatique est suspendue, une nouvelle tentative sera effectuée",
+  "noteChangesRecoveredMessage": "Vos modifications non enregistrées ont été récupérées.",
+  "noteCreatedMessage": "Note créée.",
+  "noteDeletedMessage": "Note supprimée.",
+  "noteEditTitle": "Modifier la note",
+  "noteEmptyNotSavedMessage": "La note était vide, donc rien à sauvegarder.",
+  "noteLinkAssignmentTitle": "Lier un devoir",
+  "noteLinkAssignmentTooltip": "Devoir",
+  "noteLinkClassTitle": "Lier un cours",
+  "noteLinkClassTooltip": "Cours",
+  "@noteLinkClassTooltip": {
+    "description": "Tooltip on the choice that lists classes to link the note to."
+  },
+  "noteLinkEventTitle": "Lier un événement",
+  "noteLinkEventTooltip": "Événement",
+  "noteLinkNoAssignmentsMatchMessage": "Aucun devoir correspondant",
+  "noteLinkNoAssignmentsMessage": "Aucun devoir disponible",
+  "noteLinkNoClassesMatchMessage": "Aucun cours correspondant",
+  "noteLinkNoClassesMessage": "Pas de cours disponibles",
+  "noteLinkNoEventsMatchMessage": "Aucun événement correspondant",
+  "noteLinkNoEventsMessage": "Aucun événement disponible",
+  "noteLinkNoResourcesMatchMessage": "Aucune ressource correspondante",
+  "noteLinkNoResourcesMessage": "Aucune ressource disponible",
+  "noteLinkRepeatsFromDate": "À partir du {date}",
+  "@noteLinkRepeatsFromDate": {
+    "description": "Date shown beside a repeating item: when it starts repeating.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sep 4"
+      }
+    }
+  },
+  "noteLinkRepeatsLabel": "Récurrent",
+  "@noteLinkRepeatsLabel": {
+    "description": "Name of the icon beside an item that repeats."
+  },
+  "noteLinkResourceTitle": "Lier une ressource",
+  "noteLinkResourceTooltip": "Ressource",
+  "@noteLinkResourceTooltip": {
+    "description": "Tooltip on the choice that lists resources (books and materials) to link the note to."
+  },
+  "noteLinkTextLabel": "Texte du lien",
+  "noteLinkUrlLabel": "URL du lien",
+  "noteLinkableItemsFailedMessage": "Impossible de charger les éléments.",
+  "noteOpenInClassesTooltip": "Ouvrir dans Cours",
+  "@noteOpenInClassesTooltip": {
+    "description": "Tooltip on a note's linked item, which opens it in the Classes tab. Classes is the name of a Helium tab."
+  },
+  "noteOpenInPlannerTooltip": "Ouvrir dans le Planning",
+  "@noteOpenInPlannerTooltip": {
+    "description": "Tooltip on a note's linked item, which opens it in the Planner tab. Planner is the name of a Helium tab."
+  },
+  "noteOpenInResourcesTooltip": "Ouvrir dans Ressources",
+  "@noteOpenInResourcesTooltip": {
+    "description": "Tooltip on a note's linked item, which opens it in the Resources tab. Resources is the name of a Helium tab."
+  },
+  "notePdfFilename": "note.pdf",
+  "@notePdfFilename": {
+    "description": "File name of the PDF of a note with no title. Keep the .pdf extension and use no spaces."
+  },
+  "notePdfPreviewTitle": "Aperçu de la note",
+  "noteRecoverButton": "Restaurer",
+  "noteRecoverChangedAtMessage": "Cette note a été modifiée sur un autre appareil {when}. Récupérer vos modifications malgré tout, en remplaçant cette version ?",
+  "@noteRecoverChangedAtMessage": {
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "at 5:42 PM",
+        "description": "When the other device saved, like \"at 5:42 PM\" or \"on Tue at 5:42 PM\"."
+      }
+    }
+  },
+  "noteRecoverChangedMessage": "Cette note a été modifiée sur un autre appareil. Souhaitez-vous tout de même récupérer vos modifications en remplaçant cette version ?",
+  "noteRecoverChangedRelativeMessage": "{direction, select, before{Cette note a été modifiée sur un autre appareil {gap} avant vos modifications récupérées. Récupérer vos modifications malgré tout, en remplaçant cette version ?} after{Cette note a été modifiée sur un autre appareil {gap} après vos modifications récupérées. Récupérer vos modifications malgré tout, en remplaçant cette version ?} other{Cette note a été modifiée sur un autre appareil à peu près en même temps que vos modifications récupérées. Récupérer vos modifications malgré tout, en remplaçant cette version ?}}",
+  "@noteRecoverChangedRelativeMessage": {
+    "description": "The other choice is when both changes happened within a minute.",
+    "placeholders": {
+      "direction": {
+        "type": "String",
+        "example": "before",
+        "description": "before or after the recovered changes, otherwise sameTime."
+      },
+      "gap": {
+        "type": "String",
+        "example": "about 2 days",
+        "description": "A length of time, like \"about 2 days\"."
+      }
+    }
+  },
+  "noteRecoverChangesTitle": "Récupérer vos modifications ?",
+  "noteSemanticsLabel": "Note",
+  "@noteSemanticsLabel": {
+    "description": "Spoken name of a note's text area."
+  },
+  "noteStandaloneLabel": "Non liée",
+  "@noteStandaloneLabel": {
+    "description": "Label for a note that isn't linked to an assignment, class, event or resource. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "noteTitleHint": "Titre",
+  "noteUnlinkLabel": "Dissocier",
+  "notebookAlsoSearchContentTooltip": "Rechercher également dans le contenu des notes",
+  "notebookEmptyTitle": "Aucune note à afficher",
+  "notebookFilterTypeClasses": "Cours",
+  "notebookFilterTypeResources": "Ressources",
+  "@notebookFilterTypeResources": {
+    "description": "Filter for notes linked to resources (books and materials)."
+  },
+  "notebookHideHiddenGroupsLabel": "Masquer les notes des périodes et groupes masqués",
+  "@notebookHideHiddenGroupsLabel": {
+    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources. Keep it to 60 characters or fewer, so it fits in three lines."
+  },
+  "notebookLinkedToColumn": "Lié à",
+  "notebookModifiedColumn": "Modifié",
+  "@notebookModifiedColumn": {
+    "description": "Notebook column heading for when a note last changed."
+  },
+  "notebookNoMatchesMessage": "Aucune note ne correspond aux filtres appliqués ou à la recherche",
+  "notebookNoteRecoveredMessage": "Votre note non enregistrée a été récupérée.",
+  "notebookRecoveredDraftNamedTitle": "[Brouillon récupéré] {title}",
+  "@notebookRecoveredDraftNamedTitle": {
+    "description": "Title saved on a note recovered from unsaved changes, before its own title. Saved as the note's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Lecture 4"
+      }
+    }
+  },
+  "notebookRecoveredDraftTitle": "[Brouillon récupéré]",
+  "@notebookRecoveredDraftTitle": {
+    "description": "Title saved on a note recovered from unsaved changes when its own title can't be kept."
+  },
+  "notebookSearchContentButton": "Rechercher dans le contenu des notes",
+  "notebookStopSearchingContentTooltip": "Arrêter la recherche dans le contenu des notes",
+  "notesEditorLabel": "Notes",
+  "notesInvalidFormatMessage": "Cette note n’est pas dans un format valide et ne peut pas être chargée.",
+  "notesOpenInNotebookButton": "Ouvrir dans le Cahier",
+  "@notesOpenInNotebookButton": {
+    "description": "Button beside the notes field that opens the note in the Notebook tab."
+  },
+  "notificationChannelDescription": "Notifications pour Helium",
+  "notificationChannelName": "Application Helium",
+  "@notificationChannelName": {
+    "description": "Name of the app's notification channel in Android's notification settings. Helium is the app's name."
+  },
+  "notificationsAllRemindersDismissedMessage": "Tous les rappels ont été ignorés.",
+  "notificationsDismissAllTooltip": "Tout ignorer",
+  "notificationsDismissReminderLabel": "Ignorer le rappel",
+  "notificationsEmptyMessage": "Les rappels apparaîtront ici lorsqu’ils seront déclenchés",
+  "notificationsReminderDismissedMessage": "Rappel ignoré.",
+  "notificationsTitle": "Notifications",
+  "oauthRelinkButton": "Lier {provider}",
+  "@oauthRelinkButton": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "oauthRelinkDeclineButton": "Ne pas lier",
+  "oauthRelinkLinkedMessage": "{provider} est maintenant lié à votre compte.",
+  "@oauthRelinkLinkedMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "oauthRelinkNotLinkedMessage": "{provider} n’a pas été lié. Connectez-vous avec {provider} à tout moment pour le lier.",
+  "@oauthRelinkNotLinkedMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "oauthRelinkPendingMessage": "{provider} doit encore être lié à votre compte. Voulez-vous le lier pour que les deux continuent de fonctionner ?",
+  "@oauthRelinkPendingMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "oauthRelinkRemovedMessage": "La connexion avec {signedInWith} a supprimé {provider} de votre compte. Voulez-vous le lier pour que les deux continuent de fonctionner ?",
+  "@oauthRelinkRemovedMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      },
+      "signedInWith": {
+        "type": "String",
+        "example": "Apple",
+        "description": "The provider the user just signed in with: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "oauthRelinkTitle": "Lier {provider} ?",
+  "@oauthRelinkTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "pageAddLabel": "Ajouter",
+  "pageNotificationsLabel": "Notifications",
+  "pagerAllOption": "Tout",
+  "@pagerAllOption": {
+    "description": "Choice in the rows-per-page dropdown that shows every row on one page."
+  },
+  "pagerRangeLabel": "{start} à {end} sur {total}",
+  "@pagerRangeLabel": {
+    "description": "Shorter text below a table on narrow screens, saying which rows are on the current page. Example: \"1 to 10 of 42\".",
+    "placeholders": {
+      "start": {
+        "type": "int",
+        "example": "1"
+      },
+      "end": {
+        "type": "int",
+        "example": "10"
+      },
+      "total": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "pagerShowLabel": "Afficher",
+  "@pagerShowLabel": {
+    "description": "Label before the dropdown that picks how many rows a table shows per page (\"Show [10]\")."
+  },
+  "pagerShowingRangeLabel": "Affichage de {start} à {end} sur {total}",
+  "@pagerShowingRangeLabel": {
+    "placeholders": {
+      "start": {
+        "type": "int",
+        "example": "1"
+      },
+      "end": {
+        "type": "int",
+        "example": "10"
+      },
+      "total": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "passwordHideLabel": "Masquer le mot de passe",
+  "passwordShowLabel": "Afficher le mot de passe",
+  "pickerFromLabel": "De",
+  "@pickerFromLabel": {
+    "description": "Label of the start date field in a date range."
+  },
+  "pickerToLabel": "À",
+  "@pickerToLabel": {
+    "description": "Label of the end date field in a date range."
+  },
+  "plannerAssignmentClonedMessage": "Devoir cloné.",
+  "plannerAssignmentCreatedMessage": "Devoir créé.",
+  "plannerAssignmentCreatedOutsideTodosMessage": "Devoir créé. Il a lieu en dehors des dates de vos périodes, il n’apparaîtra donc pas dans À faire.",
+  "plannerAssignmentDeletedMessage": "Devoir supprimé.",
+  "plannerAssignmentMovedOutsideTodosMessage": "Le devoir a été déplacé. Il se situe en dehors des dates de vos périodes, il n’apparaîtra donc pas dans À faire.",
+  "plannerAssignmentNotFoundMessage": "Devoir introuvable.",
+  "plannerAssignmentSavedOutsideTodosMessage": "Le devoir est enregistré. Il a lieu en dehors des dates de vos périodes, il n’apparaîtra donc pas dans À faire.",
+  "plannerChangeViewTooltip": "Modifier la vue",
+  "plannerCloneLabel": "Cloner",
+  "@plannerCloneLabel": {
+    "description": "Spoken name of the button that copies the item."
+  },
+  "plannerCloneOccurrenceLabel": "Cloner cette occurrence",
+  "plannerCollapseTooltip": "Réduire",
+  "plannerCompleteItemLabel": "Marquer {title} comme terminé",
+  "@plannerCompleteItemLabel": {
+    "description": "Spoken name of the checkbox that marks an assignment complete.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Lab report",
+        "description": "The assignment's title."
+      }
+    }
+  },
+  "plannerDeletesAttachmentsNoteDetail": "Ses pièces jointes et sa note seront également supprimées.",
+  "plannerEmailTeacherLabel": "Envoyer un e-mail à l’enseignant",
+  "plannerEventClonedMessage": "Événement cloné.",
+  "plannerEventCreatedMessage": "Événement créé.",
+  "plannerEventDeletedMessage": "Événement supprimé.",
+  "plannerEventNotFoundMessage": "Événement introuvable.",
+  "plannerFilterOnlyCompleteLabel": "Uniquement les devoirs terminés",
+  "@plannerFilterOnlyCompleteLabel": {
+    "description": "Spoken name of the switch that shows only completed assignments (off shows only incomplete)."
+  },
+  "plannerFilterOnlyGradedLabel": "Uniquement les devoirs notés",
+  "plannerFilterOnlyLabel": "Uniquement",
+  "@plannerFilterOnlyLabel": {
+    "description": "Label beside the switch that narrows a status filter to one side, such as only complete."
+  },
+  "plannerFilterStatusComplete": "Terminé",
+  "@plannerFilterStatusComplete": {
+    "description": "Planner filter for completed assignments."
+  },
+  "plannerFilterStatusGraded": "Noté",
+  "@plannerFilterStatusGraded": {
+    "description": "Planner filter for graded assignments."
+  },
+  "plannerFilterStatusIncomplete": "Non terminé",
+  "@plannerFilterStatusIncomplete": {
+    "description": "Planner filter for incomplete assignments."
+  },
+  "plannerFilterStatusOverdue": "En retard",
+  "@plannerFilterStatusOverdue": {
+    "description": "Planner filter for overdue assignments."
+  },
+  "plannerFilterStatusUngraded": "Non noté",
+  "@plannerFilterStatusUngraded": {
+    "description": "Planner filter for ungraded assignments."
+  },
+  "plannerFilterTypeAssignments": "Devoirs",
+  "plannerFilterTypeClassSchedules": "Horaires de cours",
+  "plannerFilterTypeEvents": "Événements",
+  "plannerFilterTypeExternalCalendars": "Calendriers externes",
+  "@plannerFilterTypeExternalCalendars": {
+    "description": "Planner filter that shows events from external calendars. External Calendars is a feature name."
+  },
+  "plannerFiltersCategoriesSection": "CATÉGORIES",
+  "@plannerFiltersCategoriesSection": {
+    "description": "Heading of the filter menu's section for assignment categories. Shown in capitals."
+  },
+  "plannerFiltersClassesSection": "COURS",
+  "@plannerFiltersClassesSection": {
+    "description": "Heading of the filter menu's section for classes. Shown in capitals."
+  },
+  "plannerFiltersClearAllButton": "Tout effacer",
+  "plannerFiltersExternalCalendarsSection": "CALENDRIERS EXTERNES",
+  "@plannerFiltersExternalCalendarsSection": {
+    "description": "Heading of the filter menu's section for external calendars. Shown in capitals."
+  },
+  "plannerFiltersStatusSection": "STATUT",
+  "@plannerFiltersStatusSection": {
+    "description": "Heading of the filter menu's section for assignment status. Shown in capitals."
+  },
+  "plannerFiltersTitle": "Filtres",
+  "plannerFiltersTypesSection": "TYPES",
+  "@plannerFiltersTypesSection": {
+    "description": "Heading of the filter menu's section for item types. Shown in capitals."
+  },
+  "plannerItemAddClassLabel": "Ajouter un cours",
+  "plannerItemAllDayLabel": "Journée entière",
+  "plannerItemAssignmentTooltip": "Devoir",
+  "plannerItemCategoryLabel": "Catégorie",
+  "plannerItemClassLabel": "Cours",
+  "plannerItemClassUnavailableMessage": "Ce cours n’est plus disponible. Veuillez fermer puis rouvrir ce devoir.",
+  "plannerItemCompleteLabel": "Terminé",
+  "@plannerItemCompleteLabel": {
+    "description": "Checkbox that marks the assignment complete."
+  },
+  "plannerItemDetailsStep": "Détails",
+  "plannerItemEndDateLabel": "Date de fin",
+  "plannerItemEndTimeLabel": "Heure de fin",
+  "plannerItemEventTooltip": "Événement",
+  "plannerItemFixFieldsMessage": "Corrigez les champs en surbrillance, puis réessayez.",
+  "plannerItemGradeHint": "Note",
+  "plannerItemGradeInvalidError": "Saisissez une note, par exemple 85 ou 17/20.",
+  "plannerItemNoClassesInfo": "Une fois que vous avez créé au moins un cours affiché dans le Planning, vous pouvez également ajouter des devoirs à partir d’ici.",
+  "plannerItemPriorityLabel": "Priorité",
+  "plannerItemPrioritySuggestLabel": "Suggérer une priorité",
+  "plannerItemPrioritySuggestedHint": "Suggérée par ce cours et cette catégorie",
+  "@plannerItemPrioritySuggestedHint": {
+    "description": "Shown under the Priority slider while the app suggested its value and the student hasn't changed it."
+  },
+  "plannerItemResourcesLabel": "Ressources",
+  "plannerItemSelectResourcesButton": "Sélectionner des ressources",
+  "plannerItemShowEndLabel": "Afficher la fin",
+  "@plannerItemShowEndLabel": {
+    "description": "Checkbox that shows the item's end date and time fields."
+  },
+  "plannerItemStartDateLabel": "Date de début",
+  "plannerItemStartTimeLabel": "Heure de début",
+  "plannerItemTitleLabel": "Titre",
+  "plannerItemUngradedCategoryLabel": "{category} (Non notée)",
+  "@plannerItemUngradedCategoryLabel": {
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Reading",
+        "description": "The category's name."
+      }
+    }
+  },
+  "plannerItemWeightedCategoryLabel": "{category} ({weight})",
+  "@plannerItemWeightedCategoryLabel": {
+    "description": "A category in the dropdown, with its share of the class grade.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Homework",
+        "description": "The category's name."
+      },
+      "weight": {
+        "type": "String",
+        "example": "20%",
+        "description": "The category's weight, as a percent."
+      }
+    }
+  },
+  "plannerKeepsRemindersDetail": "Il conserve ses rappels.",
+  "@plannerKeepsRemindersDetail": {
+    "description": "Explains, in the dialog for changing one occurrence of a repeating item, that the occurrence keeps its reminders."
+  },
+  "plannerLaunchClassWebsiteLabel": "Ouvrir le site web du cours",
+  "plannerMoreItemsLabel": "+{count} de plus",
+  "@plannerMoreItemsLabel": {
+    "description": "Link in a busy month-view day that shows the items that don't fit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3",
+        "description": "How many items are hidden."
+      }
+    }
+  },
+  "plannerNextLabel": "Suivant",
+  "plannerOnlineLabel": "En ligne",
+  "plannerPreviousLabel": "Précédent",
+  "plannerTodayButton": "Aujourd’hui",
+  "@plannerTodayButton": {
+    "description": "Button that jumps the Planner to today."
+  },
+  "plannerTooltipExternalCalendarSource": "Calendrier externe",
+  "@plannerTooltipExternalCalendarSource": {
+    "description": "Fills in for an external calendar's name when it isn't known. External Calendar is a feature name."
+  },
+  "plannerViewAgenda": "Agenda",
+  "@plannerViewAgenda": {
+    "description": "Name of the Planner view that lists items in date order."
+  },
+  "plannerViewDay": "Jour",
+  "@plannerViewDay": {
+    "description": "Name of the Planner view that shows one day."
+  },
+  "plannerViewMonth": "Mois",
+  "@plannerViewMonth": {
+    "description": "Name of the Planner view that shows one month."
+  },
+  "plannerViewThreeDay": "3 jours",
+  "plannerViewTodos": "À faire",
+  "@plannerViewTodos": {
+    "description": "Name of the Planner view that lists assignments as a to-do list. A feature name."
+  },
+  "plannerViewWeek": "Semaine",
+  "@plannerViewWeek": {
+    "description": "Name of the Planner view that shows one week."
+  },
+  "preferencesAtRiskDescription": "Les cours dont la note globale est inférieure à ce seuil sont signalés",
+  "preferencesAtRiskLabel": "Seuil de cours à risque (%)",
+  "preferencesCalendarSection": "CALENDRIER",
+  "@preferencesCalendarSection": {
+    "description": "Heading of the Preferences section for calendar settings. Shown in capitals."
+  },
+  "preferencesCollapseBusyDaysDescription": "Limiter les éléments visibles par jour dans la vue mensuelle et afficher « +N de plus »",
+  "@preferencesCollapseBusyDaysDescription": {
+    "description": "Help text under the collapse busy days setting. \"+N more\" is the link shown for hidden items."
+  },
+  "preferencesCollapseBusyDaysLabel": "Réduire les jours occupés",
+  "preferencesColorByCategoryDescription": "Utilisez la couleur de la catégorie au lieu de la couleur du cours",
+  "preferencesColorByCategoryLabel": "Couleur par catégorie de devoir",
+  "preferencesDateFormatLabel": "Format de la date",
+  "preferencesDefaultReminderLabel": "Rappel par défaut",
+  "preferencesDefaultViewLabel": "Vue par défaut",
+  "preferencesDisplaySection": "AFFICHAGE",
+  "@preferencesDisplaySection": {
+    "description": "Heading of the Preferences section for colors. Shown in capitals."
+  },
+  "preferencesDragAndDropLabel": "Glisser-déposer sur les appareils tactiles",
+  "preferencesEventsColorLabel": "Couleur pour les événements",
+  "preferencesGeneralSection": "GÉNÉRAL",
+  "@preferencesGeneralSection": {
+    "description": "Heading of the first Preferences section. Shown in capitals."
+  },
+  "preferencesGradesColorLabel": "Couleur pour les notes",
+  "preferencesGradesSection": "NOTES",
+  "@preferencesGradesSection": {
+    "description": "Heading of the Preferences section for grade settings. Shown in capitals."
+  },
+  "preferencesLanguageLabel": "Langue",
+  "preferencesNumberFormatLabel": "Format de nombre",
+  "preferencesOnTrackDescription": "L’écart maximal que votre travail peut prendre tout en restant dans les temps, et le seuil à partir duquel une note indique un niveau d’alerte",
+  "@preferencesOnTrackDescription": {
+    "description": "Help text under the on-track tolerance field. On Track is a status of the Progress vs. Pace widget on the Grades screen."
+  },
+  "preferencesOnTrackLabel": "Tolérance sur la trajectoire (%)",
+  "preferencesPlannerSection": "PLANNING",
+  "@preferencesPlannerSection": {
+    "description": "Heading of the Preferences section for Planner settings. Shown in capitals."
+  },
+  "preferencesPriorCreditsDescription": "Crédits obtenus avant l’utilisation d’Helium, comptabilisés dans votre Cumul",
+  "@preferencesPriorCreditsDescription": {
+    "description": "Help text under the prior credits field. All GPA is the GPA across all terms."
+  },
+  "preferencesPriorCreditsLabel": "Crédits antérieurs",
+  "preferencesPriorGpaDescription": "Votre moyenne sur ces crédits précédents",
+  "preferencesPriorGpaLabel": "Moyenne antérieure",
+  "preferencesRememberFiltersDescription": "Conservez les filtres que vous avez sélectionnés sur cet appareil lorsque vous le quittez et que vous revenez",
+  "preferencesRememberFiltersLabel": "Se souvenir des sélections de filtres",
+  "preferencesRemindBeforeLabel": "« Rappel avant » par défaut",
+  "@preferencesRemindBeforeLabel": {
+    "description": "Label of the default time before an item that its reminder goes off."
+  },
+  "preferencesRemindersSection": "RAPPELS",
+  "@preferencesRemindersSection": {
+    "description": "Heading of the Preferences section for reminder settings. Shown in capitals."
+  },
+  "preferencesResourcesColorLabel": "Couleur pour les ressources",
+  "preferencesShowTooltipsLabel": "Afficher les bulles d’aide",
+  "preferencesShowWeekNumbersLabel": "Afficher les numéros de semaine",
+  "preferencesTimeFormatLabel": "Format de l’heure",
+  "preferencesTimeZoneChangeNotice": "Les devoirs et les événements seront décalés à l’heure {timeZone}. Les horaires de cours restent inchangés.",
+  "@preferencesTimeZoneChangeNotice": {
+    "placeholders": {
+      "timeZone": {
+        "type": "String",
+        "example": "Pacific",
+        "description": "The name of the newly chosen time zone."
+      }
+    }
+  },
+  "preferencesTimeZoneLabel": "Fuseau horaire",
+  "preferencesWeekStartsOnLabel": "La semaine commence le",
+  "printDefaultTitle": "Imprimer",
+  "@printDefaultTitle": {
+    "description": "Title of the print preview when the page has none. Also used, in lowercase, in the PDF's file name."
+  },
+  "printDocumentName": "Document",
+  "@printDocumentName": {
+    "description": "Name of the print job when the page has no title, shown in the system's print queue."
+  },
+  "printPdfFailedMessage": "Impossible de générer le PDF.",
+  "printPreviewTitle": "Aperçu",
+  "@printPreviewTitle": {
+    "description": "Title of the print preview screen."
+  },
+  "quillSearchCloseLabel": "Fermer la recherche",
+  "quillSearchMatchCaseTooltip": "Sensible aux majuscules et minuscules",
+  "quillSearchNextTooltip": "Suivant",
+  "@quillSearchNextTooltip": {
+    "description": "Button that jumps to the next match in note search."
+  },
+  "quillSearchPreviousTooltip": "Précédent",
+  "@quillSearchPreviousTooltip": {
+    "description": "Button that jumps to the previous match in note search."
+  },
+  "quillSearchWholeWordTooltip": "Correspondre au mot entier",
+  "quillToolbarLessTooltip": "Moins",
+  "@quillToolbarLessTooltip": {
+    "description": "Tooltip and spoken name of the button that collapses the note toolbar's extra formatting buttons."
+  },
+  "quillToolbarMoreTooltip": "Plus",
+  "@quillToolbarMoreTooltip": {
+    "description": "Tooltip and spoken name of the button that shows the note toolbar's extra formatting buttons."
+  },
+  "recurrenceCustomOption": "Personnalisé",
+  "@recurrenceCustomOption": {
+    "description": "Repeat option shown for a repeat pattern made elsewhere that the form can't edit."
+  },
+  "recurrenceCustomSchedule": "Se répète à une fréquence personnalisée",
+  "recurrenceEndAfterOption": "Après",
+  "@recurrenceEndAfterOption": {
+    "description": "End option for a repeat that stops after a number of occurrences."
+  },
+  "recurrenceEndDateLabel": "Date de fin",
+  "recurrenceEndNeverOption": "Jamais",
+  "recurrenceEndOfClassOption": "Fin du cours",
+  "@recurrenceEndOfClassOption": {
+    "description": "End option for a repeating assignment that repeats until its class ends."
+  },
+  "recurrenceEndOnDateOption": "À la date",
+  "recurrenceEndsLabel": "Se termine",
+  "@recurrenceEndsLabel": {
+    "description": "Label of the dropdown that picks when a repeat stops."
+  },
+  "recurrenceEveryLabel": "Intervalle",
+  "@recurrenceEveryLabel": {
+    "description": "Label of the field for how many days, weeks, months or years apart the item repeats; the unit follows the number."
+  },
+  "recurrenceFrequencyDaily": "Journalier",
+  "recurrenceFrequencyMonthly": "Mensuel",
+  "recurrenceFrequencyNone": "Ne pas répéter",
+  "recurrenceFrequencyWeekly": "Hebdomadaire",
+  "recurrenceFrequencyYearly": "Annuel",
+  "recurrenceIntervalUnitDays": "{count, plural, =1{jour} other{jours}}",
+  "@recurrenceIntervalUnitDays": {
+    "description": "The unit after the Every field: every 1 day, every 2 days. Only the word, the number is the field.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "recurrenceIntervalUnitMonths": "{count, plural, =1{mois} other{mois}}",
+  "@recurrenceIntervalUnitMonths": {
+    "description": "The unit after the Every field: every 1 month, every 2 months. Only the word, the number is the field.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "recurrenceIntervalUnitWeeks": "{count, plural, =1{semaine} other{semaines}}",
+  "@recurrenceIntervalUnitWeeks": {
+    "description": "The unit after the Every field: every 1 week, every 2 weeks. Only the word, the number is the field.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "recurrenceIntervalUnitYears": "{count, plural, =1{année} other{années}}",
+  "@recurrenceIntervalUnitYears": {
+    "description": "The unit after the Every field: every 1 year, every 2 years. Only the word, the number is the field.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "recurrenceLastDayOfMonthDescription": "Sinon, les mois sans jour {day} sont ignorés.",
+  "@recurrenceLastDayOfMonthDescription": {
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "30",
+        "description": "The day of the month the item starts on."
+      }
+    }
+  },
+  "recurrenceLastDayOfMonthLabel": "Le dernier jour du mois",
+  "recurrenceOccurrencesLabel": "Occurrences",
+  "recurrenceOnDate": "{repeats} le {date}",
+  "@recurrenceOnDate": {
+    "description": "Adds the date, such as March 7, to how often an item repeats yearly.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      },
+      "date": {
+        "type": "String",
+        "example": "March 7",
+        "description": "The month and day."
+      }
+    }
+  },
+  "recurrenceOnDay": "{repeats} le jour {day}",
+  "@recurrenceOnDay": {
+    "description": "Adds the day of the month to how often an item repeats.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      },
+      "day": {
+        "type": "int",
+        "example": "15",
+        "description": "The day of the month."
+      }
+    }
+  },
+  "recurrenceOnLastDay": "{repeats} le dernier jour",
+  "@recurrenceOnLastDay": {
+    "description": "Adds the last day of the month to how often an item repeats.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      }
+    }
+  },
+  "recurrenceOnLastDayOfMonth": "{repeats}, en {month}, le dernier jour",
+  "@recurrenceOnLastDayOfMonth": {
+    "description": "Adds the last day of a month to how often an item repeats yearly.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      },
+      "month": {
+        "type": "String",
+        "example": "November",
+        "description": "The full month name."
+      }
+    }
+  },
+  "recurrenceOnPositionWeekday": "{repeats} {position, select, first{le 1er} second{le 2e} third{le 3e} fourth{le 4e} last{le dernier} secondToLast{l’avant-dernier} other{le {position}}} {weekday}",
+  "@recurrenceOnPositionWeekday": {
+    "description": "Adds a weekday of the month, such as the 2nd Tuesday, to how often an item repeats.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      },
+      "position": {
+        "type": "String",
+        "example": "second",
+        "description": "Which weekday of the month: first, second, third, fourth, last or secondToLast."
+      },
+      "weekday": {
+        "type": "String",
+        "example": "Tuesday",
+        "description": "The full weekday name."
+      }
+    }
+  },
+  "recurrenceOnPositionWeekdayOfMonth": "{repeats}, en {month}, {position, select, first{le 1er} second{le 2e} third{le 3e} fourth{le 4e} last{le dernier} secondToLast{l’avant-dernier} other{le {position}}} {weekday}",
+  "@recurrenceOnPositionWeekdayOfMonth": {
+    "description": "Adds a weekday of a month, such as the 4th Thursday of November, to how often an item repeats yearly.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      },
+      "position": {
+        "type": "String",
+        "example": "second",
+        "description": "Which weekday of the month: first, second, third, fourth, last or secondToLast."
+      },
+      "weekday": {
+        "type": "String",
+        "example": "Tuesday",
+        "description": "The full weekday name."
+      },
+      "month": {
+        "type": "String",
+        "example": "November",
+        "description": "The full month name."
+      }
+    }
+  },
+  "recurrenceOnWeekdays": "{repeats} le {weekdays}",
+  "@recurrenceOnWeekdays": {
+    "description": "Adds the weekdays to how often an item repeats.",
+    "placeholders": {
+      "repeats": {
+        "type": "String",
+        "example": "Repeats weekly",
+        "description": "How often it repeats, from a recurrenceRepeats* message, such as \"Repeats every 2 weeks\"."
+      },
+      "weekdays": {
+        "type": "String",
+        "example": "Mon, Wed",
+        "description": "Short weekday names, joined by commonListJoin."
+      }
+    }
+  },
+  "recurrenceRepeatLabel": "Répéter",
+  "@recurrenceRepeatLabel": {
+    "description": "Label of the dropdown that picks how an item repeats."
+  },
+  "recurrenceRepeatsDaily": "Se répète {interval, plural, =1{quotidiennement} other{tous les {interval} jours}}",
+  "@recurrenceRepeatsDaily": {
+    "description": "How often an item repeats, by days. Other messages may add which days and when it ends.",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "2",
+        "description": "How many days apart."
+      }
+    }
+  },
+  "recurrenceRepeatsMonthly": "Se répète {interval, plural, =1{mensuellement} other{tous les {interval} mois}}",
+  "@recurrenceRepeatsMonthly": {
+    "description": "How often an item repeats, by months. Other messages may add which day and when it ends.",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "2",
+        "description": "How many months apart."
+      }
+    }
+  },
+  "recurrenceRepeatsWeekly": "Se répète {interval, plural, =1{chaque semaine} other{toutes les {interval} semaines}}",
+  "@recurrenceRepeatsWeekly": {
+    "description": "How often an item repeats, by weeks. Other messages may add which days and when it ends.",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "2",
+        "description": "How many weeks apart."
+      }
+    }
+  },
+  "recurrenceRepeatsYearly": "Se répète {interval, plural, =1{chaque année} other{tous les {interval} ans}}",
+  "@recurrenceRepeatsYearly": {
+    "description": "How often an item repeats, by years. Other messages may add which day and when it ends.",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "2",
+        "description": "How many years apart."
+      }
+    }
+  },
+  "recurrenceScopeAllOption": "Toutes les occurrences",
+  "recurrenceScopeDeleteAssignmentTitle": "Supprimer le devoir répétitif",
+  "recurrenceScopeDeleteEventTitle": "Supprimer l’événement répétitif",
+  "recurrenceScopeEditAssignmentTitle": "Modifier le devoir répétitif",
+  "recurrenceScopeEditEventTitle": "Modifier l’événement répétitif",
+  "recurrenceScopeMoveAssignmentTitle": "Déplacer le devoir répétitif",
+  "recurrenceScopeMoveButton": "Déplacer",
+  "recurrenceScopeMoveEventTitle": "Déplacer l’événement répétitif",
+  "recurrenceScopeThisOption": "Cette occurrence",
+  "recurrenceStopRepeatingMessage": "{item, select, assignment{Les autres occurrences de ce devoir seront supprimées. Celles que vous avez complétées ou modifiées individuellement seront conservées.} event{Les autres occurrences de cet événement seront supprimées. Celles que vous avez modifiées individuellement seront conservées.} other{Les autres occurrences seront supprimées. Celles que vous avez modifiées individuellement seront conservées.}}",
+  "@recurrenceStopRepeatingMessage": {
+    "description": "Confirms setting an occurrence of a repeating item to Does not repeat, which keeps only that occurrence.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "assignment",
+        "description": "What stops repeating: assignment or event."
+      }
+    }
+  },
+  "recurrenceStopRepeatingTitle": "Arrêter la répétition",
+  "@recurrenceStopRepeatingTitle": {
+    "description": "Title and confirm button of the dialog shown before a repeating item stops repeating."
+  },
+  "recurrenceTimes": "{schedule}, {count, plural, =1{une fois} other{{count} fois}}",
+  "@recurrenceTimes": {
+    "description": "Adds how many times an item repeats before stopping.",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Repeats weekly on Mon, Wed",
+        "description": "The repeat pattern so far, from a recurrence* message."
+      },
+      "count": {
+        "type": "int",
+        "example": "6",
+        "description": "How many times."
+      }
+    }
+  },
+  "recurrenceTimesUntil": "{schedule}, au plus {count, plural, =1{une fois} other{{count} fois}} jusqu’au {date}",
+  "@recurrenceTimesUntil": {
+    "description": "Adds both how many times and the date an item stops repeating, whichever comes first.",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Repeats weekly on Mon, Wed",
+        "description": "The repeat pattern so far, from a recurrence* message."
+      },
+      "count": {
+        "type": "int",
+        "example": "3",
+        "description": "How many times at most."
+      },
+      "date": {
+        "type": "String",
+        "example": "Dec 31, 2026",
+        "description": "The last date."
+      }
+    }
+  },
+  "recurrenceUntil": "{schedule}, jusqu’au {date}",
+  "@recurrenceUntil": {
+    "description": "Adds the date an item stops repeating.",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Repeats weekly on Mon, Wed",
+        "description": "The repeat pattern so far, from a recurrence* message."
+      },
+      "date": {
+        "type": "String",
+        "example": "May 28, 2027",
+        "description": "The last date."
+      }
+    }
+  },
+  "reminderDeletedMessage": "Rappel supprimé.",
+  "reminderDialogTitle": "Rappel",
+  "reminderEmailSummary": "Envoyer un e-mail {offset} avant",
+  "@reminderEmailSummary": {
+    "description": "A reminder in the list: an email sent this long before the item.",
+    "placeholders": {
+      "offset": {
+        "type": "String",
+        "example": "15 minutes",
+        "description": "How long before, such as \"15 minutes\" (reminderOffset* messages)."
+      }
+    }
+  },
+  "reminderMessageLabel": "Message",
+  "reminderOffsetDays": "{count, plural, =1{1 jour} other{{count} jours}}",
+  "@reminderOffsetDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reminderOffsetHours": "{count, plural, =1{1 heure} other{{count} heures}}",
+  "@reminderOffsetHours": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reminderOffsetMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@reminderOffsetMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reminderOffsetUnitDays": "Jours",
+  "reminderOffsetUnitHours": "Heures",
+  "reminderOffsetUnitMinutes": "Minutes",
+  "reminderOffsetUnitWeeks": "Semaines",
+  "reminderOffsetWeeks": "{count, plural, =1{1 semaine} other{{count} semaines}}",
+  "@reminderOffsetWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reminderPushSummary": "Notification push {offset} avant",
+  "@reminderPushSummary": {
+    "description": "A reminder in the list: a push notification sent this long before the item.",
+    "placeholders": {
+      "offset": {
+        "type": "String",
+        "example": "15 minutes",
+        "description": "How long before, such as \"15 minutes\" (reminderOffset* messages)."
+      }
+    }
+  },
+  "reminderRemindBeforeLabel": "Rappel avant",
+  "reminderSavedMessage": "Rappel enregistré.",
+  "reminderTypeEmail": "E-mail",
+  "@reminderTypeEmail": {
+    "description": "Reminder type that sends an email."
+  },
+  "reminderTypePush": "Notification push",
+  "@reminderTypePush": {
+    "description": "Reminder type that sends a push notification to the user's phone."
+  },
+  "remindersAddLabel": "Ajouter un rappel",
+  "remindersEmptyMessage": "Cliquez sur « + » pour ajouter un rappel",
+  "remindersTitle": "Rappels",
+  "resetPasswordConfirmHint": "Confirmer le nouveau mot de passe",
+  "resetPasswordInstructions": "Entrez votre nouveau mot de passe ci-dessous.",
+  "resetPasswordInvalidLinkMessage": "Ce lien de réinitialisation est invalide ou a expiré. Veuillez en demander un nouveau.",
+  "resetPasswordNewPasswordHint": "Nouveau mot de passe",
+  "resetPasswordSubmitButton": "Définir un nouveau mot de passe",
+  "resetPasswordSuccessMessage": "Réinitialisation du mot de passe ! Bon retour.",
+  "resetPasswordTitle": "Réinitialiser le mot de passe",
+  "resourceAddTitle": "Ajouter une ressource",
+  "resourceClassesLabel": "Cours",
+  "resourceConditionBrandNew": "Tout neuf",
+  "@resourceConditionBrandNew": {
+    "description": "Condition of a resource (a book or material for a class)."
+  },
+  "resourceConditionBroken": "Cassé",
+  "@resourceConditionBroken": {
+    "description": "Condition of a resource (a book or material for a class)."
+  },
+  "resourceConditionDigital": "Numérique",
+  "@resourceConditionDigital": {
+    "description": "Condition of a resource (a book or material for a class): it's a digital copy, like an e-book, so it has no physical condition."
+  },
+  "resourceConditionLabel": "État",
+  "resourceConditionRefurbished": "Remis à neuf",
+  "@resourceConditionRefurbished": {
+    "description": "Condition of a resource (a book or material for a class)."
+  },
+  "resourceConditionUsedAcceptable": "Occasion - État acceptable",
+  "@resourceConditionUsedAcceptable": {
+    "description": "Condition of a resource (a book or material for a class), graded the way used books are sold."
+  },
+  "resourceConditionUsedGood": "Occasion - Bon état",
+  "@resourceConditionUsedGood": {
+    "description": "Condition of a resource (a book or material for a class), graded the way used books are sold."
+  },
+  "resourceConditionUsedLikeNew": "Occasion - Comme neuf",
+  "@resourceConditionUsedLikeNew": {
+    "description": "Condition of a resource (a book or material for a class), graded the way used books are sold."
+  },
+  "resourceConditionUsedPoor": "Occasion - Mauvais état",
+  "@resourceConditionUsedPoor": {
+    "description": "Condition of a resource (a book or material for a class), graded the way used books are sold."
+  },
+  "resourceConditionUsedVeryGood": "Occasion - Très bon état",
+  "@resourceConditionUsedVeryGood": {
+    "description": "Condition of a resource (a book or material for a class), graded the way used books are sold."
+  },
+  "resourceCreatedMessage": "Ressource créée.",
+  "resourceDeleteWarning": "Ses pièces jointes et sa note seront également supprimées.",
+  "resourceDeletedMessage": "Ressource supprimée.",
+  "resourceDetailsStep": "Détails",
+  "resourceEditTitle": "Modifier la ressource",
+  "resourceGroupAddMenuItem": "Ajouter un groupe",
+  "@resourceGroupAddMenuItem": {
+    "description": "Menu item at the end of the resource group dropdown's list that creates a new group of resources."
+  },
+  "resourceGroupCreatedMessage": "Groupe créé.",
+  "resourceGroupDeleteWarning": "Tout élément de ce groupe, y compris les ressources, leurs pièces jointes et les notes, sera également supprimé.",
+  "resourceGroupDeletedMessage": "Groupe supprimé.",
+  "resourceGroupDialogTitle": "Groupe",
+  "@resourceGroupDialogTitle": {
+    "description": "Title of the dialog for adding or editing a group of resources (books and materials)."
+  },
+  "resourceGroupHideLabel": "Masquer les ressources de ce groupe dans le Planning",
+  "resourceGroupLabel": "Groupe",
+  "@resourceGroupLabel": {
+    "description": "Label of the field that picks the group of resources (books and materials) this resource belongs to."
+  },
+  "resourceGroupNotFoundMessage": "Groupe introuvable.",
+  "resourceGroupTitleLabel": "Titre",
+  "resourcePriceLabel": "Prix",
+  "resourceSelectClassesButton": "Sélectionner des cours",
+  "resourceStatusDigital": "Numérique",
+  "@resourceStatusDigital": {
+    "description": "Status of a resource (a book or material for a class): it's a digital copy, like an e-book."
+  },
+  "resourceStatusLabel": "Statut",
+  "resourceStatusNeeded": "Requis",
+  "@resourceStatusNeeded": {
+    "description": "Status of a resource (a book or material for a class): the student still needs to get it."
+  },
+  "resourceStatusOrdered": "Commandé",
+  "@resourceStatusOrdered": {
+    "description": "Status of a resource (a book or material for a class): the student has ordered it."
+  },
+  "resourceStatusOwned": "En possession",
+  "@resourceStatusOwned": {
+    "description": "Status of a resource (a book or material for a class): the student owns it."
+  },
+  "resourceStatusRented": "Loué",
+  "@resourceStatusRented": {
+    "description": "Status of a resource (a book or material for a class): the student is renting it."
+  },
+  "resourceStatusToSell": "À vendre",
+  "@resourceStatusToSell": {
+    "description": "Status of a resource (a book or material for a class): the student plans to sell it."
+  },
+  "resourceTitleLabel": "Titre",
+  "resourceWebsiteLabel": "Site web",
+  "resourcesCreateGroupFirstMessage": "Créez un groupe d’abord.",
+  "resourcesMenuLaunchWebsiteLabel": "Lancer le site internet de la ressource",
+  "resourcesNoGroupsMessage": "Cliquez sur « Ajouter un groupe » pour commencer",
+  "resourcesNoGroupsTitle": "Vous n’avez pas encore ajouté de groupes",
+  "resourcesNoResourcesInGroupTitle": "Aucune ressource dans ce groupe pour le moment",
+  "resourcesNoResourcesTitle": "Aucune ressource à afficher",
+  "resourcesShowAllGroup": "Tout afficher",
+  "@resourcesShowAllGroup": {
+    "description": "Choice in the group list that shows resources from every group."
+  },
+  "scheduleADay": "Jour A",
+  "@scheduleADay": {
+    "description": "The A day of an A/B day rotation."
+  },
+  "scheduleAddLabel": "Ajouter un horaire",
+  "scheduleAnchorDayRequired": "Sélectionnez la date du jour 1 du cycle.",
+  "scheduleAnchorWeekRequired": "Sélectionnez la date de début de la première semaine.",
+  "scheduleBDay": "Jour B",
+  "@scheduleBDay": {
+    "description": "The B day of an A/B day rotation."
+  },
+  "scheduleClassDatesTitle": "Dates de cours",
+  "scheduleClassDaysTitle": "Jours de cours",
+  "scheduleClassTimeTitle": "Heure de cours",
+  "scheduleClassTimesTitle": "Horaires de cours",
+  "scheduleCustomRangeDescription": "Limitez cet horaire à une partie seulement de la période.",
+  "scheduleCustomRangeLabel": "Plage personnalisée",
+  "scheduleCycleDayLabel": "Jour {day}",
+  "@scheduleCycleDayLabel": {
+    "description": "A numbered day of a rotating class schedule, such as Day 3 of a 6-day cycle.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "3",
+        "description": "The day's number in the rotation."
+      }
+    }
+  },
+  "scheduleCycleDayOneLabel": "Le jour 1 du cycle tombe le",
+  "@scheduleCycleDayOneLabel": {
+    "description": "Label of the date of the rotation's first day."
+  },
+  "scheduleCycleDaysRequired": "Sélectionnez au moins un jour de cours pour le cycle.",
+  "scheduleCycleLengthLabel": "Durée du cycle (jours)",
+  "scheduleDeletedMessage": "Horaire supprimé.",
+  "scheduleEditorTitle": "Horaire",
+  "scheduleEmptyMessage": "Cliquez sur « + » pour ajouter un horaire",
+  "scheduleEndLabel": "Fin",
+  "@scheduleEndLabel": {
+    "description": "Label of a meeting's end time."
+  },
+  "scheduleNotFoundMessage": "Horaire introuvable.",
+  "scheduleRotatingOption": "Rotatif",
+  "@scheduleRotatingOption": {
+    "description": "Schedule type: follows a rotation such as A/B days or a 6-day cycle."
+  },
+  "scheduleRotationTitle": "Rotation",
+  "scheduleSavedMessage": "Horaire enregistré.",
+  "scheduleStartLabel": "Début",
+  "@scheduleStartLabel": {
+    "description": "Label of a meeting's start time."
+  },
+  "scheduleSummaryEmptyLabel": "Cet horaire est vide",
+  "scheduleTemplateAbDay": "Jour A/B",
+  "@scheduleTemplateAbDay": {
+    "description": "Rotating schedule where classes alternate between an A day and a B day."
+  },
+  "scheduleTemplateCustomCycle": "Cycle de {length} jours",
+  "@scheduleTemplateCustomCycle": {
+    "placeholders": {
+      "length": {
+        "type": "int",
+        "example": "3",
+        "description": "How many school days the cycle has."
+      }
+    }
+  },
+  "scheduleTemplateEightDayCycle": "Cycle de 8 jours",
+  "scheduleTemplateSevenDayCycle": "Cycle de 7 jours",
+  "scheduleTemplateSixDayCycle": "Cycle de 6 jours",
+  "scheduleTemplateTenDayCycle": "Cycle de 10 jours",
+  "scheduleTemplateWeekAb": "Semaine A/B",
+  "@scheduleTemplateWeekAb": {
+    "description": "Rotating schedule where the class meets every other week."
+  },
+  "scheduleVariesByDayLabel": "Varie selon les jours",
+  "scheduleWeekA": "Semaine A",
+  "@scheduleWeekA": {
+    "description": "Short label for a class that meets in week A of an every-other-week pattern."
+  },
+  "scheduleWeekB": "Semaine B",
+  "@scheduleWeekB": {
+    "description": "Short label for a class that meets in week B of an every-other-week pattern."
+  },
+  "scheduleWeekBeginsOnLabel": "La semaine {week} commence le",
+  "@scheduleWeekBeginsOnLabel": {
+    "description": "Label of the date the schedule's first week starts.",
+    "placeholders": {
+      "week": {
+        "type": "String",
+        "example": "A",
+        "description": "The week's name: A or B for an every-other-week pattern, otherwise a number."
+      }
+    }
+  },
+  "scheduleWeekOption": "Semaine {week}",
+  "@scheduleWeekOption": {
+    "placeholders": {
+      "week": {
+        "type": "String",
+        "example": "A",
+        "description": "The week's name: A or B for an every-other-week pattern, otherwise a number."
+      }
+    }
+  },
+  "scheduleWeekPreview": "Cet horaire (semaine {week}) correspond à la semaine de {dates}.",
+  "@scheduleWeekPreview": {
+    "placeholders": {
+      "week": {
+        "type": "String",
+        "example": "A",
+        "description": "The week's name: A or B, or a number."
+      },
+      "dates": {
+        "type": "String",
+        "example": "Sep 7, Sep 21, Oct 5",
+        "description": "The Mondays of the weeks it meets, separated by commas."
+      }
+    }
+  },
+  "scheduleWeeklyOption": "Hebdomadaire",
+  "scheduleWhichWeekDescription": "Choisissez la semaine où ce cours a lieu.",
+  "scheduleWhichWeekLabel": "Quelle semaine",
+  "securityAccessRevokedMessage": "Accès révoqué.",
+  "securityApiDocsLabel": "Documentation d’API",
+  "securityApiTokenCopiedMessage": "Jeton API copié.",
+  "securityApiTokenCreatedOn": "Créé le {date}",
+  "@securityApiTokenCreatedOn": {
+    "description": "When the user's API token was created.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sep 4, 2026",
+        "description": "The date, in the user's date format."
+      }
+    }
+  },
+  "securityApiTokenDescription": "Accédez à la plateforme Helium depuis vos propres scripts et outils",
+  "securityApiTokenGeneratedMessage": "Jeton d’API généré.",
+  "securityApiTokenRevealWarning": "Copiez votre jeton dès maintenant, il ne sera plus affiché. Gardez-le secret, il vous donne un accès complet à votre compte.",
+  "securityApiTokenRevokedMessage": "Jeton API révoqué.",
+  "securityApiTokenTitle": "Jeton API",
+  "securityChangePasswordButton": "Changer le mot de passe",
+  "securityConnectedAppLastUsed": "Dernière utilisation : {date}",
+  "@securityConnectedAppLastUsed": {
+    "description": "When a connected app last reached the user's account.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sep 4, 2026",
+        "description": "The date, in the user's date format."
+      }
+    }
+  },
+  "securityConnectedAppNotUsed": "Pas encore utilisée",
+  "securityConnectedAppsDescription": "Applications autorisées à accéder à votre compte Helium",
+  "securityConnectedAppsTitle": "Applications connectées",
+  "securityGenerateButton": "Générer",
+  "securityInfo": "Gérez votre connexion et la manière dont les autres applications et outils accèdent à votre compte Helium.",
+  "securityNoApiTokenLabel": "Vous ne possédez pas de jeton API.",
+  "securityNoConnectedAppsMessage": "Aucune application connectée.",
+  "securityPasswordChangedMessage": "Mot de passe changé.",
+  "securityPasswordDescription": "Connectez-vous avec votre adresse e-mail et votre mot de passe",
+  "securityPasswordTitle": "Mot de passe",
+  "securityPasswordlessDescription": "Ajoutez un mot de passe pour vous connecter également avec votre adresse e-mail",
+  "securityRevokeAccessMessage": "{appName} ne pourra plus accéder à votre compte Helium. Vous pourrez la reconnecter ultérieurement.",
+  "@securityRevokeAccessMessage": {
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Claude",
+        "description": "The connected app's name."
+      }
+    }
+  },
+  "securityRevokeAccessTitle": "Révoquer l’accès",
+  "securityRevokeAppLabel": "Révoquer {appName}",
+  "@securityRevokeAppLabel": {
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Claude",
+        "description": "The connected app's name."
+      }
+    }
+  },
+  "securityRevokeButton": "Révoquer",
+  "securityRevokeTokenMessage": "Toute utilisation de votre jeton API sera interrompue. Vous pourrez en générer un nouveau ultérieurement.",
+  "securityRevokeTokenTitle": "Révoquer le jeton API",
+  "securityRotateButton": "Renouveler",
+  "@securityRotateButton": {
+    "description": "Button that replaces an API token or share link with a new one, so the old one stops working."
+  },
+  "securityRotateTokenMessage": "Le renouvellement remplace votre jeton actuel ; par conséquent, tout ce qui l’utilise cessera de fonctionner jusqu’à ce que vous lui fournissiez le nouveau.",
+  "securityRotateTokenTitle": "Renouveler le jeton API",
+  "securitySetPasswordButton": "Définir un mot de passe",
+  "settingsAccountDeletedMessage": "Nous sommes désolés de vous voir partir ! Nous avons effacé toute trace de votre existence sur Helium.",
+  "settingsAllEventsDeletedMessage": "Tous les événements ont été supprimés.",
+  "settingsChangeEmailHint": "Mettez à jour votre adresse e-mail",
+  "settingsChangeEmailTitle": "Changer l’adresse e-mail",
+  "settingsClearExampleDataHint": "Supprimez les données d’exemple",
+  "settingsClearExampleDataLabel": "Effacer les données d’exemple",
+  "settingsCurrentPasswordLabel": "Mot de passe actuel",
+  "settingsDangerZoneTitle": "Zone de danger",
+  "@settingsDangerZoneTitle": {
+    "description": "Heading of the settings section with actions that can't be undone."
+  },
+  "settingsDeleteAccountHint": "Supprimez définitivement votre compte",
+  "settingsDeleteAccountPasswordMessage": "Pour supprimer définitivement votre compte et toutes les données que vous y avez stockées, veuillez confirmer votre mot de passe ci-dessous. Cette action est irréversible.",
+  "settingsDeleteAccountPasswordlessMessage": "Pour supprimer définitivement votre compte et toutes les données que vous y avez stockées, cliquez sur le bouton Supprimer ci-dessous. Cette action est irréversible.",
+  "settingsDeleteAccountTitle": "Supprimer mon compte",
+  "settingsDeleteAllEventsHint": "Supprimez définitivement tous les événements",
+  "settingsDeleteAllEventsMessage": "Voulez-vous vraiment supprimer tous les événements ? Tout ce qui y est associé, y compris les pièces jointes, les notes et autres données, sera également supprimé. Cette action est irréversible.",
+  "settingsDeleteAllEventsTitle": "Supprimer tous les événements",
+  "settingsEmailChangePendingMessage": "Changement en attente — cliquez sur le lien envoyé à {email} pour vérifier.",
+  "@settingsEmailChangePendingMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alex@example.com",
+        "description": "The new email address waiting to be verified."
+      }
+    }
+  },
+  "settingsExampleClearedMessage": "Données d’exemple effacées.",
+  "settingsExternalCalendarsHint": "Importez d’autres calendriers dans Helium",
+  "settingsExternalCalendarsTitle": "Calendriers externes",
+  "@settingsExternalCalendarsTitle": {
+    "description": "Title of the settings screen and item for showing other calendars in Helium. A feature name."
+  },
+  "settingsFeedsHint": "Utilisez les calendriers d’Helium dans d’autres applications",
+  "settingsFeedsTitle": "Liens de calendrier",
+  "@settingsFeedsTitle": {
+    "description": "Title of the settings screen and item for publishing Helium's calendars to other apps. A feature name."
+  },
+  "settingsGithubLabel": "Logiciel libre sur GitHub",
+  "settingsImportExportHint": "Sauvegardez, restaurez ou importez un horaire",
+  "settingsImportExportTitle": "Importer/Exporter",
+  "settingsLearnMoreLabel": "En savoir plus",
+  "settingsPasswordLabel": "Mot de passe",
+  "settingsPreferencesHint": "Adaptez Helium à vos goûts",
+  "settingsPreferencesTitle": "Préférences",
+  "settingsProviderRemovedMessage": "{provider} a été retiré de votre compte.",
+  "@settingsProviderRemovedMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "settingsRemoveProviderButton": "Retirer",
+  "settingsRemoveProviderMessage": "Vous ne pourrez plus vous connecter avec {provider}.",
+  "@settingsRemoveProviderMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "settingsRemoveProviderTitle": "Retirer {provider} ?",
+  "@settingsRemoveProviderTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "settingsSecurityHint": "Mot de passe, jeton et applications",
+  "settingsSecurityTitle": "Sécurité et API",
+  "settingsSignOutHint": "Déconnectez-vous de votre compte",
+  "settingsSignOutLabel": "Se déconnecter",
+  "settingsSignOutMessage": "Voulez-vous vraiment vous déconnecter ?",
+  "settingsSignOutTitle": "Déconnexion",
+  "settingsThemeDarkTooltip": "Sombre",
+  "@settingsThemeDarkTooltip": {
+    "description": "Tooltip of the theme button that always uses the dark theme."
+  },
+  "settingsThemeLightTooltip": "Clair",
+  "@settingsThemeLightTooltip": {
+    "description": "Tooltip of the theme button that always uses the light theme."
+  },
+  "settingsThemeSystemTooltip": "Système",
+  "@settingsThemeSystemTooltip": {
+    "description": "Tooltip of the theme button that follows the device's light or dark setting."
+  },
+  "settingsTitle": "Paramètres",
+  "settingsTooltip": "Paramètres",
+  "setupAccountPreparingMessage": "Préparation en cours...",
+  "setupAccountTimedOutMessage": "Veuillez vous reconnecter pour continuer.",
+  "shareCourseGroupLabel": "Ajoutez ce cours à",
+  "shareCreateResourceGroupsOption": "Créer de nouveaux groupes",
+  "@shareCreateResourceGroupsOption": {
+    "description": "Option under 'Add resources to' that puts the shared resources in new groups of resources."
+  },
+  "shareEnabledLabel": "Partager",
+  "@shareEnabledLabel": {
+    "description": "Label of the switch that turns a share link on or off."
+  },
+  "shareFailedMessage": "Échec de la mise à jour du lien de partage.",
+  "shareGroupGradeScaleMessage": "Ce cours utilisera l’échelle de notation de cette période.",
+  "shareInfo": "Le partage permet à d’autres personnes d’ajouter une copie d’une période ou d’un cours, sans données sensibles.",
+  "@shareInfo": {
+    "description": "Explains the Share dialog."
+  },
+  "shareLearnMoreButton": "En savoir plus",
+  "shareLinkCopiedMessage": "Lien de partage copié.",
+  "shareNewGroupOption": "Créer une nouvelle période",
+  "shareRequestMessage": "{scope, select, group{Ajouter votre propre copie de cette période partagée ?} other{Ajouter votre propre copie de ce cours partagé ?}}",
+  "@shareRequestMessage": {
+    "placeholders": {
+      "scope": {
+        "type": "String",
+        "description": "group when the link shares a term, class when it shares one class."
+      }
+    }
+  },
+  "shareResourceGroupLabel": "Ajouter des ressources à",
+  "shareRotateMessage": "Le renouvellement remplace ce lien ; l’actuel ne fonctionnera donc plus et vous devrez partager le nouveau. Les copies déjà ajoutées ne sont pas concernées.",
+  "shareRotateTitle": "Renouveler le lien de partage",
+  "shareScopeLabel": "Période ou cours",
+  "shareSkipResourcesOption": "Ne pas ajouter de ressources",
+  "@shareSkipResourcesOption": {
+    "description": "Option under 'Add resources to' that imports a shared term or class without its resources."
+  },
+  "shareTitle": "Horaire partagé",
+  "@shareTitle": {
+    "description": "Title of the screen a share link opens."
+  },
+  "shareUnavailableMessage": "Ce lien n’est plus disponible. Veuillez demander à la personne qui l’a partagé de réactiver le partage ou de vous fournir un nouveau lien.",
+  "shareUnavailableTitle": "Lien indisponible",
+  "signInButton": "Se connecter",
+  "signInForgotPasswordLink": "Mot de passe oublié ?",
+  "signInMethodRemoveLabel": "Retirer {provider}",
+  "@signInMethodRemoveLabel": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "signInMethodsMenuTitle": "Méthodes de connexion",
+  "signInNeedAccountLink": "Besoin d’un compte ?",
+  "signInResendEmailAction": "Renvoyer l’e-mail",
+  "signInTitle": "Se connecter",
+  "signInWithProviderButton": "Se connecter avec {provider}",
+  "@signInWithProviderButton": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "signUpButton": "S’inscrire",
+  "signUpConfirmPasswordHint": "Confirmez le mot de passe",
+  "signUpEmailUnavailableMessage": "L’inscription a réussi, mais nous n’avons pas pu charger votre adresse e-mail. Veuillez vous connecter pour continuer.",
+  "signUpLegalNotice": "En vous inscrivant, vous acceptez les {termsOfService} et la {privacyPolicy} d’Helium.",
+  "@signUpLegalNotice": {
+    "description": "Shown under the sign-up button. {termsOfService} and {privacyPolicy} are tappable links, translated on their own.",
+    "placeholders": {
+      "termsOfService": {
+        "type": "String",
+        "example": "Terms of Service",
+        "description": "The Terms of Service link's text."
+      },
+      "privacyPolicy": {
+        "type": "String",
+        "example": "Privacy Policy",
+        "description": "The Privacy Policy link's text."
+      }
+    }
+  },
+  "signUpPrivacyPolicyLink": "Politique de confidentialité",
+  "signUpTermsOfServiceLink": "Conditions d’utilisation",
+  "signUpTitle": "Créer un compte",
+  "signUpVerificationSentMessage": "On y est presque ! Consultez votre boîte mail pour obtenir un code de vérification.",
+  "signUpWithProviderButton": "S’inscrire avec {provider}",
+  "@signUpWithProviderButton": {
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google",
+        "description": "The sign-in provider: Google, Apple or Microsoft."
+      }
+    }
+  },
+  "snackBarClickToCopyHint": "Cliquez pour copier",
+  "@snackBarClickToCopyHint": {
+    "description": "Hint under a cut-off message with a mouse: clicking it copies the full text."
+  },
+  "snackBarCopiedLabel": "Copié dans le presse-papiers",
+  "snackBarTapToCopyHint": "Appuyez pour copier",
+  "@snackBarTapToCopyHint": {
+    "description": "Hint under a cut-off message on touch devices: tapping it copies the full text."
+  },
+  "spinnerDecreaseLabel": "Diminuer la valeur",
+  "spinnerIncreaseLabel": "Augmenter la valeur",
+  "storageDownloadFailedMessage": "Échec du téléchargement de « {filename} ».",
+  "@storageDownloadFailedMessage": {
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "notes.pdf"
+      }
+    }
+  },
+  "storageFileReadErrorMessage": "Une erreur s’est produite lors de la lecture du fichier : {filename}",
+  "@storageFileReadErrorMessage": {
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "notes.pdf"
+      }
+    }
+  },
+  "storageFileSizeLimitMessage": "La taille du fichier ne peut pas dépasser {megabytes} Mo : {filename}",
+  "@storageFileSizeLimitMessage": {
+    "placeholders": {
+      "megabytes": {
+        "type": "int"
+      },
+      "filename": {
+        "type": "String",
+        "example": "notes.pdf"
+      }
+    }
+  },
+  "storageFileTooLargeMessage": "La taille du fichier a dépassé la limite autorisée : {filename}",
+  "@storageFileTooLargeMessage": {
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "notes.pdf"
+      }
+    }
+  },
+  "storageFileTypeAlternatives": "{first} ou {second}",
+  "@storageFileTypeAlternatives": {
+    "description": "Joins two file types, or a list of them and one more, as alternatives.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "JSON"
+      },
+      "second": {
+        "type": "String",
+        "example": "CSV"
+      }
+    }
+  },
+  "storageInvalidFileTypeMessage": "Type de fichier invalide",
+  "storageSaveFileSubject": "Enregistrer {filename}",
+  "@storageSaveFileSubject": {
+    "description": "Subject of the share sheet that saves a downloaded file.",
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "notes.pdf"
+      }
+    }
+  },
+  "storageWrongFileTypeMessage": "Veuillez sélectionner un fichier {types}",
+  "@storageWrongFileTypeMessage": {
+    "placeholders": {
+      "types": {
+        "type": "String",
+        "example": "JSON",
+        "description": "One or more file types, like \"JSON\" or \"JSON or CSV\"."
+      }
+    }
+  },
+  "supportHeliumKeepFreeCompactHint": "Un projet réalisé avec passion, gratuit pour tous — rendu possible grâce à des personnes comme vous.",
+  "supportHeliumKeepFreeHint": "Un projet réalisé avec passion et gratuit pour tous. C’est grâce à des personnes comme vous que cela est possible, en couvrant les frais réels tels que l’hébergement et les commissions sur les plateformes de téléchargement d’applications.",
+  "supportHeliumKeepFreeTitle": "Garder Helium gratuit",
+  "@supportHeliumKeepFreeTitle": {
+    "description": "Title of the card asking students to support Helium on Patreon, which keeps the app free."
+  },
+  "supportHeliumRateHint": "Aide les autres étudiants à trouver Helium.",
+  "supportHeliumRateTitle": "Noter Helium",
+  "timeZoneNameAlaska": "Alaska",
+  "@timeZoneNameAlaska": {
+    "description": "Time zone (Alaska Time)."
+  },
+  "timeZoneNameArizona": "Arizona",
+  "@timeZoneNameArizona": {
+    "description": "Time zone (Arizona Time)."
+  },
+  "timeZoneNameAtlantic": "Atlantique",
+  "@timeZoneNameAtlantic": {
+    "description": "Time zone (Atlantic Time)."
+  },
+  "timeZoneNameCentral": "Centre",
+  "@timeZoneNameCentral": {
+    "description": "Time zone (Central Time)."
+  },
+  "timeZoneNameEastern": "Est",
+  "@timeZoneNameEastern": {
+    "description": "Time zone (Eastern Time)."
+  },
+  "timeZoneNameHawaii": "Hawaii",
+  "@timeZoneNameHawaii": {
+    "description": "Time zone (Hawaii Time)."
+  },
+  "timeZoneNameMountain": "Rocheuses",
+  "@timeZoneNameMountain": {
+    "description": "Time zone (Mountain Time)."
+  },
+  "timeZoneNameNewfoundland": "Terre-Neuve",
+  "@timeZoneNameNewfoundland": {
+    "description": "Time zone (Newfoundland Time)."
+  },
+  "timeZoneNamePacific": "Pacifique",
+  "@timeZoneNamePacific": {
+    "description": "Time zone (Pacific Time)."
+  },
+  "timeZoneRegionAfrica": "Afrique",
+  "@timeZoneRegionAfrica": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAmerica": "Amérique",
+  "@timeZoneRegionAmerica": {
+    "description": "Time zone region (the Americas)."
+  },
+  "timeZoneRegionAntarctica": "Antarctique",
+  "@timeZoneRegionAntarctica": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionArctic": "Arctique",
+  "@timeZoneRegionArctic": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAsia": "Asie",
+  "@timeZoneRegionAsia": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionAtlantic": "Atlantique",
+  "@timeZoneRegionAtlantic": {
+    "description": "Time zone region (the Atlantic Ocean)."
+  },
+  "timeZoneRegionAustralia": "Australie",
+  "@timeZoneRegionAustralia": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionCanada": "Canada",
+  "@timeZoneRegionCanada": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionEurope": "Europe",
+  "@timeZoneRegionEurope": {
+    "description": "Time zone region."
+  },
+  "timeZoneRegionIndian": "Océan Indien",
+  "@timeZoneRegionIndian": {
+    "description": "Time zone region (the Indian Ocean)."
+  },
+  "timeZoneRegionPacific": "Pacifique",
+  "@timeZoneRegionPacific": {
+    "description": "Time zone region (the Pacific Ocean)."
+  },
+  "timeZoneRegionUs": "É.-U.",
+  "@timeZoneRegionUs": {
+    "description": "Time zone region (the United States). Use the short form."
+  },
+  "timeZoneSubregionArgentina": "Argentine",
+  "@timeZoneSubregionArgentina": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionIndiana": "Indiana",
+  "@timeZoneSubregionIndiana": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionKentucky": "Kentucky",
+  "@timeZoneSubregionKentucky": {
+    "description": "Time zone subregion."
+  },
+  "timeZoneSubregionNorthDakota": "Dakota du Nord",
+  "@timeZoneSubregionNorthDakota": {
+    "description": "Time zone subregion."
+  },
+  "todosCategoryColumn": "Catégorie",
+  "todosClassColumn": "Cours",
+  "todosCompletedColumn": "Terminé",
+  "@todosCompletedColumn": {
+    "description": "Column heading (in the CSV export) and spoken name of the header checkbox for whether each assignment is complete."
+  },
+  "todosCsvFilename": "Helium_a_faire_{date}.csv",
+  "@todosCsvFilename": {
+    "description": "File name of the Todos CSV export. Keep the .csv extension and use no spaces.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "2026-11-26",
+        "description": "The export date, as YYYY-MM-DD."
+      }
+    }
+  },
+  "todosCsvNo": "Non",
+  "@todosCsvNo": {
+    "description": "CSV export value: the assignment isn't complete."
+  },
+  "todosCsvYes": "Oui",
+  "@todosCsvYes": {
+    "description": "CSV export value: the assignment is complete."
+  },
+  "todosDueColumn": "Échéance",
+  "@todosDueColumn": {
+    "description": "Todos CSV export column heading for the due date."
+  },
+  "todosDueColumnHeader": "Échéance",
+  "@todosDueColumnHeader": {
+    "description": "Todos and Notebook table column heading for the due date. Keep it to 12 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "todosEmptyTitle": "Aucun devoir à afficher",
+  "todosExportCsvButton": "Exporter en CSV",
+  "todosExportedMessage": "{filename} a été exporté",
+  "@todosExportedMessage": {
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "Helium_todos_2026-11-25.csv",
+        "description": "The saved file's name."
+      }
+    }
+  },
+  "todosGradeColumn": "Note",
+  "@todosGradeColumn": {
+    "description": "Todos CSV export column heading for the grade."
+  },
+  "todosGradeColumnHeader": "Note",
+  "@todosGradeColumnHeader": {
+    "description": "Todos table column heading for the grade. Keep it to 6 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
+  },
+  "todosHasRemindersTooltip": "Contient des rappels",
+  "todosNoMatchesMessage": "Aucun devoir ne correspond aux filtres appliqués ou à la recherche",
+  "todosNothingExportedMessage": "Rien d’exporté",
+  "todosPriorityColumn": "Priorité",
+  "todosRepeatsAndHasRemindersTooltip": "Se répète et comporte des rappels",
+  "todosRepeatsTooltip": "Se répète",
+  "@todosRepeatsTooltip": {
+    "description": "Tooltip on a due date stamped with the repeat icon: the assignment repeats."
+  },
+  "todosResourcesColumn": "Ressources",
+  "todosTitleColumn": "Titre",
+  "todosUnknownClassLabel": "Inconnu",
+  "@todosUnknownClassLabel": {
+    "description": "Shown as the class name when an assignment's class can't be found."
+  },
+  "updateRequiredMessage": "Il est temps de faire une mise à jour ! Vous aurez besoin de la dernière version de {appName} pour continuer à l’utiliser.",
+  "@updateRequiredMessage": {
+    "description": "Shown in place of the app when this version is too old to keep working with Helium's servers.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Helium",
+        "description": "The app's name, Helium."
+      }
+    }
+  },
+  "updateRequiredUpdateButton": "Mettre à jour",
+  "@updateRequiredUpdateButton": {
+    "description": "Button that opens the app store to update the app."
+  },
+  "urlOpenEmailFailedMessage": "Impossible d’ouvrir le client de messagerie.",
+  "urlOpenLinkFailedMessage": "Échec de l’ouverture du lien.",
+  "verifyEmailCodeHint": "Code de vérification",
+  "verifyEmailCodeLengthError": "Saisissez le code à 6 chiffres",
+  "verifyEmailInstructions": "Saisissez le code de vérification envoyé à votre adresse e-mail pour finaliser votre inscription.",
+  "verifyEmailResendButton": "Renvoyer l’e-mail",
+  "verifyEmailSubmitButton": "Vérifier et se connecter",
+  "verifyEmailTitle": "Vérifier l’adresse e-mail",
+  "whatsNewDismissButton": "Allons-y !",
+  "whatsNewHomeScreenWidgetsDescription": "Ajoutez Helium à votre écran d’accueil pour voir les échéances de la semaine et cocher les devoirs accomplis sans ouvrir l’application",
+  "@whatsNewHomeScreenWidgetsDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewHomeScreenWidgetsTitle": "Widgets de l’écran d’accueil",
+  "whatsNewIntro": "Votre assistant d’études vient de passer au niveau supérieur. Voici ce qui a changé.",
+  "@whatsNewIntro": {
+    "description": "Opening line of the What's New dialog, above the list of new features. \"Study sidekick\" is a playful name for the app."
+  },
+  "whatsNewResourcesDescription": "Accédez en un clic à vos manuels, identifiants et sites de cours, regroupés et prêts à être ajoutés aux devoirs",
+  "@whatsNewResourcesDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewResourcesTitle": "Ressources plus intelligentes",
+  "whatsNewSharingDescription": "Envoyez à vos camarades un lien vers votre horaire, et ils pourront l’ajouter à leur propre compte Helium (vos données privées restent confidentielles)",
+  "@whatsNewSharingDescription": {
+    "description": "A What's New item's description, shown in at most four lines. English is kept to 115 characters."
+  },
+  "whatsNewSharingTitle": "Partage de cours",
+  "whatsNewTitle": "Quoi de neuf ?"
+}

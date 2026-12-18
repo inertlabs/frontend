@@ -187,11 +187,11 @@ class _HeliumAppState extends State<HeliumApp> with WidgetsBindingObserver {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      builder: (context, child) => RegionalFormatScope(
-        alwaysUse24HourFormat: _localeNotifier.uses24HourClock,
-        child: MediaQuery.removePadding(
-          context: context,
-          removeTop: !PlatformBehavior.reservesStatusBarSpace,
+      builder: (context, child) => MediaQuery.removePadding(
+        context: context,
+        removeTop: !PlatformBehavior.reservesStatusBarSpace,
+        child: RegionalFormatScope(
+          alwaysUse24HourFormat: _localeNotifier.uses24HourClock,
           child: HeliumPointerBehavior(child: child),
         ),
       ),

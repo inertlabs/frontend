@@ -1,0 +1,28 @@
+Un agenda étudiant en ligne gratuit, avec code couleur, pour les cours, les devoirs, les notes et le Cahier.
+
+📅 CALENDRIERS INTELLIGENTS
+Attribuez des codes couleur aux cours, aux devoirs et aux événements personnels dans les vues Mois, Semaine, 3 jours, Jour et Agenda, et basculez entre le mode clair et le mode sombre. Importez votre calendrier Google, Apple ou tout autre calendrier, ou exportez votre calendrier Helium vers ceux-ci.
+
+📊 SUIVI ET CALCULATEUR DE NOTES EN DIRECT
+Helium recalcule vos notes en temps réel — par cours, par catégorie et pour l’ensemble de la période. Choisissez l’échelle de notation de votre école pour voir les notes en lettres de vos cours, et ajoutez des crédits pour suivre votre moyenne. Le tableau de bord affiche votre note globale et votre moyenne, les cours à risque, la progression vs. rythme et l’impact en attente en un coup d’œil. Utilisez la section « Quelle note puis-je obtenir ? » pour estimer votre note finale en fonction du déroulement du reste de la période, ou la section « De quoi ai-je besoin ? » pour savoir exactement ce dont vous avez besoin pour l’examen final. Passez à « Moyenne de la période » pour voir comment un cours influe sur votre moyenne, ou ce qu’il faut faire pour atteindre la moyenne que vous souhaitez.
+
+📘 CAHIER ENRICHI
+Rédigez des notes détaillées, directement liées aux éléments de votre Planning, afin que le contexte dont vous avez besoin soit toujours là où vous en avez besoin. Ou conservez des notes séparées pour tout autre chose, des résumés de cours aux brouillons de dissertations. Mettez vos notes en forme comme un document, effectuez des recherches dans toutes vos notes et imprimez-les lorsque vous avez besoin d’une copie papier.
+
+🗓️ HORAIRES EN UN COUP D’ŒIL
+Les cours sont organisés par blocs horaires, heure par heure, avec des horaires rotatifs comme les jours A/B et les semaines A/B. Faites glisser pour reprogrammer, cochez les devoirs terminés directement depuis le calendrier et appuyez sur n’importe quel cours pour obtenir des détails : salle, e-mail de l’enseignant, échelle de notation.
+
+✅ VUE À FAIRE
+Une liste de contrôle ciblée de vos devoirs. Triez et filtrez par cours, priorité, date d’échéance ou ressources — organisez votre temps d’étude comme vous le souhaitez.
+
+📱 WIDGETS DE L’ÉCRAN D’ACCUEIL
+Consultez directement depuis votre écran d’accueil les devoirs en retard, ceux à rendre aujourd’hui et ceux à venir cette semaine, et cochez les devoirs accomplis sans ouvrir l’application.
+
+📝 PLANIFICATEUR DE DEVOIRS DÉTAILLÉ
+Cours, catégorie, priorité, rappels, pièces jointes comme des grilles d’évaluation, des notes formatées et des ressources liées — tous les détails au même endroit. Programmez une lecture hebdomadaire récurrente et elle figurera dans votre Planning pour le reste de la période, ou dupliquez un devoir pour démarrer le suivant à partir de celui-ci.
+
+🔔 RAPPELS
+Rappels avant les devoirs, les cours, les examens ou les événements — notifications push ou e-mail, selon votre préférence.
+
+🎓 CONÇU POUR LES ÉTUDIANTS
+Collège, lycée, université, études supérieures, enseignement à domicile — Helium aide tous les types d’élèves à rester organisés et à réussir leurs études. Disponible en plusieurs langues, avec des formats adaptés à votre région. Connectez les applications et les outils que vous utilisez déjà, ou créez les vôtres grâce à l’API ouverte d’Helium. Créez dès aujourd’hui votre compte en ligne gratuit et prenez le contrôle de votre vie étudiante.

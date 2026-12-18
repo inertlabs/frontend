@@ -192,7 +192,14 @@ class _FeedsScreenState extends State<FeedsScreen> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(label, style: AppStyles.featureText(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(
+                label,
+                style: AppStyles.featureText(
+                  context,
+                ).copyWith(fontSize: Responsive.getFontSize(context, slimMobile: 15, mobile: 18, desktop: 19)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             const SizedBox(width: 8),
             CopyLinkButton(

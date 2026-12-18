@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
@@ -28,56 +29,103 @@ class HeliumDateField extends StatelessWidget {
   }
 }
 
+/// A start date, with an optional end date and optional start and end times.
+/// Side by side (dates in one row, times in the next) on wider screens; stacked
+/// as start date, start time, end date, end time on narrow phones.
 class HeliumDateRangeFields extends StatelessWidget {
   final DateTime? from;
   final DateTime? to;
   final VoidCallback onFromTap;
-  final VoidCallback onToTap;
+  final VoidCallback? onToTap;
+  final bool showsEnd;
+  final TimeOfDay? fromTime;
+  final VoidCallback? onFromTimeTap;
+  final TimeOfDay? toTime;
+  final VoidCallback? onToTimeTap;
+  final String? fromLabel;
+  final String? toLabel;
+  final String? fromTimeLabel;
+  final String? toTimeLabel;
   final Color? backgroundColor;
 
   const HeliumDateRangeFields({
     super.key,
     required this.from,
-    required this.to,
+    this.to,
     required this.onFromTap,
-    required this.onToTap,
+    this.onToTap,
+    this.showsEnd = true,
+    this.fromTime,
+    this.onFromTimeTap,
+    this.toTime,
+    this.onToTimeTap,
+    this.fromLabel,
+    this.toLabel,
+    this.fromTimeLabel,
+    this.toTimeLabel,
     this.backgroundColor,
-  });
+  }) : assert(!showsEnd || onToTap != null),
+       assert(onFromTimeTap == null || !showsEnd || onToTimeTap != null);
+
+  bool get _showsTimes => onFromTimeTap != null;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final fromField = HeliumDateField(
-      label: AppLocalizations.of(context).pickerFromLabel,
+      label: fromLabel ?? l10n.pickerFromLabel,
       date: from,
       backgroundColor: backgroundColor,
       onTap: onFromTap,
     );
-    final toField = HeliumDateField(
-      label: AppLocalizations.of(context).pickerToLabel,
-      date: to,
-      backgroundColor: backgroundColor,
-      onTap: onToTap,
-    );
+    final toField = showsEnd
+        ? HeliumDateField(
+            label: toLabel ?? l10n.pickerToLabel,
+            date: to,
+            backgroundColor: backgroundColor,
+            onTap: onToTap!,
+          )
+        : null;
+    final fromTimeField = _showsTimes
+        ? HeliumTimeField(label: fromTimeLabel, time: fromTime, backgroundColor: backgroundColor, onTap: onFromTimeTap!)
+        : null;
+    final toTimeField = _showsTimes && showsEnd
+        ? HeliumTimeField(label: toTimeLabel, time: toTime, backgroundColor: backgroundColor, onTap: onToTimeTap!)
+        : null;
 
-    if (Responsive.isNarrowMobile(context)) {
+    if (showsEnd && Responsive.isNarrowMobile(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          fromField,
-          const SizedBox(height: AppConstants.itemGap),
-          toField,
-        ],
+        children: _withGaps([fromField, ?fromTimeField, toField!, ?toTimeField]),
       );
     }
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: _withGaps([
+        _row([fromField, ?toField]),
+        if (fromTimeField != null) _row([fromTimeField, ?toTimeField]),
+      ]),
+    );
+  }
+
+  Widget _row(List<Widget> fields) {
+    if (fields.length == 1) return fields.single;
     return Row(
       children: [
-        Expanded(child: fromField),
+        Expanded(child: fields.first),
         const SizedBox(width: AppConstants.itemGap),
-        Expanded(child: toField),
+        Expanded(child: fields.last),
       ],
     );
   }
+
+  List<Widget> _withGaps(List<Widget> children) => [
+    for (final (index, child) in children.indexed) ...[
+      if (index > 0) const SizedBox(height: AppConstants.itemGap),
+      child,
+    ],
+  ];
 }
 
 /// A tappable field showing the selected time with a trailing clock icon.
@@ -133,7 +181,7 @@ class _PickerFieldBox extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(valueText, style: AppStyles.formText(context)),
+              Flexible(child: HeliumText(valueText, style: AppStyles.formText(context))),
               Icon(
                 icon,
                 color: context.colorScheme.primary,

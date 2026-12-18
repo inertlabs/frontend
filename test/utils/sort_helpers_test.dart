@@ -65,6 +65,27 @@ void main() {
         expect(courses[1].title, 'banana');
         expect(courses[2].title, 'cherry');
       });
+
+      test('test_accented_titles_sort_with_their_base_letters', () {
+        // GIVEN
+        final courses = [
+          MockModels.createCourse(id: 1, title: 'Quiz'),
+          MockModels.createCourse(id: 2, title: 'Étude de cas'),
+          MockModels.createCourse(id: 3, title: 'Dialogue et voix'),
+          MockModels.createCourse(id: 4, title: 'Développement du personnage'),
+        ];
+
+        // WHEN
+        Sort.byTitle(courses);
+
+        // THEN
+        expect(courses.map((c) => c.title), [
+          'Développement du personnage',
+          'Dialogue et voix',
+          'Étude de cas',
+          'Quiz',
+        ]);
+      });
     });
 
     group('byStartOfRange', () {

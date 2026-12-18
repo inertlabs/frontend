@@ -1,3 +1,4 @@
+import 'package:diacritic/diacritic.dart';
 import 'package:heliumapp/data/models/base_model.dart';
 import 'package:heliumapp/data/models/planner/category_model.dart';
 import 'package:heliumapp/data/models/planner/course_schedule_event_model.dart';
@@ -116,7 +117,8 @@ class Sort {
   }
 
   /// Natural sort: digit runs are compared numerically so "Homework 2" orders
-  /// before "Homework 10". Non-digit runs are compared case-insensitively.
+  /// before "Homework 10". Non-digit runs are compared ignoring case and
+  /// accents, so "Étude" sorts with "Etude".
   static int compareNatural(String a, String b) {
     final pattern = RegExp(r'(\d+|\D+)');
     final aSegs = pattern.allMatches(a).map((m) => m.group(0)!).toList();
@@ -128,7 +130,7 @@ class Sort {
       final bNum = int.tryParse(bSeg);
       final cmp = (aNum != null && bNum != null)
           ? aNum.compareTo(bNum)
-          : aSeg.toLowerCase().compareTo(bSeg.toLowerCase());
+          : removeDiacritics(aSeg.toLowerCase()).compareTo(removeDiacritics(bSeg.toLowerCase()));
       if (cmp != 0) return cmp;
     }
     return aSegs.length.compareTo(bSegs.length);

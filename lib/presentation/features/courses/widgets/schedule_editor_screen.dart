@@ -742,11 +742,12 @@ class _ScheduleEditorScreenState extends BaseDialogState<ScheduleEditorScreen>
   }
 
   Widget _buildAnchorField(BuildContext context, String label, Color bgColor) {
-    return HeliumDateField(
-      label: label,
-      date: _anchorDate,
+    return HeliumDateRangeFields(
+      from: _anchorDate,
+      onFromTap: () => _selectAnchorDate(context),
+      showsEnd: false,
+      fromLabel: label,
       backgroundColor: bgColor,
-      onTap: () => _selectAnchorDate(context),
     );
   }
 

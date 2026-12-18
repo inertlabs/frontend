@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agenda_widget_label">Agenda</string>
+    <string name="agenda_widget_description">Consultez les devoirs à rendre cette semaine et cochez les devoirs terminés directement depuis votre écran d’accueil.</string>
+    <string name="agenda_widget_open_planner">Ouvrir le Planning</string>
+    <string name="agenda_widget_overdue">En retard</string>
+    <string name="agenda_widget_today">Aujourd’hui</string>
+    <string name="agenda_widget_tomorrow">Demain</string>
+    <plurals name="agenda_widget_more_overdue">
+        <item quantity="one">+%d de plus</item>
+        <item quantity="other">+%d de plus</item>
+    </plurals>
+    <plurals name="agenda_widget_more_overdue_description">
+        <item quantity="one">%d de plus</item>
+        <item quantity="other">%d de plus</item>
+    </plurals>
+    <plurals name="agenda_widget_overdue_count">
+        <item quantity="one">%d en retard</item>
+        <item quantity="other">%d en retard</item>
+    </plurals>
+    <string name="agenda_widget_nothing_upcoming">Rien à rendre dans les 7 prochains jours</string>
+    <string name="agenda_widget_all_caught_up">Vous êtes à jour</string>
+    <string name="agenda_widget_signed_out">Connectez-vous à Helium</string>
+    <string name="agenda_widget_no_snapshot">Ouvrez Helium pour voir ce qui doit être fait</string>
+    <string name="agenda_widget_updated_days_ago">Mis à jour il y a %d j</string>
+    <plurals name="agenda_widget_updated_days_ago_description">
+        <item quantity="one">Mis à jour il y a %d jour</item>
+        <item quantity="other">Mis à jour il y a %d jours</item>
+    </plurals>
+    <string name="agenda_widget_complete">Marquer %s comme terminé</string>
+    <string name="agenda_widget_uncomplete">Marquer %s comme non terminé</string>
+    <string name="agenda_widget_completed">Terminé</string>
+</resources>

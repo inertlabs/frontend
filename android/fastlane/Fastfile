@@ -22,7 +22,7 @@ platform :android do
     UI.user_error!("version is required") unless version
     UI.user_error!("version_code is required") unless version_code
 
-    copy_spanish_listing_to_spain
+    copy_listings_to_other_regions
 
     bosun_submit_play_production(
       version: version,
@@ -34,10 +34,12 @@ platform :android do
     )
   end
 
-  # Spain's store listing reads es-ES, not es-419; Spanish is one neutral translation, so Spain gets the same listing.
-  def copy_spanish_listing_to_spain
-    target = File.expand_path("metadata/android/es-ES")
-    FileUtils.rm_rf(target)
-    FileUtils.cp_r(File.expand_path("metadata/android/es-419"), target)
+  # Each language is one neutral translation, so its other store regions get a copy of its listing.
+  def copy_listings_to_other_regions
+    { "es-419" => "es-ES", "fr-FR" => "fr-CA" }.each do |source_locale, target_locale|
+      target = File.expand_path("metadata/android/#{target_locale}")
+      FileUtils.rm_rf(target)
+      FileUtils.cp_r(File.expand_path("metadata/android/#{source_locale}"), target)
+    end
   end
 end

@@ -36,7 +36,7 @@ platform :ios do
     UI.user_error!("version is required") unless version
     UI.user_error!("build_number is required") unless build_number
 
-    copy_spanish_listing_to_spain
+    copy_listings_to_other_regions
 
     bosun_submit_app_store(
       api_key: connect_api_key,
@@ -49,13 +49,14 @@ platform :ios do
     )
   end
 
-  # Spain's storefront reads es-ES, not es-MX; Spanish is one neutral translation, so Spain gets the same listing.
-  def copy_spanish_listing_to_spain
-    %w[metadata screenshots].each do |dir|
-      source = File.expand_path("#{dir}/es-MX")
-      target = File.expand_path("#{dir}/es-ES")
-      FileUtils.rm_rf(target)
-      FileUtils.cp_r(source, target)
+  # Each language is one neutral translation, so its other store regions get a copy of its listing.
+  def copy_listings_to_other_regions
+    { "es-MX" => "es-ES", "fr-FR" => "fr-CA" }.each do |source_locale, target_locale|
+      %w[metadata screenshots].each do |dir|
+        target = File.expand_path("#{dir}/#{target_locale}")
+        FileUtils.rm_rf(target)
+        FileUtils.cp_r(File.expand_path("#{dir}/#{source_locale}"), target)
+      end
     end
   end
 

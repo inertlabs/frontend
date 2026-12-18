@@ -188,11 +188,13 @@ class GroupDropdown<T extends BaseTitledModel> extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          item.title,
-                          style: AppStyles.formText(context),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Flexible(
+                          child: Text(
+                            item.title,
+                            style: AppStyles.formText(context),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (!item.shownOnCalendar!) ...[
                           const SizedBox(width: 8),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heliumapp/config/app_theme.dart';
+import 'package:heliumapp/presentation/ui/components/helium_text.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -18,7 +19,7 @@ class WeekdaySelector extends StatelessWidget {
     return SegmentedButton<int>(
       segments: List.generate(7, _segmentAt),
       style: ButtonStyle(
-        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Responsive.isSlimMobile(context) ? 6 : 8)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: _horizontalPadding(context))),
         textStyle: WidgetStateProperty.all(
           AppStyles.buttonText(
             context,
@@ -34,9 +35,14 @@ class WeekdaySelector extends StatelessWidget {
     );
   }
 
+  double _horizontalPadding(BuildContext context) {
+    if (Responsive.isNarrowMobile(context)) return 3;
+    return Responsive.isSlimMobile(context) ? 6 : 8;
+  }
+
   ButtonSegment<int> _segmentAt(int position) {
     final dayIndex = (weekStartsOn + position) % 7;
-    return ButtonSegment<int>(value: dayIndex, label: Text(HeliumDateTime.weekdayNamesShort[dayIndex]));
+    return ButtonSegment<int>(value: dayIndex, label: HeliumText(HeliumDateTime.weekdayNamesShort[dayIndex]));
   }
 
   Color _backgroundColor(BuildContext context, Set<WidgetState> states) {

@@ -568,10 +568,12 @@ class DioClient {
 
     if (p.getString(FilterStatePrefKey.gradesGraph.key) == null) {
       final view = WidgetsBinding.instance.platformDispatcher.views.firstOrNull;
-      final isMobile = view != null && Responsive.isMobileWidth(view.physicalSize.width / view.devicePixelRatio);
+      final width = view == null ? null : view.physicalSize.width / view.devicePixelRatio;
+      final isMobile = width != null && Responsive.isMobileWidth(width);
+      final isNarrowMobile = width != null && Responsive.isNarrowMobileWidth(width);
       await p.setString(
         FilterStatePrefKey.gradesGraph.key,
-        jsonEncode({'autoAdjustToGradedRange': isMobile, 'hideLegend': false}),
+        jsonEncode({'autoAdjustToGradedRange': isMobile, 'hideLegend': isNarrowMobile}),
       );
     }
 

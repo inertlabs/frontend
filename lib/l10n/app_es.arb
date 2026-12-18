@@ -637,7 +637,10 @@
   },
   "externalEventOpenLinkAction": "Abrir enlace del evento",
   "feedsAssignmentsLabel": "Tareas",
-  "feedsClassSchedulesLabel": "Horarios de clases",
+  "feedsClassSchedulesLabel": "Horarios",
+  "@feedsClassSchedulesLabel": {
+    "description": "Name of a calendar feed, sharing a row with its Copy link button. Keep it and the button's text to about 22 characters combined, using a shorter word if needed."
+  },
   "feedsEnabledLabel": "Enlaces de calendario",
   "@feedsEnabledLabel": {
     "description": "Label of the switch that turns Feeds on or off. A feature name."
@@ -1508,7 +1511,10 @@
   "@gradesPaceWorkLabel": {
     "description": "Label of the bar for how much of the term's work is done."
   },
-  "gradesPendingImpactTitle": "Impacto pendiente",
+  "gradesPendingImpactTitle": "Impacto pend.",
+  "@gradesPendingImpactTitle": {
+    "description": "Title of the Grades card showing the ungraded assignment that could change the grade most. Must fit on one line: keep it to 14 characters or fewer, using a common abbreviation ending in a period if needed."
+  },
   "gradesPriorCreditsHint": "{credits, plural, =1{Total incluye {formatted} crédito previo con un promedio de {gpa}.} other{Total incluye {formatted} créditos previos con un promedio de {gpa}.}}",
   "@gradesPriorCreditsHint": {
     "description": "All is the GPA across all terms.",
@@ -1704,11 +1710,17 @@
   "importExportInvalidHeliumFileError": "Esto no parece un archivo de exportación de Helium.",
   "importExportInvalidJsonError": "Este archivo no es un JSON válido.",
   "importExportLoadClassesFailedMessage": "No se pudieron cargar tus clases.",
-  "importExportNoFileSelectedLabel": "No se seleccionó ningún archivo",
+  "importExportNoFileSelectedLabel": "Ningún archivo",
+  "@importExportNoFileSelectedLabel": {
+    "description": "Shown in the import file field until a file is chosen. Keep it to 20 characters or fewer."
+  },
   "importExportNothingExportedMessage": "No se exportó nada.",
   "importExportNothingToImportMessage": "No hay nada que importar de este archivo.",
   "importExportReimportExampleButton": "Reimportar horario de ejemplo",
-  "importExportSharedFileOption": "Archivo de Helium para compartir (sin datos confidenciales)",
+  "importExportSharedFileOption": "Copia para compartir (sin datos privados)",
+  "@importExportSharedFileOption": {
+    "description": "Export menu item, below the full backup option. Keep it to 42 characters or fewer."
+  },
   "linkedNoteBothChangedAtDeleteMessage": "{item, select, assignment{Esta tarea y su nota cambiaron en otro dispositivo después de que la abrieras, la última vez {when}. ¿Guardar tus cambios y eliminar la nota?} event{Este evento y su nota cambiaron en otro dispositivo después de que lo abrieras, la última vez {when}. ¿Guardar tus cambios y eliminar la nota?} class{Esta clase y su nota cambiaron en otro dispositivo después de que la abrieras, la última vez {when}. ¿Guardar tus cambios y eliminar la nota?} resource{Este recurso y su nota cambiaron en otro dispositivo después de que lo abrieras, la última vez {when}. ¿Guardar tus cambios y eliminar la nota?} other{Este elemento y su nota cambiaron en otro dispositivo después de que lo abrieras, la última vez {when}. ¿Guardar tus cambios y eliminar la nota?}}",
   "@linkedNoteBothChangedAtDeleteMessage": {
     "description": "Shown when both the item and its note changed on another device and the user cleared the note to delete it, with when that device last saved.",
@@ -1889,7 +1901,11 @@
   },
   "navPlannerLabel": "Planificador",
   "@navPlannerLabel": {
-    "description": "Name of the app's calendar tab, in the navigation bar and as that screen's title."
+    "description": "Name of the app's calendar screen, as its title and in the browser tab."
+  },
+  "navPlannerTabLabel": "Planif.",
+  "@navPlannerTabLabel": {
+    "description": "Name of the calendar tab in the navigation bar and side rail; the screen's title uses the full name. Keep it to 9 characters or fewer, using a shorter word or a common abbreviation ending in a period if needed."
   },
   "navResourcesLabel": "Recursos",
   "@navResourcesLabel": {
@@ -2012,7 +2028,7 @@
   },
   "notebookHideHiddenGroupsLabel": "Ocultar notas vinculadas a periodos y grupos ocultos",
   "@notebookHideHiddenGroupsLabel": {
-    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources."
+    "description": "Notebook filter that hides notes linked to items in hidden terms or in hidden groups of resources. Keep it to 60 characters or fewer, so it fits in three lines."
   },
   "notebookLinkedToColumn": "Vinculada a",
   "notebookModifiedColumn": "Modificada",

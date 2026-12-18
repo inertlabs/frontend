@@ -977,7 +977,7 @@ class _NotebookScreenState extends BasePageScreenState<_NotebookProvidedScreen> 
                     child: Text(
                       AppLocalizations.of(context).notebookHideHiddenGroupsLabel,
                       style: AppStyles.formText(context),
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
