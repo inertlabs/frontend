@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:flutter_quill_delta_from_html/flutter_quill_delta_from_html.dart';
@@ -19,6 +21,22 @@ import 'package:heliumapp/utils/quill_paste.dart';
 /// - **Web inbound**: intercepts the browser `paste` event (no clipboard-read
 ///   permission) and converts clipboard HTML via [HtmlToDelta]. Elsewhere,
 ///   flutter_quill's own rich paste converts it.
+///
+/// It also works around flutter_quill where it falls short of a text field:
+///
+/// - **Selection menu**: shown as the system menu where the platform has one,
+///   its items running Quill's own actions so Copy and Cut keep the formatting.
+///   Rebuilds keep the same callbacks, so the menu stays open instead of
+///   showing again, which a Mac answers by dismissing it. Cut and Copy show
+///   only with something selected.
+/// - **Triple-click**: selects the clicked paragraph.
+/// - **Platform text**: flutter_quill tells the platform's text input about
+///   its own edits (Undo, a list ended by Enter) only after it has seen an
+///   on-screen keyboard or a raw key press; with neither, as on a Mac, later
+///   typing would land off the end, so every edit is synced.
+/// - **Drag offset**: flutter_quill sets it on a text drag but clears it only
+///   after a handle drag, and shows no selection menu while it's set. Handles
+///   sit in an overlay outside the editor, so pointers are counted app-wide.
 class HeliumQuillEditor extends StatefulWidget {
   final QuillController controller;
 
@@ -47,6 +65,12 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
   late final FocusNode _ownFocusNode;
   late final ScrollController _scrollController;
   void Function()? _removeWebClipboardListeners;
+  void Function()? _removeRightClickSelectionGuard;
+  bool _lastPressWasRightClick = false;
+  final _pointersDown = <int>{};
+  int _consecutiveClicks = 0;
+  PointerUpEvent? _lastClickRelease;
+  final _editorKey = GlobalKey<QuillEditorState>();
 
   FocusNode get _effectiveFocusNode => widget.focusNode ?? _ownFocusNode;
 
@@ -55,16 +79,33 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
     super.initState();
     _ownFocusNode = FocusNode();
     _scrollController = ScrollController();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_trackPointer);
+    widget.controller.addListener(_syncPlatformText);
     _removeWebClipboardListeners = registerQuillClipboardListeners(
       isEditorFocused: () => _effectiveFocusNode.hasFocus,
       onCopy: ({required cut}) => QuillClipboard.capture(widget.controller, cut: cut),
       onPaste: _handleWebPaste,
     );
+    _removeRightClickSelectionGuard = registerRightClickSelectionGuard(
+      isEditorFocused: () => _effectiveFocusNode.hasFocus,
+    );
+  }
+
+  @override
+  void didUpdateWidget(HeliumQuillEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_syncPlatformText);
+      widget.controller.addListener(_syncPlatformText);
+    }
   }
 
   @override
   void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_trackPointer);
+    widget.controller.removeListener(_syncPlatformText);
     _removeWebClipboardListeners?.call();
+    _removeRightClickSelectionGuard?.call();
     _ownFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -132,11 +173,16 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
         onTap: _effectiveFocusNode.requestFocus,
         child: NotificationListener<ScrollUpdateNotification>(
           onNotification: _dismissKeyboardOnDrag,
-          child: QuillEditor.basic(
-            controller: widget.controller,
-            focusNode: _effectiveFocusNode,
-            scrollController: _scrollController,
-            config: _effectiveConfig,
+          child: Listener(
+            onPointerDown: _recordPress,
+            onPointerUp: _recordRelease,
+            child: QuillEditor.basic(
+              key: _editorKey,
+              controller: widget.controller,
+              focusNode: _effectiveFocusNode,
+              scrollController: _scrollController,
+              config: _effectiveConfig,
+            ),
           ),
         ),
       ),
@@ -144,7 +190,7 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
   }
 
   QuillEditorConfig get _effectiveConfig {
-    var config = widget.config;
+    var config = widget.config.copyWith(onTapUp: _selectParagraphOnTripleClick);
     if (PlatformBehavior.usesCommandForNoteShortcuts) {
       config = config.copyWith(customShortcuts: {...heliumCommandNoteShortcuts, ...?config.customShortcuts});
     }
@@ -160,18 +206,87 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
     return config;
   }
 
+  void _recordPress(PointerDownEvent event) {
+    _lastPressWasRightClick = event.buttons == kSecondaryMouseButton;
+    final lastRelease = _lastClickRelease;
+    final continuesClicks =
+        event.kind == PointerDeviceKind.mouse &&
+        event.buttons == kPrimaryMouseButton &&
+        lastRelease != null &&
+        event.timeStamp - lastRelease.timeStamp <= kDoubleTapTimeout &&
+        (event.position - lastRelease.position).distance <= kDoubleTapSlop;
+    _consecutiveClicks = continuesClicks ? _consecutiveClicks + 1 : 1;
+  }
+
+  void _recordRelease(PointerUpEvent event) => _lastClickRelease = event;
+
+  bool _selectParagraphOnTripleClick(TapUpDetails details, TextPosition Function(Offset offset) positionAt) {
+    if (_consecutiveClicks != 3) return false;
+    final line = widget.controller.document.queryChild(positionAt(details.globalPosition).offset).node;
+    if (line == null) return false;
+    final start = line.documentOffset;
+    widget.controller.updateSelection(
+      TextSelection(baseOffset: start, extentOffset: start + line.length - 1),
+      ChangeSource.local,
+    );
+    return true;
+  }
+
+  void _syncPlatformText() {
+    final rawEditor = _editorKey.currentState?.editableTextKey.currentState;
+    if (rawEditor is QuillRawEditorState) rawEditor.updateRemoteValueIfNeeded();
+  }
+
+  void _trackPointer(PointerEvent event) {
+    if (event is PointerDownEvent) {
+      _pointersDown.add(event.pointer);
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _pointersDown.remove(event.pointer);
+      if (_pointersDown.isEmpty) _editorKey.currentState?.dragOffsetNotifier?.value = null;
+    }
+  }
+
   /// Quill's own selection menu, with Copy and Cut keeping the formatting.
   Widget _buildContextMenu(BuildContext context, QuillRawEditorState state) {
+    if (PlatformBehavior.opensNoteMenuOnRightClickOnly && !_lastPressWasRightClick) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => state.hideToolbar(!PlatformBehavior.showsNoteSelectionHandles),
+      );
+      return const SizedBox.shrink();
+    }
+    if (!PlatformBehavior.showsNoteSelectionHandles) {
+      state.selectionOverlay?.setHandlesVisible(false);
+    }
+    final hasSelection = !state.textEditingValue.selection.isCollapsed;
     final buttonItems = [
       for (final item in state.contextMenuButtonItems)
-        switch (item.type) {
-          ContextMenuButtonType.copy => item.copyWith(onPressed: () => _copyFromMenu(state, cut: false)),
-          ContextMenuButtonType.cut => item.copyWith(onPressed: () => _copyFromMenu(state, cut: true)),
-          _ => item,
-        },
+        if (hasSelection || (item.type != ContextMenuButtonType.copy && item.type != ContextMenuButtonType.cut))
+          switch (item.type) {
+            ContextMenuButtonType.copy => item.copyWith(onPressed: () => _copyFromMenu(state, cut: false)),
+            ContextMenuButtonType.cut => item.copyWith(onPressed: () => _copyFromMenu(state, cut: true)),
+            _ => item,
+          },
     ];
+    if (!state.widget.config.readOnly && SystemContextMenu.isSupported(context)) {
+      return _SystemNoteMenu(
+        anchor: _selectionRect(state),
+        buttonItems: buttonItems,
+        onSystemHide: () => state.hideToolbar(!PlatformBehavior.showsNoteSelectionHandles),
+      );
+    }
     return TextFieldTapRegion(
       child: AdaptiveTextSelectionToolbar.buttonItems(buttonItems: buttonItems, anchors: state.contextMenuAnchors),
+    );
+  }
+
+  Rect _selectionRect(QuillRawEditorState state) {
+    final selection = state.textEditingValue.selection;
+    final editor = state.renderEditor;
+    return TextSelectionToolbarAnchors.getSelectionRect(
+      editor,
+      editor.preferredLineHeight(selection.base),
+      editor.preferredLineHeight(selection.extent),
+      editor.getEndpointsForSelection(selection),
     );
   }
 
@@ -198,5 +313,45 @@ class _HeliumQuillEditorState extends State<HeliumQuillEditor> {
       FocusManager.instance.primaryFocus?.unfocus();
     }
     return false;
+  }
+}
+
+class _SystemNoteMenu extends StatefulWidget {
+  const _SystemNoteMenu({required this.anchor, required this.buttonItems, required this.onSystemHide});
+
+  final Rect anchor;
+  final List<ContextMenuButtonItem> buttonItems;
+  final VoidCallback onSystemHide;
+
+  @override
+  State<_SystemNoteMenu> createState() => _SystemNoteMenuState();
+}
+
+class _SystemNoteMenuState extends State<_SystemNoteMenu> {
+  late final _controller = SystemContextMenuController(onSystemHide: widget.onSystemHide);
+  final _pressHandlers = <int, VoidCallback>{};
+  var _items = <ContextMenuButtonItem>[];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _items = [...widget.buttonItems.where((item) => item.onPressed != null)];
+    _controller.showWithItems(widget.anchor, [
+      for (final (index, item) in _items.indexed)
+        IOSSystemContextMenuItemDataCustom(
+          title: AdaptiveTextSelectionToolbar.getButtonLabel(context, item),
+          onPressed: _pressHandlers.putIfAbsent(
+            index,
+            () =>
+                () => _items[index].onPressed!(),
+          ),
+        ),
+    ]);
+    return const SizedBox.shrink();
   }
 }

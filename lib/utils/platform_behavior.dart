@@ -98,6 +98,10 @@ class PlatformBehavior {
   /// character, never as a key (flutter/flutter#172635).
   static bool get typesTabAsText => _isIPadAppOnMac;
 
+  /// Flutter offers spelling suggestions only on a touch tap, so the iPad
+  /// build on a Mac shows a misspelled word's suggestions on a right-click.
+  static bool get listsSpellingSuggestionsInContextMenu => _isIPadAppOnMac;
+
   /// Flutter binds the arrow keys to moving focus between controls on Apple
   /// platforms; on the iPad build on a Mac they scroll, as they do on web.
   static bool get scrollsOnArrowKeys => _isIPadAppOnMac;
@@ -107,8 +111,21 @@ class PlatformBehavior {
   /// it on a click, as web does.
   static bool get opensNoteLinksOnClick => _isIPadAppOnMac;
 
+  /// flutter_quill also opens a note's selection menu on a double-click or a
+  /// drag; the iPad build on a Mac opens it on a right-click only, as a Mac
+  /// app does.
+  static bool get opensNoteMenuOnRightClickOnly => _isIPadAppOnMac;
+
+  /// flutter_quill draws touch selection handles on every iOS build; the iPad
+  /// build on a Mac hides them, as its text fields do for a mouse.
+  static bool get showsNoteSelectionHandles => !_isIPadAppOnMac;
+
   static LaunchMode get webLinkLaunchMode =>
       _isIPadAppOnMac ? LaunchMode.externalApplication : LaunchMode.platformDefault;
+
+  /// iOS draws some menu items itself (Cut, Copy, Paste, Ask Siri), in the app's
+  /// iOS language rather than the account's.
+  static bool get setsNativeAppLanguage => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Apple keyboards format notes with Cmd, where flutter_quill binds its
   /// shortcuts to Ctrl on every platform but macOS.

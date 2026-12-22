@@ -122,6 +122,7 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
       maxLines: widget.maxLines,
       obscureText: widget.obscureText,
       spellCheckConfiguration: _spellCheckConfiguration,
+      contextMenuBuilder: proseContextMenuBuilder,
       onChanged: widget.onChanged,
       keyboardType: widget.keyboardType,
       inputFormatters: [
@@ -156,7 +157,8 @@ class _HeliumTextFormFieldState extends State<HeliumTextFormField> {
         errorText: widget.errorText,
       ),
     );
-    return widget.label == null ? field : Semantics(label: widget.label, child: field);
+    final checkedField = _spellCheckConfiguration == null ? field : checkSpellingOnFocus(field);
+    return widget.label == null ? checkedField : Semantics(label: widget.label, child: checkedField);
   }
 
   @override

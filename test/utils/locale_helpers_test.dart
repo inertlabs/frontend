@@ -109,5 +109,15 @@ void main() {
       // THEN
       expect(unnamed, isEmpty, reason: 'Add each new language to HeliumLocale.nativeNames');
     });
+
+    test('gives every translated language a default region', () {
+      // WHEN
+      final unregioned = HeliumLocale.languagesIn(
+        AppLocalizations.supportedLocales,
+      ).where((language) => !HeliumLocale.defaultRegions.containsKey(language));
+
+      // THEN
+      expect(unregioned, isEmpty, reason: 'Add each new language to HeliumLocale.defaultRegions');
+    });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -51,6 +53,11 @@ enum HeliumToolbarButton {
 
 /// [groups] lists the buttons in priority order; [HeliumToolbarDensity.full]
 /// divides the groups.
+///
+/// The toolbar belongs to its editor's tap region and claims clicks on its
+/// background, so a click anywhere on it keeps the editor focused. After the
+/// link dialog inserts a link, the caret moves past it; flutter_quill leaves it
+/// in front, where the next keys would land.
 class HeliumQuillToolbar extends StatefulWidget {
   static const _buttonSpacing = 8.0;
 
@@ -143,11 +150,57 @@ class _HeliumQuillToolbarState extends State<HeliumQuillToolbar> {
   bool _savedExpanded() =>
       PrefService().getBool(HeliumQuillToolbar._expandedKey) ?? widget.density == HeliumToolbarDensity.full;
 
+  Document? _watchedDocument;
+  StreamSubscription<DocChange>? _documentChanges;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_watchDocument);
+    _watchDocument();
+  }
+
   @override
   void didUpdateWidget(covariant HeliumQuillToolbar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.density != widget.density) _expanded = _savedExpanded();
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_watchDocument);
+      widget.controller.addListener(_watchDocument);
+      _watchDocument();
+    }
   }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_watchDocument);
+    _documentChanges?.cancel();
+    super.dispose();
+  }
+
+  void _watchDocument() {
+    final document = widget.controller.document;
+    if (identical(document, _watchedDocument)) return;
+    _watchedDocument = document;
+    _documentChanges?.cancel();
+    _documentChanges = document.changes.listen(_placeCaretAfterNewLink);
+  }
+
+  void _placeCaretAfterNewLink(DocChange change) {
+    if (change.source != ChangeSource.local) return;
+    final ops = change.change.toList();
+    if (ops.isEmpty || ops.length > 2) return;
+    final linkOp = ops.last;
+    if (!linkOp.isRetain || linkOp.attributes?[Attribute.link.key] == null) return;
+    final leading = ops.length == 2 ? ops.first : null;
+    if (leading != null && (!leading.isRetain || leading.attributes != null)) return;
+    final start = leading?.length ?? 0;
+    final selection = widget.controller.selection;
+    if (!selection.isCollapsed || selection.baseOffset != start) return;
+    widget.controller.updateSelection(TextSelection.collapsed(offset: start + linkOp.length!), ChangeSource.local);
+  }
+
+  void _keepEditorFocused() {}
 
   void _toggleExpanded() {
     setState(() => _expanded = !_expanded);
@@ -329,15 +382,22 @@ class _HeliumQuillToolbarState extends State<HeliumQuillToolbar> {
     final groups = [
       for (final group in widget.groups) [for (final button in group) _buildButton(button, options)],
     ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: switch (widget.density) {
-        HeliumToolbarDensity.minimal => _wrap(groups.expand((group) => group).toList()),
-        HeliumToolbarDensity.compact => _buildCollapsible([
-          for (final button in groups.expand((group) => group)) (child: button, isDivider: false),
-        ], options),
-        HeliumToolbarDensity.full => _buildCollapsible(_withDividers(groups), options),
-      },
+    return TextFieldTapRegion(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: _keepEditorFocused,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: switch (widget.density) {
+            HeliumToolbarDensity.minimal => _wrap(groups.expand((group) => group).toList()),
+            HeliumToolbarDensity.compact => _buildCollapsible([
+              for (final button in groups.expand((group) => group)) (child: button, isDivider: false),
+            ], options),
+            HeliumToolbarDensity.full => _buildCollapsible(_withDividers(groups), options),
+          },
+        ),
+      ),
     );
   }
 
