@@ -10,6 +10,7 @@ import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/log_formatter.dart';
 import 'package:heliumapp/core/log_service.dart';
+import 'package:heliumapp/core/whats_new_service.dart';
 import 'package:heliumapp/data/models/planner/course_group_model.dart';
 import 'package:heliumapp/data/models/planner/resource_group_model.dart';
 import 'package:heliumapp/helium_app.dart';
@@ -536,11 +537,24 @@ Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String
     return false;
   }
 
-  // Dismiss Getting Started dialog if present (shown after login and browser refresh)
-  await dismissGettingStartedDialog(tester);
+  // The app shows each dialog only when the server says it's due, so wait for one only then
+  final settings = await DioClient().getSettings(forceRefresh: true);
+  await tester.pump();
+  if (settings == null || settings.gettingStartedDue || find.text('Welcome to Helium!').evaluate().isNotEmpty) {
+    await dismissGettingStartedDialog(tester);
+  }
 
-  if (await dismissWhatsNewDialog(tester)) {
-    throw Exception("What's New dialog should not appear: a new account skips it, and the test account has seen it");
+  if (settings == null) {
+    if (await dismissWhatsNewDialog(tester)) {
+      throw Exception("What's New dialog should not appear: a new account skips it, and the test account has seen it");
+    }
+  } else {
+    final seen = settings.whatsNewVersionSeen;
+    expect(
+      seen >= WhatsNewService.currentWhatsNewVersion || WhatsNewService.unseenItems(seen).isEmpty,
+      isTrue,
+      reason: "What's New should not be due: a new account skips it, and the test account has seen it",
+    );
   }
 
   // Extra settle to ensure navigation shell is fully rendered

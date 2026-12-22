@@ -1,4 +1,4 @@
-.PHONY: all env install screenshots screenshots-caption clean clean-chrome icons sync-assets build-android build-android-release build-aab build-ios-dev build-ios build-ios-release build-ipa update-version firebase-config build-web upload-web-symbols upload-ios-symbols upload-android-symbols test test-native test-native-android test-native-ios check format generate run-pseudo-locale start-platform stop-platform install-chromedriver test-integration test-integration-smoke test-playwright coverage run-devserver build-docker-local build-docker run-docker stop-docker restart-docker publish promote
+.PHONY: all env install screenshots screenshots-caption clean clean-chrome icons sync-assets build-android build-android-release build-aab build-ios-dev build-ios build-ios-release build-ipa update-version firebase-config build-web upload-web-symbols upload-ios-symbols upload-android-symbols test test-native test-native-android test-native-ios check format generate run-pseudo-locale start-platform stop-platform install-chromedriver test-integration test-playwright coverage run-devserver build-docker-local build-docker run-docker stop-docker restart-docker publish promote
 
 SHELL := /usr/bin/env bash
 FLUTTER_DART := $(dir $(shell command -v flutter))dart
@@ -93,6 +93,7 @@ DRIVE_ARGS := --driver=test_driver/integration_test.dart -d web-server --web-por
 DRIVE_ARGS += --web-browser-flag="--user-data-dir=/tmp/chrome_test_profile"
 ifeq ($(HEADLESS),true)
     DRIVE_ARGS += --headless
+    DRIVE_ARGS += --web-browser-flag="--enable-unsafe-swiftshader"
 else
     DRIVE_ARGS += --no-headless
 endif
@@ -336,9 +337,6 @@ endif
 	@$(DRIVE_ENV) chromedriver --port=4444 & CHROME_PID=$$!; sleep 2 && $(DRIVE_ENV) flutter drive --target=$(INTEGRATION_TARGET) $(DRIVE_ARGS); TEST_EXIT=$$?; \
 		kill $$CHROME_PID 2>/dev/null || true; \
 		exit $$TEST_EXIT
-
-test-integration-smoke:
-	@$(DRIVE_ENV) chromedriver --port=4444 & CHROME_PID=$$!; sleep 2 && $(DRIVE_ENV) flutter drive --target=integration_test/smoke_test.dart $(DRIVE_ARGS); TEST_EXIT=$$?; kill $$CHROME_PID 2>/dev/null || true; exit $$TEST_EXIT
 
 test-playwright:
 	cd canary_test && python3 -m pip install -r requirements.txt -q && python3 -m playwright install chromium && python3 -m pytest -v --screenshot=only-on-failure --output=screenshots
