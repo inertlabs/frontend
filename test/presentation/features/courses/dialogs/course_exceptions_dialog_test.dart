@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_theme.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/courses/dialogs/course_exceptions_dialog.dart';
-import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 
 void main() {
   final holidays = [DateTime(2026, 11, 26), DateTime(2026, 11, 27)];
@@ -35,7 +34,9 @@ void main() {
   }
 
   Future<void> confirm(WidgetTester tester) async {
-    tester.widget<IconButton>(find.byKey(const Key(PageHeader.saveButtonKey))).onPressed!();
+    tester
+        .widget<IconButton>(find.ancestor(of: find.bySemanticsLabel('Save'), matching: find.byType(IconButton)))
+        .onPressed!();
     await tester.pumpAndSettle();
   }
 

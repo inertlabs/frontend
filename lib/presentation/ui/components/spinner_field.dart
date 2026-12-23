@@ -85,6 +85,7 @@ class SpinnerField extends StatelessWidget {
     return Semantics(
       label: label,
       child: Focus(
+        includeSemantics: false,
         onKeyEvent: (_, event) {
           if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
             return KeyEventResult.ignored;

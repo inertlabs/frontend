@@ -14,7 +14,6 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_bloc.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_event.dart';
 import 'package:heliumapp/presentation/features/auth/bloc/auth_state.dart';
-import 'package:heliumapp/presentation/features/auth/controllers/credentials_form_controller.dart';
 import 'package:heliumapp/presentation/features/auth/controllers/signup_form_controller.dart';
 import 'package:heliumapp/presentation/features/auth/widgets/auth_link_button.dart';
 import 'package:heliumapp/presentation/features/auth/widgets/oauth_relink_prompt.dart';
@@ -36,8 +35,6 @@ import 'package:sign_in_button/sign_in_button.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
 class SignupScreen extends StatefulWidget {
-  static const String signUpButtonKey = 'signup_sign_up_button';
-
   const SignupScreen({super.key});
 
   @override
@@ -256,7 +253,6 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
             ),
 
             HeliumTextFormField(
-              key: const Key(CredentialsFormController.emailField),
               hintText: AppLocalizations.of(context).authEmailHint,
               autofocus: PlatformBehavior.autofocusesOnOpen,
               prefixIcon: Icons.email_outlined,
@@ -269,7 +265,6 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
             const SizedBox(height: AppConstants.itemGap),
 
             HeliumPasswordField(
-              key: const Key(CredentialsFormController.passwordField),
               hintText: AppLocalizations.of(context).authPasswordHint,
               controller: _formController.passwordController,
               validator: BasicFormController.validatePassword,
@@ -279,7 +274,6 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
             const SizedBox(height: AppConstants.itemGap),
 
             HeliumPasswordField(
-              key: const Key(SignupFormController.confirmPasswordField),
               hintText: AppLocalizations.of(context).signUpConfirmPasswordHint,
               prefixIcon: Icons.repeat,
               controller: _formController.confirmPasswordController,
@@ -295,7 +289,6 @@ class _SignupScreenState extends BasePageScreenState<SignupScreen> {
                 return SizedBox(
                   width: AppConstants.authButtonWidth,
                   child: HeliumElevatedButton(
-                    key: const Key(SignupScreen.signUpButtonKey),
                     buttonText: AppLocalizations.of(context).signUpButton,
                     isLoading: isSubmitting,
                     enabled: !_isOAuthLoading,

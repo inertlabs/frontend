@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:ui' show CheckedState, Tristate;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heliumapp/config/app_providers.dart';
@@ -10,16 +13,8 @@ import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/dio_client.dart';
 import 'package:heliumapp/core/log_formatter.dart';
 import 'package:heliumapp/core/log_service.dart';
-import 'package:heliumapp/data/models/planner/course_group_model.dart';
-import 'package:heliumapp/data/models/planner/resource_group_model.dart';
+import 'package:heliumapp/core/whats_new_service.dart';
 import 'package:heliumapp/helium_app.dart';
-import 'package:heliumapp/presentation/core/dialogs/getting_started_dialog.dart';
-import 'package:heliumapp/presentation/core/dialogs/whats_new_dialog.dart';
-import 'package:heliumapp/presentation/features/auth/controllers/credentials_form_controller.dart';
-import 'package:heliumapp/presentation/features/auth/views/login_screen.dart';
-import 'package:heliumapp/presentation/features/planner/views/planner_screen.dart';
-import 'package:heliumapp/presentation/features/planner/widgets/planner_date_navigator.dart';
-import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
@@ -38,6 +33,7 @@ String? _currentTestSkipReason;
 
 // Suite tracking
 String _currentSuiteName = '';
+bool _currentSuiteRanTest = false;
 
 /// Log level for integration tests.
 /// - info: Only test names and pass/fail results (default)
@@ -61,6 +57,32 @@ Future<void> takeScreenshot(String name) async {
   await _sendLog(<String, dynamic>{'type': 'screenshot', 'name': name});
 }
 
+/// Presses [keys] on the browser's keyboard one at a time, so the app receives them as a student's typing rather than
+/// a set value.
+Future<void> pressKeys(WidgetTester tester, String keys) =>
+    _sendBrowserInput(tester, <String, dynamic>{'type': 'keys', 'keys': keys});
+
+/// Holds [keys] down together, then releases them (a shortcut such as select-all), as real browser key presses.
+Future<void> pressChord(WidgetTester tester, List<String> keys) =>
+    _sendBrowserInput(tester, <String, dynamic>{'type': 'chord', 'keys': keys});
+
+const _backspaceKey = '\uE003';
+
+String get _selectAllModifierKey => switch (defaultTargetPlatform) {
+  TargetPlatform.macOS || TargetPlatform.iOS => '\uE03D',
+  _ => '\uE009',
+};
+
+Future<void> _sendBrowserInput(WidgetTester tester, Map<String, dynamic> input) async {
+  final response = await http.post(
+    Uri.parse('http://localhost:$_logServerPort/log'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode(input),
+  );
+  expect(response.statusCode, 200, reason: 'The driver should send ${input['type']} input to the browser');
+  await tester.pumpAndSettle();
+}
+
 /// Send a log message to the driver's log server for real-time output.
 Future<void> _sendLog(Map<String, dynamic> data) async {
   try {
@@ -79,6 +101,12 @@ Future<void> _sendLog(Map<String, dynamic> data) async {
   }
 }
 
+SemanticsNode? _shownSemanticsOf(Element element) {
+  if (element is! RenderObjectElement) return null;
+  final node = element.renderObject.debugSemantics;
+  return node != null && node.attached ? node : null;
+}
+
 /// Start a test suite. Call this in setUpAll().
 Future<void> startSuite(String name) async {
   // End previous suite if any
@@ -86,6 +114,8 @@ Future<void> startSuite(String name) async {
     await endSuite();
   }
   _currentSuiteName = name;
+  _currentSuiteRanTest = false;
+  _currentTestDisplayName = '';
   await _sendLog(<String, dynamic>{'type': 'suiteStart', 'suite': name});
 }
 
@@ -93,8 +123,15 @@ Future<void> startSuite(String name) async {
 /// or can be called explicitly in tearDownAll().
 Future<void> endSuite() async {
   if (_currentSuiteName.isEmpty) return;
-  await _sendLog(<String, dynamic>{'type': 'suiteEnd', 'suite': _currentSuiteName});
+  final suite = _currentSuiteName;
   _currentSuiteName = '';
+  if (!_currentSuiteRanTest) {
+    reportTestException(
+      FlutterErrorDetails(exception: TestFailure('No test ran in "$suite": its setUpAll failed')),
+      '$suite setup',
+    );
+  }
+  await _sendLog(<String, dynamic>{'type': 'suiteEnd', 'suite': suite});
 }
 
 /// Initialize logging for integration tests.
@@ -197,12 +234,19 @@ void namedTestWidgets(String description, Future<void> Function(WidgetTester) ca
 
     // Store for use by reportTestException hook
     _currentTestDisplayName = description;
+    _currentSuiteRanTest = true;
 
     // Report test start
     await _sendLog(<String, dynamic>{'type': 'testStart', 'test': description});
 
-    // Run the test callback - failures are handled by reportTestException hook
-    await callback(tester);
+    // Tests find controls the way assistive tech does, through the semantics tree
+    final semantics = tester.ensureSemantics();
+    try {
+      // Run the test callback - failures are handled by reportTestException hook
+      await callback(tester);
+    } finally {
+      semantics.dispose();
+    }
 
     // Check if the test was skipped
     if (_currentTestSkipped) {
@@ -234,47 +278,73 @@ Future<void> initializeTestApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Helper to enter text into a field.
-/// On web, we need to directly update the EditableText state since
-/// enterText doesn't work reliably with web-server driver.
-Future<void> enterTextInField(WidgetTester tester, Finder fieldFinder, String text) async {
-  // Wait for any pending animations/rebuilds
+/// Types [text] into [field] the way a student does: a real tap to focus it, select-all and Backspace to clear
+/// anything already there, then real browser key presses. Fails unless the field then shows [text], so a key the app
+/// swallows fails here rather than further on.
+Future<void> typeInto(WidgetTester tester, Finder field, String text) async {
+  await tester.pumpAndSettle();
+  await tester.tap(field);
   await tester.pumpAndSettle();
 
-  // Tap to focus the field
-  await tester.tap(fieldFinder);
-  await tester.pumpAndSettle();
+  // The field's name may sit above its EditableText (a labeled field) or inside it (a hint-named one)
+  final below = find.descendant(of: field, matching: find.byType(EditableText));
+  final editable = tester.state<EditableTextState>(
+    below.evaluate().isNotEmpty ? below : find.ancestor(of: field, matching: find.byType(EditableText)),
+  );
 
-  // Find the EditableText within the TextField and update its value directly
-  final editableTextFinder = find.descendant(of: fieldFinder, matching: find.byType(EditableText));
-
-  if (editableTextFinder.evaluate().isNotEmpty) {
-    final editableTextState = tester.state<EditableTextState>(editableTextFinder);
-    editableTextState.updateEditingValue(
-      TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      ),
-    );
-    await tester.pumpAndSettle();
-  } else {
-    // Fallback to standard enterText
-    await tester.enterText(fieldFinder, text);
-    await tester.pumpAndSettle();
+  if (editable.textEditingValue.text.isNotEmpty) {
+    await pressChord(tester, [_selectAllModifierKey, 'a']);
+    await pressKeys(tester, _backspaceKey);
   }
-}
+  if (text.isNotEmpty) await pressKeys(tester, text);
 
-/// Helper to enter text into a field by hint text.
-/// On web, fields must be tapped to focus before enterText works.
-Future<void> enterTextByHint(WidgetTester tester, String hintText, String text) async {
-  final field = find.widgetWithText(TextField, hintText);
-  await enterTextInField(tester, field, text);
+  expect(editable.textEditingValue.text, text, reason: 'The field should show what was typed');
 }
 
 /// Helper to tap a button by text
 Future<void> tapButtonByText(WidgetTester tester, String buttonText) async {
   final button = find.text(buttonText);
   await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+/// Finds the control a student names by [name]: its visible text, or the written name of a control with none.
+Finder byName(Pattern name) => find.byElementPredicate((element) {
+  final label = _shownSemanticsOf(element)?.label;
+  return label != null && (name is RegExp ? name.hasMatch(label) : label == name);
+}, description: 'control named "$name"');
+
+/// Finds the button a student names by [name], and not a title or row that reads the same.
+Finder buttonNamed(String name) => find.byElementPredicate((element) {
+  final data = _shownSemanticsOf(element)?.getSemanticsData();
+  return data != null && data.label == name && data.flagsCollection.isButton;
+}, description: 'button named "$name"');
+
+/// Finds the checkbox a student names by [name], and not a title or row that reads the same.
+Finder checkboxNamed(String name) => find.byElementPredicate((element) {
+  final data = _shownSemanticsOf(element)?.getSemanticsData();
+  return data != null && data.label == name && data.flagsCollection.isChecked != CheckedState.none;
+}, description: 'checkbox named "$name"');
+
+/// Finds the control showing [value] to assistive tech, such as a filled field whose only visible text is its value.
+Finder byValue(Pattern value) => find.byElementPredicate((element) {
+  final shown = _shownSemanticsOf(element)?.getSemanticsData().value;
+  return shown != null && (value is RegExp ? value.hasMatch(shown) : shown == value);
+}, description: 'control showing "$value"');
+
+/// Whether a control [finder] finds reads as selected or checked to assistive tech, judged on the node its name merges
+/// into, which carries the control's state.
+bool isSelectedOrChecked(WidgetTester tester, Finder finder) => List.generate(finder.evaluate().length, (index) {
+  final flags = tester.getSemantics(finder.at(index)).getSemanticsData().flagsCollection;
+  return flags.isSelected == Tristate.isTrue || flags.isChecked == CheckedState.isTrue;
+}).any((selected) => selected);
+
+/// Finds a navigation tab by its visible title.
+Finder navigationTab(String title) => byName(RegExp('^$title\n'));
+
+/// Closes the open menu, sheet or dropdown the way a student does: by tapping outside it.
+Future<void> dismissOverlay(WidgetTester tester) async {
+  await tester.tapAt(const Offset(10, 10));
   await tester.pumpAndSettle();
 }
 
@@ -316,21 +386,6 @@ Future<bool> waitForRoute(
   }
   await takeScreenshot('waitForRoute_timeout_${ms}ms');
   return false;
-}
-
-final _zeroWidthPattern = RegExp('[\u200B\u200C\u200D\uFEFF]');
-
-extension _StringSanitization on String {
-  String stripZeroWidthChars() => replaceAll(_zeroWidthPattern, '');
-}
-
-/// Finder for RichText widgets containing the given text.
-/// Use this for calendar items which render as RichText with inline icons.
-Finder findRichTextContaining(String text) {
-  return find.byWidgetPredicate(
-    (widget) => widget is RichText && widget.text.toPlainText().stripZeroWidthChars().contains(text),
-    description: 'RichText containing "$text"',
-  );
 }
 
 /// Helper to wait for a widget to appear with timeout
@@ -412,9 +467,8 @@ Future<void> ensureOnLoginScreen(WidgetTester tester) async {
   // Wait for the app to settle and redirect to login if needed
   await tester.pumpAndSettle(const Duration(seconds: 2));
 
-  // Check if we're already on login screen using field keys
-  final emailFieldFinder = find.byKey(const Key(CredentialsFormController.emailField));
-  final signInButton = find.byKey(const Key(LoginScreen.signInButtonKey));
+  final emailFieldFinder = byName('Email');
+  final signInButton = byName('Sign In');
   if (signInButton.evaluate().isNotEmpty && emailFieldFinder.evaluate().isNotEmpty) {
     return;
   }
@@ -464,7 +518,7 @@ Future<bool> dismissGettingStartedDialog(WidgetTester tester, {Duration timeout 
       tester,
       name: 'Getting Started dialog',
       marker: find.text('Welcome to Helium!'),
-      dismissControl: find.byKey(const Key(gettingStartedDismissButtonKey)),
+      dismissControl: byName("I'll explore first"),
       timeout: timeout,
     );
 
@@ -476,15 +530,14 @@ Future<bool> dismissWhatsNewDialog(WidgetTester tester, {Duration timeout = cons
       tester,
       name: "What's New dialog",
       marker: find.text("What's New?"),
-      dismissControl: find.byKey(const Key(whatsNewDismissButtonKey)),
+      dismissControl: byName('Dive In!'),
       timeout: timeout,
     );
 
-/// Closes the open page dialog via its header X and waits until the app is
-/// back on [shellPath] with [shellTitle] in the browser title. The close is
-/// scoped to [PageHeader] so an entity badge's own X is never matched.
+/// Closes the open page dialog via its header's Close button and waits until the app is back on [shellPath] with
+/// [shellTitle] in the browser title.
 Future<void> closePageDialog(WidgetTester tester, {required String shellPath, required String shellTitle}) async {
-  final headerClose = find.descendant(of: find.byType(PageHeader), matching: find.byIcon(Icons.close));
+  final headerClose = byName('Close');
   final wasOpen = await _dismissOverlay(
     tester,
     name: 'page dialog',
@@ -504,13 +557,12 @@ Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String
   // Ensure we're on the login screen
   await ensureOnLoginScreen(tester);
 
-  // Enter credentials using field keys
-  await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.emailField)), email);
-  await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.passwordField)), password);
+  await typeInto(tester, byName('Email'), email);
+  await typeInto(tester, byName('Password'), password);
 
   // Retry once: post-signup /auth/token/ throttling can swallow the first
   // submit on CI; the form retains the entered credentials across the error.
-  final signInButton = find.byKey(const Key(LoginScreen.signInButtonKey));
+  final signInButton = byName('Sign In');
   bool reachedPlanner = false;
   for (var attempt = 1; attempt <= 2 && !reachedPlanner; attempt++) {
     if (attempt > 1) {
@@ -536,11 +588,24 @@ Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String
     return false;
   }
 
-  // Dismiss Getting Started dialog if present (shown after login and browser refresh)
-  await dismissGettingStartedDialog(tester);
+  // The app shows each dialog only when the server says it's due, so wait for one only then
+  final settings = await DioClient().getSettings(forceRefresh: true);
+  await tester.pump();
+  if (settings == null || settings.gettingStartedDue || find.text('Welcome to Helium!').evaluate().isNotEmpty) {
+    await dismissGettingStartedDialog(tester);
+  }
 
-  if (await dismissWhatsNewDialog(tester)) {
-    throw Exception("What's New dialog should not appear: a new account skips it, and the test account has seen it");
+  if (settings == null) {
+    if (await dismissWhatsNewDialog(tester)) {
+      throw Exception("What's New dialog should not appear: a new account skips it, and the test account has seen it");
+    }
+  } else {
+    final seen = settings.whatsNewVersionSeen;
+    expect(
+      seen >= WhatsNewService.currentWhatsNewVersion || WhatsNewService.unseenItems(seen).isEmpty,
+      isTrue,
+      reason: "What's New should not be due: a new account skips it, and the test account has seen it",
+    );
   }
 
   // Extra settle to ensure navigation shell is fully rendered
@@ -553,15 +618,13 @@ Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String
 /// Opens the planner filter sheet, taps Clear All, and dismisses it.
 /// Safe to call even when no filters are active.
 Future<void> clearPlannerFilters(WidgetTester tester) async {
-  final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
-  final clearAllButton = find.text('Clear All');
-  await tester.tap(filterButton);
+  final clearAllButton = byName('Clear All');
+  await tester.tap(find.byTooltip('Filters'));
   final filterOpened = await waitForWidget(tester, clearAllButton, timeout: const Duration(seconds: 5));
   if (!filterOpened) return;
   await tester.tap(clearAllButton);
   await tester.pumpAndSettle();
-  await tester.tapAt(const Offset(10, 10));
-  await tester.pumpAndSettle();
+  await dismissOverlay(tester);
 }
 
 /// Navigates the month-view calendar from the device's current month to the
@@ -573,12 +636,12 @@ Future<void> navigateCalendarToMonth(WidgetTester tester, DateTime target) async
 
   if (monthDiff < 0) {
     for (var i = 0; i < -monthDiff; i++) {
-      await tester.tap(find.byKey(const Key(PlannerDateNavigator.calendarPrevButtonKey)));
+      await tester.tap(byName('Previous'));
       await tester.pumpAndSettle();
     }
   } else if (monthDiff > 0) {
     for (var i = 0; i < monthDiff; i++) {
-      await tester.tap(find.byKey(const Key(PlannerDateNavigator.calendarNextButtonKey)));
+      await tester.tap(byName('Next'));
       await tester.pumpAndSettle();
     }
   }
@@ -635,29 +698,20 @@ void expectBrowserTitleExact(String expectedTitle) {
 }
 
 /// Assert we're on the Planner screen.
-/// Verifies: Today button (icon), Filter/Menu icon, Search icon, and FAB are shown.
-/// [isMobile] - when true, expects menu_open icon instead of filter_alt_outlined and search icons.
+/// Verifies: the Today button, Filters and Search on desktop, and the add button are shown.
+/// [isMobile] - when true, expects the icon-only Today button and no Filters or Search controls.
 void expectOnPlannerScreen({bool isMobile = false}) {
-  // Use icon instead of text - text is hidden on mobile
-  expect(
-    find.byIcon(Icons.calendar_today_outlined),
-    findsOneWidget,
-    reason: 'Planner: Today button (calendar_today_outlined icon) should be shown',
-  );
+  expect(byName('Today'), findsOneWidget, reason: 'Planner: Today button should be shown');
   if (isMobile) {
     // On mobile, today button is icon-only (no text label)
     expect(find.text('Today'), findsNothing, reason: 'Planner: Today button should not show text label on mobile');
   } else {
     // On desktop, today button shows text label and filter/search are visible
     expect(find.text('Today'), findsOneWidget, reason: 'Planner: Today button should show text label on desktop');
-    expect(
-      find.byIcon(Icons.filter_alt_outlined),
-      findsOneWidget,
-      reason: 'Planner: Filter icon should be shown on desktop',
-    );
-    expect(find.byIcon(Icons.search), findsWidgets, reason: 'Planner: Search icon should be shown on desktop');
+    expect(find.byTooltip('Filters'), findsOneWidget, reason: 'Planner: Filters should be shown on desktop');
+    expect(byName('Search ...'), findsOneWidget, reason: 'Planner: Search should be shown on desktop');
   }
-  expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'Planner: FAB should be shown');
+  expect(byName('Add'), findsWidgets, reason: 'Planner: add button should be shown');
   expect(find.text('Planner'), findsNWidgets(2), reason: 'Planner: Title or menu button not found');
   expectBrowserTitle('Planner');
 }
@@ -665,8 +719,8 @@ void expectOnPlannerScreen({bool isMobile = false}) {
 /// Assert we're on the Classes screen and verify the group dropdown lists
 /// the expected number of course groups.
 Future<void> expectOnClassesScreen(WidgetTester tester) async {
-  expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'Classes: FAB should be shown');
-  expect(find.byType(Card), findsNWidgets(3), reason: 'Classes: Should show 3 course cards');
+  expect(byName('Add'), findsWidgets, reason: 'Classes: add button should be shown');
+  expect(byName('Edit'), findsNWidgets(4), reason: "Classes: the term's and each of the 3 classes' Edit buttons");
   expect(find.text('Fall Semester'), findsOneWidget, reason: 'Classes: Fall Semester group should be shown');
   expect(
     find.text('Creative Writing ✍️'),
@@ -699,8 +753,8 @@ Future<void> expectOnClassesScreen(WidgetTester tester) async {
 /// structure. Resources are organized by [GroupDropdown]; only one group's
 /// resources are visible at a time, so this helper cycles through groups.
 Future<void> expectOnResourcesScreen(WidgetTester tester) async {
-  expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'Resources: FAB should be shown');
-  expect(find.byType(Card), findsOneWidget, reason: 'Resources: initially-selected group should show 1 resource card');
+  expect(byName('Add'), findsWidgets, reason: 'Resources: add button should be shown');
+  expect(byName('Edit'), findsNWidgets(2), reason: "Resources: the group's and its 1 resource's Edit buttons");
   expect(
     find.text('Digital Tools'),
     findsOneWidget,
@@ -714,9 +768,7 @@ Future<void> expectOnResourcesScreen(WidgetTester tester) async {
   expect(find.text('Resources'), findsNWidgets(2), reason: 'Resources: Title or menu button not found');
   expectBrowserTitle('Resources');
 
-  final dropdown = find.byType(DropdownButton<ResourceGroupModel>);
-  expect(dropdown, findsOneWidget, reason: 'Resources: group dropdown should be present');
-  await tester.tap(dropdown);
+  await tester.tap(byName('Digital Tools'));
   await tester.pumpAndSettle();
   // Open dropdown shows each group twice (selectedItemBuilder behind the
   // overlay + the overlay item itself), so guard with findsWidgets.
@@ -726,20 +778,20 @@ Future<void> expectOnResourcesScreen(WidgetTester tester) async {
 
   await tester.tap(find.text('Supplies').last);
   await tester.pumpAndSettle();
-  expect(find.byType(Card), findsOneWidget, reason: 'Resources: Supplies group should show 1 resource card');
+  expect(byName('Edit'), findsNWidgets(2), reason: "Resources: Supplies group's and its 1 resource's Edit buttons");
 
-  await tester.tap(dropdown);
+  await tester.tap(byName('Supplies'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Textbooks').last);
   await tester.pumpAndSettle();
-  expect(find.byType(Card), findsNWidgets(3), reason: 'Resources: Textbooks group should show 3 resource cards');
+  expect(byName('Edit'), findsNWidgets(4), reason: "Resources: Textbooks group's and its 3 resources' Edit buttons");
 }
 
 /// Assert we're on the Grades screen.
 /// Verifies: "Grade Trend" text shown, FAB NOT shown, 4 summary widgets at top,
 /// "28" below "Pending Impact", 3 course grade cards.
 Future<void> expectOnGradesScreen(WidgetTester tester) async {
-  expect(find.byType(FloatingActionButton), findsNothing, reason: 'Grades: FAB should NOT be shown');
+  expect(byName('Add'), findsNothing, reason: 'Grades: add button should NOT be shown');
   expect(
     find.text('Overall Grade'),
     findsNWidgets(2),
@@ -747,27 +799,18 @@ Future<void> expectOnGradesScreen(WidgetTester tester) async {
   );
   expect(find.text('below 70%'), findsOneWidget, reason: 'Grades: At-Risk Classes should flag the one class below 70%');
   expect(find.text('Pending Impact'), findsOneWidget, reason: 'Grades: Pending Impact summary should be shown');
-  // Find the Pending Impact value (should be > 0)
-  final pendingImpactCard = find.ancestor(of: find.text('Pending Impact'), matching: find.byType(Card));
-  final pendingValue = find.descendant(
-    of: pendingImpactCard.first,
-    matching: find.byWidgetPredicate((w) => w is Text && int.tryParse(w.data ?? '') != null),
-  );
-  expect(pendingValue, findsOneWidget, reason: 'Grades: Pending Impact should show a numeric value');
-  final valueWidget = pendingValue.evaluate().first.widget as Text;
-  final value = int.tryParse(valueWidget.data ?? '0') ?? 0;
+  final pendingImpact = byName(RegExp(r'^Pending Impact\n\d+\n'));
+  expect(pendingImpact, findsOneWidget, reason: 'Grades: Pending Impact should show a numeric value');
+  final value = int.parse(tester.getSemantics(pendingImpact).label.split('\n')[1]);
   expect(value > 0, isTrue, reason: 'Grades: Pending Impact should be greater than 0');
   expect(find.text('Grade Trend'), findsOneWidget, reason: 'Grades: Grade Trend text should be shown');
-  // Check for 4 summary cards (no GlobalKey) and 3 course grade cards (with GlobalKey)
+  for (final summary in ['Overall Grade', 'Progress vs. Pace', 'At-Risk Classes', 'Pending Impact']) {
+    expect(byName(RegExp('^$summary\n')), findsWidgets, reason: 'Grades: $summary summary card should be shown');
+  }
   expect(
-    find.byWidgetPredicate((widget) => widget is Card && widget.key is! GlobalKey),
-    findsNWidgets(4),
-    reason: 'Grades: Should show 4 summary cards',
-  );
-  expect(
-    find.byWidgetPredicate((widget) => widget is Card && widget.key is GlobalKey),
+    find.byTooltip('Letter grade and grade point'),
     findsNWidgets(3),
-    reason: 'Grades: Should show 3 course grade cards',
+    reason: "Grades: Should show 3 class grade cards, each with its class's grade",
   );
   expect(
     find.text('Creative Writing ✍️'),
@@ -806,25 +849,20 @@ Future<void> expectGroupDropdownGroups(
   required int extraItems,
   required String screen,
 }) async {
-  final dropdown = find.byType(DropdownButton<CourseGroupModel>);
-  expect(dropdown, findsOneWidget, reason: '$screen: course group dropdown should be present');
-  await tester.tap(dropdown);
+  await tester.tap(byName(RegExp('^${expectedGroupTitles.first}\n')));
   await tester.pumpAndSettle();
 
-  expect(
-    find.byType(DropdownMenuItem<CourseGroupModel>),
-    findsNWidgets(expectedGroupTitles.length + extraItems),
-    reason:
-        '$screen: dropdown should list ${expectedGroupTitles.length} '
-        'group(s)${extraItems > 0 ? ' plus a create row' : ''}',
-  );
   for (final title in expectedGroupTitles) {
     expect(find.text(title), findsWidgets, reason: '$screen: dropdown should list "$title" group');
   }
+  expect(
+    find.text('Add term'),
+    extraItems > 0 ? findsOneWidget : findsNothing,
+    reason: '$screen: dropdown should ${extraItems > 0 ? '' : 'not '}offer the "Add term" create row',
+  );
 
   // Close the menu so subsequent assertions aren't run against the overlay.
-  await tester.tapAt(const Offset(10, 10));
-  await tester.pumpAndSettle();
+  await dismissOverlay(tester);
 }
 
 /// Assert we're on the Settings screen/dialog.
@@ -832,19 +870,13 @@ Future<void> expectGroupDropdownGroups(
 /// [isDialog] should be true for both desktop (overlay dialog) and mobile (full-screen dialog).
 /// Dialog mode shows close (X) button; non-dialog mode shows back arrow.
 void expectOnSettingsScreen({required bool isDialog}) {
-  expect(find.byIcon(Icons.volunteer_activism), findsWidgets, reason: 'Settings: giving icon should be shown');
   expect(find.text('Keep Helium Free'), findsOneWidget, reason: 'Settings: "Keep Helium Free" text should be shown');
   expect(find.text('Security & API'), findsOneWidget, reason: 'Settings: "Security & API" row should be shown');
   // Browser title updates to Settings in both dialog and screen mode
   expectBrowserTitle('Settings');
   if (isDialog) {
-    // Dialog mode: close (X) button in dialog header, no back button
-    expect(find.byIcon(Icons.close), findsOneWidget, reason: 'Settings dialog: close button should be shown');
-    expect(
-      find.byIcon(Icons.keyboard_arrow_left),
-      findsNothing,
-      reason: 'Settings dialog: back button should not be shown',
-    );
+    expect(byName('Close'), findsOneWidget, reason: 'Settings dialog: close button should be shown');
+    expect(byName('Back'), findsNothing, reason: 'Settings dialog: back button should not be shown');
   } else {
     // Screen mode: "Settings" title in page header, back button, no close button
     expect(
@@ -852,12 +884,8 @@ void expectOnSettingsScreen({required bool isDialog}) {
       findsOneWidget,
       reason: 'Settings screen: Settings title should be shown in page header',
     );
-    expect(
-      find.byIcon(Icons.keyboard_arrow_left),
-      findsOneWidget,
-      reason: 'Settings screen: back button should be shown',
-    );
-    expect(find.byIcon(Icons.close), findsNothing, reason: 'Settings screen: dialog close button should not be shown');
+    expect(byName('Back'), findsOneWidget, reason: 'Settings screen: back button should be shown');
+    expect(byName('Close'), findsNothing, reason: 'Settings screen: dialog close button should not be shown');
   }
 }
 
@@ -865,15 +893,30 @@ void expectOnSettingsScreen({required bool isDialog}) {
 /// Verifies: browser title is "Login".
 void expectOnLoginScreen() {
   expect(find.text('Sign In'), findsOneWidget, reason: 'Login: Sign In button should be shown');
-  expect(
-    find.byKey(const Key(CredentialsFormController.emailField)),
-    findsOneWidget,
-    reason: 'Login: Email field should be shown',
-  );
-  expect(
-    find.byKey(const Key(CredentialsFormController.passwordField)),
-    findsOneWidget,
-    reason: 'Login: Password field should be shown',
-  );
+  expect(byName('Email'), findsOneWidget, reason: 'Login: Email field should be shown');
+  expect(byName('Password'), findsOneWidget, reason: 'Login: Password field should be shown');
   expectBrowserTitle('Sign In');
+}
+
+/// Finds a calendar item by its title, told apart from a same-titled item in another class by its tooltip.
+Finder calendarItemNamed(String title, {required String courseTitle}) => find.byElementPredicate((element) {
+  final data = _shownSemanticsOf(element)?.getSemanticsData();
+  return data != null && data.label == title && data.tooltip.contains(courseTitle);
+}, description: 'calendar item "$title" in "$courseTitle"');
+
+/// SfCalendar also lays out the months either side of the one shown, and a
+/// busy month view scrolls, so an item can be in the tree but off screen.
+/// Returns the copy in the shown month, scrolled into view.
+Future<Finder> scrollShownCopyIntoView(WidgetTester tester, Finder finder) async {
+  final viewWidth = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  for (var index = 0; index < finder.evaluate().length; index++) {
+    final candidate = finder.at(index);
+    final centerX = tester.getCenter(candidate).dx;
+    if (centerX >= 0 && centerX <= viewWidth) {
+      await tester.ensureVisible(candidate);
+      await tester.pumpAndSettle();
+      return candidate;
+    }
+  }
+  fail('No copy of $finder is in the shown month');
 }

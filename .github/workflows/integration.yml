@@ -1,18 +1,47 @@
 name: "Integration Tests"
 
-run-name: "Integration Tests (`${{ inputs.suite }}` on `${{ inputs.environment }}`)"
+run-name: "Integration Tests (`${{ inputs.suite == 'full' && 'full' || inputs.region }}` on `${{ inputs.environment }}`)"
 
 on:
   workflow_dispatch:
     inputs:
       suite:
-        description: 'Test suite to run'
+        description: 'Legs to run: the region and categories below, or every leg the build runs'
         required: true
         type: choice
-        default: full
+        default: selected
         options:
-          - smoke
+          - selected
           - full
+      region:
+        description: 'Browser region'
+        required: true
+        type: choice
+        default: us
+        options:
+          - us
+          - fi
+          - all
+      account:
+        description: 'Account: signup, preferences, sign out, redirects, deletion'
+        type: boolean
+        default: true
+      planner:
+        description: 'Planner: calendar, todos, filters, example schedule'
+        type: boolean
+        default: false
+      external:
+        description: 'External: calendar feeds, deep links, edits from another device'
+        type: boolean
+        default: false
+      notes:
+        description: 'Notes: writing and autosaving in the note editor'
+        type: boolean
+        default: false
+      forms:
+        description: 'Forms: add, edit and delete an assignment; add an event and a class'
+        type: boolean
+        default: false
       environment:
         description: 'Environment to test against'
         required: true
@@ -39,10 +68,10 @@ on:
   workflow_call:
     inputs:
       suite:
-        description: 'Test suite to run'
+        description: 'Legs to run: full, every leg the build runs'
         required: false
         type: string
-        default: 'smoke'
+        default: 'full'
       environment:
         description: 'Environment to test against'
         required: false
@@ -68,24 +97,60 @@ permissions:
   contents: read
 
 jobs:
+  # A leg is named <region>-<category>: it runs integration_test/<category>_test.dart
+  # in a <region> browser, on its own test user. The full suite, which the build
+  # and deploys run, is the account, planner, external, notes and forms
+  # categories as a US browser, and the account category again as a Finnish
+  # browser, to prove setup detects the regional time zone and formats and the
+  # account shows them.
+  legs:
+    name: Choose legs
+    runs-on: ubuntu-latest
+    outputs:
+      legs: ${{ steps.legs.outputs.legs }}
+    steps:
+      - id: legs
+        env:
+          FULL: ${{ inputs.suite == 'full' }}
+          REGION: ${{ inputs.region }}
+          ACCOUNT: ${{ inputs.account }}
+          PLANNER: ${{ inputs.planner }}
+          EXTERNAL: ${{ inputs.external }}
+          NOTES: ${{ inputs.notes }}
+          FORMS: ${{ inputs.forms }}
+        run: |
+          if [ "$FULL" = "true" ]; then
+            legs="us-account us-planner us-external us-notes us-forms fi-account"
+          else
+            regions=$([ "$REGION" = all ] && echo "us fi" || echo "$REGION")
+            legs=""
+            for region in $regions; do
+              [ "$ACCOUNT" = "true" ] && legs="$legs $region-account"
+              [ "$PLANNER" = "true" ] && legs="$legs $region-planner"
+              [ "$EXTERNAL" = "true" ] && legs="$legs $region-external"
+              [ "$NOTES" = "true" ] && legs="$legs $region-notes"
+              [ "$FORMS" = "true" ] && legs="$legs $region-forms"
+            done
+          fi
+          if [ -z "${legs// }" ]; then
+            echo "::error::Choose at least one category"
+            exit 1
+          fi
+          echo "legs=$(echo $legs | jq -cR 'split(" ")')" >> "$GITHUB_OUTPUT"
+
   integration-test:
-    name: Integration Tests (${{ matrix.region }})
+    name: Integration Tests (${{ matrix.leg }})
+    needs: legs
     runs-on: ubuntu-latest
 
-    # The full suite runs as a US browser; a second, signup-only leg runs as a
-    # Finnish browser to prove setup detects the regional time zone and formats.
-    # The smoke suite only needs the US leg.
     strategy:
       fail-fast: false
       matrix:
-        include: >-
-          ${{ inputs.suite == 'smoke'
-              && fromJSON('[{"region": "us", "target": "integration_test/full_test.dart"}]')
-              || fromJSON('[{"region": "us", "target": "integration_test/full_test.dart"}, {"region": "fi", "target": "integration_test/signup_user_test.dart"}]') }}
+        leg: ${{ fromJSON(needs.legs.outputs.legs) }}
 
     env:
       ENVIRONMENT: ${{ inputs.environment || 'dev-local' }}
-      INTEGRATION_EMAIL_SUFFIX: github-frontend-${{ github.run_id }}-${{ matrix.region }}
+      INTEGRATION_EMAIL_SUFFIX: github-frontend-${{ github.run_id }}-${{ matrix.leg }}
       EMAIL_POLL_TIMEOUT_MINUTES: 30
       AWS_INTEGRATION_S3_ACCESS_KEY_ID: ${{ secrets.AWS_INTEGRATION_S3_ACCESS_KEY_ID }}
       AWS_INTEGRATION_S3_SECRET_ACCESS_KEY: ${{ secrets.AWS_INTEGRATION_S3_SECRET_ACCESS_KEY }}
@@ -176,22 +241,18 @@ jobs:
           echo "All images pulled"
 
       - name: Run integration tests
+        env:
+          LEG: ${{ matrix.leg }}
         run: |
-          if [ "${{ inputs.suite }}" = "smoke" ]; then
-            make test-integration-smoke \
-              ENVIRONMENT=${{ env.ENVIRONMENT }} \
-              INTEGRATION_LOG_LEVEL=${{ inputs.log_level || 'fine' }}
-          else
-            make test-integration \
-              ENVIRONMENT=${{ env.ENVIRONMENT }} \
-              INTEGRATION_LOG_LEVEL=${{ inputs.log_level || 'fine' }} \
-              INTEGRATION_EMAIL_SUFFIX="${{ env.INTEGRATION_EMAIL_SUFFIX }}" \
-              INTEGRATION_TARGET="${{ matrix.target }}" \
-              INTEGRATION_REGION="${{ matrix.region }}" \
-              EMAIL_POLL_TIMEOUT_MINUTES="${{ env.EMAIL_POLL_TIMEOUT_MINUTES }}" \
-              AWS_INTEGRATION_S3_ACCESS_KEY_ID="${{ env.AWS_INTEGRATION_S3_ACCESS_KEY_ID }}" \
-              AWS_INTEGRATION_S3_SECRET_ACCESS_KEY="${{ env.AWS_INTEGRATION_S3_SECRET_ACCESS_KEY }}"
-          fi
+          make test-integration \
+            ENVIRONMENT=${{ env.ENVIRONMENT }} \
+            INTEGRATION_LOG_LEVEL=${{ inputs.log_level || 'fine' }} \
+            INTEGRATION_EMAIL_SUFFIX="${{ env.INTEGRATION_EMAIL_SUFFIX }}" \
+            INTEGRATION_TARGET="integration_test/${LEG#*-}_test.dart" \
+            INTEGRATION_REGION="${LEG%%-*}" \
+            EMAIL_POLL_TIMEOUT_MINUTES="${{ env.EMAIL_POLL_TIMEOUT_MINUTES }}" \
+            AWS_INTEGRATION_S3_ACCESS_KEY_ID="${{ env.AWS_INTEGRATION_S3_ACCESS_KEY_ID }}" \
+            AWS_INTEGRATION_S3_SECRET_ACCESS_KEY="${{ env.AWS_INTEGRATION_S3_SECRET_ACCESS_KEY }}"
 
       - name: Cleanup test account
         if: always()
@@ -233,7 +294,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: integration-screenshots
+          name: integration-screenshots-${{ matrix.leg }}
           path: build/integration-screenshots/
           if-no-files-found: ignore
           retention-days: 30

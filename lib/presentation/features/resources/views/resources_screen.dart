@@ -46,11 +46,11 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/print_helpers.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
+import 'package:heliumapp/presentation/features/resources/constants/resource_choices.dart';
 import 'package:heliumapp/utils/resource_constants.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/screen_dropdown_filter_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
-import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
 class ResourcesScreen extends StatelessWidget {
@@ -506,12 +506,8 @@ class _ResourcesScreenState extends BasePageScreenState<_ResourcesProvidedScreen
     final attachmentCount = attachments.length;
     final price = resource.price;
     final hasPrice = price != null && price.isNotEmpty;
-    final statusLabel = UnknownEnumValue.labelFor(ResourceConstants.statusLabels, resource.status, 'resource.status');
-    final conditionLabel = UnknownEnumValue.labelFor(
-      ResourceConstants.conditionLabels,
-      resource.condition,
-      'resource.condition',
-    );
+    final statusLabel = ResourceChoices.itemForStatus(resource.status)?.value;
+    final conditionLabel = ResourceChoices.itemForCondition(resource.condition)?.value;
 
     return MobileGestureDetector(
       onTap: () => _onEdit(resource),

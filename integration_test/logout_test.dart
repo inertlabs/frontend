@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/pref_service.dart';
-import 'package:heliumapp/presentation/ui/components/settings_button.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:logging/logging.dart';
 
@@ -55,7 +53,7 @@ void main() {
       expectBrowserTitle('Planner');
 
       _log.info('Waiting for settings button ...');
-      final settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
+      final settingsButton = find.byTooltip('Settings');
       final settingsFound = await waitForWidget(tester, settingsButton, timeout: config.apiTimeout);
       expect(settingsFound, isTrue, reason: 'Settings button should be visible');
       _log.info('Tapping settings button ...');
@@ -70,15 +68,11 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       _log.info('Waiting for sign-out confirmation dialog ...');
-      final dialog = find.byType(AlertDialog);
-      expect(dialog, findsOneWidget, reason: 'Sign-out confirmation dialog should be open');
-
-      // The row label, dialog title, and confirm button all read "Sign Out".
-      // Scope to the dialog so we tap the confirm button, not the title text.
-      final confirmButton = find.descendant(of: dialog, matching: find.text('Sign Out'));
-      expect(confirmButton, findsWidgets, reason: 'Logout confirm button should be in dialog');
+      final confirmButton = buttonNamed('Sign Out');
+      final dialogOpened = await waitForWidget(tester, confirmButton, timeout: const Duration(seconds: 5));
+      expect(dialogOpened, isTrue, reason: 'Sign-out confirmation dialog should offer its Sign Out button');
       _log.info('Confirming logout ...');
-      await tester.tap(confirmButton.last);
+      await tester.tap(confirmButton);
 
       _log.info('Waiting for redirect to signin (timeout: ${config.apiTimeout.inSeconds}s) ...');
       final signinScreenFound = await waitForRoute(

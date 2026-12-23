@@ -88,6 +88,7 @@ import home_widget
     AppDelegate.hasStartedFlutterEngine = true
     KeyboardFlickerFix.install()
     MacTypingAssists.install()
+    MacSecondaryClick.install()
 
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
@@ -119,6 +120,9 @@ import home_widget
           UTType.utf8PlainText.identifier: arguments["plain"]!,
         ]])
         result(nil)
+      case "setAppLanguage":
+        AppDelegate.setAppLanguage(call.arguments as! String)
+        result(nil)
       case "supportsWidgetInteractivity":
         if #available(iOS 17, *) {
           result(true)
@@ -129,6 +133,18 @@ import home_widget
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  /// Sets the app's iOS language, the per-app language Settings also offers, so
+  /// the text iOS draws (Cut, Copy, Paste, Ask Siri, permission prompts) matches
+  /// the account's from the next launch. A preferred language already in that
+  /// language is kept; otherwise the device's region goes with it, which keeps
+  /// spell check regional.
+  private static func setAppLanguage(_ language: String) {
+    let preferred = Locale.preferredLanguages.first.map { Locale(identifier: $0).languageCode }
+    guard preferred != language else { return }
+    let region = Locale.current.regionCode
+    UserDefaults.standard.set([region.map { "\(language)-\($0)" } ?? language], forKey: "AppleLanguages")
   }
 
   /// Clears a reminder's notification when it is dismissed on another device.

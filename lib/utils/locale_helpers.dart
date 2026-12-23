@@ -12,6 +12,11 @@ class HeliumLocale {
   /// picks a language; every translated language needs one.
   static const nativeNames = {'en': 'English', 'es': 'Español', 'fr': 'Français'};
 
+  /// Each language's region where a platform needs one and the device lists
+  /// none, matching the store listings (`crowdin.yml`,
+  /// `bin/recaption-screenshots.sh`); every translated language needs one.
+  static const defaultRegions = {'en': 'US', 'es': 'MX', 'fr': 'FR'};
+
   static List<String> languagesIn(Iterable<Locale> supported) =>
       supported.map((locale) => locale.languageCode).toSet().toList();
 
@@ -36,6 +41,10 @@ class HeliumLocale {
   /// API stores, never the device's own language.
   static String languageFor(List<Locale>? preferred, Iterable<Locale> supported) =>
       resolve(preferred, supported).languageCode;
+
+  /// [locale] with [defaultRegions]' region for its language unless it has one.
+  static Locale withDefaultRegion(Locale locale) =>
+      locale.countryCode != null ? locale : Locale(locale.languageCode, defaultRegions[locale.languageCode]);
 
   static Future<({String timeZone, String language})> detect() async =>
       (timeZone: await HeliumDateTime.detectTimeZone(), language: detectLanguage());

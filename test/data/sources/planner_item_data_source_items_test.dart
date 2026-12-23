@@ -385,6 +385,24 @@ void main() {
         expect(dataSource.getStartTime(dataSource.appointments!.indexWhere((a) => a is EventModel)), eventStart);
       });
 
+      test('setTimeOverride orders items by the dragged time', () {
+        // GIVEN
+        dataSource.addPlannerItem(
+          _createHomeworkModel(
+            id: 2,
+            start: DateTime.parse('2025-01-15T12:00:00Z'),
+            end: DateTime.parse('2025-01-15T13:00:00Z'),
+          ),
+        );
+        expect(dataSource.appointments!.map((a) => a.id), [1, 2]);
+
+        // WHEN
+        dataSource.setTimeOverride(homework, '2025-01-20T09:00:00Z', '2025-01-20T10:00:00Z');
+
+        // THEN
+        expect(dataSource.appointments!.map((a) => a.id), [2, 1]);
+      });
+
       test('updatePlannerItem clears time override', () {
         dataSource.setTimeOverride(homework, '2025-01-20T09:00:00Z', '2025-01-20T10:00:00Z');
 

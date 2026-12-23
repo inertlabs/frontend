@@ -20,8 +20,6 @@ import 'package:heliumapp/utils/url_helpers.dart';
 enum ScreenType { page, subPage, entityPage }
 
 class PageHeader extends StatelessWidget {
-  static const String saveButtonKey = 'page_header_save_button';
-
   final String title;
   final IconData? icon;
   final ScreenType screenType;
@@ -160,7 +158,6 @@ class PageHeader extends StatelessWidget {
               )
             else if (screenType == ScreenType.entityPage)
               IconButton(
-                key: const Key(saveButtonKey),
                 style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: isLoading
                     ? null

@@ -71,3 +71,51 @@ void Function()? registerQuillClipboardListeners({
     document.removeEventListener('paste', pasteListener, true.toJS);
   };
 }
+
+/// Keeps a note's selection when it is right-clicked on web.
+///
+/// The browser's menu opens on Flutter's hidden text field, and on a Mac the
+/// browser first selects the word under the pointer in that field's own
+/// layout, which doesn't line up with the note's, so the selection jumps to
+/// another word. The first selection change after the right-click is undone
+/// before Flutter reads it, unless the text changed with it (a Cut or Paste
+/// from the menu); the next key or pointer press ends the guard.
+void Function()? registerRightClickSelectionGuard({required bool Function() isEditorFocused}) {
+  HTMLTextAreaElement? field;
+  var start = 0;
+  var end = 0;
+  var value = '';
+
+  final contextMenuListener = (JSAny? event) {
+    final path = (event as Event).composedPath().toDart;
+    if (!isEditorFocused() || path.isEmpty || !path.first.isA<HTMLTextAreaElement>()) return;
+    final target = path.first;
+    field = target as HTMLTextAreaElement;
+    start = field!.selectionStart;
+    end = field!.selectionEnd;
+    value = field!.value;
+  }.toJS;
+
+  final selectionChangeListener = (JSAny? _) {
+    final guarded = field;
+    field = null;
+    if (guarded != null && guarded.value == value && (guarded.selectionStart != start || guarded.selectionEnd != end)) {
+      guarded.setSelectionRange(start, end);
+    }
+  }.toJS;
+
+  final endGuardListener = (JSAny? _) {
+    field = null;
+  }.toJS;
+
+  window.addEventListener('contextmenu', contextMenuListener, true.toJS);
+  document.addEventListener('selectionchange', selectionChangeListener, true.toJS);
+  window.addEventListener('pointerdown', endGuardListener, true.toJS);
+  window.addEventListener('keydown', endGuardListener, true.toJS);
+  return () {
+    window.removeEventListener('contextmenu', contextMenuListener, true.toJS);
+    document.removeEventListener('selectionchange', selectionChangeListener, true.toJS);
+    window.removeEventListener('pointerdown', endGuardListener, true.toJS);
+    window.removeEventListener('keydown', endGuardListener, true.toJS);
+  };
+}

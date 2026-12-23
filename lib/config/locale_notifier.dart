@@ -2,16 +2,20 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:heliumapp/config/pref_service.dart';
 import 'package:heliumapp/core/analytics_service.dart';
 import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 import 'package:heliumapp/utils/locale_helpers.dart';
+import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('config');
+
+const _nativeChannel = MethodChannel(AppConstants.nativeChannelName);
 
 /// The account's locale settings: the regional formats and language the app
 /// root applies for every screen (app language, Material localizations, media
@@ -78,6 +82,7 @@ class LocaleNotifier extends ChangeNotifier {
       await Future.wait([_prefService.init(), initializeDateFormatting()]);
       _loadFromPrefs();
       _applyDateNamesLanguage();
+      _applyNativeAppLanguage();
       _isInitialized = true;
       _initCompleter!.complete();
       notifyListeners();
@@ -126,6 +131,7 @@ class LocaleNotifier extends ChangeNotifier {
     _language = language;
     _timeZone = timeZone;
     _applyDateNamesLanguage();
+    _applyNativeAppLanguage();
     await Future.wait([
       ?_prefService.setInt(SettingsPrefKey.weekStartsOn.key, weekStartsOn),
       ?_prefService.setInt(SettingsPrefKey.dateFormat.key, dateFormat),
@@ -151,5 +157,14 @@ class LocaleNotifier extends ChangeNotifier {
 
   void _applyDateNamesLanguage() {
     Intl.defaultLocale = displayedLanguage;
+  }
+
+  void _applyNativeAppLanguage() {
+    if (_language == null || !PlatformBehavior.setsNativeAppLanguage) return;
+    unawaited(
+      _nativeChannel.invokeMethod<void>('setAppLanguage', displayedLanguage).catchError((Object e) {
+        _log.warning('Native app language not set: ${e.runtimeType}');
+      }),
+    );
   }
 }

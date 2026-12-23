@@ -154,6 +154,14 @@ Future<void> _processResult(Map<String, dynamic> data) async {
       print('$prefix${data['message']}');
       break;
 
+    case 'keys':
+      await _webFlutterDriver().webDriver.keyboard.sendKeys(data['keys'] as String);
+      break;
+
+    case 'chord':
+      await _webFlutterDriver().webDriver.keyboard.sendChord((data['keys'] as List).cast<String>());
+      break;
+
     case 'screenshot':
       final name = data['name'] as String? ?? 'screenshot';
       final driver = _connectedDriver;
@@ -175,4 +183,10 @@ Future<void> _processResult(Map<String, dynamic> data) async {
       }
       break;
   }
+}
+
+WebFlutterDriver _webFlutterDriver() {
+  final driver = _connectedDriver;
+  if (driver is! WebFlutterDriver) throw StateError('Browser input needs the web driver');
+  return driver;
 }

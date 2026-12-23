@@ -28,7 +28,6 @@ import 'package:heliumapp/utils/attachment_helpers.dart';
 import 'package:heliumapp/utils/date_time_helpers.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
-import 'package:heliumapp/utils/search_helpers.dart';
 import 'package:timezone/standalone.dart' as tz;
 import 'package:heliumapp/utils/sort_helpers.dart';
 import 'package:logging/logging.dart';
@@ -739,8 +738,7 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
       allPlannerItems.whereType<ExternalCalendarEventModel>().toList();
 
   /// A repeating assignment is listed once per occurrence in the loaded days.
-  List<HomeworkModel> get filteredHomeworks =>
-      _applyHomeworkFilters(_withinTodosWindow(_homeworkOccurrences), repeatingAsSeries: false);
+  List<HomeworkModel> get filteredHomeworks => _applyHomeworkFilters(_withinTodosWindow(_homeworkOccurrences));
 
   List<HomeworkModel> _withinTodosWindow(List<HomeworkModel> homeworks) {
     final courseGroups = courseGroupsById?.values.toList();
@@ -800,67 +798,21 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
     return copies;
   }
 
-  List<HomeworkModel> _applyHomeworkFilters(List<HomeworkModel> homeworks, {required bool repeatingAsSeries}) {
-    var filtered = _applyCourseFilter(homeworks);
-    filtered = _applyCategoryFilter(filtered);
-    filtered = _applyStatusFilter(filtered, repeatingAsSeries: repeatingAsSeries);
-    filtered = _applySearchFilter(filtered);
-
-    return filtered;
+  List<HomeworkModel> _applyHomeworkFilters(List<HomeworkModel> homeworks) {
+    final params = _filterParams();
+    return [
+      for (final item in _toFilterableItems(homeworks, repeatingAsSeries: false))
+        if (PlannerFilterRules.passesFilters(item, params)) homeworks[item.index],
+    ];
   }
 
   List<PlannerItemBaseModel> get _filteredPlannerItems {
-    final items = <PlannerItemBaseModel>[];
-    final includeAllTypes = _filterTypes.isEmpty;
-
-    if (includeAllTypes || _filterTypes.contains(PlannerFilterType.assignments.value)) {
-      items.addAll(_applyHomeworkFilters(allHomeworks, repeatingAsSeries: true));
-    }
-
-    if (includeAllTypes || _filterTypes.contains(PlannerFilterType.events.value)) {
-      items.addAll(_applySearchFilterToItems(allEvents));
-    }
-
-    if (includeAllTypes || _filterTypes.contains(PlannerFilterType.classSchedules.value)) {
-      final courseScheduleEvents = allCourseScheduleEvents.where(_applyCourseFilterToCourseScheduleEvent).toList();
-      items.addAll(_applySearchFilterToItems(courseScheduleEvents));
-    }
-
-    // ExternalCalendar events - apply search and per-calendar filters
-    if (includeAllTypes || _filterTypes.contains(PlannerFilterType.externalCalendars.value)) {
-      final externalEvents = _selectedExternalCalendarIds.isEmpty
-          ? allExternalCalendarEvents
-          : allExternalCalendarEvents
-                .where((e) => _selectedExternalCalendarIds.contains(int.tryParse(e.ownerId)))
-                .toList();
-      items.addAll(_applySearchFilterToItems(externalEvents));
-    }
-
-    // Sort using effective (override-aware) times so drag-drop optimistic
-    // positioning matches the list order SfCalendar reads from getStartTime.
-    items.sort(
-      (a, b) => Sort.comparePlannerItems(
-        aType: a.plannerItemType,
-        bType: b.plannerItemType,
-        aAllDay: a.allDay,
-        bAllDay: b.allDay,
-        aStart: _effectiveStart(a),
-        bStart: _effectiveStart(b),
-        aEnd: _effectiveEnd(a),
-        bEnd: _effectiveEnd(b),
-        aTitle: a.title,
-        bTitle: b.title,
-        aCourseId: a is HomeworkModel ? a.course.id : null,
-        bCourseId: b is HomeworkModel ? b.course.id : null,
-      ),
+    final items = allPlannerItems;
+    final input = FilterComputeInput(
+      items: _toFilterableItems(items, repeatingAsSeries: true),
+      params: _filterParams(),
     );
-    return items;
-  }
-
-  List<T> _applySearchFilterToItems<T extends PlannerItemBaseModel>(List<T> items) {
-    if (_searchQuery.isEmpty) return items;
-
-    return items.where((item) => SearchHelper.matches(item.title, _searchQuery)).toList();
+    return computeFilteredItems(input).map((index) => items[index]).toList();
   }
 
   void setSelectedCourses(Map<int, bool> courses) {
@@ -1242,6 +1194,8 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
 
   /// Schedules filter application with debouncing to prevent the UI from
   /// hanging. Use compute() to run filtering on a background isolate.
+  /// Both this pass and the main-thread one use [PlannerFilterRules], which
+  /// says why they stay separate.
   /// [showOverlay] is false for changes to a single item, which refilter
   /// without the full-area refresh scrim.
   void _applyFiltersAndNotify({bool showOverlay = true}) {
@@ -1301,18 +1255,8 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
 
     try {
       final items = allPlannerItems;
-      final filterableItems = _convertToFilterableItems(items);
-
-      final params = FilterParams(
-        filterTypes: _filterTypes,
-        filterCategories: _filterCategories,
-        selectedCourseIds: _getSelectedCourseIds(),
-        filterStatuses: _filterStatuses,
-        searchQuery: _searchQuery,
-        categoryIdToTitle: _buildCategoryIdToTitleMap(),
-        completedOverrides: Map.from(_completedOverrides),
-        selectedExternalCalendarIds: Set.from(_selectedExternalCalendarIds),
-      );
+      final filterableItems = _toFilterableItems(items, repeatingAsSeries: true);
+      final params = _filterParams();
 
       final input = FilterComputeInput(items: filterableItems, params: params);
 
@@ -1347,148 +1291,51 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
     }
   }
 
-  List<FilterableItem> _convertToFilterableItems(List<PlannerItemBaseModel> items) {
-    return items.asMap().entries.map((entry) {
-      final index = entry.key;
-      final item = entry.value;
+  FilterParams _filterParams() => FilterParams(
+    filterTypes: _filterTypes,
+    filterCategories: _filterCategories,
+    selectedCourseIds: _selectedCourses.entries.where((entry) => entry.value).map((entry) => entry.key).toSet(),
+    filterStatuses: _filterStatuses,
+    searchQuery: _searchQuery,
+    completedOverrides: Map.from(_completedOverrides),
+    selectedExternalCalendarIds: Set.from(_selectedExternalCalendarIds),
+  );
 
-      PlannerItemType type;
-      int? courseId;
-      int? categoryId;
-      String? ownerId;
-      bool completed = false;
-      bool graded = false;
-      bool overdue = false;
+  List<FilterableItem> _toFilterableItems(List<PlannerItemBaseModel> items, {required bool repeatingAsSeries}) {
+    final hasStatusFilter = _filterStatuses.isNotEmpty;
+    final hasOverdueFilter = _filterStatuses.contains(PlannerFilterStatus.overdue.value);
 
-      if (item is HomeworkModel) {
-        type = PlannerItemType.homework;
-        courseId = item.course.id;
-        categoryId = item.category.id;
-        completed = item.completed;
-        graded = _isHomeworkGraded(item);
-        overdue =
-            _filterStatuses.contains(PlannerFilterStatus.overdue.value) &&
-            _isOverdue(item, completed: item.completed, repeatingAsSeries: true);
-      } else if (item is EventModel) {
-        type = PlannerItemType.event;
-      } else if (item is CourseScheduleEventModel) {
-        type = PlannerItemType.courseSchedule;
-        ownerId = item.ownerId;
-      } else if (item is ExternalCalendarEventModel) {
-        type = PlannerItemType.external;
-        ownerId = item.ownerId;
-      } else {
-        type = PlannerItemType.event;
-      }
-
-      return FilterableItem(
-        id: item.id,
-        index: index,
-        type: type,
-        title: item.title,
-        start: item.start,
-        end: item.end,
-        allDay: item.allDay,
-        completed: completed,
-        graded: graded,
-        overdue: overdue,
-        courseId: courseId,
-        categoryId: categoryId,
-        ownerId: ownerId,
+    final filterable = <FilterableItem>[];
+    for (final (index, item) in items.indexed) {
+      final homework = item is HomeworkModel ? item : null;
+      final completed = homework != null && (_completedOverrides[homework.id] ?? homework.completed);
+      filterable.add(
+        FilterableItem(
+          id: item.id,
+          index: index,
+          type: item.plannerItemType,
+          title: item.title,
+          start: _effectiveStart(item),
+          end: _effectiveEnd(item),
+          allDay: item.allDay,
+          completed: completed,
+          graded: homework != null && hasStatusFilter && _isHomeworkGraded(homework),
+          overdue:
+              homework != null &&
+              hasOverdueFilter &&
+              _isOverdue(homework, completed: completed, repeatingAsSeries: repeatingAsSeries),
+          courseId: homework?.course.id,
+          categoryTitle: homework == null
+              ? null
+              : homework.category.entity?.title ?? categoriesMap?[homework.category.id]?.title,
+          ownerId: switch (item) {
+            CourseScheduleEventModel(:final ownerId) || ExternalCalendarEventModel(:final ownerId) => ownerId,
+            _ => null,
+          },
+        ),
       );
-    }).toList();
-  }
-
-  Map<int, String> _buildCategoryIdToTitleMap() {
-    if (categoriesMap == null) return {};
-    return categoriesMap!.map((id, category) => MapEntry(id, category.title));
-  }
-
-  bool _hasSelectedCourses() {
-    if (_selectedCourses.isEmpty) return false;
-    return _selectedCourses.values.any((isSelected) => isSelected);
-  }
-
-  Set<int> _getSelectedCourseIds() {
-    if (_selectedCourses.isEmpty) return {};
-    return _selectedCourses.entries.where((entry) => entry.value).map((entry) => entry.key).toSet();
-  }
-
-  List<HomeworkModel> _applyCourseFilter(List<HomeworkModel> homeworks) {
-    if (!_hasSelectedCourses()) return homeworks;
-
-    final selectedCourseIds = _getSelectedCourseIds();
-    if (selectedCourseIds.isEmpty) return homeworks;
-
-    return homeworks.where((homework) => selectedCourseIds.contains(homework.course.id)).toList();
-  }
-
-  bool _applyCourseFilterToCourseScheduleEvent(CourseScheduleEventModel event) {
-    if (!_hasSelectedCourses()) return true;
-
-    final selectedCourseIds = _getSelectedCourseIds();
-    if (selectedCourseIds.isEmpty) return true;
-
-    // ownerId is now just the course ID (e.g., "42")
-    final courseId = int.tryParse(event.ownerId);
-    return courseId == null || selectedCourseIds.contains(courseId);
-  }
-
-  List<HomeworkModel> _applyCategoryFilter(List<HomeworkModel> homeworks) {
-    if (_filterCategories.isEmpty) return homeworks;
-
-    return homeworks.where((homework) {
-      final category = homework.category;
-      final String title;
-      if (category.entity != null) {
-        title = category.entity!.title;
-      } else if (categoriesMap != null && categoriesMap!.containsKey(category.id)) {
-        title = categoriesMap![category.id]!.title;
-      } else {
-        return false;
-      }
-      if (title.trim().isEmpty) {
-        return false;
-      }
-      return _filterCategories.contains(title);
-    }).toList();
-  }
-
-  List<HomeworkModel> _applyStatusFilter(List<HomeworkModel> homeworks, {required bool repeatingAsSeries}) {
-    if (_filterStatuses.isEmpty) return homeworks;
-
-    return homeworks.where((homework) {
-      // While the user is actively toggling completion, always keep the item visible
-      if (_completedOverrides.containsKey(homework.id)) return true;
-
-      bool matches = _matchesStatusOtherThanOverdue(homework);
-
-      if (_filterStatuses.contains(PlannerFilterStatus.overdue.value)) {
-        matches =
-            matches ||
-            _isOverdue(homework, completed: isHomeworkCompleted(homework), repeatingAsSeries: repeatingAsSeries);
-      }
-      return matches;
-    }).toList();
-  }
-
-  bool _matchesStatusOtherThanOverdue(HomeworkModel homework) {
-    bool matches = false;
-    final isCompleted = isHomeworkCompleted(homework);
-
-    if (_filterStatuses.contains(PlannerFilterStatus.complete.value)) {
-      matches = matches || isCompleted;
     }
-    if (_filterStatuses.contains(PlannerFilterStatus.incomplete.value)) {
-      matches = matches || !isCompleted;
-    }
-    if (_filterStatuses.contains(PlannerFilterStatus.graded.value)) {
-      matches = matches || _isHomeworkGraded(homework);
-    }
-    if (_filterStatuses.contains(PlannerFilterStatus.ungraded.value)) {
-      matches = matches || !_isHomeworkGraded(homework);
-    }
-    return matches;
+    return filterable;
   }
 
   bool _isOverdue(HomeworkModel homework, {required bool completed, required bool repeatingAsSeries}) {
@@ -1530,17 +1377,15 @@ class PlannerItemDataSource extends CalendarDataSource<PlannerItemBaseModel> {
         item is! HomeworkModel ||
         !_filterStatuses.contains(PlannerFilterStatus.overdue.value) ||
         _completedOverrides.containsKey(item.id) ||
-        _matchesStatusOtherThanOverdue(item)) {
+        PlannerFilterRules.matchesStatusOtherThanOverdue(
+          _filterStatuses,
+          completed: isHomeworkCompleted(item),
+          graded: _isHomeworkGraded(item),
+        )) {
       return rule;
     }
     final lastOverdue = _lastOverdueOccurrence(item);
     return lastOverdue == null ? rule : HeliumDateTime.recurrenceRuleEndingAt(rule, lastOverdue);
-  }
-
-  List<HomeworkModel> _applySearchFilter(List<HomeworkModel> homeworks) {
-    if (_searchQuery.isEmpty) return homeworks;
-
-    return homeworks.where((homework) => SearchHelper.matches(homework.title, _searchQuery)).toList();
   }
 
   CourseModel? _courseOf(HomeworkModel homework) => courses?.firstWhereOrNull((c) => c.id == homework.course.id);

@@ -92,8 +92,9 @@ class EmailHelper {
       for (final obj in validObjects) {
         final s3Timestamp = obj.lastModified!;
 
-        // Skip emails that arrived before our action was triggered
-        if (s3Timestamp.isBefore(sentAfter)) {
+        // Skip emails that arrived before our action was triggered, allowing for this device's clock running ahead
+        // of S3's, since a local platform delivers within a second
+        if (s3Timestamp.isBefore(sentAfter.subtract(const Duration(seconds: 30)))) {
           _log.fine('Skipping ${obj.key} - arrived before action triggered');
           continue;
         }

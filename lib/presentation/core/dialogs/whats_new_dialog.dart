@@ -14,8 +14,6 @@ import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 
-const String whatsNewDismissButtonKey = 'whats_new_dismiss_button';
-
 class _WhatsNewDialogWidget extends StatefulWidget {
   final List<WhatsNewItem> items;
 
@@ -101,7 +99,6 @@ class _WhatsNewDialogWidgetState extends State<_WhatsNewDialogWidget> {
         SizedBox(
           width: Responsive.getDialogWidth(context),
           child: HeliumElevatedButton(
-            key: const Key(whatsNewDismissButtonKey),
             buttonText: AppLocalizations.of(context).whatsNewDismissButton,
             onPressed: () => Navigator.pop(context),
           ),

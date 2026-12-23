@@ -2,11 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
-import 'package:heliumapp/presentation/features/auth/controllers/credentials_form_controller.dart';
-import 'package:heliumapp/presentation/features/auth/controllers/signup_form_controller.dart';
-import 'package:heliumapp/presentation/features/auth/views/login_screen.dart';
-import 'package:heliumapp/presentation/features/auth/views/signup_screen.dart';
-import 'package:heliumapp/presentation/features/auth/views/verify_email_screen.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:logging/logging.dart';
 
@@ -48,19 +43,18 @@ void main() {
       await initializeTestApp(tester);
 
       // Navigate to signup screen
-      await tester.tap(find.byKey(const Key(LoginScreen.signupLinkKey)));
+      await tester.tap(byName('Need an account?'));
       await tester.pumpAndSettle();
 
       // Verify we're on the signup screen
       expectBrowserTitle('Create an Account');
-      expect(find.byKey(const Key(SignupScreen.signUpButtonKey)), findsOneWidget);
+      expect(byName('Sign Up'), findsOneWidget);
 
-      // Fill in the signup form using helper for web compatibility
-      await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.emailField)), testEmail);
+      await typeInto(tester, byName('Email'), testEmail);
 
-      await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.passwordField)), testPassword);
+      await typeInto(tester, byName('Password'), testPassword);
 
-      await enterTextInField(tester, find.byKey(const Key(SignupFormController.confirmPasswordField)), testPassword);
+      await typeInto(tester, byName('Confirm password'), testPassword);
 
       final browserLocale = WidgetsBinding.instance.platformDispatcher.locale;
       _log.info('Browser locale: $browserLocale (${WidgetsBinding.instance.platformDispatcher.locales})');
@@ -74,7 +68,7 @@ void main() {
       signupInitiatedAt = DateTime.now().toUtc();
 
       // Submit the form
-      await tester.tap(find.byKey(const Key(SignupScreen.signUpButtonKey)));
+      await tester.tap(byName('Sign Up'));
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       // Should navigate to verify email screen
@@ -90,11 +84,11 @@ void main() {
       _log.info('Registration succeeded');
 
       // Should pre-populate Verify screen with email from query params
-      final emailField = find.byKey(const Key(VerifyEmailScreen.emailField));
-      expect(emailField, findsOneWidget, reason: 'Email field should exist');
-      final emailEditableText = find.descendant(of: emailField, matching: find.byType(EditableText));
-      final emailValue = (tester.widget<EditableText>(emailEditableText)).controller.text;
-      expect(emailValue, equals(testEmail), reason: 'Email field should be pre-populated with email from query params');
+      expect(
+        find.semantics.byValue(testEmail),
+        findsOne,
+        reason: 'Email field should be pre-populated with email from query params',
+      );
     });
 
     namedTestWidgets('2. User can verify email with code from S3', (tester) async {
@@ -118,12 +112,12 @@ void main() {
       final verificationCode = await emailHelper.getVerificationCode(testEmail, sentAfter: signupInitiatedAt);
 
       // Enter verification code
-      await enterTextInField(tester, find.byKey(const Key(VerifyEmailScreen.codeField)), verificationCode);
+      await typeInto(tester, byName('Verification code'), verificationCode);
 
       _log.info('Submitting verification code, then will wait for account setup to finish');
 
       // Submit verification
-      await tester.tap(find.text('Verify & Sign In'));
+      await tester.tap(byName('Verify & Sign In'));
 
       // On first login, the user is taken to /setup, then to /planner once their
       // account is set up; wait on /setup right away, as it is left in seconds

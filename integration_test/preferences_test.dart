@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heliumapp/presentation/features/settings/views/preferences_screen.dart';
-import 'package:heliumapp/presentation/ui/components/helium_checkbox_list_tile.dart';
-import 'package:heliumapp/presentation/ui/components/searchable_dropdown.dart';
-import 'package:heliumapp/presentation/ui/components/settings_button.dart';
-import 'package:heliumapp/presentation/ui/layout/page_header.dart';
+import 'package:heliumapp/utils/date_time_helpers.dart';
+import 'package:heliumapp/utils/format_helpers.dart';
+import 'package:heliumapp/utils/time_zone_names.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:logging/logging.dart';
 
@@ -53,7 +50,7 @@ void main() {
       expect(loggedIn, isTrue, reason: 'Should be logged in');
 
       _log.info('Opening settings ...');
-      final settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
+      final settingsButton = find.byTooltip('Settings');
       final settingsFound = await waitForWidget(tester, settingsButton, timeout: config.apiTimeout);
       expect(settingsFound, isTrue, reason: 'Settings button should be visible');
       await tester.tap(settingsButton);
@@ -65,37 +62,43 @@ void main() {
       await tester.tap(preferencesItem);
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      final timeZoneField = find.byKey(const Key(PreferencesScreen.timeZoneField));
+      final timeZoneField = byName('Time zone');
       final loaded = await waitForWidget(tester, timeZoneField, timeout: config.apiTimeout);
       expect(loaded, isTrue, reason: 'Preferences form should load');
 
       // The regional settings detected at signup populate the form
       expect(
-        tester.widget<SearchableDropdown<String>>(timeZoneField).initialValue.value,
-        equals(settings!['time_zone']),
+        tester.getSemantics(timeZoneField).value,
+        equals(TimeZoneNames.englishLabelFor(settings!['time_zone'] as String)),
         reason: 'Time zone should match the account',
       );
+      final now = DateTime.now();
       expect(
-        tester.widget<SegmentedButton<int>>(find.byKey(const Key(PreferencesScreen.dateFormatField))).selected.first,
-        equals(settings['date_format']),
+        isSelectedOrChecked(tester, byName(HeliumDateTime.dateFormatExample(settings['date_format'] as int, now))),
+        isTrue,
         reason: 'Date format should match the account',
       );
+      final timeFormat = settings['time_format'] as int;
       expect(
-        tester.widget<SegmentedButton<int>>(find.byKey(const Key(PreferencesScreen.timeFormatField))).selected.first,
-        equals(settings['time_format']),
-        reason: 'Time format should match the account',
+        isSelectedOrChecked(tester, byName(HeliumDateTime.timeFormatExample(timeFormat, now))) ||
+            isSelectedOrChecked(
+              tester,
+              byName(HeliumDateTime.timeFormatExample(timeFormat, now.subtract(const Duration(minutes: 1)))),
+            ),
+        isTrue,
+        reason: 'Time format should match the account (its example is the time the form opened)',
       );
       expect(
-        tester.widget<SegmentedButton<int>>(find.byKey(const Key(PreferencesScreen.numberFormatField))).selected.first,
-        equals(settings['number_format']),
+        isSelectedOrChecked(tester, byName(HeliumNumber.numberFormatExample(settings['number_format'] as int))),
+        isTrue,
         reason: 'Number format should match the account',
       );
 
       // Toggle a field no other suite depends on and save
-      final dragAndDropField = find.byKey(const Key(PreferencesScreen.dragAndDropField));
+      final dragAndDropField = byName('Drag-and-drop on touch devices');
       final originalDragAndDrop = settings['drag_and_drop_on_mobile'] as bool;
       expect(
-        tester.widget<HeliumCheckboxListTile>(dragAndDropField).value,
+        isSelectedOrChecked(tester, dragAndDropField),
         equals(originalDragAndDrop),
         reason: 'Drag-and-drop should match the account',
       );
@@ -103,7 +106,7 @@ void main() {
       await tester.tap(dragAndDropField);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key(PageHeader.saveButtonKey)));
+      await tester.tap(byName('Save'));
       await tester.pumpAndSettle(const Duration(seconds: 2));
       final saved = await waitForWidgetToDisappear(tester, timeZoneField, timeout: config.apiTimeout);
       expect(saved, isTrue, reason: 'Preferences should close after saving');

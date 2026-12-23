@@ -739,63 +739,65 @@ class _GradesScreenState extends BasePageScreenState<_GradesProvidedScreen> {
 
     return MouseRegion(
       cursor: atRiskCount > 0 ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      child: Semantics(
-        button: atRiskCount > 0,
-        child: GestureDetector(
-          onTap: atRiskCount > 0
-              ? () {
-                  Feedback.forTap(context);
-                  final atRiskCourseIds = atRiskCourses.map((c) => c.id).toSet();
+      child: MergeSemantics(
+        child: Semantics(
+          button: atRiskCount > 0,
+          child: GestureDetector(
+            onTap: atRiskCount > 0
+                ? () {
+                    Feedback.forTap(context);
+                    final atRiskCourseIds = atRiskCourses.map((c) => c.id).toSet();
 
-                  setState(() {
-                    _expandedCourseIds
-                      ..clear()
-                      ..addAll(atRiskCourseIds);
-                  });
+                    setState(() {
+                      _expandedCourseIds
+                        ..clear()
+                        ..addAll(atRiskCourseIds);
+                    });
 
-                  _revealCourse(atRiskCourses.first.id);
-                }
-              : null,
-          child: _buildSummaryCard(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildSummaryTitle(AppLocalizations.of(context).gradesAtRiskTitle),
-                const SizedBox(height: 12),
-                Container(
-                  width: _summaryCircleSize,
-                  height: _summaryCircleSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: hasGradedWork ? circleColor.withValues(alpha: 0.15) : context.colorScheme.surfaceContainer,
-                    border: Border.all(color: hasGradedWork ? circleColor : context.colorScheme.outline, width: 3),
-                  ),
-                  child: Center(
-                    child: Text(
-                      atRiskCount.toString(),
-                      style: AppStyles.headingText(context).copyWith(
-                        fontSize: Responsive.getFontSize(context, mobile: 32, tablet: 26, desktop: 40),
-                        color: hasGradedWork
-                            ? circleColor
-                            : context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
-                        fontWeight: FontWeight.bold,
+                    _revealCourse(atRiskCourses.first.id);
+                  }
+                : null,
+            child: _buildSummaryCard(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildSummaryTitle(AppLocalizations.of(context).gradesAtRiskTitle),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: _summaryCircleSize,
+                    height: _summaryCircleSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: hasGradedWork ? circleColor.withValues(alpha: 0.15) : context.colorScheme.surfaceContainer,
+                      border: Border.all(color: hasGradedWork ? circleColor : context.colorScheme.outline, width: 3),
+                    ),
+                    child: Center(
+                      child: Text(
+                        atRiskCount.toString(),
+                        style: AppStyles.headingText(context).copyWith(
+                          fontSize: Responsive.getFontSize(context, mobile: 32, tablet: 26, desktop: 40),
+                          color: hasGradedWork
+                              ? circleColor
+                              : context.colorScheme.onSurface.withValues(alpha: AppStyles.mutedTextAlpha),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (hasGradedWork) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    atRiskCount == 0
-                        ? AppLocalizations.of(context).gradesAllPassingMessage
-                        : AppLocalizations.of(context).gradesBelowThresholdLabel(_atRiskThreshold.toInt()),
-                    style: AppStyles.smallSecondaryText(
-                      context,
-                    ).copyWith(color: atRiskCount > 0 ? context.colorScheme.error : context.semanticColors.success),
-                    textAlign: TextAlign.center,
-                  ),
+                  if (hasGradedWork) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      atRiskCount == 0
+                          ? AppLocalizations.of(context).gradesAllPassingMessage
+                          : AppLocalizations.of(context).gradesBelowThresholdLabel(_atRiskThreshold.toInt()),
+                      style: AppStyles.smallSecondaryText(
+                        context,
+                      ).copyWith(color: atRiskCount > 0 ? context.colorScheme.error : context.semanticColors.success),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

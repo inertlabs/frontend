@@ -26,7 +26,6 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:timezone/standalone.dart' as tz;
 
 class PlannerItemCalendarTile extends StatelessWidget {
-  static const String checkboxKeyPrefix = 'planner_item_checkbox_';
   static const agendaHeightMobile = 53.0;
   static const agendaHeightDesktop = 57.0;
   static const _calendarItemIconSize = 10.0;
@@ -760,7 +759,6 @@ class PlannerItemCalendarTile extends StatelessWidget {
     }
 
     return MouseRegion(
-      key: ValueKey('$checkboxKeyPrefix${homework.id}'),
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
