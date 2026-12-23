@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Helium//Integration Tests//EN
+X-WR-CALNAME:Helium Test Calendar
+BEGIN:VEVENT
+UID:timed-event-inside-dst@integration-tests.heliumedu.com
+DTSTAMP:20231001T000000Z
+DTSTART:20231015T140000Z
+DTEND:20231015T150000Z
+SUMMARY:Some Timed Event at 9am CT Inside DST
+END:VEVENT
+END:VCALENDAR

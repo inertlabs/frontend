@@ -1,7 +1,7 @@
 // The account leg of the full suite, on its own test user: signup, the
 // account's own settings, signing out and back in, and account deletion.
-// planner_test.dart and external_test.dart are the other legs;
-// full_test.dart runs every suite in one.
+// planner_test.dart, external_test.dart, notes_test.dart and forms_test.dart
+// are the other legs; full_test.dart runs every suite in one.
 
 import 'delete_user_test.dart' as delete_user_test;
 import 'logout_test.dart' as logout_test;

@@ -81,7 +81,7 @@ void main() {
       _log.info('Entering password in confirmation dialog ...');
       final passwordField = byName('Password');
       expect(passwordField, findsOneWidget, reason: 'Delete confirmation dialog should ask for the password');
-      await enterTextInField(tester, passwordField, testPassword);
+      await typeInto(tester, passwordField, testPassword);
 
       // Confirm deletion
       _log.info('Confirming account deletion ...');

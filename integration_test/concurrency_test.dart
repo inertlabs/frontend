@@ -70,7 +70,7 @@ void main() {
       }
 
       Future<void> saveWithTitle(String title) async {
-        await enterTextInField(tester, byName('Title'), title);
+        await typeInto(tester, byName('Title'), title);
         await tester.tap(byName('Save'));
         await tester.pumpAndSettle();
         final prompted = await waitForWidget(tester, find.text(_conflictTitle), timeout: config.apiTimeout);
@@ -132,7 +132,7 @@ void main() {
       _log.info('Another device saves, then this one edits ...');
       final changed = await apiHelper.updateNote(note.id, NoteRequestModel(title: 'Concurrency Note (theirs)'));
       expect(changed, isTrue, reason: 'The other device\'s change should save');
-      await enterTextInField(tester, titleField, 'Concurrency Note (mine)');
+      await typeInto(tester, titleField, 'Concurrency Note (mine)');
 
       final prompted = await waitForWidget(tester, find.text(_conflictTitle), timeout: config.apiTimeout);
       expect(prompted, isTrue, reason: 'The stale autosave should prompt');

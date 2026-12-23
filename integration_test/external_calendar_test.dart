@@ -11,11 +11,11 @@ import 'helpers/test_config.dart';
 
 final _log = Logger('external_calendar_test');
 
-// Team-hosted ICS feed; contents are stable across runs and anchor the
-// Oct 15 2023 timed-event assertion below.
 const _testCalendarTitle = 'Helium Test Calendar';
+
+// The platform fetches this itself and refuses local addresses, so it reads the fixture from GitHub.
 const _testCalendarUrl =
-    'https://calendar.google.com/calendar/ical/86c55b7d91f8d4c22ca722fe22ee19779774863c6e31b6b23346e475c44a23ad%40group.calendar.google.com/public/basic.ics';
+    'https://raw.githubusercontent.com/inertlabs/frontend/develop/integration_test/fixtures/test_calendar.ics';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

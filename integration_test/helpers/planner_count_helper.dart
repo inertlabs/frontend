@@ -119,7 +119,6 @@ class PlannerCountHelper {
       selectedCourseIds: selectedCourseIds,
       filterStatuses: filterStatuses,
       searchQuery: searchQuery,
-      categoryIdToTitle: {for (final c in snapshot.categoriesById.values) c.id: c.title},
       completedOverrides: const {},
       selectedExternalCalendarIds: const {},
     );
@@ -167,7 +166,7 @@ class PlannerCountHelper {
           completed: hw.completed,
           graded: GradeHelper.parseGrade(hw.currentGrade) != null,
           courseId: hw.course.id,
-          categoryId: hw.category.id,
+          categoryTitle: hw.category.entity?.title ?? snapshot.categoriesById[hw.category.id]?.title,
         ),
       );
     }

@@ -52,8 +52,8 @@ Future<bool> _signInToGettingStartedDialog(WidgetTester tester, String email, St
     await initializeTestApp(tester);
     await ensureOnLoginScreen(tester);
 
-    await enterTextInField(tester, byName('Email'), email);
-    await enterTextInField(tester, byName('Password'), password);
+    await typeInto(tester, byName('Email'), email);
+    await typeInto(tester, byName('Password'), password);
 
     await tester.tap(byName('Sign In'));
 
@@ -118,8 +118,7 @@ void main() {
         );
       }
 
-      var quiz4Setup = await apiHelper.findHomeworkByTitle('Quiz 4 (Edited)');
-      quiz4Setup ??= await apiHelper.findHomeworkByTitle('Quiz 4');
+      final quiz4Setup = await apiHelper.findHomeworkByTitle('Quiz 4');
       if (quiz4Setup != null) {
         final courseId = quiz4Setup.course.id;
         final courses = await apiHelper.getCourses();
@@ -489,7 +488,7 @@ void main() {
       expect(searchFieldAppeared, isTrue, reason: 'Search field should appear');
 
       _log.info('Entering search term "1" ...');
-      await enterTextInField(tester, searchField, '1');
+      await typeInto(tester, searchField, '1');
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       final searchExpected = counts.expectedCount(
@@ -551,10 +550,28 @@ void main() {
         reason: 'Grade should still be 40/50 even after unchecking completed',
       );
 
+      _log.info('Checking Homework 1 again ...');
+      await tester.tap(checkbox);
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+      expect(
+        isSelectedOrChecked(tester, checkbox),
+        isTrue,
+        reason: 'Homework 1 should read as complete after checking',
+      );
+      expect(find.text('80.00%'), findsOneWidget, reason: 'Grade should return after checking');
+      final editDialogOpenedOnCheck = await waitForWidget(
+        tester,
+        find.text('Edit Assignment'),
+        timeout: const Duration(seconds: 5),
+      );
+      expect(editDialogOpenedOnCheck, isFalse, reason: 'Edit dialog should NOT open when checking the checkbox');
+      final checkedHomework = await apiHelper.findHomeworkByTitle('Homework 1');
+      expect(checkedHomework!.completed, isTrue, reason: 'Homework 1 should be marked complete in API after checking');
+
       await clearPlannerFilters(tester);
     });
 
-    namedTestWidgets('5. Month view edit assignment and checkbox toggle', (tester) async {
+    namedTestWidgets('5. Month view checkbox toggles an assignment without opening it', (tester) async {
       if (!canProceed) {
         _log.warning('Skipping: user does not exist');
         skipTest('user does not exist (run signup_user_test first)');
@@ -566,7 +583,7 @@ void main() {
       expect(loggedIn, isTrue, reason: 'Should be logged in');
 
       // The example schedule has a Quiz 4 in two classes, and which one the
-      // current month shows depends on the date. Edit the one the rest of the
+      // current month shows depends on the date. Use the one the rest of the
       // suite looks up, on the Chicago date it falls on.
       final quiz4 = await apiHelper.findHomeworkByTitle('Quiz 4');
       expect(quiz4, isNotNull, reason: 'Quiz 4 should exist');
@@ -578,130 +595,30 @@ void main() {
       await tester.pumpAndSettle();
 
       final quiz4CourseTitle = (await apiHelper.getCourses())!.firstWhere((c) => c.id == quiz4.course.id).title;
-      final quiz4Tile = _calendarItemNamed('Quiz 4', courseTitle: quiz4CourseTitle);
+      final quiz4Tile = calendarItemNamed(quiz4.title, courseTitle: quiz4CourseTitle);
       final quizVisible = await waitForWidget(tester, quiz4Tile, timeout: config.apiTimeout);
       expect(quizVisible, isTrue, reason: 'Quiz 4 should be visible on its date');
 
-      final quiz4OnCalendar = await _scrollShownCopyIntoView(tester, quiz4Tile);
-      await tester.tap(quiz4OnCalendar);
-      await tester.pumpAndSettle(const Duration(seconds: 3));
-
-      final editDialogTitle = find.text('Edit Assignment');
-      final editScreenFound = await waitForWidget(tester, editDialogTitle, timeout: config.apiTimeout);
-      expect(editScreenFound, isTrue, reason: 'Should navigate to edit screen');
-      expect(editDialogTitle, findsOneWidget, reason: 'Edit screen: "Edit Assignment" title should be shown');
-      // Browser title resolves asynchronously after the screen's type lands.
-      final titleUpdated = await waitForBrowserTitle(tester, 'Edit Assignment', timeout: const Duration(seconds: 5));
-      expect(titleUpdated, isTrue, reason: 'Browser title should update to "Edit Assignment | Helium"');
-      _log.info('Edit Assignment dialog opened ...');
-
-      final titleField = byName('Title');
-      final titleFieldFound = await waitForWidget(tester, titleField, timeout: const Duration(seconds: 5));
-      expect(titleFieldFound, isTrue, reason: 'Title field should be present');
-      await enterTextInField(tester, titleField, 'Quiz 4 (Edited)');
-
-      _log.info('Change time to 2pm ...');
-      final startTimeField = byName(RegExp(r'^Start time\n'));
-      expect(startTimeField, findsOneWidget, reason: 'Start time field should be present');
-
-      await tester.tap(startTimeField);
-      await tester.pumpAndSettle();
-
-      final switchToInput = find.byTooltip('Switch to text input mode');
-      if (switchToInput.evaluate().isNotEmpty) {
-        await tester.tap(switchToInput);
-        await tester.pumpAndSettle();
-      }
-
-      await enterTextInField(tester, byName('Hour'), '2');
-      await enterTextInField(tester, byName('Minute'), '00');
-      await tester.tap(buttonNamed('PM'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(buttonNamed('OK'));
-      await tester.pumpAndSettle();
-
-      final completeCheckbox = checkboxNamed('Complete');
-      await scrollUntilVisible(tester, completeCheckbox);
-      await tester.tap(completeCheckbox);
-      await tester.pumpAndSettle();
-      _log.info('Tapped complete checkbox');
-
-      // Grade field only appears after Complete is checked.
-      final gradeField = byName('Grade');
-      if (gradeField.evaluate().isNotEmpty) {
-        await enterTextInField(tester, gradeField, '95/100');
-        await tester.pumpAndSettle();
-        _log.info('Entered grade: 95/100');
-      }
-
-      _log.info('Saving homework changes ...');
-      final saveButton = byName('Save');
-      expect(saveButton, findsOneWidget, reason: 'Header save button should be present');
-      await tester.tap(saveButton);
-      await tester.pumpAndSettle(const Duration(seconds: 3));
-
-      final dialogClosed = await waitForWidgetToDisappear(tester, editDialogTitle, timeout: config.apiTimeout);
-      expect(dialogClosed, isTrue, reason: 'Edit dialog should close after save');
-      expect(editDialogTitle, findsNothing, reason: 'Edit Assignment title should no longer be visible');
-      expectOnPlannerScreen();
-
-      final updatedItem = byName('Quiz 4 (Edited)');
-      final itemAppeared = await waitForWidget(tester, updatedItem, timeout: config.apiTimeout);
-      expect(itemAppeared, isTrue, reason: 'Calendar should show homework with updated title');
-      _log.info('UI shows updated homework title');
-
-      _log.info('Verifying homework update via API ...');
-      final editedHomework = await apiHelper.findHomeworkByTitle('(Edited)');
-      expect(editedHomework, isNotNull, reason: 'Should find homework with "(Edited)" in title');
-
-      _log.info('Edited homework: ${editedHomework!.title}');
-
-      expect(editedHomework.title, equals('Quiz 4 (Edited)'), reason: 'Title should be "Quiz 4 (Edited)"');
-      final chicago = tz.getLocation('America/Chicago');
-      final expected2pmChicago = tz.TZDateTime(
-        chicago,
-        editedHomework.start.year,
-        editedHomework.start.month,
-        editedHomework.start.day,
-        14, // 2pm
-        0,
-      );
-      expect(
-        editedHomework.start.toUtc().hour,
-        equals(expected2pmChicago.toUtc().hour),
-        reason: 'Start time should be 2pm Chicago (${expected2pmChicago.toUtc().hour}:00 UTC)',
-      );
-      expect(editedHomework.start.minute, equals(0), reason: 'Start time minute should be 0');
-      expect(editedHomework.completed, isTrue, reason: 'Completed should be true');
-      expect(editedHomework.currentGrade, equals('95/100'), reason: 'Grade should be "95/100"');
-
-      _log.info('Tapping checkbox in month view ...');
-      final checkbox = await _scrollShownCopyIntoView(
+      final checkbox = await scrollShownCopyIntoView(
         tester,
-        find.descendant(
-          of: _calendarItemNamed('Quiz 4 (Edited)', courseTitle: quiz4CourseTitle),
-          matching: checkboxNamed('Complete Quiz 4 (Edited)'),
-        ),
+        find.descendant(of: quiz4Tile, matching: checkboxNamed('Complete ${quiz4.title}')),
       );
 
-      await tester.tap(checkbox);
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-      _log.info('Tapped checkbox to uncheck');
-
-      final editDialogOpenedAgain = await waitForWidget(
-        tester,
-        find.text('Edit Assignment'),
-        timeout: const Duration(seconds: 5),
-      );
-      expect(editDialogOpenedAgain, isFalse, reason: 'Edit dialog should NOT open when clicking checkbox');
-
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-      _log.info('Verifying unchecked state via API ...');
-      final uncheckedHomework = await apiHelper.findHomeworkByTitle('Quiz 4 (Edited)');
-      expect(uncheckedHomework, isNotNull, reason: 'Should find homework via API');
-      expect(uncheckedHomework!.completed, isFalse, reason: 'Homework should be marked incomplete after unchecking');
-      expect(uncheckedHomework.currentGrade, equals('95/100'), reason: 'Grade should still be 95/100 after unchecking');
+      for (final completed in [!quiz4.completed, quiz4.completed]) {
+        _log.info('Tapping the checkbox in month view to ${completed ? 'check' : 'uncheck'} it ...');
+        await tester.tap(checkbox);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        expect(isSelectedOrChecked(tester, checkbox), completed, reason: 'The checkbox should show the new state');
+        final editDialogOpened = await waitForWidget(
+          tester,
+          find.text('Edit Assignment'),
+          timeout: const Duration(seconds: 5),
+        );
+        expect(editDialogOpened, isFalse, reason: 'Edit dialog should NOT open when tapping the checkbox');
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        final saved = await apiHelper.findHomeworkByTitle(quiz4.title);
+        expect(saved!.completed, completed, reason: 'The API should have the new completed state');
+      }
     });
 
     namedTestWidgets('6. Calendar month view filter shows all courses and unique categories', (tester) async {
@@ -865,13 +782,13 @@ void main() {
       }
       final searchField = byName('Search ...');
       await waitForWidget(tester, searchField, timeout: const Duration(seconds: 5));
-      await enterTextInField(tester, searchField, 'study');
+      await typeInto(tester, searchField, 'study');
       await expectPaginationOf(
         counts.expectedCount(snapshot: snap, view: PlannerView.todos, searchQuery: 'study'),
         'Search "study"',
       );
       // Clear search before next scenario
-      await enterTextInField(tester, byValue('study'), '');
+      await typeInto(tester, byValue('study'), '');
       await tester.pumpAndSettle();
 
       // 7e — Single course (Creative Writing) only
@@ -1114,7 +1031,7 @@ void main() {
       }
       final searchField = byName('Search ...');
       await waitForWidget(tester, searchField, timeout: const Duration(seconds: 5));
-      await enterTextInField(tester, searchField, searchQuery);
+      await typeInto(tester, searchField, searchQuery);
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
       await expectVisibility(
         shouldBeVisible: searchMatchKeys,
@@ -1127,7 +1044,7 @@ void main() {
         reason: 'Search "$searchQuery"',
       );
       // Clear search before remaining scenarios.
-      await enterTextInField(tester, byValue(searchQuery), '');
+      await typeInto(tester, byValue(searchQuery), '');
       await tester.pumpAndSettle();
 
       // 8h — Course excluded (Creative Writing): tap the OTHER courses so
@@ -1240,12 +1157,12 @@ void main() {
         return;
       }
 
-      // The suite edits Homework 1 and Quiz 4 earlier, so the courses that
-      // own them are the user's now and must survive the clear.
+      // The suite checks Homework 1 and Quiz 4 off earlier, so the courses
+      // that own them are the user's now and must survive the clear.
       final homework1 = await apiHelper.findHomeworkByTitle('Homework 1');
       final quiz4 = await apiHelper.findHomeworkByTitle('Quiz 4');
-      expect(homework1, isNotNull, reason: 'Homework 1 should exist (edited by an earlier test)');
-      expect(quiz4, isNotNull, reason: 'Quiz 4 should exist (edited by an earlier test)');
+      expect(homework1, isNotNull, reason: 'Homework 1 should exist (changed by an earlier test)');
+      expect(quiz4, isNotNull, reason: 'Quiz 4 should exist (changed by an earlier test)');
       final keptCourseIds = {homework1!.course.id, quiz4!.course.id};
       final coursesBefore = await apiHelper.getCourses();
       final clearedCourses = coursesBefore!.where((c) => !keptCourseIds.contains(c.id)).toList();
@@ -1353,28 +1270,4 @@ void main() {
       _log.info('... re-imported example data cleared completely');
     });
   });
-}
-
-/// Finds a calendar item by its title, told apart from a same-titled item in another class by its tooltip.
-Finder _calendarItemNamed(String title, {required String courseTitle}) => find.byElementPredicate((element) {
-  if (element is! RenderObjectElement) return false;
-  final data = element.renderObject.debugSemantics?.getSemanticsData();
-  return data != null && data.label == title && data.tooltip.contains(courseTitle);
-}, description: 'calendar item "$title" in "$courseTitle"');
-
-/// SfCalendar also lays out the months either side of the one shown, and a
-/// busy month view scrolls, so an item can be in the tree but off screen.
-/// Returns the copy in the shown month, scrolled into view.
-Future<Finder> _scrollShownCopyIntoView(WidgetTester tester, Finder finder) async {
-  final viewWidth = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  for (var index = 0; index < finder.evaluate().length; index++) {
-    final candidate = finder.at(index);
-    final centerX = tester.getCenter(candidate).dx;
-    if (centerX >= 0 && centerX <= viewWidth) {
-      await tester.ensureVisible(candidate);
-      await tester.pumpAndSettle();
-      return candidate;
-    }
-  }
-  fail('No copy of $finder is in the shown month');
 }

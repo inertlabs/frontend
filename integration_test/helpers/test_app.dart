@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:ui' show CheckedState, Tristate;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heliumapp/config/app_providers.dart';
@@ -31,6 +33,7 @@ String? _currentTestSkipReason;
 
 // Suite tracking
 String _currentSuiteName = '';
+bool _currentSuiteRanTest = false;
 
 /// Log level for integration tests.
 /// - info: Only test names and pass/fail results (default)
@@ -54,6 +57,32 @@ Future<void> takeScreenshot(String name) async {
   await _sendLog(<String, dynamic>{'type': 'screenshot', 'name': name});
 }
 
+/// Presses [keys] on the browser's keyboard one at a time, so the app receives them as a student's typing rather than
+/// a set value.
+Future<void> pressKeys(WidgetTester tester, String keys) =>
+    _sendBrowserInput(tester, <String, dynamic>{'type': 'keys', 'keys': keys});
+
+/// Holds [keys] down together, then releases them (a shortcut such as select-all), as real browser key presses.
+Future<void> pressChord(WidgetTester tester, List<String> keys) =>
+    _sendBrowserInput(tester, <String, dynamic>{'type': 'chord', 'keys': keys});
+
+const _backspaceKey = '\uE003';
+
+String get _selectAllModifierKey => switch (defaultTargetPlatform) {
+  TargetPlatform.macOS || TargetPlatform.iOS => '\uE03D',
+  _ => '\uE009',
+};
+
+Future<void> _sendBrowserInput(WidgetTester tester, Map<String, dynamic> input) async {
+  final response = await http.post(
+    Uri.parse('http://localhost:$_logServerPort/log'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode(input),
+  );
+  expect(response.statusCode, 200, reason: 'The driver should send ${input['type']} input to the browser');
+  await tester.pumpAndSettle();
+}
+
 /// Send a log message to the driver's log server for real-time output.
 Future<void> _sendLog(Map<String, dynamic> data) async {
   try {
@@ -72,6 +101,12 @@ Future<void> _sendLog(Map<String, dynamic> data) async {
   }
 }
 
+SemanticsNode? _shownSemanticsOf(Element element) {
+  if (element is! RenderObjectElement) return null;
+  final node = element.renderObject.debugSemantics;
+  return node != null && node.attached ? node : null;
+}
+
 /// Start a test suite. Call this in setUpAll().
 Future<void> startSuite(String name) async {
   // End previous suite if any
@@ -79,6 +114,8 @@ Future<void> startSuite(String name) async {
     await endSuite();
   }
   _currentSuiteName = name;
+  _currentSuiteRanTest = false;
+  _currentTestDisplayName = '';
   await _sendLog(<String, dynamic>{'type': 'suiteStart', 'suite': name});
 }
 
@@ -86,8 +123,15 @@ Future<void> startSuite(String name) async {
 /// or can be called explicitly in tearDownAll().
 Future<void> endSuite() async {
   if (_currentSuiteName.isEmpty) return;
-  await _sendLog(<String, dynamic>{'type': 'suiteEnd', 'suite': _currentSuiteName});
+  final suite = _currentSuiteName;
   _currentSuiteName = '';
+  if (!_currentSuiteRanTest) {
+    reportTestException(
+      FlutterErrorDetails(exception: TestFailure('No test ran in "$suite": its setUpAll failed')),
+      '$suite setup',
+    );
+  }
+  await _sendLog(<String, dynamic>{'type': 'suiteEnd', 'suite': suite});
 }
 
 /// Initialize logging for integration tests.
@@ -190,6 +234,7 @@ void namedTestWidgets(String description, Future<void> Function(WidgetTester) ca
 
     // Store for use by reportTestException hook
     _currentTestDisplayName = description;
+    _currentSuiteRanTest = true;
 
     // Report test start
     await _sendLog(<String, dynamic>{'type': 'testStart', 'test': description});
@@ -233,44 +278,27 @@ Future<void> initializeTestApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Helper to enter text into a field.
-/// On web, we need to directly update the EditableText state since
-/// enterText doesn't work reliably with web-server driver.
-Future<void> enterTextInField(WidgetTester tester, Finder fieldFinder, String text) async {
-  // Wait for any pending animations/rebuilds
+/// Types [text] into [field] the way a student does: a real tap to focus it, select-all and Backspace to clear
+/// anything already there, then real browser key presses. Fails unless the field then shows [text], so a key the app
+/// swallows fails here rather than further on.
+Future<void> typeInto(WidgetTester tester, Finder field, String text) async {
   await tester.pumpAndSettle();
-
-  // Tap to focus the field
-  await tester.tap(fieldFinder);
+  await tester.tap(field);
   await tester.pumpAndSettle();
 
   // The field's name may sit above its EditableText (a labeled field) or inside it (a hint-named one)
-  final below = find.descendant(of: fieldFinder, matching: find.byType(EditableText));
-  final editableTextFinder = below.evaluate().isNotEmpty
-      ? below
-      : find.ancestor(of: fieldFinder, matching: find.byType(EditableText));
+  final below = find.descendant(of: field, matching: find.byType(EditableText));
+  final editable = tester.state<EditableTextState>(
+    below.evaluate().isNotEmpty ? below : find.ancestor(of: field, matching: find.byType(EditableText)),
+  );
 
-  if (editableTextFinder.evaluate().isNotEmpty) {
-    final editableTextState = tester.state<EditableTextState>(editableTextFinder);
-    editableTextState.updateEditingValue(
-      TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      ),
-    );
-    await tester.pumpAndSettle();
-  } else {
-    // Fallback to standard enterText
-    await tester.enterText(fieldFinder, text);
-    await tester.pumpAndSettle();
+  if (editable.textEditingValue.text.isNotEmpty) {
+    await pressChord(tester, [_selectAllModifierKey, 'a']);
+    await pressKeys(tester, _backspaceKey);
   }
-}
+  if (text.isNotEmpty) await pressKeys(tester, text);
 
-/// Helper to enter text into a field by hint text.
-/// On web, fields must be tapped to focus before enterText works.
-Future<void> enterTextByHint(WidgetTester tester, String hintText, String text) async {
-  final field = find.widgetWithText(TextField, hintText);
-  await enterTextInField(tester, field, text);
+  expect(editable.textEditingValue.text, text, reason: 'The field should show what was typed');
 }
 
 /// Helper to tap a button by text
@@ -281,26 +309,26 @@ Future<void> tapButtonByText(WidgetTester tester, String buttonText) async {
 }
 
 /// Finds the control a student names by [name]: its visible text, or the written name of a control with none.
-Finder byName(Pattern name) => find.bySemanticsLabel(name);
+Finder byName(Pattern name) => find.byElementPredicate((element) {
+  final label = _shownSemanticsOf(element)?.label;
+  return label != null && (name is RegExp ? name.hasMatch(label) : label == name);
+}, description: 'control named "$name"');
 
 /// Finds the button a student names by [name], and not a title or row that reads the same.
 Finder buttonNamed(String name) => find.byElementPredicate((element) {
-  if (element is! RenderObjectElement) return false;
-  final data = element.renderObject.debugSemantics?.getSemanticsData();
+  final data = _shownSemanticsOf(element)?.getSemanticsData();
   return data != null && data.label == name && data.flagsCollection.isButton;
 }, description: 'button named "$name"');
 
 /// Finds the checkbox a student names by [name], and not a title or row that reads the same.
 Finder checkboxNamed(String name) => find.byElementPredicate((element) {
-  if (element is! RenderObjectElement) return false;
-  final data = element.renderObject.debugSemantics?.getSemanticsData();
+  final data = _shownSemanticsOf(element)?.getSemanticsData();
   return data != null && data.label == name && data.flagsCollection.isChecked != CheckedState.none;
 }, description: 'checkbox named "$name"');
 
 /// Finds the control showing [value] to assistive tech, such as a filled field whose only visible text is its value.
 Finder byValue(Pattern value) => find.byElementPredicate((element) {
-  if (element is! RenderObjectElement) return false;
-  final shown = element.renderObject.debugSemantics?.getSemanticsData().value;
+  final shown = _shownSemanticsOf(element)?.getSemanticsData().value;
   return shown != null && (value is RegExp ? value.hasMatch(shown) : shown == value);
 }, description: 'control showing "$value"');
 
@@ -316,7 +344,7 @@ Finder navigationTab(String title) => byName(RegExp('^$title\n'));
 
 /// Closes the open menu, sheet or dropdown the way a student does: by tapping outside it.
 Future<void> dismissOverlay(WidgetTester tester) async {
-  await tester.tap(byName(RegExp('^Dismiss')).last);
+  await tester.tapAt(const Offset(10, 10));
   await tester.pumpAndSettle();
 }
 
@@ -529,8 +557,8 @@ Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String
   // Ensure we're on the login screen
   await ensureOnLoginScreen(tester);
 
-  await enterTextInField(tester, byName('Email'), email);
-  await enterTextInField(tester, byName('Password'), password);
+  await typeInto(tester, byName('Email'), email);
+  await typeInto(tester, byName('Password'), password);
 
   // Retry once: post-signup /auth/token/ throttling can swallow the first
   // submit on CI; the form retains the entered credentials across the error.
@@ -868,4 +896,27 @@ void expectOnLoginScreen() {
   expect(byName('Email'), findsOneWidget, reason: 'Login: Email field should be shown');
   expect(byName('Password'), findsOneWidget, reason: 'Login: Password field should be shown');
   expectBrowserTitle('Sign In');
+}
+
+/// Finds a calendar item by its title, told apart from a same-titled item in another class by its tooltip.
+Finder calendarItemNamed(String title, {required String courseTitle}) => find.byElementPredicate((element) {
+  final data = _shownSemanticsOf(element)?.getSemanticsData();
+  return data != null && data.label == title && data.tooltip.contains(courseTitle);
+}, description: 'calendar item "$title" in "$courseTitle"');
+
+/// SfCalendar also lays out the months either side of the one shown, and a
+/// busy month view scrolls, so an item can be in the tree but off screen.
+/// Returns the copy in the shown month, scrolled into view.
+Future<Finder> scrollShownCopyIntoView(WidgetTester tester, Finder finder) async {
+  final viewWidth = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  for (var index = 0; index < finder.evaluate().length; index++) {
+    final candidate = finder.at(index);
+    final centerX = tester.getCenter(candidate).dx;
+    if (centerX >= 0 && centerX <= viewWidth) {
+      await tester.ensureVisible(candidate);
+      await tester.pumpAndSettle();
+      return candidate;
+    }
+  }
+  fail('No copy of $finder is in the shown month');
 }

@@ -279,6 +279,7 @@ check: install
 	flutter gen-l10n
 	python3 bin/check-ui-literals.py
 	python3 bin/check-helium-widgets.py
+	python3 bin/check-integration-typing.py
 	python3 bin/check-unused-messages.py
 	python3 bin/check-untranslated-messages.py
 	python3 bin/sync-arb-metadata.py --check

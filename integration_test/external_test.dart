@@ -1,7 +1,7 @@
 // The external leg of the full suite, on its own test user: what reaches the
 // planner from outside this session (calendar feeds, links, edits on another
-// device). account_test.dart and planner_test.dart are the other
-// legs; full_test.dart runs every suite in one.
+// device). account_test.dart, planner_test.dart, notes_test.dart and
+// forms_test.dart are the other legs; full_test.dart runs every suite in one.
 
 import 'concurrency_test.dart' as concurrency_test;
 import 'deep_link_test.dart' as deep_link_test;

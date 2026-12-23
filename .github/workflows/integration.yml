@@ -34,6 +34,14 @@ on:
         description: 'External: calendar feeds, deep links, edits from another device'
         type: boolean
         default: false
+      notes:
+        description: 'Notes: writing and autosaving in the note editor'
+        type: boolean
+        default: false
+      forms:
+        description: 'Forms: add, edit and delete an assignment; add an event and a class'
+        type: boolean
+        default: false
       environment:
         description: 'Environment to test against'
         required: true
@@ -91,9 +99,10 @@ permissions:
 jobs:
   # A leg is named <region>-<category>: it runs integration_test/<category>_test.dart
   # in a <region> browser, on its own test user. The full suite, which the build
-  # and deploys run, is the account, planner and external categories as a US browser,
-  # and the account category again as a Finnish browser, to prove setup detects
-  # the regional time zone and formats and the account shows them.
+  # and deploys run, is the account, planner, external, notes and forms
+  # categories as a US browser, and the account category again as a Finnish
+  # browser, to prove setup detects the regional time zone and formats and the
+  # account shows them.
   legs:
     name: Choose legs
     runs-on: ubuntu-latest
@@ -107,9 +116,11 @@ jobs:
           ACCOUNT: ${{ inputs.account }}
           PLANNER: ${{ inputs.planner }}
           EXTERNAL: ${{ inputs.external }}
+          NOTES: ${{ inputs.notes }}
+          FORMS: ${{ inputs.forms }}
         run: |
           if [ "$FULL" = "true" ]; then
-            legs="us-account us-planner us-external fi-account"
+            legs="us-account us-planner us-external us-notes us-forms fi-account"
           else
             regions=$([ "$REGION" = all ] && echo "us fi" || echo "$REGION")
             legs=""
@@ -117,6 +128,8 @@ jobs:
               [ "$ACCOUNT" = "true" ] && legs="$legs $region-account"
               [ "$PLANNER" = "true" ] && legs="$legs $region-planner"
               [ "$EXTERNAL" = "true" ] && legs="$legs $region-external"
+              [ "$NOTES" = "true" ] && legs="$legs $region-notes"
+              [ "$FORMS" = "true" ] && legs="$legs $region-forms"
             done
           fi
           if [ -z "${legs// }" ]; then
@@ -281,7 +294,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: integration-screenshots
+          name: integration-screenshots-${{ matrix.leg }}
           path: build/integration-screenshots/
           if-no-files-found: ignore
           retention-days: 30

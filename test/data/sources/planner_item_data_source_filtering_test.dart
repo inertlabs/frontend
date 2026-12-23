@@ -220,6 +220,30 @@ void main() {
         expect(filtered.map((h) => h.id), containsAll([1, 3, 4]));
       });
 
+      test('matches by the embedded category when categoriesMap lacks it', () {
+        // GIVEN
+        final labs = _createCategoryModel(id: 9, title: 'Labs');
+        dataSource.addPlannerItem(_createHomeworkModel(id: 4, categoryId: 9, categoryEntity: labs));
+
+        // WHEN
+        dataSource.setFilterCategories(['Labs']);
+
+        // THEN
+        expect(dataSource.filteredHomeworks.map((h) => h.id), [4]);
+      });
+
+      test('matches by the embedded category title over the categoriesMap title', () {
+        // GIVEN
+        final renamed = _createCategoryModel(id: 1, title: 'Labs');
+        dataSource.addPlannerItem(_createHomeworkModel(id: 4, categoryId: 1, categoryEntity: renamed));
+
+        // WHEN
+        dataSource.setFilterCategories(['Labs']);
+
+        // THEN
+        expect(dataSource.filteredHomeworks.map((h) => h.id), [4]);
+      });
+
       test('excludes homework with empty category title', () {
         final emptyCategory = _createCategoryModel(id: 3, title: '  ');
         final homework = _createHomeworkModel(id: 5, categoryId: 3);
@@ -416,6 +440,18 @@ void main() {
         dataSource.setFilterTypes(['External Calendars']);
         expect(dataSource.appointments, hasLength(1));
         expect(dataSource.appointments![0], isA<ExternalCalendarEventModel>());
+      });
+
+      test('calendar filter hides an event whose calendar id is not a number', () {
+        // GIVEN
+        dataSource.addPlannerItem(_createExternalCalendarEventModel(id: 5, title: 'Unknown calendar', ownerId: 'abc'));
+
+        // WHEN
+        dataSource.setSelectedExternalCalendarIds({1});
+
+        // THEN
+        final shownExternal = dataSource.appointments!.whereType<ExternalCalendarEventModel>();
+        expect(shownExternal.map((e) => e.title), [externalEvent.title]);
       });
 
       test('combines multiple type filters', () {
@@ -632,6 +668,7 @@ ExternalCalendarEventModel _createExternalCalendarEventModel({
   String? recurrenceRule,
   List<DateTime> exceptionDates = const [],
   bool allDay = false,
+  String ownerId = '1',
 }) {
   return ExternalCalendarEventModel(
     id: id,
@@ -645,7 +682,7 @@ ExternalCalendarEventModel _createExternalCalendarEventModel({
     comments: '',
     attachments: [],
     reminders: [],
-    ownerId: '1',
+    ownerId: ownerId,
     color: color,
     recurrenceRule: recurrenceRule,
     exceptionDates: exceptionDates,

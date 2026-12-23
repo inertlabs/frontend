@@ -50,12 +50,11 @@ void main() {
       expectBrowserTitle('Create an Account');
       expect(byName('Sign Up'), findsOneWidget);
 
-      // Fill in the signup form using helper for web compatibility
-      await enterTextInField(tester, byName('Email'), testEmail);
+      await typeInto(tester, byName('Email'), testEmail);
 
-      await enterTextInField(tester, byName('Password'), testPassword);
+      await typeInto(tester, byName('Password'), testPassword);
 
-      await enterTextInField(tester, byName('Confirm password'), testPassword);
+      await typeInto(tester, byName('Confirm password'), testPassword);
 
       final browserLocale = WidgetsBinding.instance.platformDispatcher.locale;
       _log.info('Browser locale: $browserLocale (${WidgetsBinding.instance.platformDispatcher.locales})');
@@ -113,7 +112,7 @@ void main() {
       final verificationCode = await emailHelper.getVerificationCode(testEmail, sentAfter: signupInitiatedAt);
 
       // Enter verification code
-      await enterTextInField(tester, byName('Verification code'), verificationCode);
+      await typeInto(tester, byName('Verification code'), verificationCode);
 
       _log.info('Submitting verification code, then will wait for account setup to finish');
 
