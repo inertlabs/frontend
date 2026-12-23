@@ -10,7 +10,7 @@ platform :ios do
     bosun_next_build_number(api_key: connect_api_key, version: version, scope_to_version: true)
   end
 
-  desc "Upload IPA to TestFlight and wait for App-Store-side processing"
+  desc "Upload IPA to TestFlight, without waiting for App Store Connect to process it (submit_appstore checks that)"
   lane :deploy_testflight do |options|
     bosun_testflight_upload(
       api_key: connect_api_key,
@@ -18,8 +18,7 @@ platform :ios do
       build_number: options[:build_number],
       version: options[:version],
       skip_submission: true,
-      wait_processing_timeout_duration: 1800,
-      reraise_build_watcher: false,
+      skip_waiting_for_build_processing: true,
       rejection_messages: ["This bundle is invalid", "is closed for new build submissions", "bundle version must be higher", "ATTRIBUTE.INVALID.DUPLICATE"],
       verify_by_version: true
     )

@@ -63,10 +63,11 @@ jobs:
     name: Promote Web Container
     needs: [prereq]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       PLATFORM: amd64
       SOURCE_TAG: ${{ needs.prereq.outputs.squash_boundary_sha }}
       TAG_VERSION: ${{ needs.prereq.outputs.version }}
@@ -78,6 +79,12 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/helium-github-frontend
+          aws-region: us-east-1
 
       - name: Tag the image with the release version
         run: make promote
@@ -105,7 +112,7 @@ jobs:
     needs: [prereq, sentry-release]
     if: "!cancelled() && (inputs.trigger_deploy_after_release == true || inputs.trigger_deploy_after_release == 'true') && needs['sentry-release'].result == 'success'"
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (inputs.platforms == 'web' || inputs.platforms == 'android') && 20 || inputs.platforms == 'ios' && 40 || 100 }}
+    timeout-minutes: ${{ (inputs.platforms == 'web' || inputs.platforms == 'android') && 20 || inputs.platforms == 'ios' && 60 || 100 }}
 
     steps:
       - name: Run the deploy workflow and wait for it
@@ -115,7 +122,7 @@ jobs:
           workflow: deploy.yml
           ref: develop
           token: ${{ github.token }}
-          timeout-minutes: ${{ (inputs.platforms == 'web' || inputs.platforms == 'android') && 15 || inputs.platforms == 'ios' && 30 || 90 }}
+          timeout-minutes: ${{ (inputs.platforms == 'web' || inputs.platforms == 'android') && 15 || inputs.platforms == 'ios' && 50 || 90 }}
           inputs: |
             version_type=specific
             specific_version=${{ needs.prereq.outputs.version }}

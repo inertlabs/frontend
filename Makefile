@@ -97,6 +97,9 @@ ifeq ($(HEADLESS),true)
 else
     DRIVE_ARGS += --no-headless
 endif
+ifeq ($(ENVIRONMENT),prod)
+    DRIVE_ARGS += --web-browser-flag="--disable-web-security"
+endif
 DRIVE_ARGS += --dart-define=PROJECT_API_HOST=$(PROJECT_API_HOST)
 ifdef LOG_LEVEL
     DRIVE_ARGS += --dart-define=LOG_LEVEL=$(LOG_LEVEL)

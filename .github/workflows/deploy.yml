@@ -171,6 +171,9 @@ jobs:
     if: inputs.platforms == 'web' || inputs.platforms == 'all'
     needs: [resolve]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Generate GitHub App token
@@ -195,8 +198,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/helium-github-frontend
           aws-region: us-east-1
 
       - name: Deploy to S3
@@ -327,6 +329,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      id-token: write
     uses: inertlabs/.github/.github/workflows/store-submit.yml@main
     with:
       app_name: helium-frontend
@@ -341,10 +344,11 @@ jobs:
       ios_runs_on: '"xcode-27"'
       ios_console_url: https://appstoreconnect.apple.com/apps/6758323154/distribution/ios/version/deliverable
       android_console_url: https://play.google.com/console/developers/5225481146664498498/app/4975537823503737498/tracks/production
+      google_play_workload_identity_provider: projects/643279973445/locations/global/workloadIdentityPools/github/providers/github
+      google_play_service_account: play-publisher@helium-edu.iam.gserviceaccount.com
     secrets:
       app_store_connect_api_key_id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       app_store_connect_api_issuer_id: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
       app_store_connect_api_key: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
       apple_id: ${{ secrets.APPLE_ID }}
       app_store_connect_team_id: ${{ secrets.APP_STORE_CONNECT_TEAM_ID }}
-      google_play_service_account_key: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY }}
