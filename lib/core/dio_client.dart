@@ -44,8 +44,10 @@ import 'package:uuid/uuid.dart';
 final _log = Logger('core');
 
 class DioClient {
-  static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 30);
+
+  /// A browser can't tell connecting from waiting for a response, so on web this has to allow for both.
+  static const Duration connectTimeout = kIsWeb ? receiveTimeout : Duration(seconds: 10);
   static const Duration sendTimeout = Duration(seconds: 120);
   static const Duration secureStorageUnlockWait = Duration(seconds: 5);
   static const Duration secureStorageUnlockPoll = Duration(milliseconds: 250);

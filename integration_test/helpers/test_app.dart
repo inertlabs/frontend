@@ -556,6 +556,8 @@ Future<void> closePageDialog(WidgetTester tester, {required String shellPath, re
 Future<bool> loginAndNavigateToPlanner(WidgetTester tester, String email, String password) async {
   // Ensure we're on the login screen
   await ensureOnLoginScreen(tester);
+  // Sign-in returns to the page the last test ended on when the URL still carries it
+  router.go(AppRoute.signinScreen);
 
   await typeInto(tester, byName('Email'), email);
   await typeInto(tester, byName('Password'), password);

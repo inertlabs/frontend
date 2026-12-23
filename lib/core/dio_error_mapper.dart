@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:heliumapp/core/api_error_parser.dart';
 import 'package:heliumapp/config/locale_notifier.dart';
 import 'package:heliumapp/core/helium_exception.dart';
@@ -78,6 +81,12 @@ class DioErrorMapper {
         return NetworkException(message: _unreachableMessage, code: 'NETWORK_ERROR');
     }
   }
+
+  /// Whether the server may still be working on the request, so its outcome is unknown.
+  static bool mayStillFinish(DioException e) =>
+      e.type == DioExceptionType.receiveTimeout ||
+      (kIsWeb && e.type == DioExceptionType.connectionTimeout) ||
+      e.response?.statusCode == HttpStatus.gatewayTimeout;
 
   /// The user-facing text of a Helium error body, or null when [data] isn't
   /// one (no body, or a load balancer's page): only a JSON object is.

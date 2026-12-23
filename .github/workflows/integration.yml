@@ -142,9 +142,14 @@ jobs:
     name: Integration Tests (${{ matrix.leg }})
     needs: legs
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     strategy:
       fail-fast: false
+      # Deployed platforms accept one signup email a minute from the address the legs share.
+      max-parallel: ${{ inputs.environment == 'dev-local' && 6 || 1 }}
       matrix:
         leg: ${{ fromJSON(needs.legs.outputs.legs) }}
 
@@ -200,11 +205,10 @@ jobs:
 
       # dev-local: Login to ECR to avoid rate limits
       - name: Configure AWS credentials (dev-local only)
-        if: ${{ inputs.environment == 'dev-local' }}
+        if: ${{ inputs.environment == 'dev-local' && github.event_name != 'pull_request' }}
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/helium-github-frontend-branches
           aws-region: us-east-1
 
       - name: Login to Docker Hub
@@ -215,7 +219,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Login to AWS ECR Public (dev-local only)
-        if: ${{ inputs.environment == 'dev-local' }}
+        if: ${{ inputs.environment == 'dev-local' && github.event_name != 'pull_request' }}
         run: |
           aws ecr-public get-login-password --region us-east-1 | docker login --username AWS --password-stdin public.ecr.aws/heliumedu
 

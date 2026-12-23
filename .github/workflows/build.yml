@@ -23,7 +23,7 @@ on:
           - none
           - dev
       deploy_candidates:
-        description: 'Upload TestFlight / Play Internal builds (any branch but main)'
+        description: 'Upload TestFlight (any branch but main) / Play Internal (develop only) builds'
         required: true
         type: choice
         default: none
@@ -105,6 +105,9 @@ jobs:
       ${{ github.actor != 'renovate[bot]' && github.actor != 'dependabot[bot]' && !contains(github.event.head_commit.message, '[skip ci]') &&
       (github.event_name != 'workflow_dispatch' || inputs.run_integration_tests) &&
       !(github.event_name == 'push' && github.actor == 'inertlabs-bot[bot]' && startsWith(github.event.head_commit.message, 'Bump version to ')) }}
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/integration.yml
     with:
       suite: full
@@ -231,6 +234,9 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.deploy_web == 'dev') }}
 
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Generate GitHub App token
@@ -250,6 +256,7 @@ jobs:
             {
               echo "label=Dev"
               echo "bucket=heliumedu.dev.frontend-app.static"
+              echo "role=frontend-branches"
               echo "environment=dev"
               echo "sentry_environment=dev"
               echo "firebase_auth_domain="
@@ -262,6 +269,7 @@ jobs:
             {
               echo "label=CI Preview"
               echo "bucket=heliumedu.ci.frontend-app.static"
+              echo "role=frontend"
               echo "environment=prod"
               echo "sentry_environment="
               echo "firebase_auth_domain=auth.heliumedu.com"
@@ -339,8 +347,7 @@ jobs:
         if: ${{ env.IS_VERSION_BUMP != 'true' }}
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/helium-github-${{ steps.target.outputs.role }}
           aws-region: us-east-1
 
       - name: Deploy to S3
@@ -437,10 +444,11 @@ jobs:
     name: Publish web container (release candidate)
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       PLATFORM: amd64
       TAG_VERSION: ${{ github.sha }}
       ENVIRONMENT: prod
@@ -456,6 +464,12 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/helium-github-frontend
+          aws-region: us-east-1
 
       - name: Build and publish web container
         env:
@@ -495,13 +509,17 @@ jobs:
       ((github.event_name == 'push' &&
       !(github.actor == 'inertlabs-bot[bot]' && startsWith(github.event.head_commit.message, 'Bump version to '))) ||
       (github.event_name == 'workflow_dispatch' && contains(fromJSON('["android", "all"]'), inputs.deploy_candidates))) }}
+    permissions:
+      contents: read
+      id-token: write
     uses: inertlabs/.github/.github/workflows/flutter-android-candidate.yml@main
     with:
       app_name: helium-frontend
       dotenv: ''
       test_target: test-native-android
+      google_play_workload_identity_provider: projects/643279973445/locations/global/workloadIdentityPools/github/providers/github
+      google_play_service_account: play-publisher@helium-edu.iam.gserviceaccount.com
     secrets:
-      google_play_service_account_key: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY }}
       android_keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       android_signing_key_alias: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
       android_signing_key_password: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}

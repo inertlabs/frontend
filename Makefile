@@ -97,6 +97,9 @@ ifeq ($(HEADLESS),true)
 else
     DRIVE_ARGS += --no-headless
 endif
+ifeq ($(ENVIRONMENT),prod)
+    DRIVE_ARGS += --web-browser-flag="--disable-web-security"
+endif
 DRIVE_ARGS += --dart-define=PROJECT_API_HOST=$(PROJECT_API_HOST)
 ifdef LOG_LEVEL
     DRIVE_ARGS += --dart-define=LOG_LEVEL=$(LOG_LEVEL)
@@ -158,9 +161,6 @@ screenshots:
 	@command -v brew >/dev/null || { echo "Error: Homebrew not installed"; exit 1; }
 	@brew list fastlane >/dev/null 2>&1 || brew install fastlane
 	@brew list imagemagick >/dev/null 2>&1 || brew install imagemagick
-	@if [ ! -f "$$HOME/.fastlane/frameit/latest/Apple iPhone Duo Inner Night Sky.png" ]; then \
-		fastlane frameit download_frames; \
-	fi
 	@brew list idb-companion >/dev/null 2>&1 || brew install facebook/fb/idb-companion
 	@command -v hinge >/dev/null || brew install artemnovichkov/tap/hinge
 	@[ -x .venv/bin/python ] || python3 -m venv .venv
