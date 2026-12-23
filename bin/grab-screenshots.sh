@@ -333,6 +333,7 @@ write_framefile() {
   # The iPhone frames have no black; their darkest colors match the other frames.
   cat > "$WORKDIR/Framefile.json" <<'FRAMEFILE'
 {
+  "device_frame_version": "1794655124",
   "default": {
     "frame": "BLACK"
   },
