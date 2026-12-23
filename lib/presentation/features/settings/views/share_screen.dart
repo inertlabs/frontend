@@ -457,7 +457,7 @@ class _ShareScreenState extends BasePageScreenState<ShareScreen> {
       context.go(AppRoute.coursesScreen);
     } on DioException catch (e, s) {
       final error = DioErrorMapper.map(e, s);
-      await _discardCourseGroup(createdCourseGroupId);
+      if (!DioErrorMapper.mayStillFinish(e)) await _discardCourseGroup(createdCourseGroupId);
       _failImport(DioErrorMapper.clientErrorMessage(e), unavailable: error is NotFoundException);
     } on HeliumException catch (e) {
       _log.warning('Failed to import a share: ${e.runtimeType} code=${e.code}');
