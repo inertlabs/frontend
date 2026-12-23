@@ -1,13 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/data/models/planner/request/homework_request_model.dart';
 import 'package:heliumapp/data/models/planner/request/note_request_model.dart';
-import 'package:heliumapp/presentation/features/notebook/views/note_add_screen.dart';
-import 'package:heliumapp/presentation/features/planner/controllers/planner_item_form_controller.dart';
-import 'package:heliumapp/presentation/features/planner/views/planner_item_add_screen.dart';
-import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:logging/logging.dart';
 
@@ -70,17 +65,13 @@ void main() {
 
       Future<void> openEditor() async {
         router.go('${AppRoute.plannerScreen}/$plannerItemHomeworkPath/${homework.id}/${plannerItemDialogSteps.first}');
-        final opened = await waitForWidget(
-          tester,
-          find.byKey(const Key(PlannerItemFormController.titleField)),
-          timeout: config.apiTimeout,
-        );
+        final opened = await waitForWidget(tester, byName('Title'), timeout: config.apiTimeout);
         expect(opened, isTrue, reason: 'The assignment editor should open');
       }
 
       Future<void> saveWithTitle(String title) async {
-        await enterTextInField(tester, find.byKey(const Key(PlannerItemFormController.titleField)), title);
-        await tester.tap(find.byKey(const Key(PageHeader.saveButtonKey)));
+        await enterTextInField(tester, byName('Title'), title);
+        await tester.tap(byName('Save'));
         await tester.pumpAndSettle();
         final prompted = await waitForWidget(tester, find.text(_conflictTitle), timeout: config.apiTimeout);
         expect(prompted, isTrue, reason: 'A stale save should ask how to resolve it');
@@ -90,28 +81,17 @@ void main() {
       await openEditor();
       await changeElsewhere(10);
       await saveWithTitle('$originalTitle (stale)');
-      await tester.tap(find.text('Discard Changes'));
+      await tester.tap(buttonNamed('Discard Changes'));
       await tester.pumpAndSettle();
-      final reloaded = await waitForWidget(
-        tester,
-        find.descendant(
-          of: find.byKey(const Key(PlannerItemFormController.titleField)),
-          matching: find.text(originalTitle),
-        ),
-        timeout: config.apiTimeout,
-      );
+      final reloaded = await waitForWidget(tester, byValue(originalTitle), timeout: config.apiTimeout);
       expect(reloaded, isTrue, reason: 'Discard Changes should refill the form with the saved title');
 
       _log.info('Save Changes saves this device\'s edit ...');
       await changeElsewhere(90);
       await saveWithTitle('$originalTitle (mine)');
-      await tester.tap(find.text('Save Changes'));
+      await tester.tap(buttonNamed('Save Changes'));
       await tester.pumpAndSettle();
-      final closed = await waitForWidgetToDisappear(
-        tester,
-        find.byType(PlannerItemAddScreen),
-        timeout: config.apiTimeout,
-      );
+      final closed = await waitForWidgetToDisappear(tester, byName('Edit Assignment'), timeout: config.apiTimeout);
       expect(closed, isTrue, reason: 'The editor should close after saving');
       final saved = await apiHelper.findHomeworkByTitle('$originalTitle (mine)');
       expect(saved, isNotNull, reason: 'Save Changes should save this device\'s title');
@@ -142,12 +122,8 @@ void main() {
       expect(note, isNotNull, reason: 'The note should be created');
 
       router.go('${AppRoute.notebookScreen}/${note!.id}');
-      final titleField = find.descendant(of: find.byType(NoteAddScreen), matching: find.byType(TextField)).first;
-      final opened = await waitForWidget(
-        tester,
-        find.descendant(of: find.byType(NoteAddScreen), matching: find.text('Concurrency Note')),
-        timeout: config.apiTimeout,
-      );
+      final titleField = byValue('Concurrency Note');
+      final opened = await waitForWidget(tester, titleField, timeout: config.apiTimeout);
       expect(opened, isTrue, reason: 'The note editor should open');
 
       // The other device saves first, then this one edits right away: well
@@ -160,14 +136,11 @@ void main() {
 
       final prompted = await waitForWidget(tester, find.text(_conflictTitle), timeout: config.apiTimeout);
       expect(prompted, isTrue, reason: 'The stale autosave should prompt');
-
-      await tester.tap(find.text('Discard Changes'));
       await tester.pumpAndSettle();
-      final loaded = await waitForWidget(
-        tester,
-        find.descendant(of: find.byType(NoteAddScreen), matching: find.text('Concurrency Note (theirs)')),
-        timeout: config.apiTimeout,
-      );
+
+      await tester.tap(buttonNamed('Discard Changes'));
+      await tester.pumpAndSettle();
+      final loaded = await waitForWidget(tester, byValue('Concurrency Note (theirs)'), timeout: config.apiTimeout);
       expect(loaded, isTrue, reason: 'The editor should show the other version');
 
       final notes = (await apiHelper.getNotes())!;

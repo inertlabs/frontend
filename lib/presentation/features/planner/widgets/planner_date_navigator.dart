@@ -11,9 +11,6 @@ import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 class PlannerDateNavigator extends StatelessWidget {
-  static const String calendarPrevButtonKey = 'planner_calendar_prev_button';
-  static const String calendarNextButtonKey = 'planner_calendar_next_button';
-
   final PlannerView currentView;
   final CalendarController calendarController;
   final VoidCallback onOpenDatePicker;
@@ -67,7 +64,6 @@ class PlannerDateNavigator extends StatelessWidget {
           if (showNavButtons) ...[
             PrintHidden(
               child: IconButton(
-                key: const Key(calendarPrevButtonKey),
                 icon: Icon(
                   Icons.chevron_left,
                   color: context.colorScheme.primary,
@@ -109,7 +105,6 @@ class PlannerDateNavigator extends StatelessWidget {
           if (showNavButtons)
             PrintHidden(
               child: IconButton(
-                key: const Key(calendarNextButtonKey),
                 icon: Icon(
                   Icons.chevron_right,
                   color: context.colorScheme.primary,

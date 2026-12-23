@@ -1,19 +1,8 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
 import 'package:heliumapp/data/models/planner/request/homework_request_model.dart';
-import 'package:heliumapp/presentation/features/auth/controllers/credentials_form_controller.dart';
-import 'package:heliumapp/presentation/features/auth/views/login_screen.dart';
-import 'package:heliumapp/presentation/features/planner/controllers/planner_item_form_controller.dart';
-import 'package:heliumapp/presentation/features/planner/views/planner_screen.dart';
-import 'package:heliumapp/presentation/features/planner/widgets/planner_item_calendar_tile.dart';
-import 'package:heliumapp/presentation/features/planner/widgets/todos_data_grid.dart';
-import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
-import 'package:heliumapp/presentation/ui/components/settings_button.dart';
-import 'package:heliumapp/presentation/ui/layout/page_header.dart';
 import 'package:heliumapp/utils/grade_helpers.dart';
 import 'package:heliumapp/utils/planner_helper.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
@@ -36,19 +25,19 @@ final _log = Logger('authed_user_test');
 Future<void> switchPlannerView(WidgetTester tester, PlannerView view, {Finder? expectedContent}) async {
   _log.info('Switching to ${view.name} view ...');
 
-  final viewButton = find.byKey(const Key(PlannerScreen.viewSwitcherButtonKey));
+  final viewButton = find.byTooltip('Change view');
   expect(viewButton, findsOneWidget, reason: 'View switcher button should exist');
   await tester.tap(viewButton);
   await tester.pumpAndSettle();
 
-  final option = find.byKey(Key(PlannerScreen.viewOptionKey(view)));
+  final option = checkboxNamed(view.label);
   final menuOpened = await waitForWidget(tester, option, timeout: const Duration(seconds: 5));
   expect(menuOpened, isTrue, reason: '${view.name} option should be in view menu');
 
   await tester.tap(option);
   await tester.pumpAndSettle();
 
-  expect(option.evaluate(), isEmpty, reason: 'View menu should close after selecting ${view.name}');
+  expect(option, findsNothing, reason: 'View menu should close after selecting ${view.name}');
 
   if (expectedContent == null) return;
 
@@ -63,10 +52,10 @@ Future<bool> _signInToGettingStartedDialog(WidgetTester tester, String email, St
     await initializeTestApp(tester);
     await ensureOnLoginScreen(tester);
 
-    await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.emailField)), email);
-    await enterTextInField(tester, find.byKey(const Key(CredentialsFormController.passwordField)), password);
+    await enterTextInField(tester, byName('Email'), email);
+    await enterTextInField(tester, byName('Password'), password);
 
-    await tester.tap(find.byKey(const Key(LoginScreen.signInButtonKey)));
+    await tester.tap(byName('Sign In'));
 
     final welcomeDialogFound = await waitForWidget(
       tester,
@@ -170,7 +159,7 @@ void main() {
       final loggedIn = await loginAndNavigateToPlanner(tester, testEmail, testPassword);
       expect(loggedIn, isTrue, reason: 'Should be logged in');
 
-      final classesTab = find.byKey(Key(NavigationPage.courses.navKeyName));
+      final classesTab = navigationTab('Classes');
       expect(classesTab, findsOneWidget, reason: 'Classes tab should exist');
       await tester.tap(classesTab);
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -178,7 +167,7 @@ void main() {
       await expectOnClassesScreen(tester);
       _log.info('Successfully navigated to classes');
 
-      final resourcesTab = find.byKey(Key(NavigationPage.resources.navKeyName));
+      final resourcesTab = navigationTab('Resources');
       expect(resourcesTab, findsOneWidget, reason: 'Resources tab should exist');
       await tester.tap(resourcesTab);
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -186,7 +175,7 @@ void main() {
       await expectOnResourcesScreen(tester);
       _log.info('Successfully navigated to resources');
 
-      final gradesTab = find.byKey(Key(NavigationPage.grades.navKeyName));
+      final gradesTab = navigationTab('Grades');
       expect(gradesTab, findsOneWidget, reason: 'Grades tab should exist');
       await tester.tap(gradesTab);
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -194,7 +183,7 @@ void main() {
       await expectOnGradesScreen(tester);
       _log.info('Successfully navigated to grades');
 
-      final plannerTab = find.byKey(Key(NavigationPage.planner.navKeyName));
+      final plannerTab = navigationTab('Planner');
       expect(plannerTab, findsOneWidget, reason: 'Planner tab should exist');
       await tester.tap(plannerTab);
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -216,16 +205,16 @@ void main() {
 
       await _navigateCalendarToExampleScheduleMonth(tester, apiHelper);
 
-      final quizLoaded = await waitForWidget(tester, findRichTextContaining('Quiz 4'), timeout: config.apiTimeout);
+      final quizLoaded = await waitForWidget(tester, byName('Quiz 4'), timeout: config.apiTimeout);
       expect(quizLoaded, isTrue, reason: 'Quiz 4 should appear after loading');
 
       final portfolioLoaded = await waitForWidget(
         tester,
-        findRichTextContaining('Final Portfolio Writing Workshop'),
+        byName('Final Portfolio Writing Workshop'),
         timeout: config.apiTimeout,
       );
       expect(portfolioLoaded, isTrue, reason: 'Final Portfolio Writing Workshop should appear after loading');
-      expect(findRichTextContaining('Intro to Psychology 🧠'), findsAtLeastNWidgets(12));
+      expect(byName('Intro to Psychology 🧠'), findsAtLeastNWidgets(12));
     });
 
     namedTestWidgets('3. Settings opens correctly based on screen width', (tester) async {
@@ -257,12 +246,12 @@ void main() {
 
         // 1. Click settings, wait for dialog to be shown
         _log.info('Opening settings dialog on desktop ...');
-        var settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
+        var settingsButton = find.byTooltip('Settings');
         expect(settingsButton, findsOneWidget, reason: 'Settings button should exist');
         await tester.tap(settingsButton);
 
         // Wait for close button to appear (dialog shell is open)
-        final closeButton = find.byIcon(Icons.close);
+        final closeButton = byName('Close');
         final dialogOpened = await waitForWidget(tester, closeButton, timeout: const Duration(seconds: 5));
         expect(dialogOpened, isTrue, reason: 'Settings dialog should open');
 
@@ -289,7 +278,7 @@ void main() {
         expectBrowserTitle('Planner');
 
         // 3. Assert that "Quiz 4" can be seen on desktop calendar
-        final quiz4Visible = await waitForWidget(tester, findRichTextContaining('Quiz 4'), timeout: config.apiTimeout);
+        final quiz4Visible = await waitForWidget(tester, byName('Quiz 4'), timeout: config.apiTimeout);
         expect(quiz4Visible, isTrue, reason: 'Quiz 4 should be visible on desktop calendar');
         _log.info('Quiz 4 visible on desktop');
 
@@ -301,16 +290,12 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 2));
 
         // 5. Assert that "Quiz 4" is no longer shown (calendar items shown as dots on mobile)
-        expect(
-          findRichTextContaining('Quiz 4'),
-          findsNothing,
-          reason: 'Quiz 4 should not be visible on mobile (shown as dots)',
-        );
+        expect(byName('Quiz 4'), findsNothing, reason: 'Quiz 4 should not be visible on mobile (shown as dots)');
         _log.info('Quiz 4 hides on mobile, dots shown instead');
 
         // 6. Click settings, wait until new screen is shown (browser title should update)
         _log.info('Opening settings screen on mobile ...');
-        settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
+        settingsButton = find.byTooltip('Settings');
         expect(settingsButton, findsOneWidget, reason: 'Settings button should exist on mobile');
         await tester.tap(settingsButton);
 
@@ -374,9 +359,10 @@ void main() {
       );
       const homeworkCategoryTitle = 'Homework 👨🏽‍💻';
 
-      await switchPlannerView(tester, PlannerView.todos, expectedContent: find.byType(TodosDataGrid));
+      final todosPagination = find.textContaining(RegExp(r'^Showing \d+ to \d+ of \d+'));
+      await switchPlannerView(tester, PlannerView.todos, expectedContent: todosPagination);
       await takeScreenshot('todos_view_initial_state');
-      final todosPageSize = Responsive.defaultRowsPerPage(tester.element(find.byType(TodosDataGrid)));
+      final todosPageSize = Responsive.defaultRowsPerPage(tester.element(todosPagination));
 
       // X and Y vary mid-load (TodosTable expands the window via a network
       // call); only N is stable, so match on the helper-computed total.
@@ -392,10 +378,10 @@ void main() {
       );
 
       // Filter interaction helpers (same pattern as Test 7).
-      final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
-      final clearAllButton = find.text('Clear All');
+      final filterButton = find.byTooltip('Filters');
+      final clearAllButton = byName('Clear All');
 
-      Finder filterTileFor(String text) => find.ancestor(of: find.text(text), matching: find.byType(CheckboxListTile));
+      Finder filterTileFor(String text) => checkboxNamed(text);
 
       Future<void> ensureFilterMenuOpen() async {
         if (clearAllButton.evaluate().isNotEmpty) return;
@@ -405,8 +391,7 @@ void main() {
 
       Future<void> closeFilterMenu() async {
         if (clearAllButton.evaluate().isEmpty) return;
-        await tester.tapAt(const Offset(10, 10));
-        await tester.pumpAndSettle();
+        await dismissOverlay(tester);
       }
 
       Future<void> applyFilters({Set<String> tileLabels = const {}}) async {
@@ -427,40 +412,28 @@ void main() {
       _log.info('Checking filter section visibility in Todos view ...');
       await ensureFilterMenuOpen();
 
+      expect(checkboxNamed('Assignments'), findsNothing, reason: 'Assignments filter should be hidden in Todos view');
+      expect(checkboxNamed('Events'), findsNothing, reason: 'Events filter should be hidden in Todos view');
       expect(
-        find.ancestor(of: find.text('Assignments'), matching: find.byType(CheckboxListTile)),
-        findsNothing,
-        reason: 'Assignments filter should be hidden in Todos view',
-      );
-      expect(
-        find.ancestor(of: find.text('Events'), matching: find.byType(CheckboxListTile)),
-        findsNothing,
-        reason: 'Events filter should be hidden in Todos view',
-      );
-      expect(
-        find.ancestor(of: find.text('Class Schedules'), matching: find.byType(CheckboxListTile)),
+        checkboxNamed('Class Schedules'),
         findsNothing,
         reason: 'Class Schedules filter should be hidden in Todos view',
       );
       expect(
-        find.ancestor(of: find.text('External Calendars'), matching: find.byType(CheckboxListTile)),
+        checkboxNamed('External Calendars'),
         findsNothing,
         reason: 'External Calendars filter should be hidden in Todos view',
       );
 
       // CLASSES, STATUS, and CATEGORIES sections should be present.
       expect(
-        find.ancestor(of: find.text(fundamentals.title), matching: find.byType(CheckboxListTile)),
+        checkboxNamed(fundamentals.title),
         findsOneWidget,
         reason: 'CLASSES section should be visible in Todos filter',
       );
+      expect(checkboxNamed('Complete'), findsOneWidget, reason: 'STATUS section should be visible in Todos filter');
       expect(
-        find.ancestor(of: find.text('Complete'), matching: find.byType(CheckboxListTile)),
-        findsOneWidget,
-        reason: 'STATUS section should be visible in Todos filter',
-      );
-      expect(
-        find.ancestor(of: find.text(homeworkCategoryTitle), matching: find.byType(CheckboxListTile)),
+        checkboxNamed(homeworkCategoryTitle),
         findsOneWidget,
         reason: 'CATEGORIES section should be visible in Todos filter',
       );
@@ -506,19 +479,17 @@ void main() {
       // On desktop the search field is always visible inline; on smaller
       // viewports it's behind a button that must be tapped first.
       _log.info('Opening search field ...');
-      final searchButton = find.byKey(const Key(PlannerScreen.searchButtonKey));
+      final searchButton = buttonNamed('Search');
       if (searchButton.evaluate().isNotEmpty) {
         await tester.tap(searchButton);
       }
 
-      final searchField = find.byType(TextField);
+      final searchField = byName('Search ...');
       final searchFieldAppeared = await waitForWidget(tester, searchField, timeout: const Duration(seconds: 5));
       expect(searchFieldAppeared, isTrue, reason: 'Search field should appear');
 
       _log.info('Entering search term "1" ...');
-      await enterTextInField(tester, searchField.last, '1');
-      // Unfocus to trigger search (applies on focus loss or timer).
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await enterTextInField(tester, searchField, '1');
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       final searchExpected = counts.expectedCount(
@@ -537,40 +508,28 @@ void main() {
         reason: 'After search "1": should show "Showing 1 to $searchUpper of $searchExpected"',
       );
 
-      // Strikethrough title, due time, class, and grade — TodosTable renders
-      // the title and due cells as SelectableText.
-      final homework1Finder = find.byWidgetPredicate(
-        (w) => w is SelectableText && w.data == 'Homework 1' && w.style?.decoration == TextDecoration.lineThrough,
-      );
-      final homework1Appeared = await waitForWidget(tester, homework1Finder, timeout: const Duration(seconds: 5));
-      expect(homework1Appeared, isTrue, reason: 'Homework 1 should have strikethrough (completed)');
+      // Completion reads from the checkbox, the strikethrough's non-visual pair; title and due are SelectableText
+      final checkbox = checkboxNamed('Complete Homework 1');
+      final homework1Appeared = await waitForWidget(tester, checkbox, timeout: const Duration(seconds: 5));
+      expect(homework1Appeared, isTrue, reason: 'Homework 1 should be listed');
+      expect(isSelectedOrChecked(tester, checkbox), isTrue, reason: 'Homework 1 should read as complete');
+      expect(byValue('Homework 1'), findsOneWidget, reason: 'Row should show the Homework 1 title');
 
       // Due format "EEE, MMM d • h:mm a" against America/Chicago user tz.
-      expect(
-        find.byWidgetPredicate((w) => w is SelectableText && (w.data?.contains('11 AM') ?? false)),
-        findsOneWidget,
-        reason: 'Row should show due with 11 AM (Chicago timezone)',
-      );
+      expect(byValue(RegExp('11 AM')), findsOneWidget, reason: 'Row should show due with 11 AM (Chicago timezone)');
 
       expect(find.textContaining('Fundamentals'), findsWidgets, reason: 'Row should show "Fundamentals" class');
 
       expect(find.text('80.00%'), findsOneWidget, reason: 'Row should show grade "80.00%"');
 
-      final checkbox = find.byType(Checkbox);
       expect(checkbox, findsOneWidget, reason: 'Row should have a checkbox');
       await tester.tap(checkbox);
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      final homework1NoStrikethrough = find.byWidgetPredicate(
-        (w) =>
-            w is SelectableText &&
-            w.data == 'Homework 1' &&
-            (w.style?.decoration == null || w.style?.decoration == TextDecoration.none),
-      );
       expect(
-        homework1NoStrikethrough,
-        findsOneWidget,
-        reason: 'Homework 1 should no longer have strikethrough after unchecking',
+        isSelectedOrChecked(tester, checkbox),
+        isFalse,
+        reason: 'Homework 1 should read as incomplete after unchecking',
       );
 
       expect(find.text('80.00%'), findsNothing, reason: 'Grade should disappear after unchecking');
@@ -618,16 +577,13 @@ void main() {
       router.go('${AppRoute.plannerScreen}?${DeepLinkParam.date}=$quiz4DateParam');
       await tester.pumpAndSettle();
 
-      final quiz4CheckboxKey = find.byKey(ValueKey('${PlannerItemCalendarTile.checkboxKeyPrefix}${quiz4.id}'));
-      final quizVisible = await waitForWidget(tester, quiz4CheckboxKey, timeout: config.apiTimeout);
+      final quiz4CourseTitle = (await apiHelper.getCourses())!.firstWhere((c) => c.id == quiz4.course.id).title;
+      final quiz4Tile = _calendarItemNamed('Quiz 4', courseTitle: quiz4CourseTitle);
+      final quizVisible = await waitForWidget(tester, quiz4Tile, timeout: config.apiTimeout);
       expect(quizVisible, isTrue, reason: 'Quiz 4 should be visible on its date');
 
-      final quiz4Checkbox = await _scrollShownCopyIntoView(tester, quiz4CheckboxKey);
-      final quiz4OnCalendar = find.descendant(
-        of: find.ancestor(of: quiz4Checkbox, matching: find.byType(KeyedSubtree)).first,
-        matching: findRichTextContaining('Quiz 4'),
-      );
-      await tester.tap(quiz4OnCalendar.first);
+      final quiz4OnCalendar = await _scrollShownCopyIntoView(tester, quiz4Tile);
+      await tester.tap(quiz4OnCalendar);
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
       final editDialogTitle = find.text('Edit Assignment');
@@ -639,46 +595,40 @@ void main() {
       expect(titleUpdated, isTrue, reason: 'Browser title should update to "Edit Assignment | Helium"');
       _log.info('Edit Assignment dialog opened ...');
 
-      final titleField = find.byKey(const Key(PlannerItemFormController.titleField));
+      final titleField = byName('Title');
       final titleFieldFound = await waitForWidget(tester, titleField, timeout: const Duration(seconds: 5));
       expect(titleFieldFound, isTrue, reason: 'Title field should be present');
       await enterTextInField(tester, titleField, 'Quiz 4 (Edited)');
 
       _log.info('Change time to 2pm ...');
-      final timeFields = find.byIcon(Icons.access_time);
-      expect(timeFields, findsWidgets, reason: 'Time field icon should be present');
+      final startTimeField = byName(RegExp(r'^Start time\n'));
+      expect(startTimeField, findsOneWidget, reason: 'Start time field should be present');
 
-      await tester.tap(timeFields.first);
+      await tester.tap(startTimeField);
       await tester.pumpAndSettle();
 
-      final switchToDial = find.byTooltip('Switch to dial picker mode');
-      if (switchToDial.evaluate().isNotEmpty) {
-        await tester.tap(switchToDial);
+      final switchToInput = find.byTooltip('Switch to text input mode');
+      if (switchToInput.evaluate().isNotEmpty) {
+        await tester.tap(switchToInput);
         await tester.pumpAndSettle();
       }
 
-      final dialFinder = find.byWidgetPredicate((Widget w) => '${w.runtimeType}' == '_Dial');
-      final center = tester.getCenter(dialFinder);
-      final topRight = tester.getTopRight(dialFinder);
-      final radius = topRight.dx - center.dx;
-
-      // 2 o'clock = 30 degrees above the +x axis; flip sign for screen y.
-      const hour2Angle = -pi / 6;
-      final tapAt = Offset(center.dx + radius * 0.7 * cos(hour2Angle), center.dy + radius * 0.7 * sin(hour2Angle));
-      await tester.tapAt(tapAt);
+      await enterTextInField(tester, byName('Hour'), '2');
+      await enterTextInField(tester, byName('Minute'), '00');
+      await tester.tap(buttonNamed('PM'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('OK'));
+      await tester.tap(buttonNamed('OK'));
       await tester.pumpAndSettle();
 
-      final completeCheckbox = find.byKey(const Key(PlannerItemFormController.completeField));
+      final completeCheckbox = checkboxNamed('Complete');
       await scrollUntilVisible(tester, completeCheckbox);
       await tester.tap(completeCheckbox);
       await tester.pumpAndSettle();
       _log.info('Tapped complete checkbox');
 
       // Grade field only appears after Complete is checked.
-      final gradeField = find.byKey(const Key(PlannerItemFormController.gradeField));
+      final gradeField = byName('Grade');
       if (gradeField.evaluate().isNotEmpty) {
         await enterTextInField(tester, gradeField, '95/100');
         await tester.pumpAndSettle();
@@ -686,7 +636,7 @@ void main() {
       }
 
       _log.info('Saving homework changes ...');
-      final saveButton = find.byKey(const Key(PageHeader.saveButtonKey));
+      final saveButton = byName('Save');
       expect(saveButton, findsOneWidget, reason: 'Header save button should be present');
       await tester.tap(saveButton);
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -696,7 +646,7 @@ void main() {
       expect(editDialogTitle, findsNothing, reason: 'Edit Assignment title should no longer be visible');
       expectOnPlannerScreen();
 
-      final updatedItem = findRichTextContaining('Quiz 4 (Edited)');
+      final updatedItem = byName('Quiz 4 (Edited)');
       final itemAppeared = await waitForWidget(tester, updatedItem, timeout: config.apiTimeout);
       expect(itemAppeared, isTrue, reason: 'Calendar should show homework with updated title');
       _log.info('UI shows updated homework title');
@@ -729,7 +679,10 @@ void main() {
       _log.info('Tapping checkbox in month view ...');
       final checkbox = await _scrollShownCopyIntoView(
         tester,
-        find.byKey(ValueKey('${PlannerItemCalendarTile.checkboxKeyPrefix}${quiz4.id}')),
+        find.descendant(
+          of: _calendarItemNamed('Quiz 4 (Edited)', courseTitle: quiz4CourseTitle),
+          matching: checkboxNamed('Complete Quiz 4 (Edited)'),
+        ),
       );
 
       await tester.tap(checkbox);
@@ -769,26 +722,17 @@ void main() {
       final uniqueCategoryTitles = snap.categoriesById.values.map((c) => c.title).toSet();
 
       _log.info('Opening filter menu ...');
-      final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
-      await tester.tap(filterButton);
-      final filterMenuOpened = await waitForWidget(
-        tester,
-        find.byType(CheckboxListTile),
-        timeout: const Duration(seconds: 5),
-      );
+      await tester.tap(find.byTooltip('Filters'));
+      final filterMenuOpened = await waitForWidget(tester, byName('Clear All'), timeout: const Duration(seconds: 5));
       expect(filterMenuOpened, isTrue, reason: 'Filter menu should open');
 
       for (final title in courseTitles) {
-        expect(
-          find.ancestor(of: find.text(title), matching: find.byType(CheckboxListTile)),
-          findsOneWidget,
-          reason: 'Filter menu CLASSES section should list course "$title"',
-        );
+        expect(checkboxNamed(title), findsOneWidget, reason: 'Filter menu CLASSES section should list course "$title"');
       }
 
       for (final title in uniqueCategoryTitles) {
         expect(
-          find.ancestor(of: find.text(title), matching: find.byType(CheckboxListTile)),
+          checkboxNamed(title),
           findsOneWidget,
           reason: 'Filter menu CATEGORIES section should list category "$title"',
         );
@@ -817,10 +761,9 @@ void main() {
       const completeStatus = 'Complete';
 
       // Switch to Todos view
-      await switchPlannerView(tester, PlannerView.todos, expectedContent: find.byType(TodosDataGrid));
-
       // Wait for initial Todos render before applying filters
       final initialPagination = find.textContaining(RegExp(r'Showing \d+ to \d+ of \d+'));
+      await switchPlannerView(tester, PlannerView.todos, expectedContent: initialPagination);
       final todosReady = await waitForWidget(tester, initialPagination, timeout: config.apiTimeout);
       expect(todosReady, isTrue, reason: 'Todos view should initialize');
 
@@ -848,12 +791,12 @@ void main() {
         );
       }
 
-      Finder filterTileFor(String text) => find.ancestor(of: find.text(text), matching: find.byType(CheckboxListTile));
+      Finder filterTileFor(String text) => checkboxNamed(text);
 
-      final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
+      final filterButton = find.byTooltip('Filters');
       // "Clear All" is unique to the open filter sheet — its presence is a
       // reliable proxy for "menu is currently open".
-      final clearAllButton = find.text('Clear All');
+      final clearAllButton = byName('Clear All');
 
       Future<void> ensureFilterMenuOpen() async {
         if (clearAllButton.evaluate().isNotEmpty) return;
@@ -863,8 +806,7 @@ void main() {
 
       Future<void> closeFilterMenu() async {
         if (clearAllButton.evaluate().isEmpty) return;
-        await tester.tapAt(const Offset(10, 10));
-        await tester.pumpAndSettle();
+        await dismissOverlay(tester);
       }
 
       // Apply a clean filter combination. Force-close the menu first so the
@@ -917,21 +859,19 @@ void main() {
       await applyFilters();
       await closeFilterMenu();
 
-      final searchButton = find.byKey(const Key(PlannerScreen.searchButtonKey));
+      final searchButton = buttonNamed('Search');
       if (searchButton.evaluate().isNotEmpty) {
         await tester.tap(searchButton);
       }
-      final searchField = find.byType(TextField);
+      final searchField = byName('Search ...');
       await waitForWidget(tester, searchField, timeout: const Duration(seconds: 5));
-      await enterTextInField(tester, searchField.last, 'study');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await enterTextInField(tester, searchField, 'study');
       await expectPaginationOf(
         counts.expectedCount(snapshot: snap, view: PlannerView.todos, searchQuery: 'study'),
         'Search "study"',
       );
       // Clear search before next scenario
-      await enterTextInField(tester, searchField.last, '');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await enterTextInField(tester, byValue('study'), '');
       await tester.pumpAndSettle();
 
       // 7e — Single course (Creative Writing) only
@@ -1031,9 +971,9 @@ void main() {
       await switchPlannerView(tester, PlannerView.agenda);
 
       // Filter primitives (mirror Test 7's mechanic).
-      Finder filterTileFor(String text) => find.ancestor(of: find.text(text), matching: find.byType(CheckboxListTile));
-      final filterButton = find.byKey(const Key(PlannerScreen.filterButtonKey));
-      final clearAllButton = find.text('Clear All');
+      Finder filterTileFor(String text) => checkboxNamed(text);
+      final filterButton = find.byTooltip('Filters');
+      final clearAllButton = byName('Clear All');
 
       Future<void> ensureFilterMenuOpen() async {
         if (clearAllButton.evaluate().isNotEmpty) return;
@@ -1043,8 +983,7 @@ void main() {
 
       Future<void> closeFilterMenu() async {
         if (clearAllButton.evaluate().isEmpty) return;
-        await tester.tapAt(const Offset(10, 10));
-        await tester.pumpAndSettle();
+        await dismissOverlay(tester);
       }
 
       // Force-close + reopen so the popup's StatefulBuilder remounts
@@ -1169,14 +1108,13 @@ void main() {
       // 8g — Search "Workshop": only items whose title contains the term.
       _log.info('Filter: search "$searchQuery" ...');
       await applyFilters();
-      final searchButton = find.byKey(const Key(PlannerScreen.searchButtonKey));
+      final searchButton = buttonNamed('Search');
       if (searchButton.evaluate().isNotEmpty) {
         await tester.tap(searchButton);
       }
-      final searchField = find.byType(TextField);
+      final searchField = byName('Search ...');
       await waitForWidget(tester, searchField, timeout: const Duration(seconds: 5));
-      await enterTextInField(tester, searchField.last, searchQuery);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await enterTextInField(tester, searchField, searchQuery);
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
       await expectVisibility(
         shouldBeVisible: searchMatchKeys,
@@ -1189,8 +1127,7 @@ void main() {
         reason: 'Search "$searchQuery"',
       );
       // Clear search before remaining scenarios.
-      await enterTextInField(tester, searchField.last, '');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await enterTextInField(tester, byValue(searchQuery), '');
       await tester.pumpAndSettle();
 
       // 8h — Course excluded (Creative Writing): tap the OTHER courses so
@@ -1233,19 +1170,19 @@ void main() {
       final counts = PlannerCountHelper(apiHelper);
       final snap = await counts.snapshot();
 
-      // Inspect Tooltip.richMessage directly to skip hover-gesture timing.
-      Tooltip tooltipFor(Finder itemFinder) {
-        final wrappers = find.ancestor(of: itemFinder, matching: find.byType(Tooltip)).evaluate();
-        expect(wrappers, isNotEmpty, reason: 'Calendar item should be wrapped in a Tooltip');
-        return wrappers.first.widget as Tooltip;
+      // Reads the tooltip the item gives assistive tech, which skips hover-gesture timing.
+      String tooltipFor(Finder itemFinder) {
+        final tooltip = tester.getSemantics(itemFinder).getSemanticsData().tooltip;
+        expect(tooltip, isNotEmpty, reason: 'Calendar item should have a tooltip');
+        return tooltip;
       }
 
       _log.info('Verifying assignment tooltip ...');
-      final quiz3Finder = findRichTextContaining('Quiz 3');
+      final quiz3Finder = byName('Quiz 3');
       final quiz3Visible = await waitForWidget(tester, quiz3Finder, timeout: config.apiTimeout);
       expect(quiz3Visible, isTrue, reason: 'Quiz 3 should be visible');
 
-      final quiz3Text = (tooltipFor(quiz3Finder.first).richMessage as TextSpan).toPlainText();
+      final quiz3Text = tooltipFor(quiz3Finder.first);
       expect(quiz3Text, contains('Quiz 3'));
 
       // Both Programming and Psychology have a Quiz 3; identify which course
@@ -1267,11 +1204,11 @@ void main() {
 
       _log.info('Verifying event tooltip ...');
       const eventTitle = 'Final Portfolio Writing Workshop';
-      final eventFinder = findRichTextContaining(eventTitle);
+      final eventFinder = byName(eventTitle);
       final eventVisible = await waitForWidget(tester, eventFinder, timeout: config.apiTimeout);
       expect(eventVisible, isTrue, reason: 'Event "$eventTitle" should be visible');
 
-      final eventText = (tooltipFor(eventFinder.first).richMessage as TextSpan).toPlainText();
+      final eventText = tooltipFor(eventFinder.first);
       expect(eventText, contains(eventTitle));
       for (final c in snap.courses) {
         expect(eventText, isNot(contains(c.title)), reason: 'Event tooltip should not mention course "${c.title}"');
@@ -1279,11 +1216,11 @@ void main() {
 
       _log.info('Verifying class tooltip ...');
       const psychTitle = 'Intro to Psychology 🧠';
-      final psychFinder = findRichTextContaining(psychTitle);
+      final psychFinder = byName(psychTitle);
       final psychVisible = await waitForWidget(tester, psychFinder, timeout: config.apiTimeout);
       expect(psychVisible, isTrue, reason: 'Class "$psychTitle" should be visible');
 
-      final psychText = (tooltipFor(psychFinder.first).richMessage as TextSpan).toPlainText();
+      final psychText = tooltipFor(psychFinder.first);
       expect(psychText, contains(psychTitle));
       for (final cat in snap.categoriesById.values) {
         expect(
@@ -1319,7 +1256,7 @@ void main() {
       expect(loggedIn, isTrue, reason: 'Should be logged in');
 
       _log.info('Opening Settings ...');
-      await tester.tap(find.byKey(const Key(SettingsButton.buttonKey)));
+      await tester.tap(find.byTooltip('Settings'));
       final settingsLoaded = await waitForWidget(
         tester,
         find.text('Security & API'),
@@ -1338,7 +1275,7 @@ void main() {
       _log.info('Clicking Clear Example Data in Settings ...');
       await tester.tap(clearItem);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Clear').last);
+      await tester.tap(buttonNamed('Clear'));
       await tester.pumpAndSettle(const Duration(seconds: 10));
 
       final classesScreenFound = await waitForRoute(
@@ -1393,7 +1330,7 @@ void main() {
       _log.info('Clicking Clear Example Data button ...');
       await tester.tap(find.text('Clear Example Data'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Clear').last);
+      await tester.tap(buttonNamed('Clear'));
       await tester.pumpAndSettle(const Duration(seconds: 10));
 
       final classesScreenFound = await waitForRoute(
@@ -1417,6 +1354,13 @@ void main() {
     });
   });
 }
+
+/// Finds a calendar item by its title, told apart from a same-titled item in another class by its tooltip.
+Finder _calendarItemNamed(String title, {required String courseTitle}) => find.byElementPredicate((element) {
+  if (element is! RenderObjectElement) return false;
+  final data = element.renderObject.debugSemantics?.getSemanticsData();
+  return data != null && data.label == title && data.tooltip.contains(courseTitle);
+}, description: 'calendar item "$title" in "$courseTitle"');
 
 /// SfCalendar also lays out the months either side of the one shown, and a
 /// busy month view scrolls, so an item can be in the tree but off screen.

@@ -4,9 +4,6 @@ import 'package:heliumapp/presentation/features/shared/controllers/basic_form_co
 import 'package:heliumapp/utils/locale_helpers.dart';
 
 class SignupFormController extends CredentialsFormController {
-  // Field name constants - must match backend API field names
-  static const String confirmPasswordField = 'confirm_password';
-
   final TextEditingController confirmPasswordController = TextEditingController();
   String timeZone = 'UTC';
   String language = HeliumLocale.fallback.languageCode;

@@ -6,8 +6,6 @@ import 'package:heliumapp/l10n/app_localizations.dart';
 import 'package:heliumapp/presentation/navigation/shell/navigation_shell.dart';
 
 class SettingsButton extends StatelessWidget {
-  static const String buttonKey = 'settings_button';
-
   final bool compact;
 
   const SettingsButton({super.key, this.compact = true});
@@ -15,7 +13,6 @@ class SettingsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      key: const Key(buttonKey),
       style: compact ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
       onPressed: () {
         if (!context.mounted) return;

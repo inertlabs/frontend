@@ -1,8 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_route.dart';
-import 'package:heliumapp/presentation/features/settings/views/settings_screen.dart';
-import 'package:heliumapp/presentation/ui/components/settings_button.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:logging/logging.dart';
 
@@ -58,7 +55,7 @@ void main() {
 
       // Open settings (wait for button to be visible after navigation shell loads)
       _log.info('Waiting for settings button ...');
-      final settingsButton = find.byKey(const Key(SettingsButton.buttonKey));
+      final settingsButton = find.byTooltip('Settings');
       final settingsFound = await waitForWidget(tester, settingsButton, timeout: config.apiTimeout);
       expect(settingsFound, isTrue, reason: 'Settings button should be visible');
       _log.info('Tapping settings button ...');
@@ -82,15 +79,13 @@ void main() {
 
       // Enter password in the confirmation dialog
       _log.info('Entering password in confirmation dialog ...');
-      final dialog = find.byType(AlertDialog);
-      expect(dialog, findsOneWidget, reason: 'Delete confirmation dialog should be open');
-      final passwordField = find.byKey(const Key(SettingsScreen.deleteAccountPasswordField));
-      expect(passwordField, findsOneWidget, reason: 'Password field should be in dialog');
+      final passwordField = byName('Password');
+      expect(passwordField, findsOneWidget, reason: 'Delete confirmation dialog should ask for the password');
       await enterTextInField(tester, passwordField, testPassword);
 
       // Confirm deletion
       _log.info('Confirming account deletion ...');
-      final deleteButton = find.descendant(of: dialog, matching: find.text('Delete'));
+      final deleteButton = buttonNamed('Delete');
       expect(deleteButton, findsOneWidget, reason: 'Delete button should be in dialog');
       await tester.tap(deleteButton);
 

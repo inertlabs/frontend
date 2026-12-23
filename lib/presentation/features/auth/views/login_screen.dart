@@ -36,9 +36,6 @@ import 'package:sign_in_button/sign_in_button.dart';
 final _log = Logger('presentation.views');
 
 class LoginScreen extends StatefulWidget {
-  static const String signInButtonKey = 'login_sign_in_button';
-  static const String signupLinkKey = 'login_signup_link';
-
   const LoginScreen({super.key});
 
   @override
@@ -238,7 +235,6 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
             const SizedBox(height: 50),
 
             HeliumTextFormField(
-              key: const Key(CredentialsFormController.emailField),
               hintText: AppLocalizations.of(context).authEmailHint,
               autofocus: PlatformBehavior.autofocusesOnOpen,
               prefixIcon: Icons.email_outlined,
@@ -252,7 +248,6 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
             const SizedBox(height: AppConstants.itemGap),
 
             HeliumPasswordField(
-              key: const Key(CredentialsFormController.passwordField),
               hintText: AppLocalizations.of(context).authPasswordHint,
               controller: _formController.passwordController,
               validator: BasicFormController.validateRequiredField,
@@ -289,7 +284,6 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
                     SizedBox(
                       width: AppConstants.authButtonWidth,
                       child: HeliumElevatedButton(
-                        key: const Key(LoginScreen.signInButtonKey),
                         buttonText: AppLocalizations.of(context).signInButton,
                         isLoading: isSubmitting,
                         enabled: !_isOAuthLoading,
@@ -341,7 +335,6 @@ class _LoginScreenViewState extends BasePageScreenState<LoginScreen> {
             const SizedBox(height: AppConstants.itemGap),
 
             AuthLinkButton(
-              key: const Key(LoginScreen.signupLinkKey),
               onPressed: () => context.go(NextRoute.carry(AppRoute.signupScreen, _nextRoute)),
               label: AppLocalizations.of(context).signInNeedAccountLink,
               icon: Icons.arrow_forward,

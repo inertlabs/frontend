@@ -61,9 +61,6 @@ import 'package:heliumapp/utils/url_helpers.dart';
 enum SettingsSubScreen { preferences, externalCalendars, feeds, changeEmail, security, importExport }
 
 class SettingsScreen extends StatefulWidget {
-  // Field name constants for integration testing
-  static const String deleteAccountPasswordField = 'delete_account_password';
-
   static const _dangerZoneTimeout = Duration(seconds: 5);
 
   /// URL tab segment for the sub-screen to open at, e.g. `'preferences'`,
@@ -1158,7 +1155,6 @@ class _SettingsScreenState extends BasePageScreenState<SettingsScreen> {
                             children: [
                               Expanded(
                                 child: HeliumPasswordField(
-                                  key: const Key(SettingsScreen.deleteAccountPasswordField),
                                   label: AppLocalizations.of(context).settingsPasswordLabel,
                                   autofocus: PlatformBehavior.autofocusesOnOpen,
                                   controller: _deleteAccountPasswordController,

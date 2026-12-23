@@ -324,7 +324,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                   ),
                   const SizedBox(height: AppConstants.itemGap),
                   HeliumTextFormField(
-                    key: const Key(PlannerItemFormController.titleField),
                     label: AppLocalizations.of(context).plannerItemTitleLabel,
                     autofocus: PlatformBehavior.autofocusesOnOpen,
                     focusNode: _titleFocusNode,
@@ -567,7 +566,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
               SizedBox(
                 width: 140,
                 child: HeliumCheckboxListTile(
-                  key: const Key(PlannerItemFormController.completeField),
                   title: HeliumText(
                     AppLocalizations.of(context).plannerItemCompleteLabel,
                     style: AppStyles.formLabel(context),
@@ -587,7 +585,6 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
                 const SizedBox(width: 8),
                 Expanded(
                   child: HeliumTextFormField(
-                    key: const Key(PlannerItemFormController.gradeField),
                     hintText: AppLocalizations.of(context).plannerItemGradeHint,
                     controller: formController.gradeController,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,/]'))],

@@ -50,13 +50,6 @@ class PreferencesScreen extends StatefulWidget {
   final VoidCallback? onCompleted;
   final VoidCallback? onFailed;
 
-  static const String timeZoneField = 'preferences_time_zone';
-  static const String languageField = 'preferences_language';
-  static const String dateFormatField = 'preferences_date_format';
-  static const String timeFormatField = 'preferences_time_format';
-  static const String numberFormatField = 'preferences_number_format';
-  static const String dragAndDropField = 'preferences_drag_and_drop';
-
   const PreferencesScreen({super.key, required this.user, this.onActionStarted, this.onCompleted, this.onFailed});
 
   @override
@@ -189,7 +182,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
             const SizedBox(height: AppConstants.itemGap),
             SearchableDropdown(
               label: AppLocalizations.of(context).preferencesTimeZoneLabel,
-              key: const Key(PreferencesScreen.timeZoneField),
               initialValue: _timeZoneItems.firstWhere(
                 (tz) => tz.value == _selectedTimeZone,
                 orElse: () => _timeZoneItems.firstWhere((tz) => tz.value == 'UTC'),
@@ -239,7 +231,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
               contentPadding: EdgeInsets.zero,
             ),
             HeliumCheckboxListTile(
-              key: const Key(PreferencesScreen.dragAndDropField),
               title: Text(
                 AppLocalizations.of(context).preferencesDragAndDropLabel,
                 style: AppStyles.formLabel(context),
@@ -555,7 +546,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
       runSpacing: AppConstants.itemGap,
       children: [
         _buildSegmentedField(
-          key: const Key(PreferencesScreen.dateFormatField),
           label: AppLocalizations.of(context).preferencesDateFormatLabel,
           selected: _selectedDateFormat,
           segments: [
@@ -565,7 +555,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
           onChanged: (value) => _selectedDateFormat = value,
         ),
         _buildSegmentedField(
-          key: const Key(PreferencesScreen.timeFormatField),
           label: AppLocalizations.of(context).preferencesTimeFormatLabel,
           selected: _selectedTimeFormat,
           segments: [
@@ -575,7 +564,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
           onChanged: (value) => _selectedTimeFormat = value,
         ),
         _buildSegmentedField(
-          key: const Key(PreferencesScreen.numberFormatField),
           label: AppLocalizations.of(context).preferencesNumberFormatLabel,
           selected: _selectedNumberFormat,
           segments: [
@@ -589,7 +577,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
   }
 
   Widget _buildSegmentedField({
-    required Key key,
     required String label,
     required int selected,
     required List<ButtonSegment<int>> segments,
@@ -602,7 +589,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
         Text(label, style: AppStyles.formLabel(context)),
         const SizedBox(height: 4),
         SegmentedButton<int>(
-          key: key,
           showSelectedIcon: false,
           segments: segments,
           selected: {selected},
@@ -624,7 +610,6 @@ class PreferencesScreenState extends State<PreferencesScreen> {
         DropdownItemModel<String>(id: index, value: language, label: HeliumLocale.nativeNames[language]!),
     ];
     return HeliumDropdown<String>(
-      key: const Key(PreferencesScreen.languageField),
       label: l10n.preferencesLanguageLabel,
       initialValue: items.where((item) => item.value == _selectedLanguage).firstOrNull,
       items: items,

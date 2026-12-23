@@ -27,6 +27,7 @@ import 'package:heliumapp/presentation/ui/components/select_field.dart';
 import 'package:heliumapp/presentation/ui/layout/helium_full_screen_scroll_view.dart';
 import 'package:heliumapp/utils/platform_behavior.dart';
 import 'package:heliumapp/utils/platform_limits.dart';
+import 'package:heliumapp/presentation/features/resources/constants/resource_choices.dart';
 import 'package:heliumapp/utils/resource_constants.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 import 'package:heliumapp/presentation/ui/components/course_title_label.dart';
@@ -38,7 +39,6 @@ import 'package:heliumapp/presentation/ui/feedback/error_card.dart';
 import 'package:heliumapp/utils/app_style.dart';
 import 'package:heliumapp/utils/quill_helpers.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
-import 'package:heliumapp/utils/unknown_enum_value.dart';
 import 'package:heliumapp/utils/url_helpers.dart';
 import 'package:heliumapp/utils/app_globals.dart';
 
@@ -247,12 +247,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                   const SizedBox(height: AppConstants.itemGap),
                   HeliumDropdown(
                     label: AppLocalizations.of(context).resourceStatusLabel,
-                    initialValue: UnknownEnumValue.find(
-                      ResourceConstants.statusItems,
-                      (mc) => mc.id == formController.selectedStatus,
-                      'resource.status',
-                      formController.selectedStatus,
-                    ),
+                    initialValue: ResourceChoices.itemForStatus(formController.selectedStatus),
                     items: ResourceConstants.statusItems,
                     validator: BasicFormController.validateRequiredSelection,
                     onChanged: (value) {
@@ -266,12 +261,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                   if (formController.selectedStatus != ResourceConstants.statusDigital) ...[
                     HeliumDropdown(
                       label: AppLocalizations.of(context).resourceConditionLabel,
-                      initialValue: UnknownEnumValue.find(
-                        ResourceConstants.conditionItems,
-                        (mc) => mc.id == formController.selectedCondition,
-                        'resource.condition',
-                        formController.selectedCondition,
-                      ),
+                      initialValue: ResourceChoices.itemForCondition(formController.selectedCondition),
                       items: ResourceConstants.conditionItems,
                       validator: BasicFormController.validateRequiredSelection,
                       onChanged: (value) {

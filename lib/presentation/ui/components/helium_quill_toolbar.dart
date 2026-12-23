@@ -297,10 +297,12 @@ class _HeliumQuillToolbarState extends State<HeliumQuillToolbar> {
       ),
       HeliumToolbarButton.numberedList => _buildStyleToggle(Attribute.ol, options.listNumbers, options),
       HeliumToolbarButton.bulletedList => _buildStyleToggle(Attribute.ul, options.listBullets, options),
-      HeliumToolbarButton.checklist => QuillToolbarToggleCheckListButton(
-        options: options.toggleCheckList,
-        controller: controller,
-        baseOptions: base,
+      HeliumToolbarButton.checklist => MergeSemantics(
+        child: QuillToolbarToggleCheckListButton(
+          options: options.toggleCheckList,
+          controller: controller,
+          baseOptions: base,
+        ),
       ),
       HeliumToolbarButton.codeBlock => _buildStyleToggle(Attribute.codeBlock, options.codeBlock, options),
       HeliumToolbarButton.quote => _buildStyleToggle(Attribute.blockQuote, options.quote, options),
@@ -343,11 +345,13 @@ class _HeliumQuillToolbarState extends State<HeliumQuillToolbar> {
     QuillToolbarToggleStyleButtonOptions styleOptions,
     QuillSimpleToolbarButtonOptions options,
   ) {
-    return QuillToolbarToggleStyleButton(
-      attribute: attribute,
-      options: styleOptions,
-      controller: widget.controller,
-      baseOptions: options.base,
+    return MergeSemantics(
+      child: QuillToolbarToggleStyleButton(
+        attribute: attribute,
+        options: styleOptions,
+        controller: widget.controller,
+        baseOptions: options.base,
+      ),
     );
   }
 

@@ -22,12 +22,4 @@ class UnknownEnumValue {
     if (item == null) report(field, value);
     return item;
   }
-
-  /// The label of [value] in [labels], or null after reporting [value] as a
-  /// value of [field] when [labels] doesn't have it.
-  static String? labelFor(Map<int, String> labels, int value, String field) {
-    final label = labels[value];
-    if (label == null) report(field, value);
-    return label;
-  }
 }

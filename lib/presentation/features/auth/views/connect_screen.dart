@@ -34,9 +34,6 @@ import 'package:heliumapp/utils/url_helpers.dart';
 /// The app sends the user here with an OAuth authorization request; the user's
 /// decision sends them back to it.
 class ConnectScreen extends StatefulWidget {
-  static const String allowButtonKey = 'connect_allow_button';
-  static const String denyButtonKey = 'connect_deny_button';
-  static const String switchAccountButtonKey = 'connect_switch_account_button';
   static const String optionalScopeCheckboxKeyPrefix = 'connect_optional_scope_';
 
   /// The OAuth authorization request's query string, passed to the API as is.
@@ -215,7 +212,6 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    key: const Key(ConnectScreen.switchAccountButtonKey),
                     onPressed: isSubmitting ? null : _switchAccount,
                     child: Text(
                       AppLocalizations.of(context).connectSwitchAccountButton,
@@ -251,7 +247,6 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
       const SizedBox(height: AppConstants.centerCardSectionGap),
 
       HeliumElevatedButton(
-        key: const Key(ConnectScreen.allowButtonKey),
         buttonText: AppLocalizations.of(context).connectAllowButton,
         isLoading: _isAllowing,
         enabled: !isSubmitting,
@@ -261,7 +256,6 @@ class _ConnectScreenState extends BasePageScreenState<ConnectScreen> {
       const SizedBox(height: AppConstants.itemGap),
 
       TextButton(
-        key: const Key(ConnectScreen.denyButtonKey),
         style: HeliumElevatedButton.textStyle(context.colorScheme),
         onPressed: isSubmitting ? null : () => _decide(allow: false),
         child: isSubmitting && !_isAllowing

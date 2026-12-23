@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heliumapp/config/app_route.dart';
 import 'package:heliumapp/config/app_router.dart';
-import 'package:heliumapp/presentation/features/notebook/views/note_add_screen.dart';
-import 'package:heliumapp/presentation/features/planner/views/planner_item_add_screen.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:logging/logging.dart';
 
@@ -61,11 +59,7 @@ void main() {
       );
       expect(reachedRoute, isTrue, reason: 'Should land on $route with the editor open');
 
-      final titleShown = await waitForWidget(
-        tester,
-        find.descendant(of: find.byType(PlannerItemAddScreen), matching: find.text(homework.title)),
-        timeout: config.apiTimeout,
-      );
+      final titleShown = await waitForWidget(tester, byValue(homework.title), timeout: config.apiTimeout);
       expect(titleShown, isTrue, reason: 'Editor should be populated with "${homework.title}"');
 
       await closePageDialog(tester, shellPath: AppRoute.plannerScreen, shellTitle: 'Planner');
@@ -115,11 +109,7 @@ void main() {
       );
       expect(reachedRoute, isTrue, reason: 'Should land on the new-note editor');
 
-      final badgeShown = await waitForWidget(
-        tester,
-        find.descendant(of: find.byType(NoteAddScreen), matching: find.text(homework.title)),
-        timeout: config.apiTimeout,
-      );
+      final badgeShown = await waitForWidget(tester, byName(homework.title), timeout: config.apiTimeout);
       expect(badgeShown, isTrue, reason: 'Linked-entity badge should show "${homework.title}"');
 
       await closePageDialog(tester, shellPath: AppRoute.notebookScreen, shellTitle: 'Notebook');
@@ -132,11 +122,7 @@ void main() {
       expect(homework, isNotNull, reason: 'Example schedule should contain Quiz 4');
 
       router.go('${AppRoute.notebookScreen}/new?${DeepLinkParam.linkHomeworkId}=${homework!.id}');
-      final badgeShown = await waitForWidget(
-        tester,
-        find.descendant(of: find.byType(NoteAddScreen), matching: find.text(homework.title)),
-        timeout: config.apiTimeout,
-      );
+      final badgeShown = await waitForWidget(tester, byName(homework.title), timeout: config.apiTimeout);
       expect(badgeShown, isTrue, reason: 'Linked note editor should open');
 
       _log.info('Navigating away via URL without editing ...');
@@ -150,7 +136,7 @@ void main() {
 
       final promptShown = find.text('Unsaved Changes').evaluate().isNotEmpty;
       if (promptShown) {
-        await tester.tap(find.text('Discard'));
+        await tester.tap(buttonNamed('Discard'));
         await tester.pumpAndSettle();
       }
       expect(

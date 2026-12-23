@@ -133,8 +133,6 @@ enum NavigationPage {
 
   const NavigationPage(this.icon, this.route, {this.helpUrl});
 
-  String get navKeyName => 'nav_tab_$name';
-
   Widget buildScreen() {
     switch (this) {
       case NavigationPage.planner:
@@ -262,11 +260,7 @@ class _NavigationShellState extends State<NavigationShell> {
                           .map(
                             (page) => NavigationRailDestination(
                               icon: Icon(page.icon, color: context.colorScheme.primary),
-                              label: Text(
-                                page.tabLabel,
-                                key: Key(page.navKeyName),
-                                style: AppStyles.smallSecondaryText(context),
-                              ),
+                              label: Text(page.tabLabel, style: AppStyles.smallSecondaryText(context)),
                             ),
                           )
                           .toList(),
@@ -324,7 +318,7 @@ class _NavigationShellState extends State<NavigationShell> {
                           destinations: NavigationPage.values
                               .map(
                                 (page) => NavigationDestination(
-                                  icon: Icon(page.icon, key: Key(page.navKeyName), color: context.colorScheme.primary),
+                                  icon: Icon(page.icon, color: context.colorScheme.primary),
                                   label: page.tabLabel,
                                 ),
                               )

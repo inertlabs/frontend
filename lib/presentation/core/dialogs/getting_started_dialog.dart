@@ -22,8 +22,6 @@ import 'package:heliumapp/utils/deep_link_helpers.dart';
 import 'package:heliumapp/utils/responsive_helpers.dart';
 import 'package:heliumapp/utils/snack_bar_helpers.dart';
 
-const String gettingStartedDismissButtonKey = 'getting_started_dismiss_button';
-
 enum _OnboardingCard {
   welcome(icon: Icons.rocket_launch_outlined, imagePaths: ['assets/img/onboarding_month_view.png']),
   planner(
@@ -412,7 +410,6 @@ class _GettingStartedDialogWidgetState extends State<_GettingStartedDialogWidget
           SizedBox(
             width: buttonWidth,
             child: HeliumElevatedButton(
-              key: const Key(gettingStartedDismissButtonKey),
               buttonText: AppLocalizations.of(context).gettingStartedExploreButton,
               enabled: !isLoading,
               onPressed: () => Navigator.pop(context),

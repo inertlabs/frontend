@@ -116,13 +116,6 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 final _log = Logger('presentation.views');
 
 class PlannerScreen extends StatelessWidget {
-  static const String todayButtonKey = 'planner_today_button';
-  static const String viewSwitcherButtonKey = 'planner_view_switcher_button';
-
-  static String viewOptionKey(PlannerView view) => 'planner_view_option_${view.name}';
-  static const String filterButtonKey = 'planner_filter_button';
-  static const String searchButtonKey = 'planner_search_button';
-
   const PlannerScreen({super.key});
 
   @override
@@ -1247,7 +1240,6 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
                       children: [
                         PrintHidden(
                           child: KeyedSubtree(
-                            key: const Key(PlannerScreen.todayButtonKey),
                             child: PlannerTodayButton(
                               showLabel: !isMobile,
                               buttonKey: _todayButtonKey,
@@ -1421,7 +1413,6 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
         Builder(
           builder: (context) {
             return HeliumIconButton.outlined(
-              key: const Key(PlannerScreen.viewSwitcherButtonKey),
               onPressed: () => _openViewMenu(context),
               label: AppLocalizations.of(context).plannerChangeViewTooltip,
               icon: Icons.calendar_month_outlined,
@@ -1436,7 +1427,6 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
                 PlannerFilterMenuContent.hasCoursesFilter(_plannerItemDataSource) ||
                 PlannerFilterMenuContent.hasStatusFilters(_plannerItemDataSource);
             return HeliumIconButton.outlined(
-              key: const Key(PlannerScreen.filterButtonKey),
               onPressed: () => _openFilterMenu(context),
               label: AppLocalizations.of(context).plannerFiltersTitle,
               icon: Icons.filter_alt_outlined,
@@ -1451,7 +1441,6 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
             builder: (context) {
               final hasSearchQuery = _hasSearchQuery();
               return HeliumIconButton.outlined(
-                key: const Key(PlannerScreen.searchButtonKey),
                 onPressed: () {
                   setState(() {
                     _isFilterExpanded = false;
@@ -2565,7 +2554,6 @@ class _CalendarScreenState extends BasePageScreenState<_CalendarProvidedScreen> 
             child: Column(
               children: List.generate(PlannerView.values.length, (index) {
                 return RadioListTile<PlannerView>(
-                  key: Key(PlannerScreen.viewOptionKey(PlannerView.values[index])),
                   title: Text(PlannerView.values[index].label, style: AppStyles.formText(menuContext)),
                   value: PlannerView.values[index],
                   controlAffinity: ListTileControlAffinity.leading,
