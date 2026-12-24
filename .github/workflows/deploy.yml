@@ -343,7 +343,7 @@ jobs:
       android: ${{ inputs.platforms == 'android' || inputs.platforms == 'all' }}
       ios_runs_on: '"xcode-27"'
       ios_console_url: https://appstoreconnect.apple.com/apps/6758323154/distribution/ios/version/deliverable
-      android_console_url: https://play.google.com/console/developers/5225481146664498498/app/4975537823503737498/tracks/production
+      android_console_url: https://play.google.com/console/developers/5373897831948517970/app/4976475438267520044/tracks/production
       google_play_workload_identity_provider: projects/643279973445/locations/global/workloadIdentityPools/github/providers/github
       google_play_service_account: play-publisher@helium-edu.iam.gserviceaccount.com
     secrets:
