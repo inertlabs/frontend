@@ -280,7 +280,7 @@ jobs:
 
           LOGIN=$(curl -s -X POST "${API_HOST}/auth/token/" \
             -H "Content-Type: application/json" \
-            -d "{\"username\": \"${EMAIL}\", \"password\": \"${PASSWORD}\"}" 2>/dev/null || echo "{}")
+            -d "{\"email\": \"${EMAIL}\", \"password\": \"${PASSWORD}\"}" 2>/dev/null || echo "{}")
           TOKEN=$(echo "$LOGIN" | jq -r '.access // empty')
 
           if [ -n "$TOKEN" ]; then
@@ -291,7 +291,7 @@ jobs:
           else
             curl -s -X DELETE "${API_HOST}/auth/user/delete/inactive/" \
               -H "Content-Type: application/json" \
-              -d "{\"username\": \"${EMAIL}\", \"password\": \"${PASSWORD}\"}" || true
+              -d "{\"email\": \"${EMAIL}\", \"password\": \"${PASSWORD}\"}" || true
           fi
 
       - name: Upload screenshots

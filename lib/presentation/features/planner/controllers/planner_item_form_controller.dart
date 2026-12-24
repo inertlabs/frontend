@@ -6,8 +6,13 @@ import 'package:heliumapp/utils/grade_helpers.dart';
 
 class PlannerItemFormController extends BasicFormController with LinkedNoteFormFields {
   final TextEditingController titleController = TextEditingController();
-  final TextEditingController gradeController = TextEditingController();
+  final TextEditingController gradeController = TextEditingController(text: '/100');
   final gradeFocusNode = FocusNode();
+  double pointsPossible = 100;
+
+  /// The grade before the current edit, or empty when the field held only the points.
+  String settledGrade = '';
+
   int? selectedCourse;
   int? selectedCategory;
   List<int> selectedResources = [];
@@ -28,10 +33,6 @@ class PlannerItemFormController extends BasicFormController with LinkedNoteFormF
   double priorityValue = 50.0;
   bool userChangedPriority = false;
 
-  PlannerItemFormController() {
-    gradeFocusNode.addListener(_onGradeFocusChange);
-  }
-
   void dispose() {
     titleController.dispose();
     gradeController.dispose();
@@ -39,38 +40,45 @@ class PlannerItemFormController extends BasicFormController with LinkedNoteFormF
     disposeLinkedNote();
   }
 
-  void _onGradeFocusChange() {
-    if (!gradeFocusNode.hasFocus) {
-      normalizeGrade();
-    }
-  }
+  /// The grade as typed, or empty when only the points possible are entered (`/150`).
+  String get enteredGrade => _hasOnlyPoints ? '' : _gradeText;
 
-  /// Rewrites the grade as an explicit `x/y` fraction (a bare number reads as
-  /// out of 100). Idempotent, so it runs on blur and again before submit.
+  /// Rewrites the grade as an explicit `x/y` fraction, where a bare number reads as points out of [pointsPossible].
+  /// With no grade the points stay, as `/y`. Idempotent.
   void normalizeGrade() {
-    var value = GradeHelper.normalizeFraction(gradeController.text);
-    if (value != '') {
-      if (value.contains('/') && value.endsWith('%')) {
-        // If a ratio and a percentage exist, drop the percentage
-        value = value.substring(0, value.length - 1);
-      } else if (!value.contains('/')) {
-        // If the value ends with a percentage, drop it
-        if (value.endsWith('%')) {
-          value = value.substring(0, value.length - 1);
-        }
-        // Similarly, if the value didn't end with a percentage, clarify it's out of 100
-        value += '/100';
-      }
-
-      final split = value.split('/');
-      // Ensure there is no division by 0
-      if (double.tryParse(split[0]) == 0 && double.tryParse(split[1]) == 0) {
-        value = '0/100';
-      } else if (double.tryParse(split[1]) == 0) {
-        value = '';
-      }
-
-      gradeController.text = HeliumNumber.localize(value);
+    final grade = GradeHelper.expandGrade(enteredGrade, pointsPossible: pointsPossible);
+    if (_hasOnlyPoints) {
+      pointsPossible = GradeHelper.pointsPossibleOf(_gradeText);
+    } else if (GradeHelper.parseGrade(grade) != null) {
+      pointsPossible = GradeHelper.pointsPossibleOf(grade);
     }
+    settledGrade = grade;
+    gradeController.text = grade.isEmpty ? _pointsText : HeliumNumber.localize(grade);
   }
+
+  /// With only the points entered, selects them, or once complete, puts the cursor where the points earned go.
+  void placeGradeCursor() {
+    if (!_hasOnlyPoints) return;
+    gradeController.selection = isCompleted
+        ? const TextSelection.collapsed(offset: 0)
+        : TextSelection(baseOffset: 1, extentOffset: gradeController.text.length);
+  }
+
+  bool get _hasOnlyPoints => _gradeText.startsWith('/');
+
+  /// The entered text, where a grade typed with its own `/` or `%` beside the points replaces them: `45/60/100` and
+  /// `/45/60` both read as `45/60`.
+  String get _gradeText {
+    final text = gradeController.text;
+    if (settledGrade.isNotEmpty) return text;
+
+    final typed = text.startsWith('/')
+        ? text.substring(1)
+        : text.endsWith(_pointsText)
+        ? text.substring(0, text.length - _pointsText.length)
+        : text;
+    return typed.contains(RegExp('^[^/]+[/%]')) ? typed : text;
+  }
+
+  String get _pointsText => HeliumNumber.localize('/${HeliumNumber.canonical(pointsPossible)}');
 }

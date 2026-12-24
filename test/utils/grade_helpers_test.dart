@@ -85,6 +85,54 @@ void main() {
       });
     });
 
+    group('pointsPossibleOf', () {
+      test('reads the points of graded and ungraded work, and 100 when there are none', () {
+        // WHEN
+        final points = ['135/150', '-1/7.5', '-1/0', '', null].map(GradeHelper.pointsPossibleOf);
+
+        // THEN
+        expect(points, [150, 7.5, 100, 100, 100]);
+      });
+    });
+
+    group('expandGrade', () {
+      test('out of 100, a bare number and a percentage are the same', () {
+        // WHEN
+        final grades = [
+          '85',
+          '85%',
+          '17/20',
+          '17/20%',
+          '',
+        ].map((text) => GradeHelper.expandGrade(text, pointsPossible: 100));
+
+        // THEN
+        expect(grades, ['85/100', '85/100', '17/20', '17/20', '']);
+      });
+
+      test('out of other points, a bare number is points earned and a percentage is a share of them', () {
+        // WHEN
+        final grades = [
+          '135',
+          '90%',
+          '87,5%',
+          '45/50',
+          '135/150',
+        ].map((text) => GradeHelper.expandGrade(text, pointsPossible: 150));
+
+        // THEN
+        expect(grades, ['135/150', '135/150', '131.25/150', '45/50', '135/150']);
+      });
+
+      test('never divides by zero', () {
+        // WHEN
+        final grades = ['0/0', '5/0'].map((text) => GradeHelper.expandGrade(text, pointsPossible: 150));
+
+        // THEN
+        expect(grades, ['0/150', '']);
+      });
+    });
+
     group('parseGrade', () {
       test('parses numeric grades', () {
         expect(GradeHelper.parseGrade(85.5), 85.5);
@@ -255,6 +303,24 @@ void main() {
 
         // THEN
         expect(presets, isEmpty);
+      });
+    });
+
+    group('scoreDivisions', () {
+      test('steps by whole points, or by a fraction of one that lands on full marks', () {
+        // WHEN
+        final divisions = [
+          GradeHelper.scoreDivisions(20, 20),
+          GradeHelper.scoreDivisions(20, 22),
+          GradeHelper.scoreDivisions(7.5, 7.5),
+          GradeHelper.scoreDivisions(7.5, 9),
+          GradeHelper.scoreDivisions(12.25, 12.25),
+          GradeHelper.scoreDivisions(0.5, 0.5),
+          GradeHelper.scoreDivisions(1500, 1500),
+        ];
+
+        // THEN
+        expect(divisions, [20, 22, 15, 18, 49, 1, 1000]);
       });
     });
 

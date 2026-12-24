@@ -161,8 +161,13 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     if (!widget.isEdit) formController.markChanged(userInitiated: false);
 
     formController.gradeFocusNode.addListener(() {
-      if (!formController.gradeFocusNode.hasFocus) {
-        setState(() {});
+      if (formController.gradeFocusNode.hasFocus) {
+        // The tap that focuses the field places the cursor too, so this has to come after it.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) formController.placeGradeCursor();
+        });
+      } else {
+        setState(formController.normalizeGrade);
       }
     });
 
@@ -548,64 +553,84 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     );
   }
 
+  bool get _pointsChanged {
+    final item = _plannerItem;
+    return _showsGradeField &&
+        item is HomeworkModel &&
+        formController.pointsPossible != GradeHelper.pointsPossibleOf(item.currentGrade);
+  }
+
+  /// A class without weights shows it before the assignment is complete too, for setting its points.
   bool get _showsGradeField {
     final category = _categories.firstWhereOrNull((c) => c.id == formController.selectedCategory);
-    final isNotGraded = category != null && category.weight <= 0 && _weightedCourseIds.contains(category.course);
-    return formController.isCompleted && !isNotGraded;
+    if (!_weightedCourseIds.contains(category?.course ?? formController.selectedCourse)) return true;
+    return formController.isCompleted && (category == null || category.weight > 0);
   }
 
   Widget _buildCompletionSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         const SizedBox(height: 2),
-        SizedBox(
-          height: 50,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+        FormField<String>(
+          key: formController.getFieldKey('grade'),
+          validator: (_) => _showsGradeField ? GradeHelper.validateGrade(formController.enteredGrade) : null,
+          builder: (field) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 140,
-                child: HeliumCheckboxListTile(
-                  title: HeliumText(
-                    AppLocalizations.of(context).plannerItemCompleteLabel,
-                    style: AppStyles.formLabel(context),
-                  ),
-                  value: formController.isCompleted,
-                  onChanged: (value) {
-                    formController.markChanged();
-                    setState(() {
-                      formController.isCompleted = value!;
-                    });
-                  },
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-              if (_showsGradeField) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: HeliumTextFormField(
-                    hintText: AppLocalizations.of(context).plannerItemGradeHint,
-                    controller: formController.gradeController,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,/]'))],
-                    validator: GradeHelper.validateGrade,
-                    fieldKey: formController.getFieldKey('grade'),
-                    focusNode: formController.gradeFocusNode,
-                    onChanged: (_) => formController.markChanged(),
-                    onFieldSubmitted: _onGradeFieldSubmitted,
-                  ),
-                ),
-                if (!Responsive.isSlimMobile(context)) ...[
-                  const SizedBox(width: 8),
+              Row(
+                children: [
                   SizedBox(
-                    width: 98,
-                    child: GradeLabel(
-                      grade: GradeHelper.gradeForDisplay(formController.gradeController.text.trim()),
-                      userSettings: widget.userSettings,
-                      compact: true,
+                    width: 140,
+                    child: HeliumCheckboxListTile(
+                      title: HeliumText(l10n.plannerItemCompleteLabel, style: AppStyles.formLabel(context)),
+                      value: formController.isCompleted,
+                      onChanged: (value) {
+                        formController.markChanged();
+                        formController.gradeFocusNode.unfocus();
+                        setState(() {
+                          formController.isCompleted = value!;
+                        });
+                      },
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
+                  if (_showsGradeField) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Semantics(
+                        label: l10n.plannerItemGradeHint,
+                        child: HeliumTextFormField(
+                          hintText: l10n.plannerItemGradeHint,
+                          controller: formController.gradeController,
+                          keyboardType: PlatformBehavior.gradeKeyboardType,
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,/%]'))],
+                          focusNode: formController.gradeFocusNode,
+                          onChanged: _onGradeChanged,
+                          onFieldSubmitted: _onGradeFieldSubmitted,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (_showsGradeField && !Responsive.isSlimMobile(context)) ...[
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 98,
+                      child: formController.isCompleted
+                          ? GradeLabel(
+                              grade: GradeHelper.gradeForDisplay(formController.settledGrade),
+                              userSettings: widget.userSettings,
+                              compact: true,
+                            )
+                          : null,
+                    ),
+                  ],
                 ],
+              ),
+              if (field.errorText != null) ...[
+                const SizedBox(height: AppConstants.labelGap),
+                Text(field.errorText!, style: AppStyles.formErrorStyle(context)),
               ],
             ],
           ),
@@ -722,7 +747,8 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
       return true;
     }
     if (item is HomeworkModel) {
-      return formController.selectedCategory != item.category.id ||
+      return _pointsChanged ||
+          formController.selectedCategory != item.category.id ||
           !const SetEquality<int>().equals(
             formController.selectedResources.toSet(),
             item.resources.map((resource) => resource.id).toSet(),
@@ -843,6 +869,14 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     );
   }
 
+  String? _gradeToSave() {
+    if (!_showsGradeField) return widget.isEdit ? null : '-1/100';
+    return GradeHelper.gradeToSave(
+      formController.enteredGrade,
+      existingGrade: GradeHelper.ungradedOutOf(formController.pointsPossible),
+    );
+  }
+
   void _submitHomework(
     _SeriesSave seriesSave,
     ({String start, String end}) bounds,
@@ -850,17 +884,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
     bool redirect,
     CourseModel selectedCourse,
   ) {
-    String? gradeValue;
-    if (_showsGradeField) {
-      final existing = _plannerItem;
-      gradeValue = GradeHelper.gradeToSave(
-        formController.gradeController.text,
-        existingGrade: widget.isEdit && existing is HomeworkModel ? existing.currentGrade : null,
-      );
-    } else if (!widget.isEdit) {
-      gradeValue = '-1/100';
-    }
-
+    final gradeValue = _gradeToSave();
     final recurrence = _recurrenceChange(seriesSave, bounds.start);
 
     if (!mounted) return;
@@ -1041,6 +1065,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
         if (plannerItem is HomeworkModel) {
           formController.selectedCourse = plannerItem.course.id;
           formController.isCompleted = plannerItem.completed;
+          formController.pointsPossible = GradeHelper.pointsPossibleOf(plannerItem.currentGrade);
           if (plannerItem.currentGrade != null && plannerItem.currentGrade!.isNotEmpty) {
             if (GradeHelper.isUngraded(plannerItem.currentGrade)) {
               formController.gradeController.text = '';
@@ -1048,6 +1073,7 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
               formController.gradeController.text = HeliumNumber.localize(plannerItem.currentGrade!);
             }
           }
+          formController.normalizeGrade();
 
           formController.selectedCategory = plannerItem.category.id;
 
@@ -1251,6 +1277,13 @@ class PlannerItemDetailsState extends State<PlannerItemDetails>
 
   int _getPriorityValue() {
     return formController.priorityValue.round();
+  }
+
+  void _onGradeChanged(String _) {
+    formController.markChanged();
+    if (!formController.isCompleted && formController.enteredGrade.isNotEmpty) {
+      setState(() => formController.isCompleted = true);
+    }
   }
 
   void _onGradeFieldSubmitted(String _) {

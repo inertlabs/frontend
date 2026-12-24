@@ -206,6 +206,7 @@ class ResourceDetailsState extends State<ResourceDetails>
                     builder: (context, value, _) => HeliumTextFormField(
                       label: AppLocalizations.of(context).resourceWebsiteLabel,
                       controller: formController.urlController,
+                      keyboardType: TextInputType.url,
                       validator: BasicFormController.validateUrl,
                       fieldKey: formController.getFieldKey('url'),
                       focusNode: formController.urlFocusNode,

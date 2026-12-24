@@ -321,10 +321,9 @@ class _GradeCalculatorDialogState extends State<GradeCalculatorDialog> {
         return DropdownItemModel<int>(
           id: item.id,
           value: item.id,
-          label: AppLocalizations.of(context).gradeCalculatorAssignmentOption(
-            item.title,
-            HeliumNumber.format(item.pointsPossible!, fractionDigits: 1, trimZeros: true),
-          ),
+          label: AppLocalizations.of(
+            context,
+          ).gradeCalculatorAssignmentOption(item.title, GradeHelper.pointsForDisplay(item.pointsPossible!)),
           iconData: Icons.assignment_outlined,
           iconColor: widget.courseColor,
         );

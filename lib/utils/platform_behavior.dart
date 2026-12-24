@@ -127,6 +127,11 @@ class PlatformBehavior {
   /// iOS language rather than the account's.
   static bool get setsNativeAppLanguage => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
+  /// Null keeps the default keyboard: a grade needs `/`, `.`, `,` and `%`, and only iOS has a number keyboard with them.
+  static TextInputType? get gradeKeyboardType => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+      ? const TextInputType.numberWithOptions(signed: true)
+      : null;
+
   /// Apple keyboards format notes with Cmd, where flutter_quill binds its
   /// shortcuts to Ctrl on every platform but macOS.
   static bool get usesCommandForNoteShortcuts => defaultTargetPlatform == TargetPlatform.iOS;

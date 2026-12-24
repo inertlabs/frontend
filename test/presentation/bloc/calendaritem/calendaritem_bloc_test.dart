@@ -119,6 +119,42 @@ void main() {
       );
 
       blocTest<PlannerItemBloc, PlannerItemState>(
+        "includes the homework's own course and its categories when its term is hidden",
+        build: () {
+          when(() => mockCourseRepository.getCourseGroups(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(
+            () => mockCourseRepository.getCourses(shownOnCalendar: true),
+          ).thenAnswer((_) async => MockModels.createCourses());
+          when(() => mockCourseRepository.getCourses(id: 9)).thenAnswer((_) async => [MockModels.createCourse(id: 9)]);
+          when(
+            () => mockCourseScheduleRepository.getCourseSchedules(shownOnCalendar: true),
+          ).thenAnswer((_) async => []);
+          when(
+            () => mockCategoryRepository.getCategories(shownOnCalendar: true),
+          ).thenAnswer((_) async => MockModels.createCategories());
+          when(
+            () => mockCategoryRepository.getCategories(courseId: 9),
+          ).thenAnswer((_) async => [MockModels.createCategory(id: 90, course: 9)]);
+          when(
+            () => mockHomeworkRepository.getHomework(id: 1),
+          ).thenAnswer((_) async => MockModels.createHomework(id: 1, courseId: 9, categoryId: 90));
+          when(() => mockResourceRepository.getResources(shownOnCalendar: true)).thenAnswer((_) async => []);
+          when(() => mockResourceRepository.getResourceGroups()).thenAnswer((_) async => []);
+          when(() => mockNoteRepository.getNotes(homeworkId: 1, includeContent: true)).thenAnswer((_) async => []);
+          return plannerItemBloc;
+        },
+        act: (bloc) => bloc.add(FetchPlannerItemScreenDataEvent(origin: EventOrigin.screen, homeworkId: 1)),
+        expect: () => [
+          isA<PlannerItemsLoading>(),
+          isA<PlannerItemScreenDataFetched>().having((s) => s.itemCourse?.id, 'itemCourse', 9).having(
+            (s) => s.categories.map((c) => c.id),
+            'categories',
+            [1, 2, 3, 90],
+          ),
+        ],
+      );
+
+      blocTest<PlannerItemBloc, PlannerItemState>(
         'emits [PlannerItemsLoading, PlannerItemScreenDataFetched] for new homework (no id)',
         build: () {
           when(

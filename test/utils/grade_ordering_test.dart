@@ -5,7 +5,13 @@ import 'package:heliumapp/data/models/planner/grade_course_model.dart';
 import 'package:heliumapp/data/models/planner/homework_series_item_model.dart';
 import 'package:heliumapp/utils/sort_helpers.dart';
 
-HomeworkSeriesItemModel _assignment(int id, DateTime start, {double? impactScore, bool graded = false}) {
+HomeworkSeriesItemModel _assignment(
+  int id,
+  DateTime start, {
+  double? impactScore,
+  double? pointsPossible,
+  bool graded = false,
+}) {
   return HomeworkSeriesItemModel(
     id: id,
     title: 'Assignment $id',
@@ -14,6 +20,7 @@ HomeworkSeriesItemModel _assignment(int id, DateTime start, {double? impactScore
     courseId: 1,
     graded: graded,
     impactScore: impactScore,
+    pointsPossible: pointsPossible,
   );
 }
 
@@ -70,6 +77,22 @@ void main() {
 
       // THEN
       expect(ordered.map((item) => item.id).toList(), [2, 4, 1, 3, 5]);
+    });
+
+    test('points-based class orders by points possible, then earliest due', () {
+      // GIVEN
+      final course = _course([
+        _assignment(1, DateTime.utc(2026, 4, 20), pointsPossible: 100),
+        _assignment(2, DateTime.utc(2026, 4, 1), pointsPossible: 20),
+        _assignment(3, DateTime.utc(2026, 4, 10), pointsPossible: 100),
+        _assignment(4, DateTime.utc(2026, 5, 10), pointsPossible: 150),
+      ]);
+
+      // WHEN
+      final ordered = course.ungradedAssignments;
+
+      // THEN
+      expect(ordered.map((item) => item.id).toList(), [4, 3, 1, 2]);
     });
 
     test('points-based class with no impact scores orders by earliest due', () {

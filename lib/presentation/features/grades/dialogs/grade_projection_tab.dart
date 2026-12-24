@@ -328,7 +328,7 @@ class _GradeProjectionTabState extends State<GradeProjectionTab> {
                         value: rawScore,
                         min: 0,
                         max: maxScore,
-                        divisions: maxScore.round().clamp(1, 1000),
+                        divisions: GradeHelper.scoreDivisions(pp, maxScore),
                         focusNode: isFocused ? _focusedSliderNode : null,
                         onChanged: (v) => _onSliderChanged(item, v, pp),
                       ),
