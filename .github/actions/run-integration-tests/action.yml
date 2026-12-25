@@ -1,0 +1,34 @@
+name: "Run Integration Tests"
+description: "Runs one leg of the integration suite, with ENVIRONMENT, INTEGRATION_EMAIL_SUFFIX, EMAIL_POLL_TIMEOUT_MINUTES (optional) and the AWS_INTEGRATION_S3_* keys read from the job's env"
+
+inputs:
+  leg:
+    description: 'Leg to run, as <region>-<category>'
+    required: true
+  log_level:
+    description: 'Integration test log level'
+    required: false
+    default: 'fine'
+  working_directory:
+    description: 'Path of the frontend checkout'
+    required: false
+    default: '.'
+
+runs:
+  using: composite
+  steps:
+    - name: Run integration tests
+      shell: bash
+      working-directory: ${{ inputs.working_directory }}
+      env:
+        LEG: ${{ inputs.leg }}
+      run: |
+        make test-integration \
+          ENVIRONMENT=${{ env.ENVIRONMENT }} \
+          INTEGRATION_LOG_LEVEL=${{ inputs.log_level || 'fine' }} \
+          INTEGRATION_EMAIL_SUFFIX="${{ env.INTEGRATION_EMAIL_SUFFIX }}" \
+          INTEGRATION_TARGET="integration_test/${LEG#*-}_test.dart" \
+          INTEGRATION_REGION="${LEG%%-*}" \
+          EMAIL_POLL_TIMEOUT_MINUTES="${{ env.EMAIL_POLL_TIMEOUT_MINUTES }}" \
+          AWS_INTEGRATION_S3_ACCESS_KEY_ID="${{ env.AWS_INTEGRATION_S3_ACCESS_KEY_ID }}" \
+          AWS_INTEGRATION_S3_SECRET_ACCESS_KEY="${{ env.AWS_INTEGRATION_S3_SECRET_ACCESS_KEY }}"

@@ -166,42 +166,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Read Flutter version
-        id: flutter-version
-        run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> $GITHUB_OUTPUT
-
-      - name: Setup Flutter SDK
-        uses: flutter-actions/setup-flutter@v4
-        with:
-          channel: stable
-          version: ${{ steps.flutter-version.outputs.version }}
-          cache: true
-
-      - name: Cache pub dependencies
-        uses: actions/cache@v5
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
-
-      - name: Get Chrome version
-        id: chrome-version
-        run: echo "version=$(google-chrome-stable --version | awk '{print $3}')" >> $GITHUB_OUTPUT
-
-      - name: Cache ChromeDriver
-        id: cache-chromedriver
-        uses: actions/cache@v5
-        with:
-          path: /usr/local/bin/chromedriver
-          key: ${{ runner.os }}-chromedriver-${{ steps.chrome-version.outputs.version }}
-
-      - name: Install ChromeDriver
-        if: steps.cache-chromedriver.outputs.cache-hit != 'true'
-        uses: nanasess/setup-chromedriver@v2
-
-      - name: Install dependencies
-        run: make install
+      - name: Set up integration tests
+        uses: ./.github/actions/setup-integration-tests
 
       # dev-local: Login to ECR to avoid rate limits
       - name: Configure AWS credentials (dev-local only)
@@ -245,18 +211,10 @@ jobs:
           echo "All images pulled"
 
       - name: Run integration tests
-        env:
-          LEG: ${{ matrix.leg }}
-        run: |
-          make test-integration \
-            ENVIRONMENT=${{ env.ENVIRONMENT }} \
-            INTEGRATION_LOG_LEVEL=${{ inputs.log_level || 'fine' }} \
-            INTEGRATION_EMAIL_SUFFIX="${{ env.INTEGRATION_EMAIL_SUFFIX }}" \
-            INTEGRATION_TARGET="integration_test/${LEG#*-}_test.dart" \
-            INTEGRATION_REGION="${LEG%%-*}" \
-            EMAIL_POLL_TIMEOUT_MINUTES="${{ env.EMAIL_POLL_TIMEOUT_MINUTES }}" \
-            AWS_INTEGRATION_S3_ACCESS_KEY_ID="${{ env.AWS_INTEGRATION_S3_ACCESS_KEY_ID }}" \
-            AWS_INTEGRATION_S3_SECRET_ACCESS_KEY="${{ env.AWS_INTEGRATION_S3_SECRET_ACCESS_KEY }}"
+        uses: ./.github/actions/run-integration-tests
+        with:
+          leg: ${{ matrix.leg }}
+          log_level: ${{ inputs.log_level }}
 
       - name: Cleanup test account
         if: always()

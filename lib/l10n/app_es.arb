@@ -1234,7 +1234,7 @@
       }
     }
   },
-  "gradeProjectionGradeStatus": "Calificación proyectada: {grade}",
+  "gradeProjectionGradeStatus": "Calificación proyectada en la clase: {grade}",
   "@gradeProjectionGradeStatus": {
     "placeholders": {
       "grade": {
