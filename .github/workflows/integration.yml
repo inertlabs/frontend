@@ -217,16 +217,13 @@ jobs:
           log_level: ${{ inputs.log_level }}
 
       - name: Cleanup test account
-        if: always()
+        if: ${{ always() && env.ENVIRONMENT != 'dev-local' }}
         run: |
           PASSWORD="IntegrationTestPassword123!"
           ENVIRONMENT="${{ env.ENVIRONMENT }}"
           EMAIL_SUFFIX="${{ env.INTEGRATION_EMAIL_SUFFIX }}"
 
-          if [ "$ENVIRONMENT" = "dev-local" ]; then
-            API_HOST="http://localhost:8000"
-            EMAIL_DOMAIN="dev-local.heliumedu.dev"
-          elif [ "$ENVIRONMENT" = "prod" ]; then
+          if [ "$ENVIRONMENT" = "prod" ]; then
             API_HOST="https://api.heliumedu.com"
             EMAIL_DOMAIN="heliumedu.dev"
           else
