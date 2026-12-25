@@ -52,6 +52,9 @@ class GradeCourseModel extends BaseTitledModel {
         return -1;
       } else if (bImpact != null) {
         return 1;
+      } else {
+        final cmp = (b.pointsPossible ?? 0).compareTo(a.pointsPossible ?? 0);
+        if (cmp != 0) return cmp;
       }
       return a.start.compareTo(b.start);
     });

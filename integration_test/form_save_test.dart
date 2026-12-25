@@ -115,7 +115,7 @@ void main() {
       await tester.tap(completeCheckbox);
       await tester.pumpAndSettle();
       final gradeShown = await waitForWidget(tester, byName('Grade'), timeout: const Duration(seconds: 5));
-      expect(gradeShown, isTrue, reason: 'Checking Complete should show the Grade field');
+      expect(gradeShown, isTrue, reason: 'The Grade field should be shown');
       await typeInto(tester, byName('Grade'), '95/100');
 
       await tester.tap(byName('Save'));

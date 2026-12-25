@@ -38,6 +38,16 @@ class GradeHelper {
   static double extraCreditCeiling(double fullMarks, double value) =>
       value > fullMarks ? value.ceilToDouble() : fullMarks;
 
+  /// The slider steps from 0 to [maxScore] for an assignment worth [pointsPossible]: whole points, or a fraction
+  /// of one when that's what lands on full marks.
+  static int scoreDivisions(double pointsPossible, double maxScore) {
+    final stepsPerPoint = const [1, 2, 4, 10, 20].firstWhere(
+      (steps) => (pointsPossible * steps - (pointsPossible * steps).round()).abs() < 1e-6,
+      orElse: () => 100,
+    );
+    return (maxScore * stepsPerPoint).round().clamp(1, 1000);
+  }
+
   /// The weighted categories with exactly one assignment left, which the Grade Calculator can solve for.
   static List<GradeCategoryModel> calculatorTargetCategories(List<GradeCategoryModel> categories) {
     final eligible = categories.where((cat) => cat.weight > 0 && cat.numHomework - cat.numHomeworkGraded == 1).toList();
@@ -217,6 +227,37 @@ class GradeHelper {
     if (grade.isNotEmpty) return grade;
     return isUngraded(existingGrade) ? existingGrade! : '-1/100';
   }
+
+  /// The points possible in [grade], a graded or ungraded fraction, or 100 when it has none.
+  static double pointsPossibleOf(String? grade) {
+    final parts = grade?.split('/');
+    final pointsPossible = parts != null && parts.length == 2 ? HeliumNumber.parse(parts[1]) : null;
+    return pointsPossible != null && pointsPossible > 0 ? pointsPossible : 100;
+  }
+
+  /// The marker for an ungraded assignment worth [pointsPossible].
+  static String ungradedOutOf(double pointsPossible) => '-1/${HeliumNumber.canonical(pointsPossible)}';
+
+  /// Rewrites an entered grade as an explicit `x/y` fraction: a bare number is points out of [pointsPossible], and a
+  /// percentage is that share of them. Empty when it would divide by 0.
+  static String expandGrade(String text, {required double pointsPossible}) {
+    var value = normalizeFraction(text);
+    if (value.isEmpty) return value;
+
+    final isPercent = value.endsWith('%');
+    if (isPercent) value = value.substring(0, value.length - 1);
+    if (!value.contains('/')) {
+      final percent = isPercent ? HeliumNumber.parse(value) : null;
+      if (percent != null) value = HeliumNumber.canonical(percent * pointsPossible / 100);
+      value += '/${HeliumNumber.canonical(pointsPossible)}';
+    }
+
+    final split = value.split('/');
+    if (double.tryParse(split[1]) != 0) return value;
+    return double.tryParse(split[0]) == 0 ? '0/${HeliumNumber.canonical(pointsPossible)}' : '';
+  }
+
+  static String pointsForDisplay(double points) => HeliumNumber.format(points, fractionDigits: 2, trimZeros: true);
 
   static String? validateGrade(String? text) {
     if (text == null || text.trim().isEmpty) return null;

@@ -104,6 +104,19 @@ void main() {
       });
     });
 
+    group('canonical', () {
+      test('writes a decimal that parses back, with no grouping or trailing zeros', () {
+        for (final (value, expected) in [(1000.0, '1000'), (7.5, '7.5'), (0.29 * 150, '43.5')]) {
+          // WHEN
+          final canonical = HeliumNumber.canonical(value);
+
+          // THEN
+          expect(canonical, expected);
+          expect(HeliumNumber.parse(canonical), closeTo(value, 1e-9));
+        }
+      });
+    });
+
     group('normalize', () {
       test('canonicalises a comma to a point without parsing', () {
         expect(HeliumNumber.normalize(' 85,5/100 '), '85.5/100');

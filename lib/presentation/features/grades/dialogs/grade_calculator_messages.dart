@@ -76,7 +76,7 @@ class GradeCalculatorMessages {
       score,
       _l10n.gradeCalculatorPointsOfLabel(
         HeliumNumber.format(assignment.neededPoints, fractionDigits: 1, trimZeros: true),
-        HeliumNumber.format(assignment.pointsPossible, fractionDigits: 1, trimZeros: true),
+        GradeHelper.pointsForDisplay(assignment.pointsPossible),
       ),
     );
   }

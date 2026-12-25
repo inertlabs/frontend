@@ -1234,7 +1234,7 @@
       }
     }
   },
-  "gradeProjectionGradeStatus": "Note projetée : {grade}",
+  "gradeProjectionGradeStatus": "Note du cours projetée : {grade}",
   "@gradeProjectionGradeStatus": {
     "placeholders": {
       "grade": {

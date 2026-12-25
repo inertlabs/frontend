@@ -151,10 +151,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Build Android
-        run: make build-android
       - name: Test Android native
         run: make test-native-android
+      - name: Build Android
+        run: make build-android
 
   build-ios:
     name: Build iOS
@@ -187,12 +187,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
+      - name: Test iOS native
+        run: make test-native-ios
       - name: Build iOS
         env:
           COCOAPODS_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: make build-ios
-      - name: Test iOS native
-        run: make test-native-ios
 
   build-web:
     name: Build web

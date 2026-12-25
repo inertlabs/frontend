@@ -114,7 +114,6 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
         courseGroups = results[1] as List<CourseGroupModel>;
         courses = results[2] as List<CourseModel>;
         courseSchedules = results[3] as List<CourseScheduleModel>;
-        categories = results[4] as List<CategoryModel>;
         resources = results[5] as List<ResourceModel>;
         final notes = results[6] as List<NoteModel>;
         linkedNote = notes.isNotEmpty ? notes.first : null;
@@ -123,6 +122,10 @@ class PlannerItemBloc extends Bloc<PlannerItemEvent, PlannerItemState> {
             if (group.shownOnCalendar!) group,
         ];
         itemCourse = await _resolveItemCourse(plannerItem, courses);
+        categories = [
+          ...results[4] as List<CategoryModel>,
+          if (itemCourse != null) ...await categoryRepository.getCategories(courseId: itemCourse.id),
+        ];
       }
 
       emit(

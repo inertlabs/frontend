@@ -59,6 +59,9 @@ class HeliumNumber {
   /// regional decimal separator and no grouping, so [normalize] reads it back.
   static String localize(String canonical) => _usesCommaDecimal ? canonical.replaceAll('.', ',') : canonical;
 
+  /// Writes [value] as a canonical point decimal with no grouping, to at most 10 decimal places.
+  static String canonical(double value) => NumberFormat('0.##########', 'en_US').format(value);
+
   static bool get _usesCommaDecimal => LocaleNotifier().numberFormat == RegionalFormatConstants.numberFormatComma;
 
   /// A locale whose decimal and grouping separators match the number format

@@ -203,6 +203,7 @@ class CourseDetailsState extends State<CourseDetails>
                     builder: (context, value, _) => HeliumTextFormField(
                       label: AppLocalizations.of(context).courseWebsiteLabel,
                       controller: formController.urlController,
+                      keyboardType: TextInputType.url,
                       validator: BasicFormController.validateUrl,
                       fieldKey: formController.getFieldKey('url'),
                       focusNode: formController.urlFocusNode,
@@ -237,6 +238,7 @@ class CourseDetailsState extends State<CourseDetails>
                           builder: (context, value, _) => HeliumTextFormField(
                             label: AppLocalizations.of(context).courseTeacherEmailLabel,
                             controller: formController.teacherEmailController,
+                            keyboardType: TextInputType.emailAddress,
                             onChanged: (_) => formController.markChanged(),
                             validator: BasicFormController.validateEmail,
                             fieldKey: formController.getFieldKey('teacherEmail'),
