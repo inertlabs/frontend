@@ -183,7 +183,7 @@ class _NavigationShellState extends State<NavigationShell> {
     super.initState();
 
     DioClient().cacheService.addInactivityResumeListener(_checkGettingStartedDialog);
-    DioClient().cacheService.addInactivityResumeListener(_refreshInfo);
+    DioClient().cacheService.addQuickResumeListener(_refreshInfo);
     DioClient().cacheService.addQuickResumeListener(_refreshNotificationCount);
     DioClient().cacheService.addQuickResumeListener(_retryFailedInfo);
     _checkDialogs();
@@ -193,7 +193,7 @@ class _NavigationShellState extends State<NavigationShell> {
   @override
   void dispose() {
     DioClient().cacheService.removeInactivityResumeListener(_checkGettingStartedDialog);
-    DioClient().cacheService.removeInactivityResumeListener(_refreshInfo);
+    DioClient().cacheService.removeQuickResumeListener(_refreshInfo);
     DioClient().cacheService.removeQuickResumeListener(_refreshNotificationCount);
     DioClient().cacheService.removeQuickResumeListener(_retryFailedInfo);
     _inheritableProvidersNotifier.dispose();

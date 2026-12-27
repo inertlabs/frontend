@@ -264,7 +264,7 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
-  fastlane
+  fastlane (= 2.240.1)
   fastlane-plugin-bosun!
   multi_json
 

@@ -64,9 +64,9 @@
       "enabled": true
     },
     {
-      "description": "CocoaPods: Xcode compatibility",
+      "description": "CocoaPods and fastlane: Xcode compatibility",
       "matchManagers": ["bundler"],
-      "matchPackageNames": ["cocoapods"],
+      "matchPackageNames": ["cocoapods", "fastlane"],
       "enabled": true
     },
     {

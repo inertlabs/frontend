@@ -15,51 +15,26 @@ void main() {
     repository = InfoRepositoryImpl(remoteDataSource: mockRemoteDataSource);
   });
 
-  InfoModel givenInfo({int maxUploadSize = 10485760}) => InfoModel(
-    maxUploadSize: maxUploadSize,
+  InfoModel givenInfo({required String minimumSupportedVersion}) => InfoModel(
+    maxUploadSize: 10485760,
     importFileTypes: const ['json'],
+    minimumSupportedVersion: minimumSupportedVersion,
     oauthProviders: const ['google'],
     reminderTypes: const [1, 3],
   );
 
   group('InfoRepositoryImpl', () {
-    test('caches result of first successful fetch', () async {
+    test('fetches from the server on every call', () async {
       // GIVEN
-      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo());
+      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo(minimumSupportedVersion: '3.17.0'));
+      await repository.getInfo();
+      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo(minimumSupportedVersion: '3.18.14'));
 
       // WHEN
-      await repository.getInfo();
-      await repository.getInfo();
+      final info = await repository.getInfo();
 
       // THEN
-      verify(() => mockRemoteDataSource.getInfo()).called(1);
-    });
-
-    test('re-fetches when forceRefresh is true', () async {
-      // GIVEN
-      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo());
-
-      // WHEN
-      await repository.getInfo();
-      await repository.getInfo(forceRefresh: true);
-
-      // THEN
-      verify(() => mockRemoteDataSource.getInfo()).called(2);
-    });
-
-    test('does not cache a failed fetch', () async {
-      // GIVEN
-      when(() => mockRemoteDataSource.getInfo()).thenThrow(Exception('boom'));
-
-      // WHEN
-      await expectLater(repository.getInfo(), throwsException);
-
-      when(() => mockRemoteDataSource.getInfo()).thenAnswer((_) async => givenInfo());
-      final second = await repository.getInfo();
-
-      // THEN
-      expect(second.maxUploadSize, equals(10485760));
-      verify(() => mockRemoteDataSource.getInfo()).called(2);
+      expect(info.minimumSupportedVersion, '3.18.14');
     });
   });
 }

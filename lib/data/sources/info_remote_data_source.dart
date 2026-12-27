@@ -24,7 +24,7 @@ class InfoRemoteDataSourceImpl extends InfoRemoteDataSource {
     try {
       _log.info('Fetching /info/ ...');
 
-      final response = await dioClient.dio.get(ApiUrl.infoUrl);
+      final response = await dioClient.dio.get(ApiUrl.infoUrl, options: dioClient.cacheService.noCacheOptions());
 
       if (response.statusCode == 200) {
         _log.info('... fetched /info/');
