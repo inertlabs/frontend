@@ -309,7 +309,8 @@ run-pseudo-locale: install
 			--dart-define=PROJECT_API_HOST=$(PROJECT_API_HOST)
 
 start-platform:
-	@if curl -sf http://localhost:8000/status/ > /dev/null 2>&1; then \
+	@set -o pipefail; \
+	if curl -sf http://localhost:8000/status/ > /dev/null 2>&1; then \
 		echo "Platform already running"; \
 	else \
 		echo "Starting platform ..."; \
