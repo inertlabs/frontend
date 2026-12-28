@@ -355,7 +355,7 @@ PLATFORMS
 
 DEPENDENCIES
   cocoapods (~> 1.17.0)
-  fastlane
+  fastlane (= 2.242.0)
   fastlane-plugin-bosun!
   multi_json
 
